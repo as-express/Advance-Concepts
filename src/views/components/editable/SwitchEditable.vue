@@ -1,0 +1,97 @@
+<script lang="ts" setup>
+import type { RequestResult } from '@/plugins/request'
+import senderRequest from '@/plugins/request'
+
+interface Props {
+  type?: string
+  field: string
+  value: boolean
+  api: string
+  payload: object
+  disabled?: boolean
+  enabledColor?: string
+  enabledText?: string
+  disabledText?: string
+  disabledColor?: string
+}
+
+const props = defineProps<Props>()
+
+const emit = defineEmits<Emit>()
+
+const {
+  sendPost,
+} = senderRequest()
+
+const valueResolve = () => {
+  if (props.value)
+    return { text: props.enabledText ? props.enabledText : 'Вкл', color: props.enabledColor ? props.enabledColor : 'success' }
+
+  return { text: props.disabledText ? props.disabledText : 'Выкл', color: props.disabledColor ? props.disabledColor : 'disabled' }
+}
+
+const oldValue = ref(props.value)
+const newValue = ref(oldValue.value)
+
+interface Emit {
+  (e: 'update:value', value: boolean): void
+  (e: 'update'): void
+}
+
+const isPreloader = ref(false)
+
+const change = async () => {
+  isPreloader.value = true
+
+  const payload = <any> { ...props.payload, field: props.field }
+
+  payload[props.field] = props?.type ? newValue.value : !newValue.value
+
+  const { requestStatus } = <RequestResult> await sendPost(props.api, payload)
+
+  if (requestStatus) {
+    if (!props?.type)
+      newValue.value = !newValue.value
+    emit('update')
+  }
+  else {
+    newValue.value = oldValue.value
+  }
+  oldValue.value = newValue.value
+  emit('update:value', newValue.value)
+
+  isPreloader.value = false
+}
+</script>
+
+<template>
+  <div v-if="!isPreloader">
+    <VSwitch
+      v-if="props.type === 'switch'"
+      v-model="newValue"
+      density="compact"
+      class="ma-n1"
+      color="success"
+      :disabled="props.disabled"
+      @change="change"
+    />
+    <div v-else>
+      <a
+        v-if="!props.disabled"
+        :class="`text-${valueResolve().color} font-weight-semibold`"
+        @click="change"
+      >{{ valueResolve().text }}</a>
+      <span
+        v-else
+        :class="`text-${valueResolve().color}`"
+      >{{ valueResolve().text }}</span>
+    </div>
+  </div>
+  <VProgressCircular
+    v-else
+    indeterminate
+    color="primary"
+    size="x-small"
+    width="1"
+  />
+</template>

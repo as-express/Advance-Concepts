@@ -1,0 +1,271 @@
+{
+  "ERR_ENTITY_NOT_FOUND": {
+    "title": "Запись не найдена",
+    "text": "Возможно она была удалена",
+    "icon": "error"
+  },
+
+  "ERR_SERVER_NOT_RESPONDING": {
+    "title": "Сервер не отвечает",
+    "text": "Попробуйте позже",
+    "icon": "error"
+  },
+  "ERR_INTERNAL_SERVER_ERROR": {
+    "title": "Неизвестная ошибка",
+    "text": "Обратитесь к менеджеру",
+    "icon": "error"
+  },
+  "ERR_REQUEST_TIMEOUT": {
+    "title": "Таймаут соединение",
+    "text": "Попробуйте ещё раз или обратитесь к менеджеру",
+    "icon": "error"
+  },
+  "ERR_NOT_FOUND": {
+    "toast": true,
+    "title": "API не найден",
+    "text": "Проверьте корректность API",
+    "icon": "error"
+  },
+  "ERR_REQUEST_PROXY_BLOCKED": {
+    "title": "Прокси сервер заблокирован",
+    "text": "Попробуйте ещё раз или обратитесь к менеджеру",
+    "icon": "error"
+  },
+  "ERR_TRANSACTION": {
+    "title": "Ошибка транзакции",
+    "text": "Немедленно сообщите менеджеру",
+    "icon": "error"
+  },
+  "ERR_USER_EMAIL_EXISTS": {
+    "title": "Эл. почта занята",
+    "text": "Используйте другую",
+    "icon": "warning"
+  },
+  "ERR_USER_PHONE_EXISTS": {
+    "title": "Номер телефона занят",
+    "text": "Используйте другой",
+    "icon": "warning"
+  },
+  "ERR_INCORRECT_LOGIN_OR_PASSWORD": {
+    "title": "Неверный логин или пароль",
+    "text": "Проверьте данные",
+    "icon": "error"
+  },
+  "ERR_PASSWORD_MISMATCH": {
+    "title": "Пароли не совпадают",
+    "text": "Проверьте данные",
+    "icon": "error"
+  },
+  "ERR_INCORRECT_PASSWORD": {
+    "title": "Неверный пароль",
+    "text": "Проверьте данные",
+    "icon": "error"
+  },
+  "ERR_PARTNER_MANAGER_BUSY": {
+    "title": "Партнер уже занят",
+    "icon": "warning"
+  },
+  "ERR_SHOP_EXISTS": {
+    "title": "Магазин уже был добавлен",
+    "text": "Если добавили его не Вы, свяжитесь с менеджером",
+    "icon": "warning"
+  },
+  "ERR_SHOP_IS_FREEZING": {
+    "title": "Магазин уже заморожен",
+    "icon": "warning"
+  },
+  "ERR_SHOP_IS_UNFREEZING": {
+    "title": "Магазин уже активирован",
+    "icon": "warning"
+  },
+  "ERR_EXTERNAL_IDENTIFICATION": {
+    "title": "Неверные данные авторизации",
+    "text": "Проверьте данные",
+    "icon": "error"
+  },
+  "ERR_USER_NOT_FOUND": {
+    "title": "Пользователь не найден",
+    "text": "Возможно он был удален",
+    "icon": "error"
+  },
+  "ERR_SHOP_NOT_FOUND": {
+    "title": "Магазин не найден",
+    "text": "Возможно он был удален",
+    "icon": "error"
+  },
+  "ERR_CABINET_DISABLED": {
+    "title": "Кабинет отключен",
+    "text": "Если это ошибка, обратитесь к Администрации",
+    "icon": "error"
+  },
+  "ERR_ACCOUNT_DISABLED": {
+    "title": "Аккаунт отключен",
+    "text": "Если это ошибка, обратитесь к Администрации",
+    "icon": "error"
+  },
+  "ERR_PROXY_EXISTS": {
+    "title": "Прокси уже был добавлен",
+    "icon": "warning"
+  },
+  "ERR_PARTNER_PLAN_NOT_FOUND": {
+    "title": "План оплаты не найден",
+    "text": "Если это ошибка, обратитесь к Администрации",
+    "icon": "error"
+  },
+  "ERR_PROXY_INCORRECT_IMPORT_LIST": {
+    "title": "Некорректный лист импорта",
+    "icon": "error"
+  },
+  "ERR_PROXY_INCORRECT_IMPORT_FORMAT": {
+    "title": "Некорректный формат импорта",
+    "icon": "error"
+  },
+  "ERR_FINANCE_INSUFFICIENT_FUNDS": {
+    "title": "Недостаточно средств",
+    "icon": "warning"
+  },
+  "ERR_PARTNER_PLAN_INSUFFICIENT_FUNDS": {
+    "title": "Недостаточно средств",
+    "text": "Пополните баланс",
+    "icon": "warning"
+  },
+  "ERR_WITHDRAWAL_PROCESSING_EXISTS": {
+    "title": "У Вас уже есть активная заявка",
+    "text": "Дождитесь обработки",
+    "icon": "warning"
+  },
+  "ERR_KASPI_AUTH_SMS_CONFIRM_COOKIE_NOT_FOUND": {
+    "title": "Куки SMS авторизации не найдены",
+    "text": "Обновите страницу и попробуйте снова",
+    "icon": "warning"
+  },
+  "ERR_REQUEST_EXTERNAL_AUTH": {
+    "title": "Ошибка авторизации на KASPI",
+    "text": "Актализируйте данные в разделе магазины",
+    "icon": "warning"
+  },
+  "ERR_KASPI_PRODUCT_CATEGORY_RESTRICTED": {
+    "title": "Ограничение на категорию",
+    "text": "Для получения разрешения напишите на KASPI",
+    "icon": "warning"
+  },
+  "ERR_KASPI_PRODUCT_BRAND_RESTRICTED": {
+    "title": "Ограничение на бренд",
+    "text": "Для получения разрешения напишите на KASPI",
+    "icon": "warning"
+  },
+  "ERR_USER_UPLOAD_AVATAR_LARGE_FILE": {
+    "title": "Слишком большой файл",
+    "text": "Вес файла не должен превышать 8 MB",
+    "icon": "warning"
+  },
+  "ERR_SHOP_PRODUCT_CITY_NOT_FOUND": {
+    "title": "Город товара не найден",
+    "text": "Возможно он был удален",
+    "icon": "error"
+  },
+  "ERR_CITY_NOT_FOUND": {
+    "title": "Город не найден",
+    "text": "Обратитесь к менеджеру",
+    "icon": "error"
+  },
+  "ERR_USER_ROLE_REQUIRED": {
+    "title": "Роль пользователя не указана",
+    "icon": "warning"
+  },
+  "ERR_SHOP_TARIFF_CHANGE_PRODUCT_LIMIT": {
+    "title": "Слишком много товаров",
+    "text": "Не подходит данный тариф по количеству товаров",
+    "icon": "warning"
+  },
+  "ERR_SHOP_TARIFF_ALREADY_USED": {
+    "title": "Данный тариф уже подключен",
+    "icon": "warning"
+  },
+  "ERR_SHOP_SYNC_ALREADY": {
+    "title": "Синхронизация уже запущена",
+    "text": "Дождитесь завершения",
+    "icon": "warning"
+  },
+  "ERR_USER_EDIT_OWNER": {
+    "title": "Нельзя редактировать самого себя",
+    "text": "Обратитесь к своему руководителю",
+    "icon": "error"
+  },
+  "ERR_SHOP_PRODUCT_CITY_MAX_PRICE_CONFLICT_MIN_PRICE": {
+    "title": "Макс.цена не может быть меньше или равна мин.цене",
+    "icon": "error"
+  },
+  "ERR_SHOP_PRODUCT_NOT_AVAILABLE_POINT": {
+    "title": "Все точки продаж отключены",
+    "text": "Включите хотя бы 1 точку продаж",
+    "icon": "error"
+  },
+  "ERR_SHOP_FROM_OMARKET_NOT_FOUND": {
+    "title": "Магазин не найден",
+    "text": "На OMARKET данный магазин не найден",
+    "icon": "error"
+  },
+  "ERR_LEFTOVER_PRODUCT_NOT_FOUND": {
+    "title": "Товар в прайсе не найден",
+    "icon": "warning"
+  },
+  "ERR_LEFTOVER_PRODUCT_DETECTED": {
+    "title": "Товар уже распознан",
+    "text": "Если хотите перераспознать удалите привязку в списке",
+    "icon": "warning"
+  },
+  "ERR_LEFTOVER_SHOPS_AND_POINTS_NOT_SELECTED": {
+    "title": "Не выбраны точки продаж",
+    "text": "Необходимо определить точки продаж для публикации",
+    "icon": "error"
+  },
+  "ERR_LEFTOVER_POINT_NOT_FOUND": {
+    "title": "Точка продаж не найдена",
+    "text": "Возможно выбранная точка продаж отключена или удалена",
+    "icon": "error"
+  },
+  "ERR_PARTNER_NOT_FOUND": {
+    "title": "Партнер не найден",
+    "text": "Возможно он был удален",
+    "icon": "warning"
+  },
+  "ERR_SHOP_IGNORE_EXISTS": {
+    "title": "Данный магазин уже добавлен",
+    "icon": "warning"
+  },
+  "ERR_SHOP_IGNORE_LIMITED": {
+    "title": "Вы достигли лимита 5 магазинов",
+    "text": "Удалите какой нибудь",
+    "icon": "warning"
+  },
+  "ERR_SHOP_IGNORE_INCORRECT_MERCHANT_ID": {
+    "title": "Некорректный ID",
+    "text": "Скопируйте ID магазина с KASPI",
+    "icon": "warning"
+  },
+  "ERR_SHOP_KASPI_PRODUCT_CATEGORY_NOT_ALLOWED": {
+    "title": "Категория недоступна для Вас",
+    "text": "Вы не можете добавить данный товар",
+    "icon": "warning"
+  },
+  "ERR_SHOP_KASPI_PRODUCT_BRAND_NOT_ALLOWED": {
+    "title": "Бренд недоступен для Вас",
+    "text": "Вы не можете добавить данный товар",
+    "icon": "warning"
+  },
+  "ERR_USER_MANAGER_NOT_FOUND": {
+    "title": "Менеджер не найден",
+    "text": "Возможно он был удален или заблокирован",
+    "icon": "warning"
+  },
+  "ERR_SHOP_PRODUCT_BOT_ENABLED_LIMIT": {
+    "title": "Вы превысили лимит товаров",
+    "text": "Отключите бот у другого товар либо повысьте тариф",
+    "icon": "warning"
+  },
+  "ERR_SHOP_PRODUCT_ON_SALE_REQUIRED": {
+    "title": "Товар должен быть на продаже",
+    "icon": "warning"
+  }
+}

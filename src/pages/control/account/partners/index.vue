@@ -1,0 +1,944 @@
+<script setup lang="ts">
+import debounce from 'lodash.debounce'
+import type { RequestResult } from '@/plugins/request'
+import senderRequest from '@/plugins/request'
+import ConfirmationDialog from '@/views/components/ConfirmationDialog.vue'
+import { getPaginationData, getTableParams, saveTableParams } from '@/plugins/table/service'
+import formatUtils from '@/plugins/format.utils'
+import PartnerCommentsModal from '@/views/account/partner/PartnerCommentsModal.vue'
+import FormPartnerCommentDrawer from '@/views/account/partner/FormPartnerCommentDrawer.vue'
+import TableAvatar from '@/views/components/table/TableAvatar.vue'
+import { addMultipleAccount, saveLoginData } from '@/plugins/auth/service'
+import PartnerBalanceModal from '@/views/account/partner/PartnerBalanceModal.vue'
+import PartnerChangeManagerModal from '@/views/account/partner/PartnerChangeManagerModal.vue'
+import StatusBoolean from '@/views/components/resolvers/StatusBoolean.vue'
+import { TABLE_MODULE } from '@/plugins/table/consts'
+import DateFormat from '@/views/components/resolvers/DateFormat.vue'
+import SwitchEditable from '@/views/components/editable/SwitchEditable.vue'
+import ShopDiscountModal from '@/views/control/trade/shop/ShopDiscountModal.vue'
+
+const { formatNumber, formatDate, formatPhone } = formatUtils()
+
+const moduleName = TABLE_MODULE.PARTNER
+
+interface PartnerRow {
+  id: number
+  company: string
+  balance: number
+  created: number
+  inviter?: {
+    name: string
+  }
+  manager?: {
+    name: string
+  }
+  lastComment?: {
+    text: string
+    created: number
+    user: {
+      name: string
+      avatar: string
+    }
+    partnerStatus?: {
+      name: string
+      color?: string
+    }
+  }
+}
+
+const isPreloader = ref(true)
+const totalRows = ref(0)
+const totalPages = ref(1)
+const rows = ref<PartnerRow[]>([])
+const selectedId = ref(0)
+
+const isPartnerCommentDialogOpen = ref(false)
+const isConfirmAcceptDialogOpen = ref(false)
+const isFormCommentDrawerOpen = ref(false)
+const isConfirmSignInDialogOpen = ref(false)
+const isPartnerBalanceDialogOpen = ref(false)
+const isPartnerChangeManagerDialogOpen = ref(false)
+const isShopDiscountDialogOpen = ref(false)
+
+const {
+  sendGet,
+  sendPost,
+} = senderRequest()
+
+const filters = {
+  my: false,
+  new: false,
+  test: false,
+  paid: false,
+  withoutManager: false,
+  free: false,
+  lowBalance: false,
+  overduePayment: false,
+  disabled: false,
+}
+
+const tableParams = reactive(getTableParams(moduleName, filters))
+
+const fetchRows = async () => {
+  saveTableParams(moduleName, tableParams)
+
+  isPreloader.value = true
+
+  const { requestStatus, data } = <RequestResult> await sendGet('control/partner/get-list', tableParams)
+  if (requestStatus) {
+    const { list, total, pages } = data
+
+    rows.value = list
+    totalPages.value = pages !== 0 ? pages : 1
+    totalRows.value = total
+  }
+  isPreloader.value = false
+}
+
+watchEffect(fetchRows)
+
+const paginationData = computed(() => {
+  return getPaginationData(rows.value.length, tableParams.pagination.currentPage, tableParams.pagination.perPage, totalRows.value)
+})
+
+const searchQuery = ref(tableParams.search)
+
+const onSearch = debounce(e => {
+  tableParams.pagination.currentPage = 1
+  tableParams.search = e.target.value
+}, 500)
+
+const clearSearch = () => {
+  tableParams.pagination.currentPage = 1
+  tableParams.search = ''
+  fetchRows()
+}
+
+const selectEntity = (id: number, type: string) => {
+  selectedId.value = id
+  if (type === 'openComments')
+    isPartnerCommentDialogOpen.value = true
+  else if (type === 'addComment')
+    isFormCommentDrawerOpen.value = true
+  else if (type === 'signInPartner')
+    isConfirmSignInDialogOpen.value = true
+  else if (type === 'balance')
+    isPartnerBalanceDialogOpen.value = true
+  else if (type === 'changeManager')
+    isPartnerChangeManagerDialogOpen.value = true
+  else if (type === 'shopDiscount')
+    isShopDiscountDialogOpen.value = true
+  else
+    isConfirmAcceptDialogOpen.value = true
+}
+
+const notConfirmed = () => {
+  selectedId.value = 0
+}
+
+const acceptPartner = async (confirm: boolean) => {
+  if (!confirm)
+    return notConfirmed()
+
+  const { requestStatus } = <RequestResult> await sendPost('control/partner/manager/accept', {
+    id: selectedId.value,
+  })
+
+  if (requestStatus)
+    await fetchRows()
+}
+
+const signInPartner = async (confirm: boolean) => {
+  if (!confirm)
+    return notConfirmed()
+
+  localStorage.removeItem('SHOP_PRODUCT_TABLE_PARAMS')
+  localStorage.removeItem('PRODUCT_ANALYTICS_TABLE_PARAMS')
+
+  const { requestStatus, data } = <RequestResult> await sendPost('control/user/multiple-login', {
+    userId: selectedId.value,
+  })
+
+  if (requestStatus) {
+    const { user } = data
+    const { permissions } = user
+
+    addMultipleAccount()
+    saveLoginData(user, permissions)
+    setTimeout(() => {
+      window.location.href = '/dashboard'
+    }, 1000)
+  }
+}
+
+const filterItems = [
+  {
+    name: 'Мои',
+    value: 'my',
+  },
+  {
+    name: 'Новые за 3 дня',
+    value: 'new',
+  },
+  {
+    name: 'Свободные',
+    value: 'withoutManager',
+  },
+  {
+    name: 'Пробный период',
+    value: 'test',
+  },
+  {
+    name: 'Особенные',
+    value: 'free',
+  },
+  {
+    name: 'Оплачены',
+    value: 'paid',
+  },
+  {
+    name: 'Низкий баланс',
+    value: 'lowBalance',
+  },
+  {
+    name: 'Просроченные',
+    value: 'overduePayment',
+  },
+  {
+    name: 'Отказ',
+    value: 'disabled',
+  },
+]
+
+const clickFilter = (value: string) => {
+  tableParams.filter[value] = !tableParams.filter[value]
+}
+
+const updateDiscount = () => {
+  isShopDiscountDialogOpen.value = false
+  fetchRows()
+}
+
+const resolveColor = (status: boolean) => {
+  if (status)
+    return 'text-success'
+
+  return 'text-error'
+}
+
+const resolveStatus = (isPaid: boolean, isTestPeriod: boolean, shops: any, isSpecial: boolean) => {
+  if (isSpecial)
+    return { text: 'ОСОБЕННЫЙ 😎', color: 'info' }
+
+  if (isTestPeriod && isPaid)
+    return { text: 'Тест активен', color: 'warning' }
+
+  if (isTestPeriod && !isPaid)
+    return { text: 'Тест завершился', color: 'error' }
+
+  if (!shops?.length)
+    return { text: 'Пустой', color: 'secondary' }
+
+  if (isPaid)
+    return { text: 'Оплачен', color: 'success' }
+
+  return { text: 'Просрочен', color: 'error' }
+}
+
+const resolveTransaction = (isBonus: boolean) => {
+  if (isBonus)
+    return { text: 'Компенсация', color: 'error' }
+
+  return { text: 'Оплата', color: 'success' }
+}
+</script>
+
+<template>
+  <section>
+    <VRow>
+      <VCol cols="12">
+        <VCard title="Партнеры">
+          <VDivider />
+          <VCardText class="d-flex flex-wrap gap-4">
+            <VResponsive
+              min-width="250"
+            >
+              <VTextField
+                v-model="searchQuery"
+                prepend-inner-icon="tabler-search"
+                placeholder="Поиск"
+                clearable
+                @click:clear="clearSearch"
+                @input="onSearch"
+              />
+            </VResponsive>
+            <VSpacer />
+            <VBtn
+              prepend-icon="tabler-plus"
+              variant="outlined"
+              color="success"
+              :to="{ name: 'control-account-partners-form-id', params: { id: 'new' } }"
+            >
+              Добавить
+            </VBtn>
+          </VCardText>
+          <VCardText
+            class="d-flex flex-wrap gap-2"
+          >
+            <VBtn
+              v-for="(item, index) in filterItems"
+              :key="index"
+              size="x-small"
+              variant="tonal"
+              :color="tableParams.filter[item.value] ? `primary` : `secondary`"
+              @click="clickFilter(item.value)"
+            >
+              {{ item.name }}
+            </VBtn>
+          </VCardText>
+        </VCard>
+      </VCol>
+      <VCol
+        v-if="!isPreloader"
+        cols="12"
+      >
+        <VRow>
+          <VCol
+            v-for="row in rows"
+            :key="row.id"
+            cols="12"
+            md="12"
+          >
+            <VCard>
+              <VCardText class="border-b">
+                <div class="d-flex flex-column flex-md-row justify-space-between align-center">
+                  <div
+                    class="d-flex align-center"
+                  >
+                    <TableAvatar
+                      :img="row.user.avatar"
+                      class="d-none d-sm-block"
+                    />
+                    <div class="d-flex flex-column">
+                      <div class="font-weight-semibold">
+                        <span class="text-standart-theme">#{{ row.id }} {{ row.companyName }}</span> - <span :class="`text-${resolveStatus(row.isPaid, row.isTestPeriod, row.shops, row.isSpecial).color}`">{{ resolveStatus(row.isPaid, row.isTestPeriod, row.shops, row.isSpecial).text }}</span>
+                      </div>
+                      <span class="text-sm text-secondary">{{ row.user.name }}</span>
+                      <div class="text-caption d-flex flex-wrap gap-1">
+                        <a
+                          class="text-link text-no-wrap"
+                          :href="`tel:${row.user.phone}`"
+                        >{{ formatPhone(row.user.phone) }}</a>
+                        <span>/</span>
+                        <div>{{ row.user.email }}</div>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="d-flex mt-2 mt-md-0">
+                    <VBtn
+                      v-if="$can('PartnerEnter', 'Partner')"
+                      icon
+                      size="x-small"
+                      color="default"
+                      variant="plain"
+                      @click="selectEntity(row.user.id, 'signInPartner')"
+                    >
+                      <VIcon
+                        size="20"
+                        icon="tabler-key"
+                      />
+                    </VBtn>
+                    <VBtn
+                      icon
+                      size="x-small"
+                      variant="plain"
+                      color="default"
+                      :to="{ name: 'control-account-partners-form-id', params: { id: row.id } }"
+                    >
+                      <VIcon
+                        size="22"
+                        icon="tabler-pencil"
+                      />
+                    </VBtn>
+                  </div>
+                </div>
+              </VCardText>
+
+              <div class="position-relative">
+                <div
+                  class="d-flex flex-wrap"
+                >
+                  <div class="shopConfig">
+                    <VCardText>
+                      <div class="font-weight-semibold pb-4">
+                        Информация
+                      </div>
+                      <VTimeline
+                        align="start"
+                        justify="center"
+                        truncate-line="both"
+                        density="compact"
+                      >
+                        <VTimelineItem
+                          size="x-small"
+                          fill-dot
+                        >
+                          <template #icon>
+                            <div class="v-timeline-avatar-wrapper rounded-circle">
+                              <VAvatar size="x-small">
+                                <VIcon
+                                  size="16"
+                                  icon="tabler-user"
+                                  color="secondary"
+                                />
+                              </VAvatar>
+                            </div>
+                          </template>
+
+                          <div class="d-flex justify-space-between text-subtitle-2">
+                            <span class="font-weight-regular">
+                              Менеджер
+                            </span>
+                            <div class="d-flex align-center gap-2">
+                              <div
+                                v-if="row.manager"
+                              >
+                                {{ row.manager.name }}
+                              </div>
+                              <div
+                                v-else-if="$can('PartnerAccept', 'Partner')"
+                                class="text-link"
+                                @click="selectEntity(row.id, 'accept')"
+                              >
+                                Принять
+                              </div>
+                              <div
+                                v-else
+                                :class="$can('PartnerAccept', 'Partner') ? 'text-success' : 'text-error'"
+                              >
+                                {{ $can('PartnerAccept', 'Partner') ? 'Свободен' : 'Отсутствует' }}
+                              </div>
+                              <div
+                                v-if="$can('PartnerChangeManager', 'Partner')"
+                                class="text-link"
+                                @click="selectEntity(row.id, 'changeManager')"
+                              >
+                                {{ row.manager ? 'Изменить' : 'Назначить' }}
+                              </div>
+                            </div>
+                          </div>
+                        </VTimelineItem>
+                        <VTimelineItem
+                          size="x-small"
+                          fill-dot
+                        >
+                          <template #icon>
+                            <div class="v-timeline-avatar-wrapper rounded-circle">
+                              <VAvatar size="x-small">
+                                <VIcon
+                                  size="16"
+                                  icon="tabler-cash"
+                                  color="secondary"
+                                />
+                              </VAvatar>
+                            </div>
+                          </template>
+
+                          <div class="d-flex justify-space-between text-subtitle-2">
+                            <span class="font-weight-regular">
+                              Баланс
+                            </span>
+                            <div class="d-flex gap-1">
+                              {{ formatNumber(row.balance) }} ₸
+                              <div v-if="$can('PartnerBalance', 'Partner')">
+                                (<a
+                                  class="text-link"
+                                  @click="selectEntity(row.id, 'balance')"
+                                >Пополнить</a>)
+                              </div>
+                            </div>
+                          </div>
+                        </VTimelineItem>
+                        <VTimelineItem
+                          v-if="!row.test && !row.free"
+                          size="x-small"
+                          fill-dot
+                        >
+                          <template #icon>
+                            <div class="v-timeline-avatar-wrapper rounded-circle">
+                              <VAvatar size="x-small">
+                                <VIcon
+                                  size="16"
+                                  icon="tabler-tag"
+                                  color="secondary"
+                                />
+                              </VAvatar>
+                            </div>
+                          </template>
+
+                          <div class="d-flex justify-space-between text-subtitle-2">
+                            <span class="font-weight-regular">
+                              Месячная стоимость
+                            </span>
+                            <div>
+                              {{ formatNumber(row.pricePerMonth) }} ₸ / мес.
+                            </div>
+                          </div>
+                        </VTimelineItem>
+                        <VTimelineItem
+                          v-if="!row.test && !row.free"
+                          size="x-small"
+                          fill-dot
+                        >
+                          <template #icon>
+                            <div class="v-timeline-avatar-wrapper rounded-circle">
+                              <VAvatar size="x-small">
+                                <VIcon
+                                  size="16"
+                                  icon="tabler-receipt"
+                                  color="secondary"
+                                />
+                              </VAvatar>
+                            </div>
+                          </template>
+
+                          <div class="d-flex justify-space-between text-subtitle-2">
+                            <span class="font-weight-regular">
+                              Сумма списания
+                            </span>
+                            <div>
+                              {{ formatNumber(row.pricePerDay) }} ₸ / день.
+                            </div>
+                          </div>
+                        </VTimelineItem>
+                        <VTimelineItem
+                          v-else-if="row.test"
+                          size="x-small"
+                          fill-dot
+                        >
+                          <template #icon>
+                            <div class="v-timeline-avatar-wrapper rounded-circle">
+                              <VAvatar size="x-small">
+                                <VIcon
+                                  size="16"
+                                  icon="tabler-a-b"
+                                  color="secondary"
+                                />
+                              </VAvatar>
+                            </div>
+                          </template>
+
+                          <div class="d-flex justify-space-between text-subtitle-2">
+                            <span
+                              class="font-weight-regular"
+                              :class="`text-${row.planStatus ? 'info' : 'error'}`"
+                            >
+                              {{ row.planStatus ? 'Тестовый до' : 'Тестовый завершился' }}
+                            </span>
+                            <DateFormat
+                              :class="`text-${row.planStatus ? 'info' : 'error'}`"
+                              :date="row.testExpire"
+                            />
+                          </div>
+                        </VTimelineItem>
+                        <VTimelineItem
+                          v-if="!row.free"
+                          size="x-small"
+                          fill-dot
+                        >
+                          <template #icon>
+                            <div class="v-timeline-avatar-wrapper rounded-circle">
+                              <VAvatar size="x-small">
+                                <VIcon
+                                  size="16"
+                                  icon="tabler-clock"
+                                  color="secondary"
+                                />
+                              </VAvatar>
+                            </div>
+                          </template>
+
+                          <div class="d-flex justify-space-between text-subtitle-2">
+                            <span class="font-weight-regular">
+                              Дата пополнения
+                            </span>
+                            <DateFormat
+                              v-if="row.transactions.length"
+                              :date="row.transactions[0].date"
+                            />
+                            <span
+                              v-else
+                              class="text-secondary"
+                            >Не производилось</span>
+                          </div>
+                        </VTimelineItem>
+                        <VTimelineItem
+                          size="x-small"
+                          fill-dot
+                        >
+                          <template #icon>
+                            <div class="v-timeline-avatar-wrapper rounded-circle">
+                              <VAvatar size="x-small">
+                                <VIcon
+                                  size="16"
+                                  icon="tabler-calendar"
+                                  color="secondary"
+                                />
+                              </VAvatar>
+                            </div>
+                          </template>
+
+                          <div class="d-flex justify-space-between text-subtitle-2">
+                            <span class="font-weight-regular">
+                              Регистрация
+                            </span>
+                            <DateFormat :date="row.created" />
+                          </div>
+                        </VTimelineItem>
+                        <VTimelineItem
+                          size="x-small"
+                          fill-dot
+                        >
+                          <template #icon>
+                            <div class="v-timeline-avatar-wrapper rounded-circle">
+                              <VAvatar size="x-small">
+                                <VIcon
+                                  size="16"
+                                  icon="tabler-x"
+                                  color="secondary"
+                                />
+                              </VAvatar>
+                            </div>
+                          </template>
+
+                          <div class="d-flex justify-space-between text-subtitle-2">
+                            <span class="font-weight-regular">
+                              Отказ
+                            </span>
+                            <SwitchEditable
+                              v-model:value="row.isRefused"
+                              api="partner/change-active"
+                              field="value"
+                              :payload="{ id: row.id }"
+                              enabled-text="Да"
+                              disabled-text="Нет"
+                              disabled-color="success"
+                              enabled-color="error"
+                            />
+                          </div>
+                        </VTimelineItem>
+                      </VTimeline>
+                    </VCardText>
+                  </div>
+                  <VDivider
+                    class="d-none d-md-block"
+                    vertical
+                  />
+                  <div class="shopConfig">
+                    <VCardText>
+                      <div class="font-weight-semibold pb-4">
+                        Магазины <span :class="`text-${row.shops.length > 0 ? 'secondary' : 'error'}`">({{ row.shops.length }})</span>
+                      </div>
+                      <div class="text-sm">
+                        <div v-if="row.shops.length">
+                          <div
+                            v-for="(shop, key) in row.shops"
+                            :key="key"
+                          >
+                            <VDivider
+                              v-if="key !== 0"
+                              class="mt-2 mb-3"
+                            />
+                            <div class="text-standart-theme d-flex gap-2">
+                              <div>#{{ shop.id }} {{ shop.name }}</div>
+                              <div v-if="shop.isFreezing">
+                                /
+                              </div>
+                              <div
+                                v-if="shop.isFreezing"
+                                class="text-info"
+                              >
+                                Заморожен
+                              </div>
+                            </div>
+                            <div
+                              class="mt-1"
+                              :class="`text-${shop.authType === 'email' ? 'info' : 'warning'}`"
+                            >
+                              {{ shop.authType === 'email' ? 'Эл. почта' : 'SMS' }}
+                            </div>
+                            <div class="mt-1 d-flex gap-2 flex-wrap">
+                              <div class="text-no-wrap">
+                                {{ shop.tariffName }}
+                              </div>
+                              <div>/</div>
+                              <div class="text-no-wrap">
+                                Цена: {{ formatNumber(shop.tariffPrice) }} ₸
+                              </div>
+                            </div>
+                            <div
+                              class="mt-1 d-flex gap-2 flex-wrap"
+                            >
+                              <div
+                                v-if="shop.discountType"
+                                class="text-no-wrap text-warning"
+                              >
+                                Скидка: {{ shop.discountValue }}{{ shop.discountType === 'PERCENT' ? '%' : ' ₸' }}
+                              </div>
+                              <a
+                                class="text-link"
+                                @click="selectEntity(shop.id, 'shopDiscount')"
+                              >Настройка скидки</a>
+                            </div>
+                            <div class="mt-2 d-flex gap-2 flex-wrap">
+                              <div class="text-no-wrap">
+                                Товары с ботом: {{ shop.productBotEnabledCount }} из {{ shop.productBotLimit > 0 ? shop.productBotLimit : '∞' }}
+                              </div>
+                              <div>/</div>
+                              <div class="text-no-wrap">
+                                XML: <span :class="`text-${shop.isUseXml ? 'success' : 'secondary'}`">{{ shop.isUseXml ? 'Вкл' : 'Выкл' }}</span>
+                              </div>
+                            </div>
+                            <div class="mt-1 d-flex flex-wrap gap-2">
+                              <div class="text-no-wrap">
+                                Города: {{ shop.cityCount }}
+                              </div>
+                              <div>/</div>
+                              <div class="text-no-wrap">
+                                Купленные: {{ shop.cityPaidCount }}
+                              </div>
+                              <div>/</div>
+                              <div class="text-no-wrap">
+                                Входит: {{ shop.cityFreeCount }}
+                              </div>
+                            </div>
+                            <div class="mt-1 d-flex gap-2 flex-wrap">
+                              <div class="text-no-wrap">
+                                Понижение: <span :class="resolveColor(shop.isBotDown)">{{ shop.isBotDown ? 'Вкл' : 'Выкл' }}</span>
+                              </div>
+                              <div>/</div>
+                              <div class="text-no-wrap">
+                                Повышение: <span :class="resolveColor(shop.isBotUp)">{{ shop.isBotUp ? 'Вкл' : 'Выкл' }}</span>
+                              </div>
+                              <div>/</div>
+                              <div class="text-no-wrap">
+                                Добивание: <span :class="resolveColor(shop.isPushToMinPrice)">{{ shop.isPushToMinPrice ? 'Вкл' : 'Выкл' }}</span>
+                              </div>
+                            </div>
+                            <div class="mt-1 d-flex gap-2 flex-wrap">
+                              <div class="text-no-wrap">
+                                Шаг: {{ shop.botStep }} ₸
+                              </div>
+                              <div>/</div>
+                              <div class="text-no-wrap">
+                                Не демпинговать межгород: <span :class="resolveColor(shop.isIgnoreIntercityDelivery)">{{ shop.isIgnoreIntercityDelivery ? 'Вкл' : 'Выкл' }}</span>
+                              </div>
+                            </div>
+                            <div class="mt-1 d-flex gap-2">
+                              <div
+                                v-if="shop.isBlocked"
+                                class="text-error"
+                              >
+                                Заблокирован KASPI
+                              </div>
+                              <div
+                                v-if="!shop.isExternalAuthStatus"
+                                class="text-warning"
+                              >
+                                Некорректная авторизация
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                        <div v-else>
+                          Магазины отсутствуют
+                        </div>
+                      </div>
+                    </VCardText>
+                  </div>
+                  <VDivider
+                    class="d-none d-md-block"
+                    vertical
+                  />
+                  <div class="shopConfig">
+                    <VCardText>
+                      <div class="font-weight-semibold">
+                        Комментарий
+                      </div>
+                      <div
+                        class="mt-2 d-flex flex-column justify-space-between"
+                      >
+                        <div
+                          v-if="row.comment"
+                          class="text-sm"
+                        >
+                          <div
+                            class="d-flex align-center"
+                          >
+                            <TableAvatar :img="row.comment.user.avatar" />
+
+                            <div>
+                              <div class="d-flex align-center">
+                                <span class="mr-1 text-sm">{{ row.comment.user.name }}</span>
+                                <span class="text-disabled text-sm">({{ formatDate(row.comment.created) }})</span>
+                              </div>
+                              <div
+                                class="font-weight-semibold text-wrap text-sm mt-1"
+                              >
+                                {{ row.comment.text }}
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                        <div class="text-sm d-flex gap-1 mt-3">
+                          <a
+                            v-if="row.comment"
+                            class="text-link"
+                            @click="selectEntity(row.id, 'openComments')"
+                          >Смотреть все</a>
+                          <span v-if="row.comment">/</span>
+                          <a
+                            class="text-link"
+                            @click="selectEntity(row.id, 'addComment')"
+                          >Добавить</a>
+                        </div>
+                      </div>
+                      <div v-if="!row.free">
+                        <div class="mt-4 mb-2 font-weight-semibold">
+                          Пополнения баланса
+                        </div>
+                        <div class="text-sm">
+                          <div
+                            v-if="row.transactions.length"
+                          >
+                            <div
+                              v-for="(item, indexTransaction) in row.transactions"
+                              :key="indexTransaction"
+                              class="d-flex flex-column gap-1"
+                            >
+                              <VDivider
+                                v-if="indexTransaction !== 0"
+                                class="mt-2 mb-2"
+                              />
+                              <div class="d-flex align-center gap-2">
+                                <div :class="`text-${resolveTransaction(item.isBonus).color}`">
+                                  {{ resolveTransaction(item.isBonus).text }}
+                                </div>
+                                <DateFormat
+                                  class="text-secondary"
+                                  :date="item.date"
+                                />
+                              </div>
+                              <div class="d-flex align-center gap-2">
+                                <span>{{ item.managerName }}</span>
+                                <span>-</span>
+                                <span class="font-weight-semibold">{{ formatNumber(item.sum) }} ₸</span>
+                              </div>
+                              <div v-if="item.comment">
+                                Комментарий: {{ item.comment }}
+                              </div>
+                            </div>
+                          </div>
+                          <div
+                            v-else
+                            class="text-secondary"
+                          >
+                            Отсутствуют
+                          </div>
+                        </div>
+                      </div>
+                    </VCardText>
+                  </div>
+                </div>
+              </div>
+            </VCard>
+          </VCol>
+          <VCol cols="12">
+            <div class="d-flex align-center justify-space-between px-5">
+              <span class="text-sm text-disabled">
+                {{ paginationData }}
+              </span>
+
+              <VPagination
+                v-model="tableParams.pagination.currentPage"
+                size="small"
+                :total-visible="5"
+                :length="totalPages"
+              />
+            </div>
+          </VCol>
+        </VRow>
+      </VCol>
+      <VCol
+        v-else
+        cols="12"
+      >
+        <div
+          class="text-center pa-10"
+        >
+          <VProgressCircular
+            indeterminate
+            color="primary"
+          />
+        </div>
+      </VCol>
+    </VRow>
+    <ConfirmationDialog
+      v-model:isDialogVisible="isConfirmAcceptDialogOpen"
+      confirmation-msg="Принять партнера?"
+      @confirm="acceptPartner"
+    />
+    <ConfirmationDialog
+      v-model:isDialogVisible="isConfirmSignInDialogOpen"
+      confirmation-msg="Войти в партнера 😏?"
+      @confirm="signInPartner"
+    />
+    <FormPartnerCommentDrawer
+      v-model:id="selectedId"
+      v-model:isDrawerOpen="isFormCommentDrawerOpen"
+      @update-rows="fetchRows"
+    />
+    <PartnerCommentsModal
+      v-if="isPartnerCommentDialogOpen"
+      v-model:id="selectedId"
+      @close="isPartnerCommentDialogOpen = false"
+    />
+    <PartnerBalanceModal
+      v-if="isPartnerBalanceDialogOpen"
+      v-model:id="selectedId"
+      @close="isPartnerBalanceDialogOpen = false"
+      @update-rows="fetchRows"
+    />
+    <PartnerChangeManagerModal
+      v-if="isPartnerChangeManagerDialogOpen"
+      v-model:id="selectedId"
+      @close="isPartnerChangeManagerDialogOpen = false"
+      @update-rows="fetchRows"
+    />
+    <ShopDiscountModal
+      v-if="isShopDiscountDialogOpen"
+      :id="selectedId"
+      @close="isShopDiscountDialogOpen = false"
+      @update="updateDiscount"
+    />
+  </section>
+</template>
+
+<style lang="scss">
+.v-timeline-avatar-wrapper {
+  background-color: rgb(var(--v-theme-background));
+}
+.v-timeline--vertical.v-timeline {
+  grid-row-gap: 14px;
+}
+
+.shopConfig {
+  flex: 1 1 300px;
+}
+</style>
+
+<route lang="yaml">
+meta:
+  action: PartnerRead
+  subject: Partner
+</route>

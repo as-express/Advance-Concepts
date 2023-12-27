@@ -1,0 +1,182 @@
+{
+  "SUCCESS_PARTNER_REGISTER": {
+    "title": "Вы успешно зарегистрировались",
+    "text": "Пароль для входа отправлен на эл. почту",
+    "icon": "success",
+    "position": "center"
+  },
+  "SUCCESS_PASSWORD_CHANGED": {
+    "toast": true,
+    "title": "Пароль успешно изменен",
+    "icon": "success"
+  },
+  "SUCCESS_SHOP_PRODUCT_MASSIVE_CHANGE": {
+    "toast": true,
+    "title": "Изменения применены",
+    "icon": "success"
+  },
+
+  "SUCCESS_SHOP_PRODUCT_BATCH": {
+    "toast": true,
+    "title": "Товары сняты с продажи",
+    "icon": "success"
+  },
+
+
+
+
+
+
+  "UPDATED": {
+    "toast": true,
+    "title": "Успешно сохранено",
+    "icon": "success"
+  },
+  "DELETED": {
+    "toast": true,
+    "title": "Успешно удалено",
+    "icon": "success"
+  },
+
+  "CHANGE_AVATAR": {
+    "title": "Ваш аватар изменен",
+    "icon": "SaveIcon",
+    "variant": "success"
+  },
+  "SEND_SMS": {
+    "title": "На Ваш телефон был отправлен SMS",
+    "icon": "ShieldIcon",
+    "variant": "success"
+  },
+  "SUCCESS_LOGIN": {
+    "toast": true,
+    "title": "Добро пожаловать \uD83D\uDC4B",
+    "text": "Вы успешно вошли в кабинет",
+    "icon": "success",
+    "position": "center"
+  },
+  "SUCCESS_RECOVERY_BY_EMAIL": {
+    "title": "Пароль отправлен на эл. почту",
+    "text": "Проверьте Вашу эл. почту",
+    "icon": "success",
+    "position": "center"
+  },
+  "SUCCESS_ACCEPT_MANAGER_PARTNER": {
+    "title": "Партнер принят в работу",
+    "text": "Относитесь трепетно к нему \uD83E\uDD70",
+    "icon": "success"
+  },
+  "SUCCESS_MULTIPLE_LOGIN": {
+    "toast": true,
+    "title": "Вы успешно вошли",
+    "text": "Аккуратнее в чужом кабинете \uD83D\uDE44",
+    "icon": "success",
+    "position": "center"
+  },
+  "SUCCESS_CHANGE_MANAGER": {
+    "toast": true,
+    "title": "Менеджер назначен",
+    "icon": "success"
+  },
+  "SUCCESS_FREEZING_SHOP": {
+    "title": "Магазин успешно заморожен",
+    "text": "Оплата за магазин списываться не будет",
+    "icon": "success",
+    "position": "center"
+  },
+  "SUCCESS_UNFREEZING_SHOP": {
+    "title": "Магазин успешно активирован",
+    "text": "Не забудьте пополнить баланс",
+    "icon": "success",
+    "position": "center"
+  },
+  "SUCCESS_WITHDRAWAL_CREATE": {
+    "title": "Заявка успешно создана",
+    "text": "Заявку будет обработана в рабочее время",
+    "icon": "success",
+    "position": "center"
+  },
+  "AVATAR_CHANGED": {
+    "title": "Аватарка изменена \uD83E\uDD78",
+    "icon": "success"
+  },
+  "SUCCESS_SHOP_FORM": {
+    "title": "Магазин успешно сохранен",
+    "text": "Прибыльных продаж \uD83E\uDD29",
+    "icon": "success"
+  },
+  "SUCCESS_SHOP_GET_SMS": {
+    "title": "SMS код отправлен",
+    "text": "Укажите SMS код для авторизации",
+    "icon": "success"
+  },
+  "SUCCESS_SHOP_SYNCH": {
+    "title": "Магазин синхронизирован",
+    "text": "Синхронизация товаров займет какое-то время",
+    "icon": "success"
+  },
+  "SUCCESS_CREATE_REVIEW": {
+    "title": "Отзыв отправлен",
+    "text": "Спасибо что помогаете сервису стать лучше",
+    "icon": "success"
+  },
+  "SUCCESS_REFILL_PARTNER_BALANCE": {
+    "title": "Баланс пополнен \uD83E\uDD11",
+    "text": "Отличная работа!",
+    "icon": "success"
+  },
+  "SUCCESS_SHOP_CITY_PURCHASED": {
+    "title": "Город успешно приобретен",
+    "text": "Он уже активирован",
+    "icon": "success"
+  },
+  "SUCCESS_SHOP_CITY_DISABLED": {
+    "title": "Город успешно деактивирован",
+    "text": "Теперь оплата за него не будет списываться",
+    "icon": "success"
+  },
+  "SUCCESS_CHANGE_MAIN_CITY": {
+    "title": "Основной город изменен",
+    "icon": "success"
+  },
+  "SUCCESS_CHANGE_SHOP_TARIFF": {
+    "title": "Тариф магазина изменен",
+    "icon": "success"
+  },
+  "SUCCESS_UN_SALE_BY_POINT": {
+    "title": "Товар снят с продажи",
+    "text": "Отключены все точки",
+    "icon": "success"
+  },
+  "SUCCESS_INIT_SHOP_PRODUCT_EXPORT": {
+    "toast": true,
+    "title": "Экспорт запущен",
+    "text": "Файл скоро станет доступен",
+    "icon": "success"
+  },
+  "SUCCESS_INIT_SHOP_PRODUCT_IMPORT": {
+    "toast": true,
+    "title": "Импорт запущен",
+    "text": "Импорт скоро будет завершен",
+    "icon": "success"
+  },
+  "SUCCESS_LEFTOVER_PRODUCT_DETECTED": {
+    "toast": true,
+    "title": "Товар успешно распознан",
+    "icon": "success"
+  },
+  "SUCCESS_SHOP_IGNORE": {
+    "toast": true,
+    "title": "Магазин добавлен в список",
+    "icon": "success"
+  },
+  "SUCCESS_MARGIN_CONFIG": {
+    "title": "Настройки маржинальности сохранены",
+    "icon": "success"
+  },
+  "SUCCESS_PRODUCT_ADDED": {
+    "title": "Товар успешно добавлен",
+    "text": "Он скоро появится на KASPI",
+    "icon": "success"
+  }
+}
