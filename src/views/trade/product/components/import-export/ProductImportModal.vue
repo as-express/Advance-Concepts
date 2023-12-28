@@ -52,7 +52,7 @@ fetchLast()
 const initImport = async () => {
   isPreloader.value = true
 
-  const { requestStatus } = <RequestResult> await sendPostFormData('shop-product-import/form', {
+  const { requestStatus } = <RequestResult> await sendPostFormData('/shop/product/import', {
     file: file.value,
   })
 

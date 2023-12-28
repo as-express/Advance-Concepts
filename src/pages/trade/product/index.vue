@@ -321,7 +321,6 @@ const updateStatusFilter = (status: boolean) => {
                   Массовые изменения
                 </VBtn>
                 <VBtn
-                  v-if="1 === 2"
                   color="secondary"
                   size="small"
                   @click="isImportDialogOpen = true"
