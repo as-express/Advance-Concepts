@@ -28,7 +28,7 @@ interface STATS_TYPE {
   totalBalance: number
   monthSum: number
   averageCheck: number
-  turnover: TURNOVER_TYPE
+  turnover: TURNOVER_TYPE[]
 }
 
 const stats = ref<STATS_TYPE>()
@@ -36,9 +36,9 @@ const stats = ref<STATS_TYPE>()
 const fetch = async () => {
   isPreloader.value = true
 
-  const { requestStatus, data } = <RequestResult> await sendGet('partner-stats/get', {})
+  const { requestStatus, data } = <RequestResult> await sendGet('control/partner/get-stats', {})
   if (requestStatus)
-    stats.value = data.stats
+    stats.value = data
 
   isPreloader.value = false
 }
@@ -85,7 +85,7 @@ fetch()
                   <span class="font-weight-regular">
                     Всего партнеров
                   </span>
-                  <span class="font-weight-semibold text-secondary">{{ stats.total }}</span>
+                  <span class="font-weight-semibold text-secondary">{{ stats?.total }}</span>
                 </div>
               </VTimelineItem>
               <VTimelineItem
@@ -108,7 +108,7 @@ fetch()
                   <span class="font-weight-regular">
                     Оплачиваемые
                   </span>
-                  <span class="font-weight-semibold text-success">{{ stats.paidQuantity }}</span>
+                  <span class="font-weight-semibold text-success">{{ stats?.paidQuantity }}</span>
                 </div>
               </VTimelineItem>
               <VTimelineItem
@@ -131,7 +131,7 @@ fetch()
                   <span class="font-weight-regular">
                     Просроченные
                   </span>
-                  <span class="font-weight-semibold text-error">{{ stats.overdueQuantity }}</span>
+                  <span class="font-weight-semibold text-error">{{ stats?.overdueQuantity }}</span>
                 </div>
               </VTimelineItem>
               <VTimelineItem
@@ -154,7 +154,7 @@ fetch()
                   <span class="font-weight-regular">
                     Тестовые
                   </span>
-                  <span class="font-weight-semibold text-warning">{{ stats.testQuantity }}</span>
+                  <span class="font-weight-semibold text-warning">{{ stats?.testQuantity }}</span>
                 </div>
               </VTimelineItem>
               <VTimelineItem
@@ -177,7 +177,7 @@ fetch()
                   <span class="font-weight-regular">
                     Тест просроченные
                   </span>
-                  <span class="font-weight-semibold text-error">{{ stats.overdueTestQuantity }}</span>
+                  <span class="font-weight-semibold text-error">{{ stats?.overdueTestQuantity }}</span>
                 </div>
               </VTimelineItem>
               <VTimelineItem
@@ -200,7 +200,7 @@ fetch()
                   <span class="font-weight-regular">
                     Активные бесплатные
                   </span>
-                  <span class="font-weight-semibold text-info">{{ stats.freeQuantity }}</span>
+                  <span class="font-weight-semibold text-info">{{ stats?.freeQuantity }}</span>
                 </div>
               </VTimelineItem>
               <VTimelineItem
@@ -223,7 +223,7 @@ fetch()
                   <span class="font-weight-regular">
                     Отказы
                   </span>
-                  <span class="font-weight-semibold text-secondary">{{ stats.failQuantity }}</span>
+                  <span class="font-weight-semibold text-secondary">{{ stats?.failQuantity }}</span>
                 </div>
               </VTimelineItem>
               <VTimelineItem
@@ -246,7 +246,7 @@ fetch()
                   <span class="font-weight-regular">
                     На балансе
                   </span>
-                  <span class="font-weight-semibold text-secondary">{{ formatNumber(stats.totalBalance) }} ₸</span>
+                  <span class="font-weight-semibold text-secondary">{{ formatNumber(stats?.totalBalance) }} ₸</span>
                 </div>
               </VTimelineItem>
               <VTimelineItem
@@ -269,7 +269,7 @@ fetch()
                   <span class="font-weight-regular">
                     Месячный заход ~
                   </span>
-                  <span class="font-weight-semibold text-secondary">{{ formatNumber(stats.monthSum) }} ₸</span>
+                  <span class="font-weight-semibold text-secondary">{{ formatNumber(stats?.monthSum) }} ₸</span>
                 </div>
               </VTimelineItem>
               <VTimelineItem
@@ -292,7 +292,7 @@ fetch()
                   <span class="font-weight-regular">
                     Средний чек ~
                   </span>
-                  <span class="font-weight-semibold text-secondary">{{ formatNumber(stats.averageCheck) }} ₸</span>
+                  <span class="font-weight-semibold text-secondary">{{ formatNumber(stats?.averageCheck) }} ₸</span>
                 </div>
               </VTimelineItem>
             </VTimeline>
@@ -315,9 +315,9 @@ fetch()
         >
           <div>
             <h6 class="text-lg text-no-wrap d-flex align-center gap-2 font-weight-semibold">
-              Оборот {{ stats.turnover[0].formattedMonth }}
+              Оборот {{ stats?.turnover[0]?.formattedMonth }}
               <span
-                v-if="1 === 2"
+							  v-if="1==2"
                 class="d-flex align-center text-sm text-success"
               >
                 <VIcon
@@ -329,15 +329,15 @@ fetch()
               </span>
             </h6>
             <div class="mt-3 d-flex align-center gap-2">
-              <span class="text-h6 text-success">{{ formatNumber(stats.turnover[0].totalSum) }} ₸</span>
+              <span class="text-h6 text-success">{{ formatNumber(stats?.turnover[0].totalSum) }} ₸</span>
               <span class="d-flex align-center text-success" />
             </div>
           </div>
           <div class="text-sm text-secondary">
-            {{ stats.turnover[1].formattedMonth }}:<br>{{ formatNumber(stats.turnover[1].totalSum) }} ₸
+            {{ stats?.turnover[1].formattedMonth }}:<br>{{ formatNumber(stats?.turnover[1].totalSum) }} ₸
           </div>
           <div class="text-sm text-secondary">
-            {{ stats.turnover[2].formattedMonth }}:<br>{{ formatNumber(stats.turnover[2].totalSum) }} ₸
+            {{ stats?.turnover[2].formattedMonth }}:<br>{{ formatNumber(stats?.turnover[2].totalSum) }} ₸
           </div>
         </VCardText>
       </VCol>
