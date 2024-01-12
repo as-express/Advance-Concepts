@@ -21,17 +21,11 @@ module.exports = {
       jsx: false,
     },
   },
-  plugins: [
-    'vue',
-    '@typescript-eslint',
-  ],
+  plugins: ['vue', '@typescript-eslint'],
   ignorePatterns: ['src/@iconify/*.js', 'node_modules', 'dist', '*.d.ts'],
   rules: {
     'no-console': process.env.NODE_ENV === 'production' ? 'warn' : 'off',
     'no-debugger': process.env.NODE_ENV === 'production' ? 'warn' : 'off',
-
-    // indentation (Already present in TypeScript)
-    'indent': ['error', 2],
 
     // Enforce trailing comma (Already present in TypeScript)
     'comma-dangle': ['error', 'always-multiline'],
@@ -39,17 +33,8 @@ module.exports = {
     // Enforce consistent spacing inside braces of object (Already present in TypeScript)
     'object-curly-spacing': ['error', 'always'],
 
-    // Disable max-len
-    'max-len': 'off',
-
-    // we don't want it
-    'semi': ['error', 'never'],
-
     // add parens ony when required in arrow function
     'arrow-parens': ['error', 'as-needed'],
-
-    // add new line above comment
-    'newline-before-return': 'error',
 
     // add new line above comment
     'lines-around-comment': [
@@ -68,6 +53,13 @@ module.exports = {
     'array-bracket-newline': ['error', 'consistent'],
 
     'vue/multi-word-component-names': 'off',
+    'vue/max-attributes-per-line': [
+      'error',
+      {
+        singleline: { max: 4 },
+        multiline: { max: 4 },
+      },
+    ],
 
     'padding-line-between-statements': [
       'error',
@@ -95,19 +87,25 @@ module.exports = {
     ],
 
     // ignore virtual files
-    'import/no-unresolved': [2, {
-      ignore: [
-        '~pages$',
-        'virtual:generated-layouts',
+    'import/no-unresolved': [
+      2,
+      {
+        ignore: [
+          '~pages$',
+          'virtual:generated-layouts',
 
-        // Ignore vite's ?raw imports
-        '.*\?raw',
-      ],
-    }],
+          // Ignore vite's ?raw imports
+          '.*?raw',
+        ],
+      },
+    ],
 
     // Thanks: https://stackoverflow.com/a/63961972/10796681
     'no-shadow': 'off',
     '@typescript-eslint/no-shadow': ['error'],
+
+    // Allow single-line if statements without braces
+    'antfu/if-newline': 'off',
 
     '@typescript-eslint/consistent-type-imports': 'error',
 
@@ -116,14 +114,20 @@ module.exports = {
     'promise/catch-or-return': 'off',
 
     // ESLint plugin vue
-    'vue/block-tag-newline': 'error',
+    // 'vue/block-tag-newline': 'error',
     'vue/component-api-style': 'error',
-    'vue/component-name-in-template-casing': ['error', 'PascalCase', { registeredComponentsOnly: false }],
-    'vue/custom-event-name-casing': ['error', 'camelCase', {
-      ignores: [
-        '/^(click):[a-z]+((\d)|([A-Z0-9][a-z0-9]+))*([A-Z])?/',
-      ],
-    }],
+    'vue/component-name-in-template-casing': [
+      'error',
+      'PascalCase',
+      { registeredComponentsOnly: false },
+    ],
+    'vue/custom-event-name-casing': [
+      'error',
+      'camelCase',
+      {
+        ignores: ['/^(click):[a-z]+((d)|([A-Z0-9][a-z0-9]+))*([A-Z])?/'],
+      },
+    ],
     'vue/define-macros-order': 'error',
     'vue/html-comment-content-newline': 'error',
     'vue/html-comment-content-spacing': 'error',
@@ -151,10 +155,6 @@ module.exports = {
     // -- Sonarlint
     'sonarjs/no-duplicate-string': 'off',
     'sonarjs/no-nested-template-literals': 'off',
-
-    // Internal Rules
-    'valid-appcardcode-code-prop': 'error',
-    'valid-appcardcode-demo-sfc': 'error',
   },
   settings: {
     'import/resolver': {
