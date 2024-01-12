@@ -9,47 +9,26 @@ import DashboardSuggestions from '@/views/dashboard/DashboardSuggestions.vue'
 
 <template>
   <VRow>
-    <VCol
-      cols="12"
-      md="6"
-    >
+    <VCol cols="12" md="6">
       <VRow>
-        <VCol
-          cols="12"
-          md="12"
-        >
+        <VCol cols="12" md="12">
           <DashboardCompany />
         </VCol>
-        <VCol
-          cols="12"
-          md="12"
-        >
+        <VCol cols="12" md="12">
           <WidgetPositionStat />
         </VCol>
       </VRow>
     </VCol>
-    <VCol
-      cols="12"
-      md="6"
-    >
+    <VCol cols="12" md="6">
       <VRow>
-        <VCol
-          cols="12"
-          md="12"
-        >
+        <VCol cols="12" md="12">
           <DashboardHelp />
         </VCol>
-        <VCol
-          cols="12"
-          md="12"
-        >
+        <VCol cols="12" md="12">
           <WidgetOrderStat v-if="1 === 2" />
           <DashboardSuggestions />
         </VCol>
-        <VCol
-          cols="12"
-          md="12"
-        >
+        <VCol cols="12" md="12">
           <DashboardNews v-if="1 === 3" />
         </VCol>
       </VRow>
