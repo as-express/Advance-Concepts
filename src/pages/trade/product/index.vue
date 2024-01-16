@@ -74,7 +74,10 @@ const filter = {
 const tableParams = reactive(getTableParams(moduleName, filter))
 const selectedShop = ref(tableParams.shopId)
 const selectedShopId = ref(selectedShop.value.id)
-const showOnlyBuyedCities = ref(false)
+
+const showOnlyBuyedCities = ref<boolean>(
+  !!localStorage.getItem('ShopProduct-ShowOnlyBuyedCities')
+)
 
 const isSelectedAll = ref(false)
 const selectedProductIds = ref<string[]>([])
@@ -92,7 +95,7 @@ const paginationData = computed(() => {
     rows.value.length,
     tableParams.pagination.currentPage,
     tableParams.pagination.perPage,
-    totalRows.value,
+    totalRows.value
   )
 })
 
@@ -137,7 +140,7 @@ const onSearch = debounce((e) => {
 
 watch(
   () => tableParams.pagination.perPage,
-  () => tableParams.pagination.currentPage = 1,
+  () => (tableParams.pagination.currentPage = 1)
 )
 
 const clearSearch = () => {
@@ -181,13 +184,11 @@ const massiveChange = () => {
 }
 
 const selectAll = () => {
-  if (!isSelectedAll.value) {
-    rows.value.forEach((product: { sku: string }) => {
-      selectedProductIds.value.push(product.sku)
-    })
-  } else {
-    selectedProductIds.value = []
-  }
+  if (!isSelectedAll.value)
+    rows.value.forEach((product: { productId: string }) =>
+      selectedProductIds.value.push(product.productId)
+    )
+  else selectedProductIds.value = []
 }
 
 const batch = async () => {
@@ -233,12 +234,21 @@ const isActiveFilter = ref(false)
 
 const filterBuyed = (cities) => {
   if (!cities) return []
-  if (showOnlyBuyedCities.value) return cities.filter((city) => city.pos === 1)
+  if (showOnlyBuyedCities.value)
+    return cities.filter((city: { pos: number }) => city.pos === 1)
   return cities
 }
 
 const updateStatusFilter = (status: boolean) => {
   isActiveFilter.value = status
+}
+
+const handleChangeShowOnlyBuyedCities = (event: any) => {
+  const value = event?.target?.checked
+
+  value
+    ? localStorage.setItem('ShopProduct-ShowOnlyBuyedCities', 'true')
+    : localStorage.removeItem('ShopProduct-ShowOnlyBuyedCities')
 }
 </script>
 
@@ -351,6 +361,7 @@ const updateStatusFilter = (status: boolean) => {
                 </VBtn>
                 <VCheckbox
                   v-model="showOnlyBuyedCities"
+                  @change="handleChangeShowOnlyBuyedCities"
                   label="Только купленные города"
                 />
               </div>
