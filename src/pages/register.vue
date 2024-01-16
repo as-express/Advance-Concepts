@@ -180,7 +180,7 @@ const onSubmit = () => {
                   >
                     <span class="me-1">Я согласен с</span>
                     <RouterLink
-                      :to="{ name: 'policy' }"
+                      :to="{ name: 'privacy-policy' }"
                       class="text-primary"
                       target="_blank"
                     >
