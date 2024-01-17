@@ -14,10 +14,7 @@ export function getTableParams(moduleName: string, filter = {}, range = null) {
     },
   }
 
-  if (range) {
-    // @ts-expect-error
-    params.range = range
-  }
+  if (range) params.range = range
 
   if (moduleName === TABLE_MODULE.SHOP_PRODUCT)
     params.shopId = -1

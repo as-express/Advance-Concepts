@@ -75,6 +75,7 @@ const filter = {
 const tableParams = reactive(getTableParams(moduleName, filter))
 const selectedShop = ref(tableParams.shopId)
 const selectedShopId = ref(selectedShop.value.id)
+const shopCities = ref([])
 
 const showOnlyBuyedCities = ref<boolean>(
   !!localStorage.getItem('ShopProduct-ShowOnlyBuyedCities')
@@ -96,11 +97,18 @@ const paginationData = computed(() => {
     rows.value.length,
     tableParams.pagination.currentPage,
     tableParams.pagination.perPage,
-    totalRows.value,
+    totalRows.value
   )
 })
 
 const oldCurrentPage = ref()
+
+const fetchShopCities = async (shopId: string | number) => {
+  const { requestStatus, data } = <RequestResult>(
+    await sendGet('shop/city/get-list', { id: shopId })
+  )
+  if (requestStatus) shopCities.value = data.list
+}
 
 const fetchRows = async () => {
   isPreloader.value = true
@@ -124,6 +132,7 @@ const fetchRows = async () => {
     totalRows.value = data.total
     filterList.value = data.filters
     activeFilter.value = data.useFilter
+    if (data?.selectedShop?.id) fetchShopCities(data?.selectedShop?.id)
   }
 
   isPreloader.value = false
@@ -248,8 +257,15 @@ const getDetourInfo = (productId: string, cityId: string, cityName: string) => {
 
 const filterBuyed = (cities) => {
   if (!cities) return []
+
+  const activeCities = shopCities.value
+    .filter((city: { status: string }) => city && city.status === 'ACTIVE')
+    .map((city: { cityId: string }) => city.cityId)
+
   if (showOnlyBuyedCities.value)
-    return cities.filter((city: { pos: number }) => city.pos === 1)
+    return cities.filter((city: { cityId: string }) =>
+      activeCities.includes(city.cityId),
+    )
   return cities
 }
 
@@ -307,7 +323,7 @@ const handleChangeShowOnlyBuyedCities = (event: any) => {
                         v-model="tableParams.pagination.perPage"
                         density="compact"
                         variant="outlined"
-                        :items="[10, 20, 30, 50]"
+                        :items="[10, 20, 30, 50, 100]"
                       />
                     </div>
                     <VSpacer />
@@ -421,6 +437,7 @@ const handleChangeShowOnlyBuyedCities = (event: any) => {
                   :length="totalPages"
                 />
               </div>
+
               <div class="shopProduct__header py-2 px-3">
                 <div>
                   <VCheckbox v-model="isSelectedAll" @click="selectAll" />
@@ -434,9 +451,7 @@ const handleChangeShowOnlyBuyedCities = (event: any) => {
                   "
                 >
                   <div>Город / место</div>
-                  <div v-if="selectedShop.isUseXml">
-                    Предзаказ
-                  </div>
+                  <div v-if="selectedShop.isUseXml">Предзаказ</div>
                   <div>1 место</div>
                   <div>Закуп.цена</div>
                   <div>Цена / маржа</div>
@@ -578,7 +593,8 @@ const handleChangeShowOnlyBuyedCities = (event: any) => {
                                   city.cityId,
                                   city.cityName
                                 )
-                              ">
+                              "
+                            >
                               {{ city.cityName }}
                             </span>
                             <VChip
@@ -797,14 +813,15 @@ const handleChangeShowOnlyBuyedCities = (event: any) => {
                               />
                               <span
                                 v-else
-                                :class="`text-${resolveOfferStatus(point.isAvailable).color}`">
+                                :class="`text-${
+                                  resolveOfferStatus(point.isAvailable).color
+                                }`"
+                              >
                                 {{ point.name }}
                               </span>
                             </div>
                           </div>
-                          <div v-else class="text-secondary">
-                            Отсутствуют
-                          </div>
+                          <div v-else class="text-secondary">Отсутствуют</div>
                         </div>
                         <div
                           v-if="product.isBotEnabled"
