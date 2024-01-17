@@ -53,7 +53,8 @@ const isProductDetourDialogOpen = ref(false)
 const isMassiveChangeDialogOpen = ref(false)
 
 const isProductFilterDrawerOpen = ref(false)
-const isPreloaderSendBatch = ref(false)
+const isPreloaderSendBatchUnsale = ref(false)
+const isPreloaderSendBatchEnableBot = ref(false)
 
 const { sendPost, sendGet } = senderRequest()
 
@@ -95,7 +96,7 @@ const paginationData = computed(() => {
     rows.value.length,
     tableParams.pagination.currentPage,
     tableParams.pagination.perPage,
-    totalRows.value
+    totalRows.value,
   )
 })
 
@@ -191,11 +192,11 @@ const selectAll = () => {
   else selectedProductIds.value = []
 }
 
-const batch = async () => {
-  isPreloaderSendBatch.value = true
+const batchUnsale = async () => {
+  isPreloaderSendBatchUnsale.value = true
 
   const { requestStatus } = <RequestResult>(
-    await sendPost('shop/product/batch', {
+    await sendPost('shop/product/batch-unsale', {
       shopId: selectedShopId.value,
       productIds: selectedProductIds.value,
     })
@@ -203,7 +204,22 @@ const batch = async () => {
 
   if (requestStatus) fetchRows()
 
-  isPreloaderSendBatch.value = false
+  isPreloaderSendBatchUnsale.value = false
+}
+
+const batchEnableBot = async () => {
+  isPreloaderSendBatchEnableBot.value = true
+
+  const { requestStatus } = <RequestResult>(
+    await sendPost('shop/product/batch-enable-bot', {
+      shopId: selectedShopId.value,
+      productIds: selectedProductIds.value,
+    })
+  )
+
+  if (requestStatus) fetchRows()
+
+  isPreloaderSendBatchEnableBot.value = false
 }
 
 const exportProducts = async () => {
@@ -230,17 +246,11 @@ const getDetourInfo = (productId: string, cityId: string, cityName: string) => {
   isProductDetourDialogOpen.value = true
 }
 
-const isActiveFilter = ref(false)
-
 const filterBuyed = (cities) => {
   if (!cities) return []
   if (showOnlyBuyedCities.value)
     return cities.filter((city: { pos: number }) => city.pos === 1)
   return cities
-}
-
-const updateStatusFilter = (status: boolean) => {
-  isActiveFilter.value = status
 }
 
 const handleChangeShowOnlyBuyedCities = (event: any) => {
@@ -316,11 +326,11 @@ const handleChangeShowOnlyBuyedCities = (event: any) => {
                   size="small"
                   color="error"
                   :disabled="!selectedProductIds?.length"
-                  @click="batch"
+                  @click="batchUnsale"
                 >
                   <VProgressCircular
-                    v-if="isPreloaderSendBatch"
-                    :disabled="isPreloaderSendBatch"
+                    v-if="isPreloaderSendBatchUnsale"
+                    :disabled="isPreloaderSendBatchUnsale"
                     class="mr-2"
                     rounded
                     indeterminate
@@ -329,6 +339,23 @@ const handleChangeShowOnlyBuyedCities = (event: any) => {
                     size="x-small"
                   />
                   Снять с продажи
+                </VBtn>
+                <VBtn
+                  size="small"
+                  :disabled="!selectedProductIds?.length"
+                  @click="batchEnableBot"
+                >
+                  <VProgressCircular
+                    v-if="isPreloaderSendBatchEnableBot"
+                    :disabled="isPreloaderSendBatchEnableBot"
+                    class="mr-2"
+                    rounded
+                    indeterminate
+                    color="secondary"
+                    :width="2"
+                    size="x-small"
+                  />
+                  Включить бота
                 </VBtn>
                 <VBtn size="small" @click="isMassiveChangeDialogOpen = true">
                   Массовые изменения
@@ -361,8 +388,8 @@ const handleChangeShowOnlyBuyedCities = (event: any) => {
                 </VBtn>
                 <VCheckbox
                   v-model="showOnlyBuyedCities"
-                  @change="handleChangeShowOnlyBuyedCities"
                   label="Только купленные города"
+                  @change="handleChangeShowOnlyBuyedCities"
                 />
               </div>
               <div
@@ -407,7 +434,9 @@ const handleChangeShowOnlyBuyedCities = (event: any) => {
                   "
                 >
                   <div>Город / место</div>
-                  <div v-if="selectedShop.isUseXml">Предзаказ</div>
+                  <div v-if="selectedShop.isUseXml">
+                    Предзаказ
+                  </div>
                   <div>1 место</div>
                   <div>Закуп.цена</div>
                   <div>Цена / маржа</div>
@@ -549,9 +578,9 @@ const handleChangeShowOnlyBuyedCities = (event: any) => {
                                   city.cityId,
                                   city.cityName
                                 )
-                              "
-                              >{{ city.cityName }}</span
-                            >
+                              ">
+                              {{ city.cityName }}
+                            </span>
                             <VChip
                               v-if="product.isBotEnabled"
                               size="x-small"
@@ -768,14 +797,14 @@ const handleChangeShowOnlyBuyedCities = (event: any) => {
                               />
                               <span
                                 v-else
-                                :class="`text-${
-                                  resolveOfferStatus(point.isAvailable).color
-                                }`"
-                                >{{ point.name }}</span
-                              >
+                                :class="`text-${resolveOfferStatus(point.isAvailable).color}`">
+                                {{ point.name }}
+                              </span>
                             </div>
                           </div>
-                          <div v-else class="text-secondary">Отсутствуют</div>
+                          <div v-else class="text-secondary">
+                            Отсутствуют
+                          </div>
                         </div>
                         <div
                           v-if="product.isBotEnabled"
