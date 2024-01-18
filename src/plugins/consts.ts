@@ -5,8 +5,8 @@ export const SOCKET_EVENTS = {
 
 export const CDN_URL = 'https://storage.yandexcloud.net/cdn.demetra.work/'
 
-export const DOMAIN_URL = 'https://demetra.systems'
-export const API_URL = 'https://demetra.systems/api'
+// export const DOMAIN_URL = 'https://demetra.systems'
+// export const API_URL = 'https://demetra.systems/api'
 
 // export const DOMAIN_URL = 'https://test.demetra.systems'
 // export const API_URL = 'https://test.demetra.systems/api'

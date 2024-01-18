@@ -264,7 +264,7 @@ const filterBuyed = (cities) => {
 
   if (showOnlyBuyedCities.value)
     return cities.filter((city: { cityId: string }) =>
-      activeCities.includes(city.cityId),
+      activeCities.includes(city.cityId)
     )
   return cities
 }
@@ -364,19 +364,8 @@ const handleChangeShowOnlyBuyedCities = (event: any) => {
                   <VProgressCircular
                     v-if="isPreloaderSendBatchEnableBot"
                     :disabled="isPreloaderSendBatchEnableBot"
-                  color="primary"
-                  :disabled="!selectedProductIds?.length"
-                  @click="batch"
-                >
-                  <VProgressCircular
-                    v-if="isPreloaderSendBatch"
-                    :disabled="isPreloaderSendBatch"
-                    class="mr-2"
-                    rounded
-                    indeterminate
-                    color="secondary"
-                    :width="2"
-                    size="x-small"
+                    color="primary"
+                    @click="batchEnableBot"
                   />
                   Включить бота
                 </VBtn>
