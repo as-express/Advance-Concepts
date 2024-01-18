@@ -617,7 +617,7 @@ const resolveTransaction = (isBonus: boolean) => {
                             </span>
                             <SwitchEditable
                               v-model:value="row.isRefused"
-                              api="partner/change-active"
+                              api="control/partner/change-isrefused"
                               field="value"
                               :payload="{ id: row.id }"
                               enabled-text="Да"

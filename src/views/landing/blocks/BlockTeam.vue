@@ -21,7 +21,7 @@ const fetchReviews = async () => {
   isPreloader.value = false
 }
 
-fetchReviews()
+// fetchReviews();
 </script>
 
 <template>

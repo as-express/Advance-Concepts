@@ -59,7 +59,7 @@ const close = () => emit('close')
         <VCardText style="max-height: 350px">
           <VForm ref="refForm" v-model="isFormValid" @submit.prevent="onSubmit">
             <VRow>
-              <VCol cols="12" md="8">
+              <VCol cols="12" md="12">
                 <VTextField
                   v-model="formData.sum"
                   label="Сумма пополнения"
@@ -71,6 +71,17 @@ const close = () => emit('close')
                   placeholder="Напишите сумму пополнения в тенге"
                 />
               </VCol>
+            </VRow>
+            <VRow>
+              <VLabel for="payment-policy" class="pt-1" style="opacity: 1">
+                <span class="me-1">Я согласен с</span>
+                <RouterLink
+                  :to="{ name: 'payment-policy' }"
+                  class="text-primary"
+                  target="_blank"
+                >
+                  политикой оплаты</RouterLink>
+              </VLabel>
               <VCol cols="12" md="4">
                 <SubmitBtn
                   :preloader="isPreloader"

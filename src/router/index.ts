@@ -31,9 +31,10 @@ const router = createRouter({
   },
 })
 
+const toSkip = ['/privacy-policy', '/payment-policy', '/policy', '/']
+
 router.beforeEach((to, _, next) => {
-  if (to.path === '/policy' || to.path === '/')
-    return next()
+  if (toSkip.includes(to.path)) return next()
 
   const isLoggedIn = isUserLoggedIn()
   if (!isLoggedIn && !to.meta.notRequireAuth)

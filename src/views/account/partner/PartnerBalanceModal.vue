@@ -89,8 +89,9 @@ const onSubmit = () => {
     scrollable
     persistent
     max-width="600"
+    :content-class="'overflow-auto'"
   >
-    <DialogCloseBtn @click="close" />
+    <DialogCloseBtn @click="close" class="dialog-close-btn"/>
     <VForm
       ref="refVForm"
       @submit.prevent="onSubmit"
@@ -194,6 +195,11 @@ const onSubmit = () => {
   .v-selection-control-group {
     inline-size: 100%;
   }
+}
+
+.dialog-close-btn {
+  margin-right: 10px; 
+  margin-top: 10px;
 }
 
 .custom-option {

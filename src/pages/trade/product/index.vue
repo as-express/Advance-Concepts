@@ -364,6 +364,13 @@ const handleChangeShowOnlyBuyedCities = (event: any) => {
                   <VProgressCircular
                     v-if="isPreloaderSendBatchEnableBot"
                     :disabled="isPreloaderSendBatchEnableBot"
+                  color="primary"
+                  :disabled="!selectedProductIds?.length"
+                  @click="batch"
+                >
+                  <VProgressCircular
+                    v-if="isPreloaderSendBatch"
+                    :disabled="isPreloaderSendBatch"
                     class="mr-2"
                     rounded
                     indeterminate
