@@ -32,6 +32,7 @@ module.exports = {
 
     // Enforce consistent spacing inside braces of object (Already present in TypeScript)
     'object-curly-spacing': ['error', 'always'],
+    'curly': ['error', 'multi'],
 
     // add parens ony when required in arrow function
     'arrow-parens': ['error', 'as-needed'],
@@ -129,7 +130,7 @@ module.exports = {
       },
     ],
     'vue/define-macros-order': 'error',
-    'vue/html-comment-content-newline': 'error',
+    'vue/html-comment-content-newline': ['error', { singleline: 'never', multiline: 'always' }],
     'vue/html-comment-content-spacing': 'error',
     'vue/html-comment-indent': 'error',
     'vue/match-component-file-name': 'error',

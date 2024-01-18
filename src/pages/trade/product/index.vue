@@ -53,7 +53,8 @@ const isProductDetourDialogOpen = ref(false)
 const isMassiveChangeDialogOpen = ref(false)
 
 const isProductFilterDrawerOpen = ref(false)
-const isPreloaderSendBatch = ref(false)
+const isPreloaderSendBatchUnsale = ref(false)
+const isPreloaderSendBatchEnableBot = ref(false)
 
 const { sendPost, sendGet } = senderRequest()
 
@@ -74,7 +75,11 @@ const filter = {
 const tableParams = reactive(getTableParams(moduleName, filter))
 const selectedShop = ref(tableParams.shopId)
 const selectedShopId = ref(selectedShop.value.id)
-const showOnlyBuyedCities = ref(false)
+const shopCities = ref([])
+
+const showOnlyBuyedCities = ref<boolean>(
+  !!localStorage.getItem('ShopProduct-ShowOnlyBuyedCities')
+)
 
 const isSelectedAll = ref(false)
 const selectedProductIds = ref<string[]>([])
@@ -98,6 +103,13 @@ const paginationData = computed(() => {
 
 const oldCurrentPage = ref()
 
+const fetchShopCities = async (shopId: string | number) => {
+  const { requestStatus, data } = <RequestResult>(
+    await sendGet('shop/city/get-list', { id: shopId })
+  )
+  if (requestStatus) shopCities.value = data.list
+}
+
 const fetchRows = async () => {
   isPreloader.value = true
   isSelectedAll.value = false
@@ -120,6 +132,7 @@ const fetchRows = async () => {
     totalRows.value = data.total
     filterList.value = data.filters
     activeFilter.value = data.useFilter
+    if (data?.selectedShop?.id) fetchShopCities(data?.selectedShop?.id)
   }
 
   isPreloader.value = false
@@ -181,32 +194,15 @@ const massiveChange = () => {
 }
 
 const selectAll = () => {
-  if (!isSelectedAll.value) {
-    rows.value.forEach((product: { productId: string }) => {
+  if (!isSelectedAll.value)
+    rows.value.forEach((product: { productId: string }) =>
       selectedProductIds.value.push(product.productId)
-    })
-  } else {
-    selectedProductIds.value = []
-  }
-}
-
-const batchEnableBot = async () => {
-  isPreloaderSendBatch.value = true
-
-  const { requestStatus } = <RequestResult>(
-    await sendPost('shop/product/batch-enable-bot', {
-      shopId: selectedShopId.value,
-      productIds: selectedProductIds.value,
-    })
-  )
-
-  if (requestStatus) fetchRows()
-
-  isPreloaderSendBatch.value = false
+    )
+  else selectedProductIds.value = []
 }
 
 const batchUnsale = async () => {
-  isPreloaderSendBatch.value = true
+  isPreloaderSendBatchUnsale.value = true
 
   const { requestStatus } = <RequestResult>(
     await sendPost('shop/product/batch-unsale', {
@@ -217,7 +213,22 @@ const batchUnsale = async () => {
 
   if (requestStatus) fetchRows()
 
-  isPreloaderSendBatch.value = false
+  isPreloaderSendBatchUnsale.value = false
+}
+
+const batchEnableBot = async () => {
+  isPreloaderSendBatchEnableBot.value = true
+
+  const { requestStatus } = <RequestResult>(
+    await sendPost('shop/product/batch-enable-bot', {
+      shopId: selectedShopId.value,
+      productIds: selectedProductIds.value,
+    })
+  )
+
+  if (requestStatus) fetchRows()
+
+  isPreloaderSendBatchEnableBot.value = false
 }
 
 const exportProducts = async () => {
@@ -244,16 +255,26 @@ const getDetourInfo = (productId: string, cityId: string, cityName: string) => {
   isProductDetourDialogOpen.value = true
 }
 
-const isActiveFilter = ref(false)
-
 const filterBuyed = (cities) => {
   if (!cities) return []
-  if (showOnlyBuyedCities.value) return cities.filter((city) => city.pos === 1)
+
+  const activeCities = shopCities.value
+    .filter((city: { status: string }) => city && city.status === 'ACTIVE')
+    .map((city: { cityId: string }) => city.cityId)
+
+  if (showOnlyBuyedCities.value)
+    return cities.filter((city: { cityId: string }) =>
+      activeCities.includes(city.cityId),
+    )
   return cities
 }
 
-const updateStatusFilter = (status: boolean) => {
-  isActiveFilter.value = status
+const handleChangeShowOnlyBuyedCities = (event: any) => {
+  const value = event?.target?.checked
+
+  value
+    ? localStorage.setItem('ShopProduct-ShowOnlyBuyedCities', 'true')
+    : localStorage.removeItem('ShopProduct-ShowOnlyBuyedCities')
 }
 </script>
 
@@ -302,7 +323,7 @@ const updateStatusFilter = (status: boolean) => {
                         v-model="tableParams.pagination.perPage"
                         density="compact"
                         variant="outlined"
-                        :items="[10, 20, 30, 50]"
+                        :items="[10, 20, 30, 50, 100]"
                       />
                     </div>
                     <VSpacer />
@@ -324,8 +345,8 @@ const updateStatusFilter = (status: boolean) => {
                   @click="batchUnsale"
                 >
                   <VProgressCircular
-                    v-if="isPreloaderSendBatch"
-                    :disabled="isPreloaderSendBatch"
+                    v-if="isPreloaderSendBatchUnsale"
+                    :disabled="isPreloaderSendBatchUnsale"
                     class="mr-2"
                     rounded
                     indeterminate
@@ -337,6 +358,12 @@ const updateStatusFilter = (status: boolean) => {
                 </VBtn>
                 <VBtn
                   size="small"
+                  :disabled="!selectedProductIds?.length"
+                  @click="batchEnableBot"
+                >
+                  <VProgressCircular
+                    v-if="isPreloaderSendBatchEnableBot"
+                    :disabled="isPreloaderSendBatchEnableBot"
                   color="primary"
                   :disabled="!selectedProductIds?.length"
                   @click="batch"
@@ -385,6 +412,7 @@ const updateStatusFilter = (status: boolean) => {
                 <VCheckbox
                   v-model="showOnlyBuyedCities"
                   label="Только купленные города"
+                  @change="handleChangeShowOnlyBuyedCities"
                 />
               </div>
               <div
@@ -416,6 +444,7 @@ const updateStatusFilter = (status: boolean) => {
                   :length="totalPages"
                 />
               </div>
+
               <div class="shopProduct__header py-2 px-3">
                 <div>
                   <VCheckbox v-model="isSelectedAll" @click="selectAll" />
@@ -572,8 +601,9 @@ const updateStatusFilter = (status: boolean) => {
                                   city.cityName
                                 )
                               "
-                              >{{ city.cityName }}</span
                             >
+                              {{ city.cityName }}
+                            </span>
                             <VChip
                               v-if="product.isBotEnabled"
                               size="x-small"
@@ -793,8 +823,9 @@ const updateStatusFilter = (status: boolean) => {
                                 :class="`text-${
                                   resolveOfferStatus(point.isAvailable).color
                                 }`"
-                                >{{ point.name }}</span
                               >
+                                {{ point.name }}
+                              </span>
                             </div>
                           </div>
                           <div v-else class="text-secondary">Отсутствуют</div>
