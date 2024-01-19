@@ -18,7 +18,7 @@ const text = ref(props.text)
     <InputEditable
       v-model:value="text"
       style="min-width:300px;"
-      api="shop-product/form-comment"
+      api="shop/product/form-comment"
       format="text"
       field="text"
       :payload="{ shopId: props.shopId, shopProductId: props.shopProductId }"
