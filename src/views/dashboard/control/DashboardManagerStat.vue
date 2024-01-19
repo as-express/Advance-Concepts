@@ -18,9 +18,9 @@ const stats = ref()
 const fetch = async () => {
   isPreloader.value = true
 
-  const { requestStatus, data } = <RequestResult> await sendGet('partner-stats-manager/get', {})
+  const { requestStatus, data } = <RequestResult> await sendGet('control/partner/manager/get-stats', {})
   if (requestStatus)
-    stats.value = data.stats
+    stats.value = data.list
 
   isPreloader.value = false
 }

@@ -198,7 +198,7 @@ fetch()
 
                 <div class="d-flex justify-space-between text-subtitle-2">
                   <span class="font-weight-regular">
-                    Активные бесплатные
+                    Особенные
                   </span>
                   <span class="font-weight-semibold text-info">{{ stats?.freeQuantity }}</span>
                 </div>
