@@ -16,13 +16,17 @@
     "icon": "success"
   },
 
-  "SUCCESS_SHOP_PRODUCT_BATCH": {
+  "SUCCESS_SHOP_PRODUCT_BATCH_UNSALE": {
     "toast": true,
     "title": "Товары сняты с продажи",
     "icon": "success"
   },
 
-
+  "SUCCESS_SHOP_PRODUCT_BATCH_ENABLE_BOT": {
+    "toast": true,
+    "title": "Бот товаров активирован",
+    "icon": "success"
+  },
 
 
 
