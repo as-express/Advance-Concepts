@@ -39,7 +39,7 @@ const filterBuyed = (cities) => {
     .filter((city: { status: string }) => city && city.status === 'ACTIVE')
     .map((city: { cityId: string }) => city.cityId)
 
-  if (props.showOnlyBuyedCities.value)
+  if (props.showOnlyBuyedCities)
     return cities.filter((city: { cityId: string }) =>
       activeCities.includes(city.cityId)
     )

@@ -16,6 +16,8 @@ const props = defineProps<{
 
 const emit = defineEmits<{
   (e: 'onClickDetour', cityId: string, cityName: string): void
+  (e: 'onChangeProductCity', productCity: IProductCity): void
+  (e: 'onPointIsAvailableChange', value: boolean): void
 }>()
 
 const { formatNumber } = formatUtils()
@@ -25,6 +27,16 @@ const resolveOfferStatus = (status: boolean) => {
 
   return { text: 'Архив', color: 'secondary' }
 }
+
+const handleUpdate = (key: string, value: any) => {
+  const tempObj: IProductCity = { ...props.productCity }
+
+  tempObj[key] = value
+  emit('onChangeProductCity', tempObj)
+}
+
+const handlePointIsAvailableChange = (value: boolean) =>
+  emit('onPointIsAvailableChange', value)
 </script>
 
 <template>
@@ -55,7 +67,7 @@ const resolveOfferStatus = (status: boolean) => {
   <div v-if="selectedShop.isUseXml" class="shopProduct__city__item">
     <div class="shopProduct__mobLabel text-disabled">Предзаказ</div>
     <InputEditable
-      v-model:value="props.productCity.preOrder"
+      :value="props.productCity.preOrder"
       available-zero
       append=" д"
       format="number"
@@ -66,6 +78,7 @@ const resolveOfferStatus = (status: boolean) => {
         shopId: product.shopId,
         productId: product.productId,
       }"
+      @update:value="(value) => handleUpdate('preOrder', value)"
     />
   </div>
   <div class="shopProduct__city__item">
@@ -79,7 +92,7 @@ const resolveOfferStatus = (status: boolean) => {
   <div class="shopProduct__city__item">
     <div class="shopProduct__mobLabel text-disabled">Закуп.цена</div>
     <InputEditable
-      v-model:value="props.productCity.provPrice"
+      :value="props.productCity.provPrice"
       not-visible-append-null
       append=" ₸"
       format="number"
@@ -90,6 +103,7 @@ const resolveOfferStatus = (status: boolean) => {
         shopId: product.shopId,
         productId: product.productId,
       }"
+      @update:value="(value) => handleUpdate('provPrice', value)"
     />
   </div>
   <div class="shopProduct__city__item">
@@ -107,7 +121,7 @@ const resolveOfferStatus = (status: boolean) => {
       </div>
       <InputEditable
         v-else
-        v-model:value="props.productCity.price"
+        :value="props.productCity.price"
         :title="`${
           props.productCity.newPrice
             ? props.productCity.newPrice
@@ -123,6 +137,7 @@ const resolveOfferStatus = (status: boolean) => {
           shopId: product.shopId,
           productId: product.productId,
         }"
+        @update:value="(value) => handleUpdate('price', value)"
       />
       <div v-if="props.productCity.provPrice">
         <span class="pl-1 pr-1">/</span>
@@ -132,7 +147,7 @@ const resolveOfferStatus = (status: boolean) => {
           :commission="
             modifyCommission(
               product?.currentCommission,
-              selectedShop.discountCommission
+              selectedShop.discountCommission,
             )
           "
           :delivery-price="0"
@@ -146,7 +161,7 @@ const resolveOfferStatus = (status: boolean) => {
     <div class="shopProduct__mobLabel text-disabled">Мин.цена</div>
     <div class="d-flex text-no-wrap">
       <InputEditable
-        v-model:value="props.productCity.minPrice"
+        :value="props.productCity.minPrice"
         not-visible-append-null
         append=" ₸"
         format="number"
@@ -157,6 +172,7 @@ const resolveOfferStatus = (status: boolean) => {
           shopId: product.shopId,
           productId: product.productId,
         }"
+        @update:value="(value) => handleUpdate('minPrice', value)"
       />
       <div v-if="props.productCity.provPrice && props.productCity.minPrice">
         <span class="pl-1 pr-1">/</span>
@@ -166,7 +182,7 @@ const resolveOfferStatus = (status: boolean) => {
           :commission="
             modifyCommission(
               product?.currentCommission,
-              selectedShop.discountCommission
+              selectedShop.discountCommission,
             )
           "
           :delivery-price="product.deliveryPrice"
@@ -179,7 +195,7 @@ const resolveOfferStatus = (status: boolean) => {
   <div class="shopProduct__city__item">
     <div class="shopProduct__mobLabel text-disabled">Макс.цена</div>
     <InputEditable
-      v-model:value="props.productCity.maxPrice"
+      :value="props.productCity.maxPrice"
       not-visible-append-null
       append=" ₸"
       format="number"
@@ -190,12 +206,13 @@ const resolveOfferStatus = (status: boolean) => {
         shopId: product.shopId,
         productId: product.productId,
       }"
+      @update:value="(value) => handleUpdate('maxPrice', value)"
     />
   </div>
   <div class="shopProduct__city__item">
     <div class="shopProduct__mobLabel text-disabled">Шаг</div>
     <InputEditable
-      v-model:value="props.productCity.step"
+      :value="props.productCity.step"
       not-visible-append-null
       append=" ₸"
       format="number"
@@ -206,6 +223,7 @@ const resolveOfferStatus = (status: boolean) => {
         shopId: product.shopId,
         productId: product.productId,
       }"
+      @update:value="(value) => handleUpdate('step', value)"
     />
   </div>
   <div class="shopProduct__city__item">
@@ -233,6 +251,7 @@ const resolveOfferStatus = (status: boolean) => {
             parentCityId: props.productCity.id,
             pointId: point.pointId,
           }"
+          @update:value="(value) => handlePointIsAvailableChange(value)"
         />
         <span
           v-else
@@ -262,6 +281,7 @@ const resolveOfferStatus = (status: boolean) => {
         enabled-text="Пониж."
         disabled-text="Пониж."
         disabled-color="disabled"
+        @update:value="(value) => handleUpdate('isDownPrice', value)"
       />
     </div>
     <div v-else class="text-caption text-warning">Понижение откл.</div>
@@ -278,6 +298,7 @@ const resolveOfferStatus = (status: boolean) => {
         enabled-text="Повыш."
         disabled-text="Повыш."
         disabled-color="disabled"
+        @update:value="(value) => handleUpdate('isUpPrice', value)"
       />
     </div>
     <div v-else class="text-caption text-warning">Повышение откл.</div>
