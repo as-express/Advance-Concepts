@@ -1,6 +1,5 @@
 <script lang="ts" setup>
 import type { ProductVisibleElements } from '@/views/trade/product/types'
-import ProductTradeCity from '@/views/trade/product/components/trade/ProductTradeCity.vue'
 import SwitchEditable from '@/views/components/editable/SwitchEditable.vue'
 import DateFormat from '@/views/components/resolvers/DateFormat.vue'
 
@@ -237,7 +236,7 @@ const clickCityStats = (data: { cityName: string; cityId: string }) => {
             </div>
           </td>
         </tr>
-        <ProductTradeCity
+        <!-- <ProductTradeCity
           v-for="(city, indexCity) in shop.cities"
           :key="indexCity"
           :index="indexCity"
@@ -253,7 +252,7 @@ const clickCityStats = (data: { cityName: string; cityId: string }) => {
           :module-visible-elements="props.moduleVisibleElements"
           :is-more-cities="isMoreCities"
           @city-stats="clickCityStats"
-        />
+        /> -->
         <tr v-if="shop.shopProductCityCount > 3">
           <td
             colspan="10"

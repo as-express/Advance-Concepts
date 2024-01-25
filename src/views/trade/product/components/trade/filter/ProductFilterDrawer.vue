@@ -22,6 +22,7 @@ interface Emit {
 const props = defineProps<Props>()
 const emit = defineEmits<Emit>()
 
+
 const closeNavigationDrawer = () => {
   emit('update:isDrawerOpen', false)
 }
@@ -43,7 +44,6 @@ watch(selectedFilters.value, () => {
 const clearFilter = () => {
   emit('clearFilter')
 }
-
 
 const getFilterLabel = (key: string, value: any) => {
   // if (key === 'offerStatus') {
@@ -113,8 +113,7 @@ const ps = ref()
 const isShowFilter = ref()
 
 const showFilter = (index: number) => {
-  if (isShowFilter.value === index)
-    isShowFilter.value = null
+  if (isShowFilter.value === index) isShowFilter.value = null
   else isShowFilter.value = index
 
   setTimeout(() => {
@@ -125,8 +124,7 @@ const showFilter = (index: number) => {
 const range = ref(props.currentRange)
 
 const updateRange = (isDefault: boolean) => {
-  if (isDefault)
-    range.value = [1, 35]
+  if (isDefault) range.value = [1, 35]
   emit('updateRange', range.value)
 }
 </script>
@@ -141,9 +139,7 @@ const updateRange = (isDefault: boolean) => {
     @update:model-value="handleDrawerModelValueUpdate"
   >
     <div class="d-flex align-center pa-6 pb-4">
-      <h6 class="text-h6">
-        Фильтр
-      </h6>
+      <h6 class="text-h6">Фильтр</h6>
 
       <VSpacer />
       <VBtn
@@ -154,11 +150,8 @@ const updateRange = (isDefault: boolean) => {
         class="rounded"
         @click="closeNavigationDrawer"
       >
-        <VIcon
-          size="18"
-          icon="tabler-x"
-        />
-      </VBTn>
+        <VIcon size="18" icon="tabler-x" />
+      </VBtn>
     </div>
 
     <PerfectScrollbar
@@ -169,27 +162,18 @@ const updateRange = (isDefault: boolean) => {
       <div
         v-if="props.isPreloader"
         class="d-flex position-absolute w-100 h-100 justify-center"
-        style="z-index:1;"
+        style="z-index: 1"
       >
         <div
           class="position-absolute w-100 h-100 bg-var-theme-background"
-          style="opacity:0.7"
+          style="opacity: 0.7"
         />
         <PreloaderCircular />
       </div>
-      <VCard
-        class="mt-n4"
-        flat
-      >
+      <VCard class="mt-n4" flat>
         <VCardText>
-          <div
-            v-for="(filter, index) in props.filters"
-            :key="index"
-          >
-            <VDivider
-              v-if="index !== 0"
-              class="mt-3 mb-3"
-            />
+          <div v-for="(filter, index) in props.filters" :key="index">
+            <VDivider v-if="index !== 0" class="mt-3 mb-3" />
             <div class="mb-2 text-subtitle-2">
               {{ filter.label }}
             </div>
@@ -200,11 +184,14 @@ const updateRange = (isDefault: boolean) => {
                 v-model="selectedFilters[filter.key]"
                 density="compact"
                 :value="item.key"
-                :class="itemIndex < 5 || isShowFilter === index ? `d-block` : 'd-none'"
+                :class="
+                  itemIndex < 5 || isShowFilter === index ? `d-block` : 'd-none'
+                "
               >
                 <template #label>
                   <div class="text-sm">
-                    <span class="text-secondary">{{ item.label }}</span> <span class="text-disabled">({{ item.doc_count }})</span>
+                    <span class="text-secondary">{{ item.label }}</span>
+                    <span class="text-disabled">({{ item.doc_count }})</span>
                   </div>
                 </template>
               </VCheckbox>
@@ -216,16 +203,13 @@ const updateRange = (isDefault: boolean) => {
                 {{ isShowFilter === index ? 'Скрыть' : 'Показать еще' }}
               </div>
             </div>
-            <div
-              v-else
-              class="text-sm text-secondary"
-            >
-              Отсутствуют
-            </div>
+            <div v-else class="text-sm text-secondary">Отсутствуют</div>
 
             <div v-if="filter.key === 'pos' && props.omarket">
               <div class="mt-3 mb-2 text-sm text-secondary">
-                Учитывать города от <span class="font-weight-bold">{{ range[0] }} шт</span> до <span class="font-weight-bold">{{ range[1] }} шт</span>
+                Учитывать города от
+                <span class="font-weight-bold">{{ range[0] }} шт</span> до
+                <span class="font-weight-bold">{{ range[1] }} шт</span>
               </div>
               <VRangeSlider
                 v-model="range"
@@ -236,7 +220,9 @@ const updateRange = (isDefault: boolean) => {
               />
               <div class="d-flex gap-3">
                 <VBtn
-                  v-if="JSON.stringify(props.currentRange) !== JSON.stringify(range)"
+                  v-if="
+                    JSON.stringify(props.currentRange) !== JSON.stringify(range)
+                  "
                   variant="outlined"
                   size="small"
                   class="mt-1"
@@ -245,7 +231,10 @@ const updateRange = (isDefault: boolean) => {
                   Применить
                 </VBtn>
                 <VBtn
-                  v-if="JSON.stringify(props.currentRange) !== JSON.stringify([1, 35])"
+                  v-if="
+                    JSON.stringify(props.currentRange) !==
+                    JSON.stringify([1, 35])
+                  "
                   variant="outlined"
                   color="secondary"
                   size="small"
@@ -255,9 +244,7 @@ const updateRange = (isDefault: boolean) => {
                   Сбросить
                 </VBtn>
               </div>
-              <div
-                class="mt-3 text-sm text-warning"
-              >
+              <div class="mt-3 text-sm text-warning">
                 Например, увидеть товары в котором второе место в 3-х городах
               </div>
             </div>
@@ -265,14 +252,8 @@ const updateRange = (isDefault: boolean) => {
         </VCardText>
       </VCard>
     </PerfectScrollbar>
-    <div
-      v-if="props.activeFilter"
-      class="pt-3 pb-3 pr-6 text-right border-t"
-    >
-      <span
-        class="text-link"
-        @click="clearFilter"
-      >Сбросить фильтр</span>
+    <div v-if="props.activeFilter" class="pt-3 pb-3 pr-6 text-right border-t">
+      <span class="text-link" @click="clearFilter">Сбросить фильтр</span>
     </div>
   </VNavigationDrawer>
 </template>

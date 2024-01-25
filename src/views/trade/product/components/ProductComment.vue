@@ -3,8 +3,8 @@ import InputEditable from '@/views/components/editable/InputEditable.vue'
 
 interface Props {
   shopId: number
-  shopProductId: string
-  text: string
+  shopProductId: string | number
+  text?: string
 }
 
 const props = defineProps<Props>()

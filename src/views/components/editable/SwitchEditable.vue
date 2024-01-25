@@ -54,9 +54,8 @@ const change = async () => {
       newValue.value = !newValue.value
     emit('update')
   }
-  else {
-    newValue.value = oldValue.value
-  }
+  else newValue.value = oldValue.value
+
   oldValue.value = newValue.value
   emit('update:value', newValue.value)
 
