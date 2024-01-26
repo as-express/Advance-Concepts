@@ -1,11 +1,13 @@
 <script setup lang="ts">
 import type IProductCity from '@/entities/trade/shop/product/city/IProductCity'
 import type ITradeShopProductCity from '@/entities/trade/shop/product/city/ITradeShopProductCity'
+import type IPoint from '@/entities/trade/shop/product/city/IPoint'
 import SwitchEditable from '@/views/components/editable/SwitchEditable.vue'
 import InputEditable from '@/views/components/editable/InputEditable.vue'
 import MarginSpan from '@/views/components/editable/MarginSpan.vue'
 import { modifyCommission, resolvePosition } from '@/views/trade/product/consts'
 import formatUtils from '@/plugins/format.utils'
+import { useTradeProductStore } from '@/stores/TradeProduct/TradeProductStore'
 
 const props = defineProps<{
   productCity: IProductCity
@@ -15,11 +17,11 @@ const props = defineProps<{
 }>()
 
 const emit = defineEmits<{
-  (e: 'onClickDetour', cityId: string, cityName: string): void
-  (e: 'onChangeProductCity', productCity: IProductCity): void
   (e: 'onPointIsAvailableChange', value: boolean): void
 }>()
 
+const points = ref<IPoint[]>([...props.productCity.points])
+const store = useTradeProductStore()
 const { formatNumber } = formatUtils()
 
 const resolveOfferStatus = (status: boolean) => {
@@ -32,27 +34,34 @@ const handleUpdate = (key: string, value: any) => {
   const tempObj: IProductCity = { ...props.productCity }
 
   tempObj[key] = value
-  emit('onChangeProductCity', tempObj)
+  store.updateProductCity(props.product.id, tempObj)
 }
 
-const handlePointIsAvailableChange = (value: boolean) =>
-  emit('onPointIsAvailableChange', value)
+const handleOpenDetourInfo = () => {
+  store.openDetourInfo(
+    props.selectedShop.id,
+    props.product.productId,
+    props.productCity.cityId,
+    props.productCity.cityName
+  )
+}
+
+const handlePointIsAvailableChange = (value: boolean, pointId: number) => {
+  console.log('KAVO')
+  store.updatePointIsAvailableChange(
+    props.product.id,
+    props.productCity.id,
+    pointId,
+    value,
+  )
+}
 </script>
 
 <template>
   <div class="shopProduct__city__item">
     <div class="shopProduct__mobLabel text-disabled">Город / место</div>
     <div class="d-flex align-center text-no-wrap">
-      <span
-        class="pr-1 text-link"
-        @click="
-          emit(
-            'onClickDetour',
-            props.productCity.cityId,
-            props.productCity.cityName
-          )
-        "
-      >
+      <span class="pr-1 text-link" @click="handleOpenDetourInfo">
         {{ props.productCity.cityName }}
       </span>
       <VChip
@@ -147,7 +156,7 @@ const handlePointIsAvailableChange = (value: boolean) =>
           :commission="
             modifyCommission(
               product?.currentCommission,
-              selectedShop.discountCommission,
+              selectedShop.discountCommission
             )
           "
           :delivery-price="0"
@@ -182,7 +191,7 @@ const handlePointIsAvailableChange = (value: boolean) =>
           :commission="
             modifyCommission(
               product?.currentCommission,
-              selectedShop.discountCommission,
+              selectedShop.discountCommission
             )
           "
           :delivery-price="product.deliveryPrice"
@@ -229,17 +238,17 @@ const handlePointIsAvailableChange = (value: boolean) =>
   <div class="shopProduct__city__item">
     <div class="shopProduct__mobLabel text-disabled">Точки продаж</div>
     <div
-      v-if="props.productCity.points"
+      v-if="points"
       class="d-flex flex-wrap gap-3 justify-start"
     >
       <div
-        v-for="(point, indexPoint) in props.productCity.points"
+        v-for="(point, indexPoint) in points"
         :key="indexPoint"
         class="text-no-wrap d-flex gap-1"
       >
         <SwitchEditable
           v-if="selectedShop.isUseXml"
-          :value="point.isAvailable"
+          v-model:value="point.isAvailable"
           :enabled-text="point.name"
           :disabled-text="point.name"
           field="isAvailable"
@@ -248,10 +257,9 @@ const handlePointIsAvailableChange = (value: boolean) =>
             id: point?.id,
             shopId: product.shopId,
             productId: product.productId,
-            parentCityId: props.productCity.id,
+            parentCityId: productCity.id,
             pointId: point.pointId,
           }"
-          @update:value="(value) => handlePointIsAvailableChange(value)"
         />
         <span
           v-else

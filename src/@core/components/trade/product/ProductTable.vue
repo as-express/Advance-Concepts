@@ -8,23 +8,17 @@ import SwitchEditable from '@/views/components/editable/SwitchEditable.vue'
 import ProductComment from '@/views/trade/product/components/ProductComment.vue'
 import ProductCategoryInfo from '@/views/trade/product/components/ProductCategoryInfo.vue'
 import ProductDampingLevel from '@/views/trade/product/components/ProductDampingLevel.vue'
+import { useTradeProductStore } from '@/stores/TradeProduct/TradeProductStore'
 
 const props = defineProps<{
   product: ITradeShopProductCity
   selectedProductIds: string[]
   indexProduct: number
   selectedShop: any
-  shopCities: any[]
   showOnlyBuyedCities: boolean
 }>()
 
-const emit = defineEmits<{
-  (e: 'onClickDetour', cityId: string, cityName: string, productId: string): void
-}>()
-
-const handleDetour = (cityId: string, cityName: string) => {
-  emit('onClickDetour', cityId, cityName, props.product.productId)
-}
+const store = useTradeProductStore()
 
 const resolveOfferStatus = (status: boolean) => {
   if (status) return { text: 'На продаже', color: 'success' }
@@ -35,7 +29,7 @@ const resolveOfferStatus = (status: boolean) => {
 const filterBuyed = (cities) => {
   if (!cities) return []
 
-  const activeCities = props.shopCities
+  const activeCities = store.shopCities
     .filter((city: { status: string }) => city && city.status === 'ACTIVE')
     .map((city: { cityId: string }) => city.cityId)
 
@@ -150,7 +144,6 @@ const filterBuyed = (cities) => {
             :index-product-city="indexProductCity"
             :selected-shop="selectedShop"
             :product="product"
-            @on-click-detour="handleDetour"
           />
         </div>
       </div>

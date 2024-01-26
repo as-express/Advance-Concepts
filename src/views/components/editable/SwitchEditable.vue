@@ -64,7 +64,7 @@ const change = async () => {
 </script>
 
 <template>
-  <div v-if="!isPreloader">
+  <button v-if="!isPreloader">
     <VSwitch
       v-if="props.type === 'switch'"
       v-model="newValue"
@@ -85,7 +85,7 @@ const change = async () => {
         :class="`text-${valueResolve().color}`"
       >{{ valueResolve().text }}</span>
     </div>
-  </div>
+  </button>
   <VProgressCircular
     v-else
     indeterminate

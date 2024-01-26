@@ -19,23 +19,21 @@ import ProductImportModal from '@/views/trade/product/components/import-export/P
 import ProductDetourModal from '@/views/trade/product/components/modal/ProductDetourModal.vue'
 import MassiveChangeModal from '@/views/trade/product/components/modal/MassiveChangeModal.vue'
 import ProductFilterDrawer from '@/views/trade/product/components/trade/filter/ProductFilterDrawer.vue'
+import { useTradeProductStore } from '@/stores/TradeProduct/TradeProductStore'
 
 const moduleName = TABLE_MODULE.SHOP_PRODUCT
-
-const shops = ref([])
+const store = useTradeProductStore()
 
 const isPreloader = ref(false)
 const isPreloaderExport = ref(false)
 const totalRows = ref(0)
 const totalPages = ref(1)
-const rows = ref([])
 const filterList = ref([])
 const activeFilter = ref(false)
 
 const isFirstLoadCompleted = ref(false)
 
 const isImportDialogOpen = ref(false)
-const isProductDetourDialogOpen = ref(false)
 const isMassiveChangeDialogOpen = ref(false)
 
 const isProductFilterDrawerOpen = ref(false)
@@ -61,7 +59,6 @@ const filter = {
 const tableParams = reactive(getTableParams(moduleName, filter))
 const selectedShop = ref(tableParams.shopId)
 const selectedShopId = ref(selectedShop.value.id)
-const shopCities = ref([])
 
 const showOnlyBuyedCities = ref<boolean>(
   !!localStorage.getItem('ShopProduct-ShowOnlyBuyedCities')
@@ -80,7 +77,7 @@ watch(moduleVisibleElements, () => {
 
 const paginationData = computed(() => {
   return getPaginationData(
-    rows.value.length,
+    store.products.length,
     tableParams.pagination.currentPage,
     tableParams.pagination.perPage,
     totalRows.value
@@ -88,14 +85,6 @@ const paginationData = computed(() => {
 })
 
 const oldCurrentPage = ref()
-
-const fetchShopCities = async (shopId: string | number) => {
-  const { requestStatus, data } = <RequestResult>(
-    await sendGet('shop/city/get-list', { id: shopId })
-  )
-
-  if (requestStatus) shopCities.value = data.list
-}
 
 const fetchRows = async () => {
   isPreloader.value = true
@@ -107,20 +96,21 @@ const fetchRows = async () => {
   saveTableParams(moduleName, tableParams)
 
   tableParams.pagination.perPage = 10
+
   const { requestStatus, data } = <RequestResult>(
     await sendGet('shop/product/get-list', { ...tableParams })
   )
 
   if (requestStatus) {
-    shops.value = data.shops
+    store.setShops(data.shops)
     selectedShop.value = data.selectedShop
     selectedShopId.value = data?.selectedShop?.id
-    rows.value = data.list
+    store.setProducts(data.list)
     totalPages.value = data.pages !== 0 ? data.pages : 1
     totalRows.value = data.total
     filterList.value = data.filters
     activeFilter.value = data.useFilter
-    if (data?.selectedShop?.id) fetchShopCities(data?.selectedShop?.id)
+    if (data?.selectedShop?.id) store.fetchShopCities(data?.selectedShop?.id)
   }
 
   isPreloader.value = false
@@ -166,23 +156,6 @@ const selectShop = (shopId: number) => {
   tableParams.shopId = shopId
 }
 
-const detourInfoPayload = ref({
-  shopId: null,
-  productId: '',
-  cityId: '',
-  cityName: '',
-})
-
-const getDetourInfo = (productId: string, cityId: string, cityName: string) => {
-  detourInfoPayload.value = {
-    shopId: selectedShop.value.id,
-    productId,
-    cityId,
-    cityName,
-  }
-  isProductDetourDialogOpen.value = true
-}
-
 const massiveChange = () => {
   fetchRows()
   isMassiveChangeDialogOpen.value = false
@@ -190,7 +163,7 @@ const massiveChange = () => {
 
 const selectAll = () => {
   if (!isSelectedAll.value)
-    rows.value.forEach((product: { productId: string }) =>
+    store.products.forEach((product: { productId: string }) =>
       selectedProductIds.value.push(product.productId)
     )
   else selectedProductIds.value = []
@@ -250,7 +223,7 @@ const handleChangeShowOnlyBuyedCities = (event: any) => {
 </script>
 
 <template>
-  <div v-if="shops.length">
+  <div v-if="store.shops.length">
     <VRow>
       <VCol cols="12" md="12">
         <VRow>
@@ -266,7 +239,7 @@ const handleChangeShowOnlyBuyedCities = (event: any) => {
                   variant="outlined"
                 >
                   <VBtn
-                    v-for="(shop, key) in shops"
+                    v-for="(shop, key) in store.shops"
                     :key="key"
                     size="small"
                     :value="shop.id"
@@ -370,7 +343,7 @@ const handleChangeShowOnlyBuyedCities = (event: any) => {
             </VCard>
           </VCol>
           <VCol cols="12" md="12">
-            <div v-if="!isPreloader && rows.length > 0">
+            <div v-if="!isPreloader && store.products.length > 0">
               <div class="d-flex align-center justify-space-between pb-5">
                 <span class="d-lg-block d-none text-sm text-disabled">
                   {{ paginationData }}
@@ -409,7 +382,7 @@ const handleChangeShowOnlyBuyedCities = (event: any) => {
                 </div>
               </div>
               <VLazy
-                v-for="(product, indexProduct) in rows"
+                v-for="(product, indexProduct) in store.products"
                 :key="indexProduct"
                 unrender="true"
                 :min-height="100"
@@ -419,7 +392,6 @@ const handleChangeShowOnlyBuyedCities = (event: any) => {
                   :selected-product-ids="selectedProductIds"
                   :index-product="indexProduct"
                   :selected-shop="selectShop"
-                  :shop-cities="shopCities"
                   :show-only-buyed-cities="showOnlyBuyedCities"
                 />
               </VLazy>
@@ -444,9 +416,9 @@ const handleChangeShowOnlyBuyedCities = (event: any) => {
       </VCol>
     </VRow>
     <ProductDetourModal
-      v-if="isProductDetourDialogOpen"
-      :payload="detourInfoPayload"
-      @close="isProductDetourDialogOpen = false"
+      v-if="store.isProductDetourDialogOpen"
+      :payload="store.detourInfoPayload"
+      @close="store.closeDetourInfo"
     />
     <ProductImportModal
       v-if="isImportDialogOpen"
