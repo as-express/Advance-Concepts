@@ -20,6 +20,8 @@ interface TURNOVER_TYPE {
 interface STATS_TYPE {
   total: number
   paidQuantity: number
+  lowTariffQuantity: number
+  highTariffQuantity: number
   testQuantity: number
   freeQuantity: number
   overdueQuantity: number
@@ -108,7 +110,7 @@ fetch()
                   <span class="font-weight-regular">
                     Оплачиваемые
                   </span>
-                  <span class="font-weight-semibold text-success">{{ stats?.paidQuantity }}</span>
+                  <span class="font-weight-semibold text-success">{{ stats?.paidQuantity }} ({{ stats?.lowTariffQuantity }},{{ stats?.highTariffQuantity }})</span>
                 </div>
               </VTimelineItem>
               <VTimelineItem
@@ -317,7 +319,7 @@ fetch()
             <h6 class="text-lg text-no-wrap d-flex align-center gap-2 font-weight-semibold">
               Оборот {{ stats?.turnover[0]?.formattedMonth }}
               <span
-							  v-if="1==2"
+                v-if="1 == 2"
                 class="d-flex align-center text-sm text-success"
               >
                 <VIcon
