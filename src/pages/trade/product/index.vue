@@ -57,8 +57,6 @@ const filter = {
 }
 
 const tableParams = reactive(getTableParams(moduleName, filter))
-const selectedShop = ref(tableParams.shopId)
-const selectedShopId = ref(selectedShop.value.id)
 
 const showOnlyBuyedCities = ref<boolean>(
   !!localStorage.getItem('ShopProduct-ShowOnlyBuyedCities')
@@ -103,8 +101,7 @@ const fetchRows = async () => {
 
   if (requestStatus) {
     store.setShops(data.shops)
-    selectedShop.value = data.selectedShop
-    selectedShopId.value = data?.selectedShop?.id
+    store.setSelectedShop(data.selectedShop)
     store.setProducts(data.list)
     totalPages.value = data.pages !== 0 ? data.pages : 1
     totalRows.value = data.total
@@ -174,7 +171,7 @@ const batchUnsale = async () => {
 
   const { requestStatus } = <RequestResult>(
     await sendPost('shop/product/batch-unsale', {
-      shopId: selectedShopId.value,
+      shopId: store.selectedShop.id,
       productIds: selectedProductIds.value,
     })
   )
@@ -189,7 +186,7 @@ const batchEnableBot = async () => {
 
   const { requestStatus } = <RequestResult>(
     await sendPost('shop/product/batch-enable-bot', {
-      shopId: selectedShopId.value,
+      shopId: store.selectedShop.value,
       productIds: selectedProductIds.value,
     })
   )
@@ -204,7 +201,7 @@ const exportProducts = async () => {
 
   const { requestStatus, data } = <RequestResult>(
     await sendPost('shop/product/export', {
-      shopId: selectedShopId.value,
+      shopId: store.selectedShop.value,
     })
   )
 
@@ -231,7 +228,6 @@ const handleChangeShowOnlyBuyedCities = (event: any) => {
             <VCard>
               <div class="pa-4">
                 <VBtnToggle
-                  v-model="selectedShopId"
                   mandatory
                   divided
                   style="height: 30px"
@@ -364,13 +360,13 @@ const handleChangeShowOnlyBuyedCities = (event: any) => {
                 <div
                   class="shopProduct__headerInner"
                   :class="
-                    !selectedShop.isUseXml
+                    !store.selectedShop.isUseXml
                       ? 'shopProduct__grid'
                       : 'shopProduct__grid__useXml'
                   "
                 >
                   <div>Город / место</div>
-                  <div v-if="selectedShop.isUseXml">Предзаказ</div>
+                  <div v-if="store.selectedShop.isUseXml">Предзаказ</div>
                   <div>1 место</div>
                   <div>Закуп.цена</div>
                   <div>Цена / маржа</div>
@@ -387,11 +383,10 @@ const handleChangeShowOnlyBuyedCities = (event: any) => {
                 unrender="true"
                 :min-height="100"
               >
-                <ProductTable
+                <ProductCard
                   :product="product"
                   :selected-product-ids="selectedProductIds"
                   :index-product="indexProduct"
-                  :selected-shop="selectShop"
                   :show-only-buyed-cities="showOnlyBuyedCities"
                 />
               </VLazy>
@@ -426,7 +421,7 @@ const handleChangeShowOnlyBuyedCities = (event: any) => {
     />
     <MassiveChangeModal
       v-if="isMassiveChangeDialogOpen"
-      :shop-id="selectedShopId"
+      :shop-id="store.selectedShop.id"
       @close="isMassiveChangeDialogOpen = false"
       @update="massiveChange"
     />

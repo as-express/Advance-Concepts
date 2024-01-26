@@ -13,6 +13,7 @@ export const useTradeProductStore = defineStore('tradeProductStore', () => {
   const { sendPost, sendGet } = senderRequest()
 
   const shops = ref<IShop[]>([])
+  const selectedShop = ref<IShop>()
   const products = ref<ITradeShopProductCity[]>([])
   const shopCities = ref<IShopCIty[]>([])
   const isProductDetourDialogOpen = ref(false)
@@ -24,10 +25,11 @@ export const useTradeProductStore = defineStore('tradeProductStore', () => {
     cityName: '',
   })
 
+  const setSelectedShop = (shop: IShop) => selectedShop.value = shop
+
   const setShops = (listShops: IShop[]) => (shops.value = listShops)
 
-  const setProducts = (listProducts: ITradeShopProductCity[]) =>
-    (products.value = listProducts)
+  const setProducts = (listProducts: ITradeShopProductCity[]) => (products.value = listProducts)
 
   const updateProduct = (product: ITradeShopProductCity) => {
     for (let i = 0; i < products.value.length; i++)
@@ -87,12 +89,14 @@ export const useTradeProductStore = defineStore('tradeProductStore', () => {
     shops,
     products,
     shopCities,
+    selectedShop,
     detourInfoPayload,
     isProductDetourDialogOpen,
 
     setShops,
 
     setProducts,
+    setSelectedShop,
     updateProduct,
     updateProductCity,
     updatePointIsAvailableChange,

@@ -41,6 +41,7 @@ interface Emit {
 const isPreloader = ref(false)
 
 const change = async () => {
+  console.log('KAVO')
   isPreloader.value = true
 
   const payload = <any> { ...props.payload, field: props.field }
@@ -64,7 +65,7 @@ const change = async () => {
 </script>
 
 <template>
-  <button v-if="!isPreloader">
+  <div v-if="!isPreloader">
     <VSwitch
       v-if="props.type === 'switch'"
       v-model="newValue"
@@ -85,7 +86,7 @@ const change = async () => {
         :class="`text-${valueResolve().color}`"
       >{{ valueResolve().text }}</span>
     </div>
-  </button>
+  </div>
   <VProgressCircular
     v-else
     indeterminate

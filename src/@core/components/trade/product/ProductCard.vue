@@ -14,7 +14,6 @@ const props = defineProps<{
   product: ITradeShopProductCity
   selectedProductIds: string[]
   indexProduct: number
-  selectedShop: any
   showOnlyBuyedCities: boolean
 }>()
 
@@ -103,7 +102,7 @@ const filterBuyed = (cities) => {
               :detour="product.detourTime ? +product.detourTime : 0"
             />
             <VChip
-              v-if="!selectedShop.isUseXml"
+              v-if="!store.selectedShop.isUseXml"
               :color="resolveOfferStatus(product.isOnSale).color"
             >
               {{ resolveOfferStatus(product.isOnSale).text }}
@@ -135,14 +134,14 @@ const filterBuyed = (cities) => {
           :key="indexProductCity"
           class="shopProduct__city px-4 py-2 align-center shopProduct__grid"
           :class="{
-            'shopProduct__grid__useXml': selectedShop.isUseXml,
+            'shopProduct__grid__useXml': store.selectedShop.isUseXml,
             'mt-3': indexProductCity !== 0,
           }"
         >
-          <ProductTableCityRow
+          <ProductCardCityRow
             :product-city="productCity"
             :index-product-city="indexProductCity"
-            :selected-shop="selectedShop"
+            :selected-shop="store.selectedShop"
             :product="product"
           />
         </div>

@@ -12,7 +12,7 @@ export interface ITableParams {
     isSortDesc: boolean
   }
   range?: any // You may want to specify the type for range
-  shopId?: number
+  shopId?: number | null
 }
 
 export function getTableParams(moduleName: string, filter = {}, range = null) {
@@ -27,6 +27,7 @@ export function getTableParams(moduleName: string, filter = {}, range = null) {
       sortBy: 'id',
       isSortDesc: true,
     },
+    shopId: null
   }
 
   if (range) params.range = range

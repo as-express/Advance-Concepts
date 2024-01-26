@@ -27,6 +27,8 @@ declare module '@vue/runtime-core' {
     ErrorHeader: typeof import('./src/@core/components/ErrorHeader.vue')['default']
     I18n: typeof import('./src/@core/components/I18n.vue')['default']
     Notifications: typeof import('./src/@core/components/Notifications.vue')['default']
+    ProductCard: typeof import('./src/@core/components/trade/product/ProductCard.vue')['default']
+    ProductCardCityRow: typeof import('./src/@core/components/trade/product/ProductCardCityRow.vue')['default']
     ProductsSearchBar: typeof import('./src/@core/components/trade/product/ProductsSearchBar.vue')['default']
     ProductTable: typeof import('./src/@core/components/trade/product/ProductTable.vue')['default']
     ProductTableCityRow: typeof import('./src/@core/components/trade/product/ProductTableCityRow.vue')['default']
