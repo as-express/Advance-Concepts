@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import debounce from 'lodash.debounce'
-import type { TableParams } from '@/plugins/table/service'
+import type { ITableParams } from '@/plugins/table/service'
 
 interface Emit {
   (e: 'onInputSearch', value: string): void
@@ -9,7 +9,7 @@ interface Emit {
   (e: 'onOpenProductFilter'): void
 }
 
-const props = defineProps<{ tableParams: TableParams; activeFilter: string }>()
+const props = defineProps<{ tableParams: ITableParams; activeFilter: string }>()
 const emit = defineEmits<Emit>()
 
 const searchQuery = ref(props.tableParams.search)

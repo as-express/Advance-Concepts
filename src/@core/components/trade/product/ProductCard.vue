@@ -15,6 +15,7 @@ const props = defineProps<{
   indexProduct: number
   isSelectedAll: boolean
   showOnlyBuyedCities: boolean
+  showAllShopsProducts: boolean
 }>()
 
 const store = useTradeProductStore()
@@ -25,37 +26,17 @@ watch(store.selectedProductIds, (newSelectedProductIds, _) => {
     isSelected.value = true
 })
 
-const resolveOfferStatus = (status: boolean) => {
-  if (status) return { text: 'На продаже', color: 'success' }
+const handleUpdateProduct = (key: string, value: string | boolean) => {
+  const tempProduct: ITradeShopProduct = { ...props.product }
 
-  return { text: 'Архив', color: 'secondary' }
-}
-
-const filterBuyed = (cities) => {
-  if (!cities) return []
-
-  const activeCities = store.shopCities
-    .filter((city: { status: string }) => city && city.status === 'ACTIVE')
-    .map((city: { cityId: string }) => city.cityId)
-
-  if (props.showOnlyBuyedCities)
-    return cities.filter((city: { cityId: string }) =>
-      activeCities.includes(city.cityId),
-    )
-  return cities
+  tempProduct[key] = value
+  store.updateProduct(tempProduct)
 }
 
 const selectProduct = () => {
   if (store.selectedProductIds.includes(props.product.productId))
     store.deleteSelectedProduct(props.product.productId)
   else store.addSelectedProduct(props.product.productId)
-}
-
-const handleUpdateProduct = (key: string, value: string | boolean) => {
-  const tempProduct: ITradeShopProduct = { ...props.product }
-
-  tempProduct[key] = value
-  store.updateProduct(tempProduct)
 }
 </script>
 
@@ -100,7 +81,9 @@ const handleUpdateProduct = (key: string, value: string | boolean) => {
                 shopId: product.shopId,
                 productId: product.productId,
               }"
-              @update:value = "(value) => handleUpdateProduct('isBotEnabled', value)"
+              @update:value="
+                (value) => handleUpdateProduct('isBotEnabled', value)
+              "
             />
             <div v-if="product.isSendQueue" class="text-warning text-sm mt-1">
               Применение цены...
@@ -122,10 +105,10 @@ const handleUpdateProduct = (key: string, value: string | boolean) => {
               :detour="product.detourTime ? +product.detourTime : 0"
             />
             <VChip
-              v-if="!store.selectedShop.isUseXml"
-              :color="resolveOfferStatus(product.isOnSale).color"
+              v-if="!store.shopById(product.shopId)"
+              :color="store.resolveOfferStatus(product.isOnSale).color"
             >
-              {{ resolveOfferStatus(product.isOnSale).text }}
+              {{ store.resolveOfferStatus(product.isOnSale).text }}
             </VChip>
             <SwitchEditable
               v-else
@@ -138,7 +121,7 @@ const handleUpdateProduct = (key: string, value: string | boolean) => {
                 shopId: product.shopId,
                 productId: product.productId,
               }"
-              @update:value = "(value) => handleUpdateProduct('isOnSale', value)"
+              @update:value="(value) => handleUpdateProduct('isOnSale', value)"
             />
           </div>
           <div
@@ -151,11 +134,13 @@ const handleUpdateProduct = (key: string, value: string | boolean) => {
       </div>
       <div class="mt-4">
         <div
-          v-for="(productCity, indexProductCity) in filterBuyed(product.cities)"
+          v-for="(productCity, indexProductCity) in showOnlyBuyedCities
+            ? store.filterBuyed(product.cities)
+            : product.cities"
           :key="indexProductCity"
           class="shopProduct__city px-4 py-2 align-center shopProduct__grid"
           :class="{
-            shopProduct__grid__useXml: store.selectedShop.isUseXml,
+            'shopProduct__grid__useXml': store.shopById(product.shopId),
             'mt-3': indexProductCity !== 0,
           }"
         >
@@ -164,15 +149,28 @@ const handleUpdateProduct = (key: string, value: string | boolean) => {
             :index-product-city="indexProductCity"
             :selected-shop="store.selectedShop"
             :product="product"
+            :is-rest-product="false"
           />
         </div>
       </div>
+    </div>
+
+    <VDivider />
+    <div
+      v-for="(productItem, i) in store.getRestProducts(product.productId)"
+      :key="i"
+    >
+      <RestProducts
+        :product="productItem"
+        :index-product="i"
+        :show-only-buyed-cities="showOnlyBuyedCities"
+      />
     </div>
     <div class="text-sm pa-3 gap-2 d-flex position-relative tr-shop">
       <ProductComment
         :shop-id="product.shopId"
         :shop-product-id="product.id"
-        :text="product.comment"
+        :text="product.comment || ''"
       />
     </div>
   </VCard>

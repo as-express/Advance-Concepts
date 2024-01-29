@@ -14,32 +14,28 @@ const props = defineProps<{
   indexProductCity: number
   product: ITradeShopProduct
   selectedShop: any
+  isRestProduct: boolean
 }>()
 
 const emit = defineEmits<{
   (e: 'onPointIsAvailableChange', value: boolean): void
 }>()
 
-const points = ref<IPoint[]>([...props.productCity.points])
 const store = useTradeProductStore()
+const points = ref<IPoint[]>([...props.productCity.points])
 const { formatNumber } = formatUtils()
-
-const resolveOfferStatus = (status: boolean) => {
-  if (status) return { text: 'На продаже', color: 'success' }
-
-  return { text: 'Архив', color: 'secondary' }
-}
 
 const handleUpdate = (key: string, value: any) => {
   const tempObj: IProductCity = { ...props.productCity }
 
   tempObj[key] = value
-  store.updateProductCity(props.product.id, tempObj)
+  if (!props.isRestProduct) store.updateProductCity(props.product.id, tempObj)
+  else store.updateRestProductCity(props.product.id, tempObj)
 }
 
 const handleOpenDetourInfo = () => {
   store.openDetourInfo(
-    props.selectedShop.id,
+    props.product.shopId,
     props.product.productId,
     props.productCity.cityId,
     props.productCity.cityName,
@@ -63,7 +59,7 @@ const handleOpenDetourInfo = () => {
       </VChip>
     </div>
   </div>
-  <div v-if="selectedShop.isUseXml" class="shopProduct__city__item">
+  <div v-if="store.shopById(product.shopId)" class="shopProduct__city__item">
     <div class="shopProduct__mobLabel text-disabled">Предзаказ</div>
     <InputEditable
       :value="props.productCity.preOrder"
@@ -109,7 +105,7 @@ const handleOpenDetourInfo = () => {
     <div class="shopProduct__mobLabel text-disabled">Цена</div>
     <div class="d-flex text-no-wrap">
       <div
-        v-if="!selectedShop.isUseXml"
+        v-if="!store.shopById(product.shopId)"
         :title="`${
           props.productCity.newPrice
             ? props.productCity.newPrice
@@ -234,7 +230,7 @@ const handleOpenDetourInfo = () => {
         class="text-no-wrap d-flex gap-1"
       >
         <SwitchEditable
-          v-if="selectedShop.isUseXml"
+          v-if="store.shopById(product.shopId)"
           v-model:value="point.isAvailable"
           :enabled-text="point.name"
           :disabled-text="point.name"
@@ -250,7 +246,7 @@ const handleOpenDetourInfo = () => {
         />
         <span
           v-else
-          :class="`text-${resolveOfferStatus(point.isAvailable).color}`"
+          :class="`text-${store.resolveOfferStatus(point.isAvailable).color}`"
         >
           {{ point.name }}
         </span>
