@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type IProductCity from '@/entities/trade/shop/product/city/IProductCity'
-import type ITradeShopProductCity from '@/entities/trade/shop/product/city/ITradeShopProductCity'
+import type ITradeShopProduct from '@/entities/trade/shop/product/city/ITradeShopProduct'
 import type IPoint from '@/entities/trade/shop/product/city/IPoint'
 import SwitchEditable from '@/views/components/editable/SwitchEditable.vue'
 import InputEditable from '@/views/components/editable/InputEditable.vue'
@@ -12,7 +12,7 @@ import { useTradeProductStore } from '@/stores/TradeProduct/TradeProductStore'
 const props = defineProps<{
   productCity: IProductCity
   indexProductCity: number
-  product: ITradeShopProductCity
+  product: ITradeShopProduct
   selectedShop: any
 }>()
 
@@ -42,17 +42,7 @@ const handleOpenDetourInfo = () => {
     props.selectedShop.id,
     props.product.productId,
     props.productCity.cityId,
-    props.productCity.cityName
-  )
-}
-
-const handlePointIsAvailableChange = (value: boolean, pointId: number) => {
-  console.log('KAVO')
-  store.updatePointIsAvailableChange(
-    props.product.id,
-    props.productCity.id,
-    pointId,
-    value,
+    props.productCity.cityName,
   )
 }
 </script>
@@ -156,7 +146,7 @@ const handlePointIsAvailableChange = (value: boolean, pointId: number) => {
           :commission="
             modifyCommission(
               product?.currentCommission,
-              selectedShop.discountCommission
+              selectedShop.discountCommission,
             )
           "
           :delivery-price="0"
@@ -191,7 +181,7 @@ const handlePointIsAvailableChange = (value: boolean, pointId: number) => {
           :commission="
             modifyCommission(
               product?.currentCommission,
-              selectedShop.discountCommission
+              selectedShop.discountCommission,
             )
           "
           :delivery-price="product.deliveryPrice"
@@ -237,10 +227,7 @@ const handlePointIsAvailableChange = (value: boolean, pointId: number) => {
   </div>
   <div class="shopProduct__city__item">
     <div class="shopProduct__mobLabel text-disabled">Точки продаж</div>
-    <div
-      v-if="points"
-      class="d-flex flex-wrap gap-3 justify-start"
-    >
+    <div v-if="points" class="d-flex flex-wrap gap-3 justify-start">
       <div
         v-for="(point, indexPoint) in points"
         :key="indexPoint"

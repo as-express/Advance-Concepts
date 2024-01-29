@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type ITradeShopProductCity from '@/entities/trade/shop/product/city/ITradeShopProductCity'
+import type ITradeShopProduct from '@/entities/trade/shop/product/city/ITradeShopProduct'
 import DetourBotFormat from '@/views/components/resolvers/DetourBotFormat.vue'
 import ProductImage from '@/views/trade/product/components/ProductImage.vue'
 import ProductTitle from '@/views/trade/product/components/ProductTitle.vue'
@@ -11,13 +11,19 @@ import ProductDampingLevel from '@/views/trade/product/components/ProductDamping
 import { useTradeProductStore } from '@/stores/TradeProduct/TradeProductStore'
 
 const props = defineProps<{
-  product: ITradeShopProductCity
-  selectedProductIds: string[]
+  product: ITradeShopProduct
   indexProduct: number
+  isSelectedAll: boolean
   showOnlyBuyedCities: boolean
 }>()
 
 const store = useTradeProductStore()
+const isSelected = ref(false)
+
+watch(store.selectedProductIds, (newSelectedProductIds, _) => {
+  if (newSelectedProductIds.includes(props.product.productId))
+    isSelected.value = true
+})
 
 const resolveOfferStatus = (status: boolean) => {
   if (status) return { text: 'На продаже', color: 'success' }
@@ -34,9 +40,22 @@ const filterBuyed = (cities) => {
 
   if (props.showOnlyBuyedCities)
     return cities.filter((city: { cityId: string }) =>
-      activeCities.includes(city.cityId)
+      activeCities.includes(city.cityId),
     )
   return cities
+}
+
+const selectProduct = () => {
+  if (store.selectedProductIds.includes(props.product.productId))
+    store.deleteSelectedProduct(props.product.productId)
+  else store.addSelectedProduct(props.product.productId)
+}
+
+const handleUpdateProduct = (key: string, value: string | boolean) => {
+  const tempProduct: ITradeShopProduct = { ...props.product }
+
+  tempProduct[key] = value
+  store.updateProduct(tempProduct)
 }
 </script>
 
@@ -45,7 +64,7 @@ const filterBuyed = (cities) => {
     <div class="pl-3 pr-4 pb-4 pt-2">
       <div class="shopProduct__info" style="font-size: 13px">
         <div class="d-flex align-start">
-          <VCheckbox :value="product.productId" />
+          <VCheckbox v-model="isSelected" @change="selectProduct" />
           <ProductImage :img="product.thumbnailUrl" />
           <div class="ml-1">
             <ProductTitle
@@ -81,6 +100,7 @@ const filterBuyed = (cities) => {
                 shopId: product.shopId,
                 productId: product.productId,
               }"
+              @update:value = "(value) => handleUpdateProduct('isBotEnabled', value)"
             />
             <div v-if="product.isSendQueue" class="text-warning text-sm mt-1">
               Применение цены...
@@ -118,6 +138,7 @@ const filterBuyed = (cities) => {
                 shopId: product.shopId,
                 productId: product.productId,
               }"
+              @update:value = "(value) => handleUpdateProduct('isOnSale', value)"
             />
           </div>
           <div
@@ -134,7 +155,7 @@ const filterBuyed = (cities) => {
           :key="indexProductCity"
           class="shopProduct__city px-4 py-2 align-center shopProduct__grid"
           :class="{
-            'shopProduct__grid__useXml': store.selectedShop.isUseXml,
+            shopProduct__grid__useXml: store.selectedShop.isUseXml,
             'mt-3': indexProductCity !== 0,
           }"
         >

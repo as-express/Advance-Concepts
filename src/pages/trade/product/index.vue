@@ -59,11 +59,10 @@ const filter = {
 const tableParams = reactive(getTableParams(moduleName, filter))
 
 const showOnlyBuyedCities = ref<boolean>(
-  !!localStorage.getItem('ShopProduct-ShowOnlyBuyedCities')
+  !!localStorage.getItem('ShopProduct-ShowOnlyBuyedCities'),
 )
 
 const isSelectedAll = ref(false)
-const selectedProductIds = ref<string[]>([])
 
 const moduleVisibleElements = <ProductVisibleElements>(
   reactive(getModuleVisibleElements(moduleName, initProductVisibleElements))
@@ -78,7 +77,7 @@ const paginationData = computed(() => {
     store.products.length,
     tableParams.pagination.currentPage,
     tableParams.pagination.perPage,
-    totalRows.value
+    totalRows.value,
   )
 })
 
@@ -87,7 +86,7 @@ const oldCurrentPage = ref()
 const fetchRows = async () => {
   isPreloader.value = true
   isSelectedAll.value = false
-  selectedProductIds.value = []
+  store.setSelectedProducts([])
   isPreloader.value = true
 
   oldCurrentPage.value = tableParams.pagination.currentPage
@@ -128,7 +127,7 @@ const handlePerPageChange = (value: string) =>
 
 watch(
   () => tableParams.pagination.perPage,
-  () => (tableParams.pagination.currentPage = 1)
+  () => (tableParams.pagination.currentPage = 1),
 )
 
 const handleClearSearch = () => {
@@ -161,9 +160,9 @@ const massiveChange = () => {
 const selectAll = () => {
   if (!isSelectedAll.value)
     store.products.forEach((product: { productId: string }) =>
-      selectedProductIds.value.push(product.productId)
+      store.addSelectedProduct(product.productId),
     )
-  else selectedProductIds.value = []
+  else store.setSelectedProducts([])
 }
 
 const batchUnsale = async () => {
@@ -172,7 +171,7 @@ const batchUnsale = async () => {
   const { requestStatus } = <RequestResult>(
     await sendPost('shop/product/batch-unsale', {
       shopId: store.selectedShop.id,
-      productIds: selectedProductIds.value,
+      productIds: store.selectedProductIds,
     })
   )
 
@@ -186,8 +185,8 @@ const batchEnableBot = async () => {
 
   const { requestStatus } = <RequestResult>(
     await sendPost('shop/product/batch-enable-bot', {
-      shopId: store.selectedShop.value,
-      productIds: selectedProductIds.value,
+      shopId: store.selectedShop?.id,
+      productIds: store.selectedProductIds,
     })
   )
 
@@ -201,7 +200,7 @@ const exportProducts = async () => {
 
   const { requestStatus, data } = <RequestResult>(
     await sendPost('shop/product/export', {
-      shopId: store.selectedShop.value,
+      shopId: store.selectedShop?.id,
     })
   )
 
@@ -260,7 +259,7 @@ const handleChangeShowOnlyBuyedCities = (event: any) => {
                 <VBtn
                   size="small"
                   color="error"
-                  :disabled="!selectedProductIds?.length"
+                  :disabled="!store.selectedProductIds?.length"
                   @click="batchUnsale"
                 >
                   <VProgressCircular
@@ -277,7 +276,7 @@ const handleChangeShowOnlyBuyedCities = (event: any) => {
                 </VBtn>
                 <VBtn
                   size="small"
-                  :disabled="!selectedProductIds?.length"
+                  :disabled="!store.selectedProductIds?.length"
                   @click="batchEnableBot"
                 >
                   <VProgressCircular
@@ -385,8 +384,8 @@ const handleChangeShowOnlyBuyedCities = (event: any) => {
               >
                 <ProductCard
                   :product="product"
-                  :selected-product-ids="selectedProductIds"
                   :index-product="indexProduct"
+                  :is-selected-all="isSelectedAll"
                   :show-only-buyed-cities="showOnlyBuyedCities"
                 />
               </VLazy>
