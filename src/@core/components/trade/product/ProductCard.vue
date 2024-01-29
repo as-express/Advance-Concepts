@@ -155,11 +155,11 @@ const selectProduct = () => {
       </div>
     </div>
 
-    <VDivider />
     <div
-      v-for="(productItem, i) in store.getRestProducts(product.productId)"
-      :key="i"
+    v-for="(productItem, i) in store.getRestProducts(product.productId)"
+    :key="i"
     >
+      <VDivider />
       <RestProducts
         :product="productItem"
         :index-product="i"

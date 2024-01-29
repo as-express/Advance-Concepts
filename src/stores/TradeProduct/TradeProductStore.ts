@@ -123,7 +123,7 @@ export const useTradeProductStore = defineStore('tradeProductStore', () => {
   const filterBuyed = (cities) => {
     if (!cities) return []
 
-    const activeCities = store.shopCities
+    const activeCities = shopCities.value
       .filter((city: { status: string }) => city && city.status === 'ACTIVE')
       .map((city: { cityId: string }) => city.cityId)
 
