@@ -4,7 +4,7 @@ import { defineStore } from 'pinia'
 import type { RequestResult } from '@/plugins/request'
 import senderRequest from '@/plugins/request'
 
-import type ITradeShopProductCity from '@/entities/trade/shop/product/city/ITradeShopProductCity'
+import type ITradeShopProduct from '@/entities/trade/shop/product/city/ITradeShopProduct'
 import type IProductCity from '@/entities/trade/shop/product/city/IProductCity'
 import type IShopCIty from '@/entities/trade/shop/city/IShopCity'
 import type IShop from '@/entities/trade/shop/IShop'
@@ -14,9 +14,10 @@ export const useTradeProductStore = defineStore('tradeProductStore', () => {
 
   const shops = ref<IShop[]>([])
   const selectedShop = ref<IShop>()
-  const products = ref<ITradeShopProductCity[]>([])
+  const products = ref<ITradeShopProduct[]>([])
   const shopCities = ref<IShopCIty[]>([])
   const isProductDetourDialogOpen = ref(false)
+  const selectedProductIds = ref<string[]>([])
 
   const detourInfoPayload = ref<any>({
     shopId: null,
@@ -25,13 +26,26 @@ export const useTradeProductStore = defineStore('tradeProductStore', () => {
     cityName: '',
   })
 
-  const setSelectedShop = (shop: IShop) => selectedShop.value = shop
+  const setSelectedShop = (shop: IShop) => (selectedShop.value = shop)
+
+  const setSelectedProducts = (productIds: string[]) =>
+    (selectedProductIds.value = productIds)
+
+  const addSelectedProduct = (productId: string) =>
+    selectedProductIds.value.push(productId)
+
+  const deleteSelectedProduct = (productId: string) => {
+    const index = selectedProductIds.value.indexOf(productId)
+
+    if (index !== -1) selectedProductIds.value.splice(index, 1)
+  }
 
   const setShops = (listShops: IShop[]) => (shops.value = listShops)
 
-  const setProducts = (listProducts: ITradeShopProductCity[]) => (products.value = listProducts)
+  const setProducts = (listProducts: ITradeShopProduct[]) =>
+    (products.value = listProducts)
 
-  const updateProduct = (product: ITradeShopProductCity) => {
+  const updateProduct = (product: ITradeShopProduct) => {
     for (let i = 0; i < products.value.length; i++)
       if (products.value[i].id === product.id)
         products.value[i] = { ...product }
@@ -72,7 +86,7 @@ export const useTradeProductStore = defineStore('tradeProductStore', () => {
     shopId: string,
     productId: string,
     cityId: string,
-    cityName: string
+    cityName: string,
   ) => {
     detourInfoPayload.value = {
       shopId,
@@ -83,13 +97,14 @@ export const useTradeProductStore = defineStore('tradeProductStore', () => {
     isProductDetourDialogOpen.value = true
   }
 
-  const closeDetourInfo = (isProductDetourDialogOpen.value = false)
+  const closeDetourInfo = () => (isProductDetourDialogOpen.value = false)
 
   return {
     shops,
     products,
     shopCities,
     selectedShop,
+    selectedProductIds,
     detourInfoPayload,
     isProductDetourDialogOpen,
 
@@ -100,6 +115,9 @@ export const useTradeProductStore = defineStore('tradeProductStore', () => {
     updateProduct,
     updateProductCity,
     updatePointIsAvailableChange,
+    setSelectedProducts,
+    addSelectedProduct,
+    deleteSelectedProduct,
 
     fetchShopCities,
     openDetourInfo,

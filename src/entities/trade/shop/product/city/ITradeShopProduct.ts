@@ -1,6 +1,6 @@
 import type IProductCity from '@/entities/trade/shop/product/city/IProductCity'
 
-export default interface ITradeShopProductCity {
+export default interface ITradeShopProduct {
   id: number
   shopId: number
   sku: string
