@@ -41,6 +41,7 @@ interface Emit {
 const isPreloader = ref(false)
 
 const change = async () => {
+  console.log('KAVO')
   isPreloader.value = true
 
   const payload = <any> { ...props.payload, field: props.field }
@@ -54,9 +55,8 @@ const change = async () => {
       newValue.value = !newValue.value
     emit('update')
   }
-  else {
-    newValue.value = oldValue.value
-  }
+  else newValue.value = oldValue.value
+
   oldValue.value = newValue.value
   emit('update:value', newValue.value)
 
