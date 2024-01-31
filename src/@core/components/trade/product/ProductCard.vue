@@ -154,24 +154,25 @@ const selectProduct = () => {
         </div>
       </div>
     </div>
-
-    <div
-    v-for="(productItem, i) in store.getRestProducts(product.productId)"
-    :key="i"
-    >
-      <VDivider />
-      <RestProducts
-        :product="productItem"
-        :index-product="i"
-        :show-only-buyed-cities="showOnlyBuyedCities"
-      />
-    </div>
-    <div class="text-sm pa-3 gap-2 d-flex position-relative tr-shop">
-      <ProductComment
-        :shop-id="product.shopId"
-        :shop-product-id="product.id"
-        :text="product.comment || ''"
-      />
+    <div v-if="showAllShopsProducts">
+      <div
+        v-for="(productItem, i) in store.getRestProducts(product.productId)"
+        :key="i"
+      >
+        <VDivider />
+        <RestProducts
+          :product="productItem"
+          :index-product="i"
+          :show-only-buyed-cities="showOnlyBuyedCities"
+        />
+      </div>
+      <div class="text-sm pa-3 gap-2 d-flex position-relative tr-shop">
+        <ProductComment
+          :shop-id="product.shopId"
+          :shop-product-id="product.id"
+          :text="product.comment || ''"
+        />
+      </div>
     </div>
   </VCard>
 </template>

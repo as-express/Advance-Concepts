@@ -67,10 +67,10 @@ const handleUpdateProduct = (key: string, value: string | boolean) => {
       </div>
       <div>
         <ProductCategoryInfo
-          :commission="product.commission ? product.commission : NaN"
-          :commission-promo="product.commissionPromo ? product.commissionPromo : NaN"
-          :product-weight="product.weight ? product.weight : null"
-          :delivery-price="product.deliveryPrice ? product.deliveryPrice : null"
+          :commission="product.commission"
+          :commission-promo="product.commissionPromo"
+          :product-weight="product.weight"
+          :delivery-price="product.deliveryPrice"
           :promo="product?.isPromo"
         />
         <div class="d-flex justify-end align-center gap-3 mt-2">
