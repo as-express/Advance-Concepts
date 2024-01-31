@@ -88,8 +88,7 @@ const paginationData = computed(() => {
 const oldCurrentPage = ref()
 
 const fetchAllShopsProducts = async () => {
-  const productIds = store.products
-    .map((product) => product.productId)
+  const productIds = store.products.map((product) => product.productId)
 
   const { requestStatus, data } = <RequestResult>(
     await sendGet('shop/product/get-list-by-product-ids', {
@@ -108,8 +107,6 @@ const fetchRows = async () => {
 
   oldCurrentPage.value = tableParams.pagination.currentPage
   saveTableParams(moduleName, tableParams)
-
-  tableParams.pagination.perPage = 10
 
   const { requestStatus, data } = <RequestResult>(
     await sendGet('shop/product/get-list', { ...tableParams })
@@ -138,8 +135,8 @@ const handleSearch = (value: string) => {
   tableParams.search = value
 }
 
-const handlePerPageChange = (value: string) =>
-  (tableParams.pagination.perPage = +value)
+const handlePerPageChange = (value: number) =>
+  (tableParams.pagination.perPage = value)
 
 watch(
   () => tableParams.pagination.perPage,
@@ -186,7 +183,7 @@ const batchUnsale = async () => {
 
   const { requestStatus } = <RequestResult>(
     await sendPost('shop/product/batch-unsale', {
-      shopId: store.selectedShop.id,
+      shopId: store.selectedShop?.id,
       productIds: store.selectedProductIds,
     })
   )
@@ -391,13 +388,13 @@ const handleChangeShowAllShopProducts = (event: any) => {
                 <div
                   class="shopProduct__headerInner"
                   :class="
-                    !store.selectedShop.isUseXml
+                    !store.selectedShop?.isUseXml
                       ? 'shopProduct__grid'
                       : 'shopProduct__grid__useXml'
                   "
                 >
                   <div>Город / место</div>
-                  <div v-if="store.selectedShop.isUseXml">Предзаказ</div>
+                  <div v-if="store.selectedShop?.isUseXml">Предзаказ</div>
                   <div>1 место</div>
                   <div>Закуп.цена</div>
                   <div>Цена / маржа</div>
