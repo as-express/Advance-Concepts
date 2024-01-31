@@ -62,6 +62,10 @@ const showOnlyBuyedCities = ref<boolean>(
   !!localStorage.getItem('ShopProduct-ShowOnlyBuyedCities'),
 )
 
+const showAllShopsProducts = ref<boolean>(
+  !!localStorage.getItem('ShopProduct-ShowAllShopsProducts'),
+)
+
 const isSelectedAll = ref(false)
 
 const moduleVisibleElements = <ProductVisibleElements>(
@@ -82,6 +86,19 @@ const paginationData = computed(() => {
 })
 
 const oldCurrentPage = ref()
+
+const fetchAllShopsProducts = async () => {
+  const productIds = store.products
+    .map((product) => product.productId)
+
+  const { requestStatus, data } = <RequestResult>(
+    await sendGet('shop/product/get-list-by-product-ids', {
+      productIds: JSON.stringify(productIds),
+    })
+  )
+
+  if (requestStatus) store.setRestProducts(data)
+}
 
 const fetchRows = async () => {
   isPreloader.value = true
@@ -107,6 +124,7 @@ const fetchRows = async () => {
     filterList.value = data.filters
     activeFilter.value = data.useFilter
     if (data?.selectedShop?.id) store.fetchShopCities(data?.selectedShop?.id)
+    if (showAllShopsProducts.value) fetchAllShopsProducts()
   }
 
   isPreloader.value = false
@@ -116,8 +134,6 @@ const fetchRows = async () => {
 watchEffect(fetchRows)
 
 const handleSearch = (value: string) => {
-  console.log('KAVO')
-  console.log(value)
   tableParams.pagination.currentPage = 1
   tableParams.search = value
 }
@@ -215,6 +231,16 @@ const handleChangeShowOnlyBuyedCities = (event: any) => {
   value
     ? localStorage.setItem('ShopProduct-ShowOnlyBuyedCities', 'true')
     : localStorage.removeItem('ShopProduct-ShowOnlyBuyedCities')
+}
+
+const handleChangeShowAllShopProducts = (event: any) => {
+  const value = event?.target?.checked
+
+  if (value) fetchAllShopsProducts()
+
+  value
+    ? localStorage.setItem('ShopProduct-ShowAllShopsProducts', 'true')
+    : localStorage.removeItem('ShopProduct-ShowAllShopsProducts')
 }
 </script>
 
@@ -321,6 +347,12 @@ const handleChangeShowOnlyBuyedCities = (event: any) => {
                   label="Только купленные города"
                   @change="handleChangeShowOnlyBuyedCities"
                 />
+                <VCheckbox
+                  v-if="store.shops.length > 1"
+                  v-model="showAllShopsProducts"
+                  label="Показывать все магазины"
+                  @change="handleChangeShowAllShopProducts"
+                />
               </div>
               <div
                 v-if="activeFilter"
@@ -387,6 +419,7 @@ const handleChangeShowOnlyBuyedCities = (event: any) => {
                   :index-product="indexProduct"
                   :is-selected-all="isSelectedAll"
                   :show-only-buyed-cities="showOnlyBuyedCities"
+                  :show-all-shops-products="showAllShopsProducts"
                 />
               </VLazy>
 

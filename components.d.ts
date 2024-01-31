@@ -29,6 +29,7 @@ declare module '@vue/runtime-core' {
     ProductCard: typeof import('./src/@core/components/trade/product/ProductCard.vue')['default']
     ProductCardCityRow: typeof import('./src/@core/components/trade/product/ProductCardCityRow.vue')['default']
     ProductsSearchBar: typeof import('./src/@core/components/trade/product/ProductsSearchBar.vue')['default']
+    RestProducts: typeof import('./src/@core/components/trade/product/RestProducts.vue')['default']
     RouterLink: typeof import('vue-router')['RouterLink']
     RouterView: typeof import('vue-router')['RouterView']
     Shortcuts: typeof import('./src/@core/components/Shortcuts.vue')['default']

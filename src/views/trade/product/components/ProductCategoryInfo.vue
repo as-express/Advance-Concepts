@@ -8,9 +8,9 @@ const { formatNumber } = formatUtils()
 interface Props {
   commission: number
   commissionPromo: number
-  productWeight: number
+  productWeight: number | null
   promo?: boolean
-  deliveryPrice: number
+  deliveryPrice: number | null
 }
 </script>
 

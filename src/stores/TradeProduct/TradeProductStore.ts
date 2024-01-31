@@ -18,6 +18,7 @@ export const useTradeProductStore = defineStore('tradeProductStore', () => {
   const shopCities = ref<IShopCIty[]>([])
   const isProductDetourDialogOpen = ref(false)
   const selectedProductIds = ref<string[]>([])
+  const restProducts = ref<ITradeShopProduct[]>([])
 
   const detourInfoPayload = ref<any>({
     shopId: null,
@@ -26,8 +27,22 @@ export const useTradeProductStore = defineStore('tradeProductStore', () => {
     cityName: '',
   })
 
+  // SHOPS
   const setSelectedShop = (shop: IShop) => (selectedShop.value = shop)
 
+  const setShops = (listShops: IShop[]) => (shops.value = listShops)
+
+  const fetchShopCities = async (shopId: string | number) => {
+    const { requestStatus, data } = <RequestResult>(
+      await sendGet('shop/city/get-list', { id: shopId })
+    )
+
+    if (requestStatus) shopCities.value = data.list
+  }
+
+  const shopById = (id: number) => shops.value.find((shop) => shop.id === id)
+
+  // SELECTED-PRODUCTS
   const setSelectedProducts = (productIds: string[]) =>
     (selectedProductIds.value = productIds)
 
@@ -40,8 +55,7 @@ export const useTradeProductStore = defineStore('tradeProductStore', () => {
     if (index !== -1) selectedProductIds.value.splice(index, 1)
   }
 
-  const setShops = (listShops: IShop[]) => (shops.value = listShops)
-
+  // PRODUCTS
   const setProducts = (listProducts: ITradeShopProduct[]) =>
     (products.value = listProducts)
 
@@ -51,6 +65,7 @@ export const useTradeProductStore = defineStore('tradeProductStore', () => {
         products.value[i] = { ...product }
   }
 
+  // PRODUCT CITY
   const updateProductCity = (productId: number, productCity: IProductCity) => {
     for (let i = 0; i < products.value.length; i++)
       if (products.value[i].id === productId)
@@ -59,31 +74,36 @@ export const useTradeProductStore = defineStore('tradeProductStore', () => {
             products.value[i].cities[j] = productCity
   }
 
-  const updatePointIsAvailableChange = (
-    productId: number,
-    productCityId: number,
-    pointId: number,
-    value: boolean,
-  ) => {
-    for (let i = 0; i < products.value.length; i++)
-      if (products.value[i].id === productId)
-        for (let j = 0; j < products.value[i].cities.length; j++)
-          if (products.value[i].cities[j].id === productCityId)
-            for (let k = 0; k < products.value[i].cities[j].points.length; k++)
-              if (products.value[i].cities[j].points[k].id === pointId)
-                products.value[i].cities[j].points[k].isAvailable = value
+  // REST PRODUCTS
+  const setRestProducts = (listProducts: ITradeShopProduct[]) =>
+    (restProducts.value = listProducts)
+
+  const updateRestProduct = (product: ITradeShopProduct) => {
+    for (let i = 0; i < restProducts.value.length; i++)
+      if (restProducts.value[i].id === product.id)
+        restProducts.value[i] = { ...product }
   }
 
-  const fetchShopCities = async (shopId: string | number) => {
-    const { requestStatus, data } = <RequestResult>(
-      await sendGet('shop/city/get-list', { id: shopId })
+  const getRestProducts = (productId: string) => {
+    return restProducts.value.filter(
+      product => product.productId === productId && product.shopId !== selectedShop.value?.id,
     )
+  }
 
-    if (requestStatus) shopCities.value = data.list
+  // REST PRODUCT CITY
+  const updateRestProductCity = (
+    productId: number,
+    productCity: IProductCity,
+  ) => {
+    for (let i = 0; i < restProducts.value.length; i++)
+      if (restProducts.value[i].id === productId)
+        for (let j = 0; j < products.value[i].cities.length; j++)
+          if (restProducts.value[i].cities[j].id === productCity.id)
+            restProducts.value[i].cities[j] = productCity
   }
 
   const openDetourInfo = (
-    shopId: string,
+    shopId: number,
     productId: string,
     cityId: string,
     cityName: string,
@@ -99,22 +119,45 @@ export const useTradeProductStore = defineStore('tradeProductStore', () => {
 
   const closeDetourInfo = () => (isProductDetourDialogOpen.value = false)
 
+  // HELPERS
+  const filterBuyed = (cities) => {
+    if (!cities) return []
+
+    const activeCities = shopCities.value
+      .filter((city: { status: string }) => city && city.status === 'ACTIVE')
+      .map((city: { cityId: string }) => city.cityId)
+
+    return cities.filter((city: { cityId: string }) =>
+      activeCities.includes(city.cityId),
+    )
+  }
+
+  const resolveOfferStatus = (status: boolean) => {
+    if (status) return { text: 'На продаже', color: 'success' }
+
+    return { text: 'Архив', color: 'secondary' }
+  }
+
   return {
-    shops,
     products,
+
+    selectedProductIds,
+
+    shops,
+    shopById,
     shopCities,
     selectedShop,
-    selectedProductIds,
     detourInfoPayload,
+
     isProductDetourDialogOpen,
 
     setShops,
+    setSelectedShop,
 
     setProducts,
-    setSelectedShop,
     updateProduct,
     updateProductCity,
-    updatePointIsAvailableChange,
+
     setSelectedProducts,
     addSelectedProduct,
     deleteSelectedProduct,
@@ -122,5 +165,13 @@ export const useTradeProductStore = defineStore('tradeProductStore', () => {
     fetchShopCities,
     openDetourInfo,
     closeDetourInfo,
+
+    updateRestProductCity,
+    updateRestProduct,
+    setRestProducts,
+    getRestProducts,
+
+    filterBuyed,
+    resolveOfferStatus,
   }
 })
