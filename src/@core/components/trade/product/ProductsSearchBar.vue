@@ -4,7 +4,7 @@ import type { ITableParams } from '@/plugins/table/service'
 
 interface Emit {
   (e: 'onInputSearch', value: string): void
-  (e: 'onPerPageChange', value: string): void
+  (e: 'onPerPageChange', value: number): void
   (e: 'onClearSearch'): void
   (e: 'onOpenProductFilter'): void
 }
@@ -18,7 +18,7 @@ const handleSearch = debounce((event: Event) => {
   emit('onInputSearch', (event.target as HTMLInputElement).value)
 }, 500)
 
-const handlePerPageChange = (value: any) => emit('onPerPageChange', value)
+const handlePerPageChange = (value: string) => emit('onPerPageChange', +value)
 
 const handleOpenProductFilter = () => emit('onOpenProductFilter')
 
@@ -43,7 +43,7 @@ const handleClearSearch = () => emit('onClearSearch')
             density="compact"
             :items="[10, 20, 30, 50, 100]"
             :value="tableParams.pagination.perPage"
-            @input="handlePerPageChange"
+            @update:model-value="handlePerPageChange"
           />
         </div>
         <VSpacer />
