@@ -13,7 +13,6 @@ const props = defineProps<{
   productCity: IProductCity
   indexProductCity: number
   product: ITradeShopProduct
-  selectedShop: any
   isRestProduct: boolean
 }>()
 
@@ -59,7 +58,7 @@ const handleOpenDetourInfo = () => {
       </VChip>
     </div>
   </div>
-  <div v-if="store.shopById(product.shopId)" class="shopProduct__city__item">
+  <div v-if="store.shopById(product.shopId)?.isUseXml"  class="shopProduct__city__item">
     <div class="shopProduct__mobLabel text-disabled">Предзаказ</div>
     <InputEditable
       :value="props.productCity.preOrder"
@@ -142,12 +141,12 @@ const handleOpenDetourInfo = () => {
           :commission="
             modifyCommission(
               product?.currentCommission,
-              selectedShop.discountCommission,
+              store.shopById(product.shopId)?.discountCommission,
             )
           "
           :delivery-price="0"
-          :minus-percent-margin="selectedShop.minusPercentMargin"
-          :use-margin-delivery="selectedShop.isUseMarginDelivery"
+          :minus-percent-margin="store.shopById(product.shopId)?.minusPercentMargin"
+          :use-margin-delivery="store.shopById(product.shopId)?.isUseMarginDelivery"
         />
       </div>
     </div>
@@ -177,12 +176,12 @@ const handleOpenDetourInfo = () => {
           :commission="
             modifyCommission(
               product?.currentCommission,
-              selectedShop.discountCommission,
+              store.shopById(product.shopId)?.discountCommission,
             )
           "
           :delivery-price="product.deliveryPrice"
-          :minus-percent-margin="selectedShop.minusPercentMargin"
-          :use-margin-delivery="selectedShop.isUseMarginDelivery"
+          :minus-percent-margin="store.shopById(product.shopId)?.minusPercentMargin"
+          :use-margin-delivery="store.shopById(product.shopId)?.isUseMarginDelivery"
         />
       </div>
     </div>
@@ -259,7 +258,7 @@ const handleOpenDetourInfo = () => {
     class="shopProduct__city__item item__no-border-bottom"
     style="line-height: 1.2"
   >
-    <div v-if="selectedShop.isBotDown" class="d-flex gap-1">
+    <div v-if="store.shopById(product.shopId)?.isBotDown" class="d-flex gap-1">
       <SwitchEditable
         :value="props.productCity.isDownPrice"
         field="isDownPrice"
@@ -276,7 +275,7 @@ const handleOpenDetourInfo = () => {
       />
     </div>
     <div v-else class="text-caption text-warning">Понижение откл.</div>
-    <div v-if="selectedShop.isBotUp" class="d-flex gap-1">
+    <div v-if="store.shopById(product.shopId)?.isBotUp" class="d-flex gap-1">
       <SwitchEditable
         :value="props.productCity.isUpPrice"
         field="isUpPrice"
