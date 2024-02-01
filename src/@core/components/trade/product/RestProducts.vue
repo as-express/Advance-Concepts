@@ -115,7 +115,7 @@ const handleUpdateProduct = (key: string, value: string | boolean) => {
         :key="indexProductCity"
         class="shopProduct__city px-4 py-2 align-center shopProduct__grid"
         :class="{
-          'shopProduct__grid__useXml': store.shopById(product.shopId),
+          'shopProduct__grid__useXml': store.shopById(product.shopId)?.isUseXml,
           'mt-3': indexProductCity !== 0,
         }"
       >
