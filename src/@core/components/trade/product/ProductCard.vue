@@ -140,14 +140,13 @@ const selectProduct = () => {
           :key="indexProductCity"
           class="shopProduct__city px-4 py-2 align-center shopProduct__grid"
           :class="{
-            'shopProduct__grid__useXml': store.shopById(product.shopId),
+            'shopProduct__grid__useXml': store.shopById(product.shopId)?.isUseXml,
             'mt-3': indexProductCity !== 0,
           }"
         >
           <ProductCardCityRow
             :product-city="productCity"
             :index-product-city="indexProductCity"
-            :selected-shop="store.selectedShop"
             :product="product"
             :is-rest-product="false"
           />
