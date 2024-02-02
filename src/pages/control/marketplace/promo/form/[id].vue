@@ -9,10 +9,7 @@ import AppDateTimePicker from '@core/components/AppDateTimePicker.vue'
 import BackFormBtn from '@/views/components/ui/buttons/BackFormBtn.vue'
 import DateFormat from '@/views/components/resolvers/DateFormat.vue'
 
-const {
-  sendGet,
-  sendPost,
-} = senderRequest()
+const { sendGet, sendPost } = senderRequest()
 
 const formData = ref({
   id: null,
@@ -44,38 +41,66 @@ const fetch = async () => {
 
     return
   }
-  const { requestStatus, data } = <RequestResult> await sendGet('marketplace-promo/get-by-id', { id: route.params.id })
+
+  const { requestStatus, data } = <RequestResult>(
+    await sendGet('marketplace-promo/get-by-id', { id: route.params.id })
+  )
 
   if (requestStatus) {
     const { entity } = data
 
     if (entity) {
       formData.value = entity
-      dateRange.value = `${entity.start.split('T')[0]} to ${entity.end.split('T')[0]}`
-    }
-
-    else { entityNotFound.value = true }
+      dateRange.value = `${entity.start.split('T')[0]} to ${
+        entity.end.split('T')[0]
+      }`
+    } else entityNotFound.value = true
   }
   isPreloader.value = false
 }
 
+const fetchCategories = async () => {
+  isPreloader.value = true
+
+  const { requestStatus, data } = <RequestResult>(
+    await sendGet('marketplace-promo/category/get-list', {})
+  )
+
+  if (requestStatus) formData.value.category = data.list
+  isPreloader.value = false
+}
+
 fetch()
+fetchCategories()
 
 const sendForm = async () => {
   isPreloader.value = true
 
   const dateSplit = dateRange.value.trim().split('to')
-  const res = <RequestResult> await sendPost('marketplace-promo/form', { ...formData.value, start: dateSplit[0], end: dateSplit[1] })
-  if (res.requestStatus)
-    await router.push('/control/marketplace/promo/')
+
+  const { id, shopTypeId, name, type, subType, status } = formData.value
+  const categoryIds = formData.value.category.filter(category => category.promoCategory).map((el) => el.id)
+
+  const res = <RequestResult> await sendPost('marketplace-promo/form', {
+    id,
+    shopTypeId,
+    name,
+    type,
+    subType,
+    status,
+    categoryIds,
+    start: dateSplit[0],
+    end: dateSplit[1],
+  })
+
+  if (res.requestStatus) await router.push('/control/marketplace/promo/')
 
   isPreloader.value = false
 }
 
 const onSubmit = () => {
   refForm.value?.validate().then(async ({ valid }) => {
-    if (valid)
-      await sendForm()
+    if (valid) await sendForm()
   })
 }
 
@@ -138,32 +163,14 @@ const subTypeBonus = [
 
 <template>
   <VRow>
-    <VCol
-      v-if="!entityNotFound"
-      cols="12"
-      md="6"
-      offset="md-3"
-    >
-      <VCard
-        v-if="!isPreloader"
-        :title="$t(getTitle())"
-      >
+    <VCol v-if="!entityNotFound" cols="12" md="6" offset="md-3">
+      <VCard v-if="!isPreloader" :title="$t(getTitle())">
         <VCardText>
-          <VForm
-            ref="refForm"
-            v-model="isFormValid"
-            @submit.prevent="onSubmit"
-          >
+          <VForm ref="refForm" v-model="isFormValid" @submit.prevent="onSubmit">
             <VRow>
-              <VCol
-                cols="12"
-                md="12"
-              >
+              <VCol cols="12" md="12">
                 <span>Маркетплейс</span>
-                <VRadioGroup
-                  v-model="formData.shopTypeId"
-                  inline
-                >
+                <VRadioGroup v-model="formData.shopTypeId" inline>
                   <VRadio
                     v-for="radio in marketplace"
                     :key="radio"
@@ -172,25 +179,16 @@ const subTypeBonus = [
                   />
                 </VRadioGroup>
               </VCol>
-              <VCol
-                cols="12"
-                md="12"
-              >
+              <VCol cols="12" md="12">
                 <VTextField
                   v-model="formData.name"
                   label="Название"
                   :rules="[requiredValidator]"
                 />
               </VCol>
-              <VCol
-                cols="12"
-                md="12"
-              >
+              <VCol cols="12" md="12">
                 <span>Тип</span>
-                <VRadioGroup
-                  v-model="formData.type"
-                  inline
-                >
+                <VRadioGroup v-model="formData.type" inline>
                   <VRadio
                     v-for="radio in type"
                     :key="radio"
@@ -199,16 +197,9 @@ const subTypeBonus = [
                   />
                 </VRadioGroup>
               </VCol>
-              <VCol
-                v-if="formData.type === 'installment'"
-                cols="12"
-                md="12"
-              >
+              <VCol v-if="formData.type === 'installment'" cols="12" md="12">
                 <span>Срок</span>
-                <VRadioGroup
-                  v-model="formData.subType"
-                  inline
-                >
+                <VRadioGroup v-model="formData.subType" inline>
                   <VRadio
                     v-for="radio in subType"
                     :key="radio"
@@ -217,16 +208,9 @@ const subTypeBonus = [
                   />
                 </VRadioGroup>
               </VCol>
-              <VCol
-                v-else
-                cols="12"
-                md="12"
-              >
+              <VCol v-else cols="12" md="12">
                 <span>Процент бонусов</span>
-                <VRadioGroup
-                  v-model="formData.subType"
-                  inline
-                >
+                <VRadioGroup v-model="formData.subType" inline>
                   <VRadio
                     v-for="radio in subTypeBonus"
                     :key="radio"
@@ -242,25 +226,18 @@ const subTypeBonus = [
                   :config="{ mode: 'range' }"
                 />
               </VCol>
-              <VCol
-                cols="12"
-                md="12"
-              >
-                <div class="mb-1">
-                  Категории
-                </div>
+              <VCol cols="12" md="12">
+                <div class="mb-1">Категории</div>
                 <div
-                  v-for="(category, key) in formData.category"
-                  :key="key"
+                  v-for="(category, index) in formData.category"
+                  :key="index"
                   class="d-flex align-center"
                 >
-                  <VCheckbox v-model="formData.category[key].promoCategory" /> {{ category.categoryName }}
+                  <VCheckbox v-model="formData.category[index].promoCategory" />
+                  {{ category.categoryName }}
                 </div>
               </VCol>
-              <VCol
-                cols="12"
-                class="d-flex justify-space-between"
-              >
+              <VCol cols="12" class="d-flex justify-space-between">
                 <BackFormBtn />
                 <SubmitBtn :preloader="isPreloader" />
               </VCol>
@@ -268,20 +245,11 @@ const subTypeBonus = [
           </VForm>
         </VCardText>
       </VCard>
-      <div
-        v-else
-        class="text-center pa-10"
-      >
-        <VProgressCircular
-          indeterminate
-          color="primary"
-        />
+      <div v-else class="text-center pa-10">
+        <VProgressCircular indeterminate color="primary" />
       </div>
     </VCol>
-    <VCol
-      v-else
-      cols="12"
-    >
+    <VCol v-else cols="12">
       <EntityNotFound />
     </VCol>
   </VRow>

@@ -67,11 +67,21 @@ export const useTradeProductStore = defineStore('tradeProductStore', () => {
 
   // PRODUCT CITY
   const updateProductCity = (productId: number, productCity: IProductCity) => {
-    for (let i = 0; i < products.value.length; i++)
-      if (products.value[i].id === productId)
-        for (let j = 0; j < products.value[i].cities.length; j++)
-          if (products.value[i].cities[j].id === productCity.id)
-            products.value[i].cities[j] = productCity
+    const i = products.value.findIndex(el => el.id === productId)
+    if (i === -1) return
+    const j = products.value[i].cities.findIndex(el => el.id === productCity.id)
+    if (j === -1) return
+    products.value[i].cities[j] = productCity
+  }
+
+  const setFromNewProductCity = (productId: number, productCity: IProductCity, newProductCity: IProductCity) => {
+    const i = products.value.findIndex(el => el.id === productId)
+    if (i === -1) return
+    const j = products.value[i].cities.findIndex(el => el.cityId === productCity.cityId)
+    if (j === -1) return
+    products.value[i].cities[j] = productCity
+    for (const [key, value] of Object.entries(newProductCity))
+      products.value[i].cities[j][key] = value
   }
 
   // REST PRODUCTS
@@ -86,7 +96,9 @@ export const useTradeProductStore = defineStore('tradeProductStore', () => {
 
   const getRestProducts = (productId: string) => {
     return restProducts.value.filter(
-      product => product.productId === productId && product.shopId !== selectedShop.value?.id,
+      (product) =>
+        product.productId === productId &&
+        product.shopId !== selectedShop.value?.id,
     )
   }
 
@@ -100,6 +112,16 @@ export const useTradeProductStore = defineStore('tradeProductStore', () => {
         for (let j = 0; j < products.value[i].cities.length; j++)
           if (restProducts.value[i].cities[j].id === productCity.id)
             restProducts.value[i].cities[j] = productCity
+  }
+
+  const setFromNewRestProductCity = (productId: number, productCity: IProductCity, newProductCity: IProductCity) => {
+    const i = restProducts.value.findIndex(el => el.id === productId)
+    if (i === -1) return
+    const j = restProducts.value[i].cities.findIndex(el => el.cityId === productCity.cityId)
+    if (j === -1) return
+    restProducts.value[i].cities[j] = productCity
+    for (const [key, value] of Object.entries(newProductCity))
+      restProducts.value[i].cities[j][key] = value
   }
 
   const openDetourInfo = (
@@ -157,6 +179,7 @@ export const useTradeProductStore = defineStore('tradeProductStore', () => {
     setProducts,
     updateProduct,
     updateProductCity,
+    setFromNewProductCity,
 
     setSelectedProducts,
     addSelectedProduct,
@@ -167,6 +190,7 @@ export const useTradeProductStore = defineStore('tradeProductStore', () => {
     closeDetourInfo,
 
     updateRestProductCity,
+    setFromNewRestProductCity,
     updateRestProduct,
     setRestProducts,
     getRestProducts,
