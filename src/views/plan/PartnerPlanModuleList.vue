@@ -44,7 +44,7 @@ const fetch = async () => {
   isPreloader.value = false
 }
 
-fetch()
+// fetch()
 
 const selectEntity = (id: number, type: string) => {
   selectedId.value = id
