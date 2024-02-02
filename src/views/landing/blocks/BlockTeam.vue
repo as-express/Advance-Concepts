@@ -14,14 +14,13 @@ const team = ref([])
 const fetchReviews = async () => {
   isPreloader.value = true
 
-  const { requestStatus, data } = <RequestResult> await sendGet('landing/get-team', {})
-  if (requestStatus)
-    team.value = data.team
-
+  const { requestStatus, data } = <RequestResult> await sendGet('general/landing/get-team', {})
+  if (requestStatus) 
+    team.value = data
   isPreloader.value = false
 }
 
-// fetchReviews();
+fetchReviews();
 </script>
 
 <template>
