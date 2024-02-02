@@ -19,47 +19,47 @@ const props = defineProps<Props>()
 
 const emit = defineEmits<Emit>()
 
-const {
-  sendPost,
-} = senderRequest()
+const { sendPost } = senderRequest()
 
 const valueResolve = () => {
   if (props.value)
-    return { text: props.enabledText ? props.enabledText : 'Вкл', color: props.enabledColor ? props.enabledColor : 'success' }
+    return {
+      text: props.enabledText ? props.enabledText : 'Вкл',
+      color: props.enabledColor ? props.enabledColor : 'success',
+    }
 
-  return { text: props.disabledText ? props.disabledText : 'Выкл', color: props.disabledColor ? props.disabledColor : 'disabled' }
+  return {
+    text: props.disabledText ? props.disabledText : 'Выкл',
+    color: props.disabledColor ? props.disabledColor : 'disabled',
+  }
 }
 
 const oldValue = ref(props.value)
 const newValue = ref(oldValue.value)
 
 interface Emit {
-  (e: 'update:value', value: boolean): void
+  (e: 'update:value', value: boolean, data?: any): void
   (e: 'update'): void
 }
 
 const isPreloader = ref(false)
 
 const change = async () => {
-  console.log('KAVO')
   isPreloader.value = true
 
-  const payload = <any> { ...props.payload, field: props.field }
+  const payload = <any>{ ...props.payload, field: props.field }
 
   payload[props.field] = props?.type ? newValue.value : !newValue.value
 
-  const { requestStatus } = <RequestResult> await sendPost(props.api, payload)
+  const { requestStatus, data } = <RequestResult> await sendPost(props.api, payload)
 
   if (requestStatus) {
-    if (!props?.type)
-      newValue.value = !newValue.value
+    if (!props?.type) newValue.value = !newValue.value
     emit('update')
   }
   else newValue.value = oldValue.value
-
   oldValue.value = newValue.value
-  emit('update:value', newValue.value)
-
+  emit('update:value', newValue.value, data.data)
   isPreloader.value = false
 }
 </script>
@@ -81,10 +81,9 @@ const change = async () => {
         :class="`text-${valueResolve().color} font-weight-semibold`"
         @click="change"
       >{{ valueResolve().text }}</a>
-      <span
-        v-else
-        :class="`text-${valueResolve().color}`"
-      >{{ valueResolve().text }}</span>
+      <span v-else :class="`text-${valueResolve().color}`">{{
+        valueResolve().text
+      }}</span>
     </div>
   </div>
   <VProgressCircular

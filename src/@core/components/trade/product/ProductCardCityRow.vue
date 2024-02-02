@@ -24,12 +24,24 @@ const store = useTradeProductStore()
 const points = ref<IPoint[]>([...props.productCity.points])
 const { formatNumber } = formatUtils()
 
-const handleUpdate = (key: string, value: any) => {
-  const tempObj: IProductCity = { ...props.productCity }
+const handleChange = (
+  key: string,
+  value: string | number | boolean,
+  data?: any,
+) => {
+  const isDummy = !props.productCity.id || props.productCity.id === 0
 
-  tempObj[key] = value
-  if (!props.isRestProduct) store.updateProductCity(props.product.id, tempObj)
-  else store.updateRestProductCity(props.product.id, tempObj)
+  const tempObj: IProductCity
+    = isDummy && data ? data.entity : { ...props.productCity, [key]: value }
+
+  if (isDummy && data)
+    !props.isRestProduct
+      ? store.setFromNewProductCity(props.product.id, tempObj, data.entity)
+      : store.setFromNewRestProductCity(props.product.id, tempObj, data.entity)
+  else
+    !props.isRestProduct
+      ? store.updateProductCity(props.product.id, tempObj)
+      : store.updateRestProductCity(props.product.id, tempObj)
 }
 
 const handleOpenDetourInfo = () => {
@@ -58,7 +70,10 @@ const handleOpenDetourInfo = () => {
       </VChip>
     </div>
   </div>
-  <div v-if="store.shopById(product.shopId)?.isUseXml"  class="shopProduct__city__item">
+  <div
+    v-if="store.shopById(product.shopId)?.isUseXml"
+    class="shopProduct__city__item"
+  >
     <div class="shopProduct__mobLabel text-disabled">Предзаказ</div>
     <InputEditable
       :value="props.productCity.preOrder"
@@ -66,13 +81,14 @@ const handleOpenDetourInfo = () => {
       append=" д"
       format="number"
       field="preOrder"
-      api="shop/product/city/update"
+      api="shop/product/city/create-or-update"
       :payload="{
         id: props.productCity.id,
+        cityId: props.productCity.cityId,
         shopId: product.shopId,
         productId: product.productId,
       }"
-      @update:value="(value) => handleUpdate('preOrder', value)"
+      @update:value="(value, data) => handleChange('preOrder', value, data)"
     />
   </div>
   <div class="shopProduct__city__item">
@@ -91,13 +107,14 @@ const handleOpenDetourInfo = () => {
       append=" ₸"
       format="number"
       field="provPrice"
-      api="shop/product/city/update"
+      api="shop/product/city/create-or-update"
       :payload="{
         id: props.productCity.id,
+        cityId: props.productCity.cityId,
         shopId: product.shopId,
         productId: product.productId,
       }"
-      @update:value="(value) => handleUpdate('provPrice', value)"
+      @update:value="(value, data) => handleChange('provPrice', value, data)"
     />
   </div>
   <div class="shopProduct__city__item">
@@ -125,13 +142,14 @@ const handleOpenDetourInfo = () => {
         append=" ₸"
         format="number"
         field="price"
-        api="shop/product/city/update"
+        api="shop/product/city/create-or-update"
         :payload="{
           id: props.productCity.id,
+          cityId: props.productCity.cityId,
           shopId: product.shopId,
           productId: product.productId,
         }"
-        @update:value="(value) => handleUpdate('price', value)"
+        @update:value="(value, data) => handleChange('price', value, data)"
       />
       <div v-if="props.productCity.provPrice">
         <span class="pl-1 pr-1">/</span>
@@ -145,8 +163,12 @@ const handleOpenDetourInfo = () => {
             )
           "
           :delivery-price="0"
-          :minus-percent-margin="store.shopById(product.shopId)?.minusPercentMargin"
-          :use-margin-delivery="store.shopById(product.shopId)?.isUseMarginDelivery"
+          :minus-percent-margin="
+            store.shopById(product.shopId)?.minusPercentMargin
+          "
+          :use-margin-delivery="
+            store.shopById(product.shopId)?.isUseMarginDelivery
+          "
         />
       </div>
     </div>
@@ -160,13 +182,14 @@ const handleOpenDetourInfo = () => {
         append=" ₸"
         format="number"
         field="minPrice"
-        api="shop/product/city/update"
+        api="shop/product/city/create-or-update"
         :payload="{
           id: props.productCity.id,
+          cityId: props.productCity.cityId,
           shopId: product.shopId,
           productId: product.productId,
         }"
-        @update:value="(value) => handleUpdate('minPrice', value)"
+        @update:value="(value, data) => handleChange('minPrice', value, data)"
       />
       <div v-if="props.productCity.provPrice && props.productCity.minPrice">
         <span class="pl-1 pr-1">/</span>
@@ -180,8 +203,12 @@ const handleOpenDetourInfo = () => {
             )
           "
           :delivery-price="product.deliveryPrice"
-          :minus-percent-margin="store.shopById(product.shopId)?.minusPercentMargin"
-          :use-margin-delivery="store.shopById(product.shopId)?.isUseMarginDelivery"
+          :minus-percent-margin="
+            store.shopById(product.shopId)?.minusPercentMargin
+          "
+          :use-margin-delivery="
+            store.shopById(product.shopId)?.isUseMarginDelivery
+          "
         />
       </div>
     </div>
@@ -194,13 +221,14 @@ const handleOpenDetourInfo = () => {
       append=" ₸"
       format="number"
       field="maxPrice"
-      api="shop/product/city/update"
+      api="shop/product/city/create-or-update"
       :payload="{
         id: props.productCity.id,
+        cityId: props.productCity.cityId,
         shopId: product.shopId,
         productId: product.productId,
       }"
-      @update:value="(value) => handleUpdate('maxPrice', value)"
+      @update:value="(value, data) => handleChange('maxPrice', value, data)"
     />
   </div>
   <div class="shopProduct__city__item">
@@ -211,13 +239,14 @@ const handleOpenDetourInfo = () => {
       append=" ₸"
       format="number"
       field="step"
-      api="shop/product/city/update"
+      api="shop/product/city/create-or-update"
       :payload="{
         id: props.productCity.id,
+        cityId: props.productCity.cityId,
         shopId: product.shopId,
         productId: product.productId,
       }"
-      @update:value="(value) => handleUpdate('step', value)"
+      @update:value="(value, data) => handleChange('step', value, data)"
     />
   </div>
   <div class="shopProduct__city__item">
@@ -264,14 +293,17 @@ const handleOpenDetourInfo = () => {
         field="isDownPrice"
         :payload="{
           id: props.productCity.id,
+          cityId: props.productCity.cityId,
           shopId: product.shopId,
           productId: product.productId,
         }"
-        api="shop/product/city/update"
+        api="shop/product/city/create-or-update"
         enabled-text="Пониж."
         disabled-text="Пониж."
         disabled-color="disabled"
-        @update:value="(value) => handleUpdate('isDownPrice', value)"
+        @update:value="
+          (value, data) => handleChange('isDownPrice', value, data)
+        "
       />
     </div>
     <div v-else class="text-caption text-warning">Понижение откл.</div>
@@ -281,14 +313,15 @@ const handleOpenDetourInfo = () => {
         field="isUpPrice"
         :payload="{
           id: props.productCity.id,
+          cityId: props.productCity.cityId,
           shopId: product.shopId,
           productId: product.productId,
         }"
-        api="shop/product/city/update"
+        api="shop/product/city/create-or-update"
         enabled-text="Повыш."
         disabled-text="Повыш."
         disabled-color="disabled"
-        @update:value="(value) => handleUpdate('isUpPrice', value)"
+        @update:value="(value, data) => handleChange('isUpPrice', value, data)"
       />
     </div>
     <div v-else class="text-caption text-warning">Повышение откл.</div>

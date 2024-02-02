@@ -5,28 +5,29 @@ import type { RequestResult } from '@/plugins/request'
 import senderRequest from '@/plugins/request'
 import ConfirmationDialog from '@/views/components/ConfirmationDialog.vue'
 import SortField from '@/views/components/table/SortField.vue'
-import StatusBoolean from '@/views/components/resolvers/StatusBoolean.vue'
 import TablePreloader from '@/views/components/table/TablePreloader.vue'
-import { getPaginationData, getTableParams, saveTableParams } from '@/plugins/table/service'
+import {
+  getPaginationData,
+  getTableParams,
+  saveTableParams,
+} from '@/plugins/table/service'
 import TableRowsNotFound from '@/views/components/table/TableRowsNotFound.vue'
-import { filterBooleanItems } from '@/plugins/table/consts'
 import DateFormat from '@/views/components/resolvers/DateFormat.vue'
 
 const moduleName = 'promoList'
 
 const isPreloader = ref(true)
 const isDeleteEntityId = ref(0)
+const isFinishEntityId = ref(0)
 const totalRows = ref(0)
 const totalPages = ref(1)
 const rows = ref([])
 const selectedId = ref(0)
 
+const isConfirmFinishDialogOpen = ref(false)
 const isConfirmDeleteDialogOpen = ref(false)
 
-const {
-  sendGet,
-  sendPost,
-} = senderRequest()
+const { sendGet, sendPost } = senderRequest()
 
 const filters = {
   status: null,
@@ -39,7 +40,10 @@ const fetchRows = async () => {
 
   isPreloader.value = true
 
-  const { requestStatus, data } = <RequestResult> await sendGet('marketplace-promo/get-list', tableParams)
+  const { requestStatus, data } = <RequestResult>(
+    await sendGet('marketplace-promo/get-list', tableParams)
+  )
+
   if (requestStatus) {
     const { list, total, pages } = data
 
@@ -58,12 +62,22 @@ watchEffect(() => {
 })
 
 const paginationData = computed(() => {
-  return getPaginationData(rows.value.length, tableParams.pagination.currentPage, tableParams.pagination.perPage, totalRows.value)
+  return getPaginationData(
+    rows.value.length,
+    tableParams.pagination.currentPage,
+    tableParams.pagination.perPage,
+    totalRows.value,
+  )
 })
 
 const deleteEntity = (id: number) => {
   selectedId.value = id
   isConfirmDeleteDialogOpen.value = true
+}
+
+const finishEntity = (id: number) => {
+  selectedId.value = id
+  isConfirmFinishDialogOpen.value = true
 }
 
 const deleteConfirm = async (confirm: boolean) => {
@@ -75,12 +89,17 @@ const deleteConfirm = async (confirm: boolean) => {
 
   isDeleteEntityId.value = selectedId.value
 
-  const { requestStatus } = <RequestResult> await sendPost('marketplace-promo/delete', {
-    id: selectedId.value,
-  })
+  const { requestStatus } = <RequestResult>(
+    await sendPost('marketplace-promo/delete', {
+      id: selectedId.value,
+    })
+  )
 
   if (requestStatus) {
-    const index = rows.value.findIndex((item: any) => item.id === selectedId.value)
+    const index = rows.value.findIndex(
+      (item: any) => item.id === selectedId.value,
+    )
+
     if (index !== -1) {
       rows.value.splice(index, 1)
       totalRows.value -= 1
@@ -90,9 +109,35 @@ const deleteConfirm = async (confirm: boolean) => {
   isDeleteEntityId.value = 0
 }
 
+const finishConfirm = async (confirm: boolean) => {
+  if (!confirm) {
+    selectedId.value = 0
+
+    return
+  }
+
+  isFinishEntityId.value = selectedId.value
+
+  const { requestStatus } = <RequestResult>(
+    await sendPost('marketplace-promo/finish', {
+      id: selectedId.value,
+    })
+  )
+
+  if (requestStatus) {
+    const index = rows.value.findIndex(
+      (item: any) => item.id === selectedId.value,
+    )
+
+    rows.value[index].status = 'FINISH'
+  }
+
+  isFinishEntityId.value = 0
+}
+
 const searchQuery = ref(tableParams.search)
 
-const onSearch = debounce(e => {
+const onSearch = debounce((e) => {
   tableParams.search = e.target.value
 }, 500)
 
@@ -108,19 +153,17 @@ const sorted = (sortBy: string, isSortDesc: boolean) => {
 }
 
 const resolveMarketplace = (marketplace: string) => {
-  if (marketplace === 'jm')
-    return 'JMART'
+  if (marketplace === 'jm') return 'JMART'
 
   return 'KASPI'
 }
 
 const resolveType = (type: string) => {
-  if (type === 'installment') {
+  if (type === 'installment')
     return {
       text: 'Рассрочка',
       color: 'text-warning',
     }
-  }
 
   return {
     text: 'Бонусы',
@@ -130,19 +173,15 @@ const resolveType = (type: string) => {
 
 const resolveSubType = (type: string, subType: number) => {
   let text = '0-0-'
-  if (type === 'installment')
-    text += subType
-  else
-    text = `${subType}%`
+  if (type === 'installment') text += subType
+  else text = `${subType}%`
 
   return text
 }
 
 const resolveStatus = (status: string) => {
-  if (status === 'NOT_STARTED')
-    return { text: 'Не началась', color: 'info' }
-  if (status === 'FINISH')
-    return { text: 'Завершена', color: 'disabled' }
+  if (status === 'NOT_STARTED') return { text: 'Не началась', color: 'info' }
+  if (status === 'FINISH') return { text: 'Завершена', color: 'disabled' }
 
   return { text: 'Активна', color: 'success' }
 }
@@ -155,9 +194,7 @@ const resolveStatus = (status: string) => {
         <VCard title="Акции маркетплейсов">
           <VDivider />
           <VCardText class="d-flex flex-wrap gap-4">
-            <div
-              style="width: 80px;"
-            >
+            <div style="width: 80px">
               <VSelect
                 v-model="tableParams.pagination.perPage"
                 density="compact"
@@ -165,9 +202,7 @@ const resolveStatus = (status: string) => {
                 :items="[10, 20, 30, 50]"
               />
             </div>
-            <VResponsive
-              min-width="250"
-            >
+            <VResponsive min-width="250">
               <VTextField
                 v-model="searchQuery"
                 prepend-inner-icon="tabler-search"
@@ -182,7 +217,10 @@ const resolveStatus = (status: string) => {
               prepend-icon="tabler-plus"
               variant="outlined"
               color="success"
-              :to="{ name: 'control-marketplace-promo-form-id', params: { id: 'new' } }"
+              :to="{
+                name: 'control-marketplace-promo-form-id',
+                params: { id: 'new' },
+              }"
             >
               Добавить
             </VBtn>
@@ -194,9 +232,7 @@ const resolveStatus = (status: string) => {
             <VTable class="text-no-wrap">
               <thead>
                 <tr>
-                  <th
-                    scope="col"
-                  >
+                  <th scope="col">
                     <SortField
                       :label="$t('ID')"
                       field="id"
@@ -205,29 +241,11 @@ const resolveStatus = (status: string) => {
                       @sorted="sorted"
                     />
                   </th>
-                  <th
-                    scope="col"
-                  >
-                    Название
-                  </th>
-                  <th
-                    scope="col"
-                  >
-                    Маркетплейс
-                  </th>
-                  <th
-                    scope="col"
-                  >
-                    Тип
-                  </th>
-                  <th
-                    scope="col"
-                  >
-                    Дата проведения
-                  </th>
-                  <th
-                    scope="col"
-                  >
+                  <th scope="col">Название</th>
+                  <th scope="col">Маркетплейс</th>
+                  <th scope="col">Тип</th>
+                  <th scope="col">Дата проведения</th>
+                  <th scope="col">
                     <SortField
                       label="Создана"
                       field="created"
@@ -236,19 +254,11 @@ const resolveStatus = (status: string) => {
                       @sorted="sorted"
                     />
                   </th>
-                  <th
-                    scope="col"
-                    style="width:10%;"
-                  >
-                    Действия
-                  </th>
+                  <th scope="col" style="width: 10%">Действия</th>
                 </tr>
               </thead>
               <tbody>
-                <tr
-                  v-for="row in rows"
-                  :key="row.id"
-                >
+                <tr v-for="row in rows" :key="row.id">
                   <td>
                     <span class="font-weight-semibold">{{ row.id }}</span>
                   </td>
@@ -256,7 +266,10 @@ const resolveStatus = (status: string) => {
                     <RouterLink
                       variant="text"
                       class="text-link"
-                      :to="{ name: 'control-marketplace-promo-form-id', params: { id: row.id } }"
+                      :to="{
+                        name: 'control-marketplace-promo-form-id',
+                        params: { id: row.id },
+                      }"
                     >
                       {{ row.name }}
                     </RouterLink>
@@ -264,7 +277,8 @@ const resolveStatus = (status: string) => {
                   <td>{{ resolveMarketplace(row.integrationTypeId) }}</td>
                   <td>
                     <div :class="resolveType(row.type).color">
-                      {{ resolveType(row.type).text }} {{ resolveSubType(row.type, row.subType) }}
+                      {{ resolveType(row.type).text }}
+                      {{ resolveSubType(row.type, row.subType) }}
                     </div>
                   </td>
                   <td>
@@ -277,25 +291,33 @@ const resolveStatus = (status: string) => {
                     <DateFormat :date="row.created" />
                   </td>
                   <td>
-                    <VChip :color="resolveStatus(row.status).color">{{ resolveStatus(row.status).text }}</VChip>
+                    <VChip :color="resolveStatus(row.status).color">{{
+                      resolveStatus(row.status).text
+                    }}</VChip>
                   </td>
-                  <td
-                    class="text-center"
-                    style="width: 5rem;"
-                  >
+                  <td class="text-center" style="width: 5rem">
                     <VBtn
                       icon
                       size="x-small"
                       color="default"
                       variant="text"
-                      :to="{ name: 'control-marketplace-promo-form-id', params: { id: row.id } }"
+                      :to="{
+                        name: 'control-marketplace-promo-form-id',
+                        params: { id: row.id },
+                      }"
                     >
-                      <VIcon
-                        size="20"
-                        icon="tabler-edit"
-                      />
+                      <VIcon size="20" icon="tabler-edit" />
                     </VBtn>
-
+                    <VBtn
+                      icon
+                      size="x-small"
+                      color="default"
+                      variant="text"
+                      :disabled="row.status === 'FINISH'"
+                      @click="finishEntity(row.id)"
+                    >
+                      <VIcon size="20" icon="tabler-power" />
+                    </VBtn>
                     <VBtn
                       icon
                       size="x-small"
@@ -321,17 +343,14 @@ const resolveStatus = (status: string) => {
                   </td>
                 </tr>
               </tbody>
-              <TableRowsNotFound
-                v-if="!rows.length"
-                :colspan="7"
-              />
+              <TableRowsNotFound v-if="!rows.length" :colspan="7" />
             </VTable>
             <TablePreloader v-if="isPreloader" />
           </div>
-          <VCardText class="d-flex align-center flex-wrap justify-space-between gap-4 py-3 px-5">
-            <span
-              class="text-sm text-disabled"
-            >
+          <VCardText
+            class="d-flex align-center flex-wrap justify-space-between gap-4 py-3 px-5"
+          >
+            <span class="text-sm text-disabled">
               {{ paginationData }}
             </span>
 
@@ -349,6 +368,11 @@ const resolveStatus = (status: string) => {
       v-model:isDialogVisible="isConfirmDeleteDialogOpen"
       confirmation-msg="Удалить акцию?"
       @confirm="deleteConfirm"
+    />
+    <ConfirmationDialog
+      v-model:isDialogVisible="isConfirmFinishDialogOpen"
+      confirmation-msg="Завершить акцию?"
+      @confirm="finishConfirm"
     />
   </section>
 </template>

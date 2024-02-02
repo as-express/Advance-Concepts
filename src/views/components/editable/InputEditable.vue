@@ -23,12 +23,10 @@ const props = defineProps<Props>()
 const emit = defineEmits<Emit>()
 
 interface Emit {
-  (e: 'update:value', value: string | number | undefined): void
+  (e: 'update:value', value: string | number | undefined, data?: any): void
 }
 
-const {
-  sendPost,
-} = senderRequest()
+const { sendPost } = senderRequest()
 
 const { formatNumber } = formatUtils()
 
@@ -85,9 +83,9 @@ const sendValue = async () => {
 
   payload[props.field] = value
 
-  const { requestStatus } = <RequestResult> await sendPost(props.api, payload)
+  const { requestStatus, data } = <RequestResult> await sendPost(props.api, payload)
   if (requestStatus) {
-    emit('update:value', value)
+    emit('update:value', value, data)
     activeEditable.value = false
     oldValue.value = newValue.value
   }
