@@ -31,7 +31,7 @@ const fetch = async () => {
   isPreloader.value = false
 }
 
-fetch()
+// fetch()
 
 socket.on(SOCKET_EVENTS.UPDATE_KASPI_BOT_STATE, () => {
   fetch()

@@ -18,10 +18,10 @@ const historyList = ref([])
 const fetchHistory = async () => {
   isPreloader.value = true
 
-  const { requestStatus, data } = <RequestResult> await sendGet('partner-plan-payment/get-history', {})
+  const { requestStatus, data } = <RequestResult> await sendGet('general/partner-plan-payment/get-history', {})
 
   if (requestStatus)
-    historyList.value = data.list
+    historyList.value = data
 
   isPreloader.value = false
 }

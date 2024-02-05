@@ -35,7 +35,7 @@ const fetch = async () => {
   isPreloader.value = false
 }
 
-fetch()
+// fetch()
 
 const panel = ref(null)
 
