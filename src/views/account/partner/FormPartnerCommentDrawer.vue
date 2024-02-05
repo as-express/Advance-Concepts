@@ -49,7 +49,7 @@ const handleDrawerModelValueUpdate = (val: boolean) => {
 const sendComment = async () => {
   isPreloader.value = true
 
-  const { requestStatus } = <RequestResult> await sendPost('control/partner/create-comment', { ownerId: props.id, ...formData.value })
+  const { requestStatus } = <RequestResult> await sendPost('control/partner/create-comment', { selectedId: props.id, ...formData.value })
 
   if (requestStatus) {
     formData.value.text = null
