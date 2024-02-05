@@ -18,7 +18,7 @@ interface Props {
   partnerId?: number
 }
 
-const isPreloader = ref(true)
+const isPreloader = ref(false)
 const isConfirmFreezingDialogOpen = ref(false)
 const isChangePaymentCycleDialogOpen = ref(false)
 const isRenewalDialogOpen = ref(false)
