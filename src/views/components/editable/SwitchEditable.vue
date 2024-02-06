@@ -59,7 +59,7 @@ const change = async () => {
   }
   else newValue.value = oldValue.value
   oldValue.value = newValue.value
-  emit('update:value', newValue.value, data.data)
+  emit('update:value', newValue.value, data?.data)
   isPreloader.value = false
 }
 </script>
