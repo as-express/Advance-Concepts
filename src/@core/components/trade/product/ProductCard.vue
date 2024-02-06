@@ -18,6 +18,12 @@ const props = defineProps<{
   showAllShopsProducts: boolean
 }>()
 
+interface Emit {
+  (e: 'onDeleteShopProduct'): void
+}
+
+const emit = defineEmits<Emit>()
+
 const store = useTradeProductStore()
 const isSelected = ref(false)
 
@@ -38,6 +44,11 @@ const selectProduct = () => {
     store.deleteSelectedProduct(props.product.productId)
   else store.addSelectedProduct(props.product.productId)
 }
+
+const onDeleteShopProductHandler = () => {
+  emit('onDeleteShopProduct')
+}
+
 </script>
 
 <template>
@@ -149,6 +160,7 @@ const selectProduct = () => {
             :index-product-city="indexProductCity"
             :product="product"
             :is-rest-product="false"
+            @onDeleteShopProduct="onDeleteShopProductHandler"
           />
         </div>
       </div>

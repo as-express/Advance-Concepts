@@ -417,6 +417,7 @@ const handleChangeShowAllShopProducts = (event: any) => {
                   :is-selected-all="isSelectedAll"
                   :show-only-buyed-cities="showOnlyBuyedCities"
                   :show-all-shops-products="showAllShopsProducts"
+                  @onDeleteShopProduct="fetchRows"
                 />
               </VLazy>
 
