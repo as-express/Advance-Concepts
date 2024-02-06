@@ -22,11 +22,13 @@ const settings = ref({
     on: false,
     percent: 10,
     all: true,
+    onlyPriceEdged: false,
   },
   maxPrice: {
     on: false,
     percent: 20,
     all: true,
+    onlyPriceEdged: false,
   },
 })
 
@@ -114,8 +116,13 @@ const onSubmit = () => {
               </div>
               <VCheckbox
                 v-model="settings.minPrice.all"
-                :disabled="isPreloader"
-                label="Применить также для товаров, которые уже имеют минимальную цену"
+                :disabled="isPreloader || settings.minPrice.onlyPriceEdged"
+                label="Применить только для товаров, которые уже имеют минимальную цену"
+              />
+              <VCheckbox
+                v-model="settings.minPrice.onlyPriceEdged"
+                :disabled="isPreloader || settings.minPrice.all"
+                label="Применить только для товаров, где достигнута минимальная цена"
               />
             </div>
           </div>
@@ -151,8 +158,13 @@ const onSubmit = () => {
               </div>
               <VCheckbox
                 v-model="settings.maxPrice.all"
-                :disabled="isPreloader"
-                label="Применить также для товаров, которые уже имеют максимальную цену"
+                :disabled="isPreloader || settings.maxPrice.onlyPriceEdged"
+                label="Применить только для товаров, которые уже имеют максимальную цену"
+              />
+              <VCheckbox
+                v-model="settings.maxPrice.onlyPriceEdged"
+                :disabled="isPreloader || settings.maxPrice.all"
+                label="Применить только для товаров, где достигнута максимальная цена"
               />
             </div>
           </div>
