@@ -9,6 +9,8 @@ import ProductComment from '@/views/trade/product/components/ProductComment.vue'
 import ProductCategoryInfo from '@/views/trade/product/components/ProductCategoryInfo.vue'
 import ProductDampingLevel from '@/views/trade/product/components/ProductDampingLevel.vue'
 import { useTradeProductStore } from '@/stores/TradeProduct/TradeProductStore'
+import ConfirmationDialog from '@/views/components/ConfirmationDialog.vue'
+import senderRequest, { RequestResult } from '@/plugins/request'
 
 const props = defineProps<{
   product: ITradeShopProduct
@@ -23,6 +25,9 @@ interface Emit {
 }
 
 const emit = defineEmits<Emit>()
+
+const { sendPost } = senderRequest()
+const isDeleteProductWindow = ref(false)
 
 const store = useTradeProductStore()
 const isSelected = ref(false)
@@ -45,10 +50,22 @@ const selectProduct = () => {
   else store.addSelectedProduct(props.product.productId)
 }
 
-const onDeleteShopProductHandler = () => {
-  emit('onDeleteShopProduct')
+const delShopProductWindow = async (shopId: number, sku: string) => {
+  isDeleteProductWindow.value = true
 }
 
+const deleteShopProduct = async (confirm: boolean) => {
+  if (!confirm) {
+    return
+  }
+  const { requestStatus } = <RequestResult>(
+    await sendPost('shop/product/delete-product', {
+      shopId: props.product.shopId,
+      sku: props.product.sku,
+    })
+  )
+  if (requestStatus) emit('onDeleteShopProduct')
+}
 </script>
 
 <template>
@@ -101,7 +118,7 @@ const onDeleteShopProductHandler = () => {
             </div>
           </div>
         </div>
-        <div>
+        <div class="">
           <ProductCategoryInfo
             :commission="product.commission"
             :commission-promo="product.commissionPromo"
@@ -141,6 +158,18 @@ const onDeleteShopProductHandler = () => {
           >
             <ProductDampingLevel :damping-level="product.dampingLevel" />
           </div>
+          <div class="d-flex justify-end align-center mt-2">
+            <VBtn
+              class="ml-"
+              size="x-small"
+              color="error"
+              @click="
+                delShopProductWindow(props.product.shopId, props.product.sku)
+              "
+            >
+              <v-icon>mdi-delete</v-icon>
+            </VBtn>
+          </div>
         </div>
       </div>
       <div class="mt-4">
@@ -151,7 +180,7 @@ const onDeleteShopProductHandler = () => {
           :key="indexProductCity"
           class="shopProduct__city px-4 py-2 align-center shopProduct__grid"
           :class="{
-            'shopProduct__grid__useXml': store.shopById(product.shopId)?.isUseXml,
+            shopProduct__grid__useXml: store.shopById(product.shopId)?.isUseXml,
             'mt-3': indexProductCity !== 0,
           }"
         >
@@ -160,7 +189,6 @@ const onDeleteShopProductHandler = () => {
             :index-product-city="indexProductCity"
             :product="product"
             :is-rest-product="false"
-            @onDeleteShopProduct="onDeleteShopProductHandler"
           />
         </div>
       </div>
@@ -186,4 +214,9 @@ const onDeleteShopProductHandler = () => {
       </div>
     </div>
   </VCard>
+  <ConfirmationDialog
+    v-model:isDialogVisible="isDeleteProductWindow"
+    confirmation-msg="Вы хотите удалить этот товар?"
+    @confirm="deleteShopProduct"
+  />
 </template>
