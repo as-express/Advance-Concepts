@@ -8,8 +8,6 @@ import MarginSpan from '@/views/components/editable/MarginSpan.vue'
 import { modifyCommission, resolvePosition } from '@/views/trade/product/consts'
 import formatUtils from '@/plugins/format.utils'
 import { useTradeProductStore } from '@/stores/TradeProduct/TradeProductStore'
-import senderRequest, { RequestResult } from '@/plugins/request'
-import ConfirmationDialog from '@/views/components/ConfirmationDialog.vue'
 
 const props = defineProps<{
   productCity: IProductCity
@@ -20,11 +18,7 @@ const props = defineProps<{
 
 const emit = defineEmits<{
   (e: 'onPointIsAvailableChange', value: boolean): void
-  (e: 'onDeleteShopProduct'): void
 }>()
-
-const { sendPost } = senderRequest()
-const isDeleteProductWindow = ref(false)
 
 const store = useTradeProductStore()
 const points = ref<IPoint[]>([...props.productCity.points])
@@ -57,26 +51,6 @@ const handleOpenDetourInfo = () => {
     props.productCity.cityId,
     props.productCity.cityName,
   )
-}
-
-const delShopProductWindow = async (shopId: number, sku: string) => {
-  isDeleteProductWindow.value = true
-}
-
-const deleteShopProduct = async (confirm: boolean) => {
-  if (!confirm) {
-    console.log('stopped here')
-    return
-  }
-  console.log('shopId', props.product.shopId)
-  console.log('sku', props.product.sku)
-  const { requestStatus } = <RequestResult>(
-    await sendPost('shop/product/delete-product', {
-      shopId: props.product.shopId,
-      sku: props.product.sku,
-    })
-  )
-  if (requestStatus) emit('onDeleteShopProduct')
 }
 </script>
 
@@ -310,76 +284,62 @@ const deleteShopProduct = async (confirm: boolean) => {
   </div>
   <div
     v-if="product.isBotEnabled"
-    class="shopProduct__city__item item__no-border-bottom d-flex gap-1 justify-space-between"
+    class="shopProduct__city__item item__no-border-bottom"
     style="line-height: 1.2"
   >
-    <div>
-      <div
-        v-if="store.shopById(product.shopId)?.isBotDown"
-        class="d-flex gap-1"
-      >
-        <SwitchEditable
-          :value="props.productCity.isDownPrice"
-          field="isDownPrice"
-          :payload="{
-            id: props.productCity.id,
-            cityId: props.productCity.cityId,
-            shopId: product.shopId,
-            productId: product.productId,
-          }"
-          api="shop/product/city/create-or-update"
-          enabled-text="Пониж."
-          disabled-text="Пониж."
-          disabled-color="disabled"
-          @update:value="
-            (value, data) => handleChange('isDownPrice', value, data)
-          "
-        />
-      </div>
-      <div v-else class="text-caption text-warning">Понижение откл.</div>
-      <div v-if="store.shopById(product.shopId)?.isBotUp" class="d-flex gap-1">
-        <SwitchEditable
-          :value="props.productCity.isUpPrice"
-          field="isUpPrice"
-          :payload="{
-            id: props.productCity.id,
-            cityId: props.productCity.cityId,
-            shopId: product.shopId,
-            productId: product.productId,
-          }"
-          api="shop/product/city/create-or-update"
-          enabled-text="Повыш."
-          disabled-text="Повыш."
-          disabled-color="disabled"
-          @update:value="
-            (value, data) => handleChange('isUpPrice', value, data)
-          "
-        />
-      </div>
-      <div v-else class="text-caption text-warning">Повышение откл.</div>
+    <div v-if="store.shopById(product.shopId)?.isBotDown" class="d-flex gap-1">
+      <SwitchEditable
+        :value="props.productCity.isDownPrice"
+        field="isDownPrice"
+        :payload="{
+          id: props.productCity.id,
+          cityId: props.productCity.cityId,
+          shopId: product.shopId,
+          productId: product.productId,
+        }"
+        api="shop/product/city/create-or-update"
+        enabled-text="Пониж."
+        disabled-text="Пониж."
+        disabled-color="disabled"
+        @update:value="
+          (value, data) => handleChange('isDownPrice', value, data)
+        "
+      />
     </div>
-    <VBtn
+    <div v-else class="text-caption text-warning">Понижение откл.</div>
+    <div v-if="store.shopById(product.shopId)?.isBotUp" class="d-flex gap-1">
+      <SwitchEditable
+        :value="props.productCity.isUpPrice"
+        field="isUpPrice"
+        :payload="{
+          id: props.productCity.id,
+          cityId: props.productCity.cityId,
+          shopId: product.shopId,
+          productId: product.productId,
+        }"
+        api="shop/product/city/create-or-update"
+        enabled-text="Повыш."
+        disabled-text="Повыш."
+        disabled-color="disabled"
+        @update:value="(value, data) => handleChange('isUpPrice', value, data)"
+      />
+    </div>
+    <div v-else class="text-caption text-warning">Повышение откл.</div>
+
+    <!-- <VBtn
       class="deleteShop"
       size="x-small"
       color="error"
       @click="delShopProductWindow(props.product.shopId, props.product.sku)"
     >
       <v-icon>mdi-delete</v-icon>
-    </VBtn>
+    </VBtn> -->
   </div>
 
   <div
     v-else
-    class="shopProduct__city__item item__no-border-bottom text-disabled d-flex justify-space-between"
+    class="shopProduct__city__item item__no-border-bottom text-disabled"
   >
     Бот отключен
-    <VBtn class="deleteShop" size="x-small" color="error" @click="delShopProductWindow(props.product.shopId, props.product.sku)">
-      <v-icon>mdi-delete</v-icon>
-    </VBtn>
   </div>
-  <ConfirmationDialog
-    v-model:isDialogVisible="isDeleteProductWindow"
-    confirmation-msg="Вы хотите удалить этот товар?"
-    @confirm="deleteShopProduct"
-  />
 </template>
