@@ -158,11 +158,11 @@ const handleOpenDetourInfo = () => {
           :prov-price="props.productCity.provPrice"
           :commission="
             modifyCommission(
-              product?.currentCommission,
+              product?.isPromo ? product?.commissionPromo : product?.commission,
               store.shopById(product.shopId)?.discountCommission,
             )
           "
-          :delivery-price="0"
+          :delivery-price="product?.deliveryPrice || '0'"
           :minus-percent-margin="
             store.shopById(product.shopId)?.minusPercentMargin
           "
