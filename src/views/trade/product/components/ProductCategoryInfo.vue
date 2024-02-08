@@ -53,7 +53,7 @@ interface Props {
           <span
             class="font-weight-semibold"
             :class="`text-${!props.promo ? 'info' : 'disabled'}`"
-          >{{ props.commission ? props.commission : '?' }}</span>
+          >{{ props.promo ? props.commissionPromo : props.commission }}</span>
           <span class="pr-1 pl-1">/</span>
           <span
             class="font-weight-semibold"
