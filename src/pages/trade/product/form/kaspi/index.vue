@@ -22,10 +22,7 @@ const isSearch = ref(false)
 const selectedShopId = ref(0)
 const currentRouter = useRouter()
 
-const {
-  sendPost,
-  sendGet,
-} = senderRequest()
+const { sendPost, sendGet } = senderRequest()
 
 const entityNotFound = ref(false)
 
@@ -44,10 +41,13 @@ const search = async () => {
   isSearch.value = true
   isPreloader.value = true
 
-  const { requestStatus, data } = <RequestResult> await sendGet('shop-kaspi-product/search-from-kaspi', { query: query.value })
+  const { requestStatus, data } = <RequestResult>(
+    await sendGet('shop-kaspi-product/search-from-kaspi', {
+      query: query.value,
+    })
+  )
 
-  if (requestStatus)
-    productList.value = data.list
+  if (requestStatus) productList.value = data.list
 
   isPreloader.value = false
 }
@@ -55,13 +55,17 @@ const search = async () => {
 const getProductMaster = async (productId: string) => {
   isPreloaderSelect.value = true
 
-  const { requestStatus, data } = <RequestResult> await sendGet('shop-kaspi-product/get-product-master-from-kaspi', {
-    shopId: selectedShopId.value,
-    productId,
-  })
+  const { requestStatus, data } = <RequestResult>(
+    await sendGet('shop-kaspi-product/get-product-master-from-kaspi', {
+      shopId: selectedShopId.value,
+      productId,
+    })
+  )
 
   if (requestStatus) {
-    const findIndex = productList.value.findIndex((product: any) => product.id === productId)
+    const findIndex = productList.value.findIndex(
+      (product: any) => product.id === productId,
+    )
 
     selectedProduct.value = productList.value[findIndex]
 
@@ -75,23 +79,23 @@ const getProductMaster = async (productId: string) => {
 const sendForm = async () => {
   isSendForm.value = true
 
-  const { requestStatus, data } = <RequestResult> await sendPost('shop-kaspi-product/form', {
-    shopId: selectedShopId.value,
-    productId: selectedProductId.value,
-    sku: sku.value,
-    shopData: shopData.value,
-  })
+  const { requestStatus, data } = <RequestResult>(
+    await sendPost('shop-kaspi-product/form', {
+      shopId: selectedShopId.value,
+      productId: selectedProductId.value,
+      sku: sku.value,
+      shopData: shopData.value,
+    })
+  )
 
-  if (requestStatus)
-    return currentRouter.push('/trade/product/')
+  if (requestStatus) return currentRouter.push('/trade/product/')
 
   isSendForm.value = false
 }
 
 const onSubmit = () => {
   refForm.value?.validate().then(async ({ valid }) => {
-    if (valid)
-      await sendForm()
+    if (valid) await sendForm()
   })
 }
 
@@ -107,14 +111,11 @@ const selectShop = (data: { id: number; selected: boolean }) => {
 
 const change = (field: string, value: any) => {
   shopData.value.forEach((city: any, index: number) => {
-    if (field === 'available') {
+    if (field === 'available')
       shopData.value[index].points.forEach((point: any, indexPoint: number) => {
         shopData.value[index].points[indexPoint][field] = value
       })
-    }
-    else {
-      shopData.value[index][field] = value
-    }
+    else shopData.value[index][field] = value
   })
 }
 
@@ -133,27 +134,14 @@ const back = () => {
 
 <template>
   <VRow v-if="!entityNotFound">
-    <VCol
-      cols="12"
-      md="8"
-      offset="md-2"
-    >
+    <VCol cols="12" md="8" offset="md-2">
       <VCard title="Добавить товар">
         <VCardText>
           <VRow v-show="stage === 1">
-            <ShopSwitchForProducts
-              @selected-shop="selectShop"
-            />
+            <ShopSwitchForProducts @selected-shop="selectShop" />
           </VRow>
-          <VRow
-            v-if="selectedShopId"
-            class="mt-n1"
-          >
-            <VCol
-              v-if="stage === 1"
-              cols="12"
-              md="12"
-            >
+          <VRow v-if="selectedShopId" class="mt-n1">
+            <VCol v-if="stage === 1" cols="12" md="12">
               <VRow>
                 <VCol cols="12">
                   <div class="font-weight-semibold">
@@ -193,15 +181,8 @@ const back = () => {
                     </template>
                   </VTextField>
                 </VCol>
-                <VCol
-                  v-if="!isPreloader"
-                  cols="12"
-                  md="12"
-                >
-                  <VRow
-                    v-if="productList.length > 0"
-                    class="match-height mt-2"
-                  >
+                <VCol v-if="!isPreloader" cols="12" md="12">
+                  <VRow v-if="productList.length > 0" class="match-height mt-2">
                     <VCol
                       v-for="(product, index) in productList"
                       :key="index"
@@ -216,20 +197,13 @@ const back = () => {
                       />
                     </VCol>
                   </VRow>
-                  <div
-                    v-else-if="isSearch"
-                    class="text-secondary text-center"
-                  >
+                  <div v-else-if="isSearch" class="text-secondary text-center">
                     Товары не найдены
                   </div>
                 </VCol>
               </VRow>
             </VCol>
-            <VCol
-              v-else-if="stage === 2"
-              cols="12"
-              md="12"
-            >
+            <VCol v-else-if="stage === 2" cols="12" md="12">
               <VForm
                 ref="refForm"
                 v-model="isFormValid"
@@ -242,7 +216,8 @@ const back = () => {
                       :href="`https://kaspi.kz/shop/p/p-${selectedProduct.id}`"
                       class="text-link"
                       target="_blank"
-                    >{{ selectedProduct.name }}</a>
+                      >{{ selectedProduct.name }}</a
+                    >
                     <div class="text-secondary mt-1">
                       {{ selectedProduct.id }}
                     </div>
@@ -258,10 +233,7 @@ const back = () => {
                   />
                 </div>
                 <div class="mt-6">
-                  <VTable
-                    class="border"
-                    style="border-bottom:0!important;"
-                  >
+                  <VTable class="border" style="border-bottom: 0 !important">
                     <thead>
                       <tr>
                         <th>Город</th>
@@ -280,22 +252,21 @@ const back = () => {
                             v-model.number="globalPrice"
                             :disabled="!isGlobalPrice"
                             type="number"
-                            :rules="[requiredValidatorOnlyEnabled(globalPrice, isGlobalPrice)]"
+                            :rules="[
+                              requiredValidatorOnlyEnabled(
+                                globalPrice,
+                                isGlobalPrice,
+                              ),
+                            ]"
                           />
                         </th>
                         <th>
-                          <VCheckbox
-                            v-model="isAllPoints"
-                            label="Все пункты"
-                          />
+                          <VCheckbox v-model="isAllPoints" label="Все пункты" />
                         </th>
                       </tr>
                     </thead>
                     <tbody>
-                      <tr
-                        v-for="(item, key) in shopData"
-                        :key="key"
-                      >
+                      <tr v-for="(item, key) in shopData" :key="key">
                         <td class="font-weight-semibold">
                           {{ item.cityName }}
                         </td>
@@ -304,7 +275,12 @@ const back = () => {
                             v-model.number="item.price"
                             :disabled="isGlobalPrice"
                             type="number"
-                            :rules="[requiredValidatorOnlyEnabled(globalPrice, isGlobalPrice)]"
+                            :rules="[
+                              requiredValidatorOnlyEnabled(
+                                globalPrice,
+                                isGlobalPrice,
+                              ),
+                            ]"
                           />
                         </td>
                         <td>
@@ -324,23 +300,13 @@ const back = () => {
                   </VTable>
                 </div>
                 <div class="d-flex justify-space-between mt-6">
-                  <VBtn
-                    color="secondary"
-                    @click="back"
-                  >
-                    Назад
-                  </VBtn>
-                  <SubmitBtn
-                    :preloader="isSendForm"
-                  />
+                  <VBtn color="secondary" @click="back"> Назад </VBtn>
+                  <SubmitBtn :preloader="isSendForm" />
                 </div>
               </VForm>
             </VCol>
           </VRow>
-          <div
-            v-else
-            class="text-sm mt-3 text-secondary"
-          >
+          <div v-else class="text-sm mt-3 text-secondary">
             Выберите магазин для которого хотите добавить товар
           </div>
         </VCardText>
@@ -348,9 +314,7 @@ const back = () => {
     </VCol>
   </VRow>
   <VRow v-else>
-    <VCol
-      cols="12"
-    >
+    <VCol cols="12">
       <EntityNotFound />
     </VCol>
   </VRow>
@@ -378,4 +342,3 @@ meta:
   action: KaspiShopProductForm
   subject: KaspiShop
 </route>
-

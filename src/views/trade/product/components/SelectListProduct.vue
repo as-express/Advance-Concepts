@@ -4,8 +4,8 @@ import PreloaderCircular from '@/views/components/ui/PreloaderCircular.vue'
 interface Props {
   product: {
     id: string
-    thumbnailUrl: string
-    name: string
+    previewImages: Array<{ medium: string }>,
+    title: string
   }
   selectedId: string
   preloader: boolean
@@ -29,9 +29,9 @@ const select = () => {
       rounded="0"
     >
       <VImg
-        v-if="props.product.thumbnailUrl"
+        v-if="props.product.previewImages"
         content=""
-        :src="props.product.thumbnailUrl"
+        :src="props.product.previewImages[0].medium"
       />
     </VAvatar>
     <span class="text-secondary">{{ props.product.id }}</span>
@@ -39,7 +39,7 @@ const select = () => {
       :href="`https://kaspi.kz/shop/p/p-${props.product.id}`"
       target="_blank"
       class="text-link"
-    >{{ props.product.name }}</a>
+    >{{ props.product.title }}</a>
     <VSpacer />
     <VBtn
       v-if="!props.preloader || props.selectedId !== props.product.id"
