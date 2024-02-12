@@ -252,7 +252,7 @@ const updateRange = (isDefault: boolean) => {
         </VCardText>
       </VCard>
     </PerfectScrollbar>
-    <div v-if="props.activeFilter" class="pt-3 pb-3 pr-6 text-right border-t">
+    <div v-if="props" class="pt-3 pb-3 pr-6 text-right border-t">
       <span class="text-link" @click="clearFilter">Сбросить фильтр</span>
     </div>
   </VNavigationDrawer>
