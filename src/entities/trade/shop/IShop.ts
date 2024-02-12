@@ -7,6 +7,7 @@ export default interface IShop {
   botStep: number
   isUseXml: boolean
   discountCommission: number
+  intercityDeliveryPrice: number
   minusPercentMargin: number
   isUseMarginDelivery: boolean
 }
