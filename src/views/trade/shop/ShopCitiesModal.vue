@@ -18,10 +18,7 @@ const isConfirmDisableCityDialogOpen = ref(false)
 const isPreloader = ref(false)
 const isDialogVisible = true
 
-const {
-  sendGet,
-  sendPost,
-} = senderRequest()
+const { sendGet, sendPost } = senderRequest()
 
 interface Emit {
   (e: 'close'): void
@@ -29,28 +26,22 @@ interface Emit {
 
 const cityList = ref([])
 const price = ref()
-const totalSumPurchased = ref()
-const purchasedCityQuantity = ref()
 const selectedCityName = ref('')
 const selectedCityId = ref()
-const recalculationPrice = ref()
-const currentBalance = ref()
+const isPreloaderSendBatch = ref(false)
 
 const fetchList = async () => {
   isPreloader.value = true
 
-  const { requestStatus, data } = <RequestResult> await sendGet('shop/city/get-list', {
-    id: props.id,
-  })
+  const { requestStatus, data } = <RequestResult>(
+    await sendGet('shop/city/get-list', {
+      id: props.id,
+    })
+  )
 
   if (requestStatus) {
-    if (data.list)
-      cityList.value = data.list
+    if (data.list) cityList.value = data.list
     price.value = data.price
-    totalSumPurchased.value = data.totalSumPurchased
-    purchasedCityQuantity.value = data.purchasedCityQuantity
-    recalculationPrice.value = data.recalculationPrice
-    currentBalance.value = data.currentBalance
   }
   isPreloader.value = false
 }
@@ -74,57 +65,70 @@ const disableCity = async (shopCityId: number, cityName: string) => {
 }
 
 const confirmBuyCity = async (isConfirm: boolean) => {
-  if (!isConfirm)
-    return
+  if (!isConfirm) return
 
-  const { requestStatus } = <RequestResult> await sendPost('shop/city/buy', {
+  const { requestStatus } = <RequestResult>await sendPost('shop/city/buy', {
     id: selectedCityId.value,
     shopId: props.id,
   })
 
-  if (requestStatus)
-    await fetchList()
+  if (requestStatus) await fetchList()
 }
 
 const confirmDisableCity = async (isConfirm: boolean) => {
-  if (!isConfirm)
-    return
+  if (!isConfirm) return
 
-  const { requestStatus } = <RequestResult> await sendPost('shop/city/cancel-buy', {
-    id: selectedCityId.value,
-    shopId: props.id,
-  })
+  const { requestStatus } = <RequestResult>(
+    await sendPost('shop/city/cancel-buy', {
+      id: selectedCityId.value,
+      shopId: props.id,
+    })
+  )
 
-  if (requestStatus)
-    await fetchList()
+  if (requestStatus) await fetchList()
 }
 
 const changeMainCity = async (shopCityId: number) => {
-  const { requestStatus } = <RequestResult> await sendPost('shop/change-main-city', {
-    id: shopCityId,
-    shopId: props.id,
-  })
+  const { requestStatus } = <RequestResult>(
+    await sendPost('shop/change-main-city', {
+      id: shopCityId,
+      shopId: props.id,
+    })
+  )
 
-  if (requestStatus)
-    await fetchList()
+  if (requestStatus) await fetchList()
 }
 
 const resolveStatus = (status: string) => {
-  if (status === 'ACTIVE')
-    return { text: 'Куплен', color: 'success' }
+  if (status === 'ACTIVE') return { text: 'Куплен', color: 'success' }
 
   return { text: 'Неактивен', color: 'secondary' }
+}
+
+const batchEnableCity = async () => {
+  const citiesToBuy = cityList.value
+    .filter((city) => city.status === 'INACTIVE')
+    .map((city) => city.id)
+
+  isPreloaderSendBatch.value = true
+
+  const { requestStatus } = <RequestResult>(
+    await sendPost('shop/city/batch-buy-cities', {
+      ids: citiesToBuy,
+      shopId: props.id,
+    })
+  )
+
+  if (requestStatus) {
+    isPreloaderSendBatch.value = false
+    await fetchList()
+  }
 }
 </script>
 
 <template>
   <div>
-    <VDialog
-      v-model="isDialogVisible"
-      scrollable
-      persistent
-      max-width="800"
-    >
+    <VDialog v-model="isDialogVisible" scrollable persistent max-width="800">
       <DialogCloseBtn @click="close" />
 
       <VCard>
@@ -132,42 +136,35 @@ const resolveStatus = (status: string) => {
           <VCardTitle>Ваши города</VCardTitle>
         </VCardItem>
         <VDivider />
-        <VCardText
-          style="max-height: 350px;"
-          class="pa-0"
-        >
+        <VCardText style="max-height: 350px" class="pa-0">
           <div class="text-sm d-flex gap-2 flex-column pa-6">
-            <div
-              v-if="1 === 2"
-              class="font-weight-semibold"
-            >
-              Купленные города: {{ purchasedCityQuantity }} шт. / на сумму: {{ formatNumber(totalSumPurchased) }} ₸
-            </div>
             <div class="mt-1 font-weight-semibold text-secondary">
               Цена за 1 город: 4 000 ₸
             </div>
-            <div
-              v-if="1 === 2"
-              class="d-flex flex-column gap-1"
-            >
-              <span>До 3 шт - 5 000 ₸</span>
-              <span>До 15 шт - 4 000 ₸</span>
-              <span>До 60 шт - 3 000 ₸</span>
-              <span>Свыше 60 шт - 2 000 ₸</span>
-            </div>
+
             <div class="text-warning mt-1">
-              Если Вы хотите купить город которого нет в списке, добавьте точку продаж в кабинете KASPI
+              Если Вы хотите купить город которого нет в списке, добавьте точку
+              продаж в кабинете KASPI
             </div>
+            <VBtn
+              v-if="cityList.filter((city) => city.status === 'INACTIVE').length > 0"
+              size="small"
+              class="w-max"
+              :disabled="isPreloaderSendBatch"
+              @click="batchEnableCity"
+            >
+              <VProgressCircular
+                v-if="isPreloaderSendBatch"
+                :disabled="isPreloaderSendBatch"
+                color="primary"
+              />
+              Включить все города
+            </VBtn>
           </div>
-          <VTable
-            v-if="!isPreloader"
-            class="mt-2 border-b-0"
-          >
+          <VTable v-if="!isPreloader" class="mt-2 border-b-0">
             <thead>
               <tr class="tr-shop">
-                <th class="pl-6">
-                  Название
-                </th>
+                <th class="pl-6">Название</th>
                 <th>Статус</th>
               </tr>
             </thead>
@@ -184,16 +181,17 @@ const resolveStatus = (status: string) => {
                 </td>
                 <td>
                   <div class="d-flex gap-2">
-                    <span :class="`text-${resolveStatus(city.status).color}`">{{ resolveStatus(city.status).text }}</span>
-                    <div
-                      v-if="city.status === 'INACTIVE'"
-                      class="d-flex gap-2"
-                    >
+                    <span :class="`text-${resolveStatus(city.status).color}`">{{
+                      resolveStatus(city.status).text
+                    }}</span>
+                    <div v-if="city.status === 'INACTIVE'" class="d-flex gap-2">
                       <span>-</span>
                       <span
                         class="text-link"
                         @click="buyCity(city.id, city.cityName)"
-                      >Купить</span>
+                      >
+                        Купить
+                      </span>
                     </div>
                     <div
                       v-else-if="city.status === 'ACTIVE'"
@@ -203,17 +201,16 @@ const resolveStatus = (status: string) => {
                       <span
                         class="text-link"
                         @click="disableCity(city.id, city.cityName)"
-                      >Отключить</span>
+                      >
+                        Отключить
+                      </span>
                     </div>
                   </div>
                 </td>
               </tr>
             </tbody>
           </VTable>
-          <PreloaderCircular
-            v-else
-            class="pa-4"
-          />
+          <PreloaderCircular v-else class="pa-4" />
         </VCardText>
         <VDivider class="border-0" />
 
@@ -221,17 +218,10 @@ const resolveStatus = (status: string) => {
           v-if="!isPreloader"
           class="d-flex justify-end align-center flex-wrap gap-3 pt-5"
         >
-          <div
-            v-if="1 === 2"
-            class="font-weight-semibold"
-          >
+          <div v-if="1 === 2" class="font-weight-semibold">
             Цена за город: {{ price }} ₸
           </div>
-          <VBtn
-            color="secondary"
-            variant="tonal"
-            @click="close"
-          >
+          <VBtn color="secondary" variant="tonal" @click="close">
             Закрыть
           </VBtn>
         </VCardText>

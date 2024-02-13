@@ -171,10 +171,7 @@ const massiveChange = () => {
 }
 
 const selectAll = () => {
-  if (!isSelectedAll.value)
-    store.products.forEach((product: { productId: string }) =>
-      store.addSelectedProduct(product.productId),
-    )
+  if (!isSelectedAll.value) store.setSelectedProducts(store.products.map(product => product.productId))
   else store.setSelectedProducts([])
 }
 
@@ -299,7 +296,7 @@ const handleChangeShowAllShopProducts = (event: any) => {
                 </VBtn>
                 <VBtn
                   size="small"
-                  :disabled="!store.selectedProductIds?.length"
+                  :disabled="!store.selectedProductIds?.length "
                   @click="batchEnableBot"
                 >
                   <VProgressCircular
@@ -414,7 +411,6 @@ const handleChangeShowAllShopProducts = (event: any) => {
                 <ProductCard
                   :product="product"
                   :index-product="indexProduct"
-                  :is-selected-all="isSelectedAll"
                   :show-only-buyed-cities="showOnlyBuyedCities"
                   :show-all-shops-products="showAllShopsProducts"
                   @onDeleteShopProduct="fetchRows"

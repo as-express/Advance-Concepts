@@ -10,32 +10,27 @@ import ProductCategoryInfo from '@/views/trade/product/components/ProductCategor
 import ProductDampingLevel from '@/views/trade/product/components/ProductDampingLevel.vue'
 import { useTradeProductStore } from '@/stores/TradeProduct/TradeProductStore'
 import ConfirmationDialog from '@/views/components/ConfirmationDialog.vue'
-import senderRequest, { RequestResult } from '@/plugins/request'
+import type { RequestResult } from '@/plugins/request'
+import senderRequest from '@/plugins/request'
 
 const props = defineProps<{
   product: ITradeShopProduct
   indexProduct: number
-  isSelectedAll: boolean
   showOnlyBuyedCities: boolean
   showAllShopsProducts: boolean
 }>()
+
+const emit = defineEmits<Emit>()
 
 interface Emit {
   (e: 'onDeleteShopProduct'): void
 }
 
-const emit = defineEmits<Emit>()
-
 const { sendPost } = senderRequest()
 const isDeleteProductWindow = ref(false)
 
 const store = useTradeProductStore()
-const isSelected = ref(false)
-
-watch(store.selectedProductIds, (newSelectedProductIds, _) => {
-  if (newSelectedProductIds.includes(props.product.productId))
-    isSelected.value = true
-})
+const isSelected = computed(() => store.selectedProductIds.includes(props.product.productId))
 
 const handleUpdateProduct = (key: string, value: string | boolean) => {
   const tempProduct: ITradeShopProduct = { ...props.product }
@@ -50,20 +45,20 @@ const selectProduct = () => {
   else store.addSelectedProduct(props.product.productId)
 }
 
-const delShopProductWindow = async (shopId: number, sku: string) => {
+const delShopProductWindow = async () => {
   isDeleteProductWindow.value = true
 }
 
 const deleteShopProduct = async (confirm: boolean) => {
-  if (!confirm) {
-    return
-  }
+  if (!confirm) return
+
   const { requestStatus } = <RequestResult>(
     await sendPost('shop/product/delete-product', {
       shopId: props.product.shopId,
       sku: props.product.sku,
     })
   )
+
   if (requestStatus) emit('onDeleteShopProduct')
 }
 </script>
@@ -163,9 +158,7 @@ const deleteShopProduct = async (confirm: boolean) => {
               class="ml-"
               size="x-small"
               color="error"
-              @click="
-                delShopProductWindow(props.product.shopId, props.product.sku)
-              "
+              @click="delShopProductWindow"
             >
               <v-icon>mdi-delete</v-icon>
             </VBtn>
