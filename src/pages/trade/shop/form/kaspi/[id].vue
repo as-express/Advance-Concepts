@@ -3,11 +3,9 @@ import { VForm } from 'vuetify/components'
 import type { RequestResult } from '@/plugins/request'
 import senderRequest from '@/plugins/request'
 import { emailValidator, lengthValidator, requiredValidator } from '@validators'
-import FormAssistant from '@/views/help/assistant/FormAssistant.vue'
 import SubmitBtn from '@/views/components/ui/buttons/SubmitBtn.vue'
 import BackFormBtn from '@/views/components/ui/buttons/BackFormBtn.vue'
 import EntityNotFound from '@/views/components/ui/view/EntityNotFound.vue'
-import SearchListOrWriteValue from '@/views/components/editable/SearchListOrWriteValue.vue'
 import { getUserData } from '@/router/utils'
 
 const currentRouter = useRouter()
@@ -20,28 +18,31 @@ const phone = ref('')
 const password = ref('')
 const sms = ref(null)
 const stage = ref(1)
+const isNew = currentRoute.params.id === 'new'
+const isOnlySms = ref(false)
+const allowEmailBtn = ref(true)
 
 const isFormValid = ref(false)
 const refForm = ref<VForm>()
 
 const isPreloader = ref(false)
 
-const {
-  sendPost,
-  sendGet,
-} = senderRequest()
+const { sendPost, sendGet } = senderRequest()
 
 const entityNotFound = ref(false)
 const userData = getUserData()
 
 const fetch = async () => {
   isPreloader.value = true
-  if (currentRoute.params.id === 'new') {
+  if (isNew) {
     isPreloader.value = false
 
     return
   }
-  const { requestStatus, data } = <RequestResult> await sendGet('shop/get-by-id', { id: currentRoute.params.id })
+
+  const { requestStatus, data } = <RequestResult>(
+    await sendGet('shop/get-by-id', { id: currentRoute.params.id })
+  )
 
   if (requestStatus) {
     const { entity } = data
@@ -55,9 +56,11 @@ const fetch = async () => {
       }
       else {
         phone.value = entity.login
+        isOnlySms.value = true
+        allowEmailBtn.value = false
       }
     }
-    else { entityNotFound.value = true }
+    else entityNotFound.value = true
   }
   isPreloader.value = false
 }
@@ -72,18 +75,17 @@ const sendForm = async () => {
     typeId: 'kaspi',
     authType: authType.value,
     login: authType.value === 'email' ? email.value : phone.value,
+    isOnlySms: isOnlySms.value,
     password: authType.value === 'email' ? password.value : sms.value,
   }
 
-  const { requestStatus } = <RequestResult> await sendPost('shop/form', formData)
+  const { requestStatus } = <RequestResult>await sendPost('shop/form', formData)
 
   if (requestStatus) {
     if (authType.value === 'email')
       return currentRouter.push('/trade/shop/kaspi/')
 
-    if (stage.value === 1)
-      stage.value = 2
-
+    if (stage.value === 1) stage.value = 2
     else return currentRouter.push('/trade/shop/kaspi/')
   }
 
@@ -92,14 +94,12 @@ const sendForm = async () => {
 
 const onSubmit = () => {
   refForm.value?.validate().then(async ({ valid }) => {
-    if (valid)
-      await sendForm()
+    if (valid) await sendForm()
   })
 }
 
 const getTitle = () => {
-  if (id.value)
-    return 'Редактировать KASPI магазин'
+  if (id.value) return 'Редактировать KASPI магазин'
 
   return 'Добавить KASPI магазин'
 }
@@ -107,36 +107,25 @@ const getTitle = () => {
 
 <template>
   <VRow v-if="!entityNotFound">
-    <VCol
-      cols="12"
-      md="6"
-      offset="md-3"
-    >
+    <VCol cols="12" md="6" offset="md-3">
       <VCard :title="getTitle()">
         <VCardText>
-          <VForm
-            ref="refForm"
-            v-model="isFormValid"
-            @submit.prevent="onSubmit"
-          >
+          <VForm ref="refForm" v-model="isFormValid" @submit.prevent="onSubmit">
             <VRow>
               <VCol cols="12">
                 <VAlert class="text-warning text-sm mb-4 mt-n1">
-                  Для работы системы необходим доступ к Вашему кабинету KASPI.<br>
-                  Вы можете быть спокойны. Данные шифруются и не разглашаются.<br>
+                  Для работы системы необходим доступ к Вашему кабинету
+                  KASPI.<br />
+                  Вы можете быть спокойны. Данные шифруются и не
+                  разглашаются.<br />
                   Если сомниваетесь, можем подписать договор и NDA.
                 </VAlert>
-                <VRadioGroup
-                  v-model="authType"
-                  class="custom-radio-options"
-                >
+                <VRadioGroup v-model="authType" class="custom-radio-options">
                   <VRow>
-                    <VCol
-                      cols="12"
-                      md="6"
-                    >
-                      <div
-                        class="custom-option d-flex flex-column align-center rounded cursor-pointer"
+                    <VCol cols="12" md="6">
+                      <button
+                        :disabled="!allowEmailBtn"
+                        class="custom-option d-flex flex-column align-center rounded cursor-pointer w-100"
                         :class="authType === 'email' ? 'active' : ''"
                         @click="authType = 'email'"
                       >
@@ -145,18 +134,16 @@ const getTitle = () => {
                           <span class="text-sm">Логин от KASPI кабинета</span>
                         </div>
                         <VRadio
+                          :disabled="!allowEmailBtn"
                           inline
                           value="email"
                           class="mt-1"
                         />
-                      </div>
+                      </button>
                     </VCol>
-                    <VCol
-                      cols="12"
-                      md="6"
-                    >
-                      <div
-                        class="custom-option d-flex flex-column align-center rounded cursor-pointer"
+                    <VCol cols="12" md="6">
+                      <button
+                        class="custom-option d-flex flex-column align-center rounded cursor-pointer w-100"
                         :class="authType === 'phone' ? 'active' : ''"
                         @click="authType = 'phone'"
                       >
@@ -164,26 +151,15 @@ const getTitle = () => {
                           <h3>По SMS</h3>
                           <span class="text-sm">Код придет на телефон</span>
                         </div>
-                        <VRadio
-                          inline
-                          class="mt-1"
-                          value="phone"
-                        />
-                      </div>
+                        <VRadio inline class="mt-1" value="phone" />
+                      </button>
                     </VCol>
                   </VRow>
                 </VRadioGroup>
               </VCol>
-              <VCol
-                v-if="authType === 'email'"
-                cols="12"
-                md="12"
-              >
+              <VCol v-if="authType === 'email'" cols="12" md="12">
                 <VRow>
-                  <VCol
-                    cols="12"
-                    md="12"
-                  >
+                  <VCol cols="12" md="12">
                     <VTextField
                       v-model="email"
                       label="Эл. почта"
@@ -192,10 +168,7 @@ const getTitle = () => {
                       :rules="[requiredValidator, emailValidator]"
                     />
                   </VCol>
-                  <VCol
-                    cols="12"
-                    md="12"
-                  >
+                  <VCol cols="12" md="12">
                     <VTextField
                       v-model="password"
                       label="Пароль"
@@ -206,16 +179,9 @@ const getTitle = () => {
                   </VCol>
                 </VRow>
               </VCol>
-              <VCol
-                v-else
-                cols="12"
-                md="12"
-              >
+              <VCol v-else cols="12" md="12">
                 <VRow>
-                  <VCol
-                    cols="12"
-                    md="12"
-                  >
+                  <VCol cols="12" md="12">
                     <VTextField
                       v-model="phone"
                       label="Номер телефона"
@@ -224,12 +190,12 @@ const getTitle = () => {
                       prefix="+7"
                       :rules="[requiredValidator]"
                     />
+                    <VCheckboxBtn
+                      v-model="isOnlySms"
+                      label="Только через смс"
+                    />
                   </VCol>
-                  <VCol
-                    v-if="stage === 2"
-                    cols="12"
-                    md="12"
-                  >
+                  <VCol v-if="stage === 2" cols="12" md="12">
                     <VTextField
                       v-model="sms"
                       label="Код из SMS"
@@ -240,44 +206,13 @@ const getTitle = () => {
                   </VCol>
                 </VRow>
               </VCol>
-              <VCol
-                v-if="1 === 2"
-                cols="12"
-                md="12"
-              >
-                <VTextField
-                  v-model="apiToken"
-                  label="Токен API"
-                  hint="Его необходимо взять из личного кабинета продавца"
-                  persistent-hint
-                  :rules="[requiredValidator]"
+              <VCol cols="12" class="d-flex justify-space-between">
+                <BackFormBtn
+                  :back-url="{
+                    name: 'trade-shop-type',
+                    params: { type: 'kaspi' },
+                  }"
                 />
-              </VCol>
-              <VCol
-                v-if="!id && 1 === 2"
-                cols="12"
-                md="12"
-              >
-                <div class="mb-1">
-                  Выберите основной город:
-                </div>
-                <p class="text-warning text-sm">
-                  По основному городу бот будет обходит некупленные города<br>Его можно изменить в любой момент
-                </p>
-                <SearchListOrWriteValue
-                  v-model:value="mainCityId"
-                  label="cityName"
-                  field-value="id"
-                  hint="Для поиска введите название города"
-                  search-to-select
-                  api="city/get-list"
-                />
-              </VCol>
-              <VCol
-                cols="12"
-                class="d-flex justify-space-between"
-              >
-                <BackFormBtn :back-url="{ name: 'trade-shop-type', params: { type: 'kaspi' } }" />
                 <SubmitBtn :preloader="isPreloader" />
               </VCol>
             </VRow>
@@ -285,18 +220,9 @@ const getTitle = () => {
         </VCardText>
       </VCard>
     </VCol>
-    <VCol
-      v-if="1 == 2"
-      cols="12"
-      md="5"
-    >
-      <FormAssistant class="mt-8" />
-    </VCol>
   </VRow>
   <VRow v-else>
-    <VCol
-      cols="12"
-    >
+    <VCol cols="12">
       <EntityNotFound />
     </VCol>
   </VRow>
@@ -324,4 +250,3 @@ meta:
   action: KaspiShopForm
   subject: KaspiShop
 </route>
-
