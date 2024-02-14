@@ -323,6 +323,12 @@ const handleChangeShowAllShopProducts = (event: any) => {
                   <VIcon v-else icon="tabler-database-export" class="mr-md-1" />
                   <span>Экспорт</span>
                 </VBtn>
+
+                <VBtn size="small" :disabled="isPreloaderExport">
+                  <RouterLink to="./product/form/kaspi" class="text-white">
+                    Добавить товар
+                  </RouterLink>
+                </VBtn>
               </div>
               <div class="d-flex flex-wrap gap-4 px-4 pb-3 align-center">
                 <VBtn
