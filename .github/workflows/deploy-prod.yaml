@@ -1,0 +1,29 @@
+name: deploy-prod
+
+on:
+  push:
+    branches: ["main"]
+
+jobs:
+  deploy-to-server:
+    name: Deploy to server
+    runs-on: ubuntu-latest
+    steps:
+      - name: executing remote ssh commands using password
+        uses: appleboy/ssh-action@v1.0.0
+        env: 
+          GIT_BRANCH: "main"
+        with:
+          host: ${{ secrets.DEV_SERVER_HOST }}
+          port: ${{ secrets.DEV_SERVER_PORT }}
+          username: ${{ secrets.DEV_SERVER_USERNAME }}
+          key: ${{ secrets.DEV_SERVER_SSH_KEY }}
+          script_stop: true
+          envs: GIT_BRANCH
+          script: |
+            export NVM_DIR=~/.nvm
+            source ~/.nvm/nvm.sh
+            eval "$(ssh-agent -s)"
+            ssh-add ~/secrets/git-auth
+            cd /var/www/demetra-new
+            bash deploy-prod.sh
