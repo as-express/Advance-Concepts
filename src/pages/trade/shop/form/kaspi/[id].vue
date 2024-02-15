@@ -56,8 +56,8 @@ const fetch = async () => {
       }
       else {
         phone.value = entity.login
-        isOnlySms.value = true
-        allowEmailBtn.value = false
+        isOnlySms.value = entity.isOnlySms
+        if (entity.isOnlySms) allowEmailBtn.value = false
       }
     }
     else entityNotFound.value = true
