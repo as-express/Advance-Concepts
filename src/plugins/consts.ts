@@ -3,17 +3,11 @@ export const SOCKET_EVENTS = {
   UPDATE_KASPI_BOT_STATE: 'UPDATE_KASPI_BOT_STATE',
 }
 
-export const CDN_URL = 'https://storage.yandexcloud.net/cdn.demetra.work/'
+console.log(import.meta.env.VITE_API_URL)
 
-// export const DOMAIN_URL = 'https://demetra.systems'
-// export const API_URL = 'https://demetra.systems/api'
+export const CDN_URL = import.meta.env.VITE_CDN_URL || 'https://storage.yandexcloud.net/cdn.demetra.work/'
 
-// export const DOMAIN_URL = 'https://test.demetra.systems'
-// export const API_URL = 'https://test.demetra.systems/api'
+export const DOMAIN_URL = import.meta.env.VITE_DOMAIN_URL || 'https://demetra.systems'
+export const API_URL = import.meta.env.VITE_API_URL || 'https://demetra.systems/api'
 
-export const DOMAIN_URL = 'http://localhost:5173'
-export const API_URL = 'http://localhost:5036'
-
-export const API_URL_OMARKET = 'https://omarket.demetra.systems'
-
-// export const API_URL_OMARKET = 'http://localhost:7000'
+export const API_URL_OMARKET = import.meta.env.VITE_API_URL_OMARKET || 'https://omarket.demetra.systems'
