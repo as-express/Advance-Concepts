@@ -14,16 +14,14 @@ jobs:
         env: 
           GIT_BRANCH: "main"
         with:
-          host: ${{ secrets.DEV_SERVER_HOST }}
-          port: ${{ secrets.DEV_SERVER_PORT }}
-          username: ${{ secrets.DEV_SERVER_USERNAME }}
-          key: ${{ secrets.DEV_SERVER_SSH_KEY }}
+          host: ${{ secrets.PROD_SERVER_HOST }}
+          port: ${{ secrets.PROD_SERVER_PORT }}
+          username: ${{ secrets.PROD_SERVER_USERNAME }}
+          key: ${{ secrets.PROD_SERVER_SSH_KEY }}
           script_stop: true
           envs: GIT_BRANCH
           script: |
-            export NVM_DIR=~/.nvm
-            source ~/.nvm/nvm.sh
             eval "$(ssh-agent -s)"
             ssh-add ~/secrets/git-auth
-            cd /var/www/demetra-new
+            cd /var/www/demetra-frontend
             bash deploy-prod.sh
