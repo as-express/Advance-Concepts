@@ -171,7 +171,10 @@ const massiveChange = () => {
 }
 
 const selectAll = () => {
-  if (!isSelectedAll.value) store.setSelectedProducts(store.products.map(product => product.productId))
+  if (!isSelectedAll.value)
+    store.setSelectedProducts(
+      store.products.map((product) => product.productId),
+    )
   else store.setSelectedProducts([])
 }
 
@@ -195,6 +198,21 @@ const batchEnableBot = async () => {
 
   const { requestStatus } = <RequestResult>(
     await sendPost('shop/product/batch-enable-bot', {
+      shopId: store.selectedShop?.id,
+      productIds: store.selectedProductIds,
+    })
+  )
+
+  if (requestStatus) fetchRows()
+
+  isPreloaderSendBatchEnableBot.value = false
+}
+
+const batchDisableBot = async () => {
+  isPreloaderSendBatchEnableBot.value = true
+
+  const { requestStatus } = <RequestResult>(
+    await sendPost('shop/product/batch-unable-bot', {
       shopId: store.selectedShop?.id,
       productIds: store.selectedProductIds,
     })
@@ -276,37 +294,6 @@ const handleChangeShowAllShopProducts = (event: any) => {
               />
               <VDivider />
               <div class="d-flex flex-wrap gap-4 pa-4 align-center">
-                <VBtn
-                  size="small"
-                  color="error"
-                  :disabled="!store.selectedProductIds?.length"
-                  @click="batchUnsale"
-                >
-                  <VProgressCircular
-                    v-if="isPreloaderSendBatchUnsale"
-                    :disabled="isPreloaderSendBatchUnsale"
-                    class="mr-2"
-                    rounded
-                    indeterminate
-                    color="secondary"
-                    :width="2"
-                    size="x-small"
-                  />
-                  Снять с продажи
-                </VBtn>
-                <VBtn
-                  size="small"
-                  :disabled="!store.selectedProductIds?.length "
-                  @click="batchEnableBot"
-                >
-                  <VProgressCircular
-                    v-if="isPreloaderSendBatchEnableBot"
-                    :disabled="isPreloaderSendBatchEnableBot"
-                    color="primary"
-                    @click="batchEnableBot"
-                  />
-                  Включить бота
-                </VBtn>
                 <VBtn size="small" @click="isMassiveChangeDialogOpen = true">
                   Массовые изменения
                 </VBtn>
@@ -336,12 +323,63 @@ const handleChangeShowAllShopProducts = (event: any) => {
                   <VIcon v-else icon="tabler-database-export" class="mr-md-1" />
                   <span>Экспорт</span>
                 </VBtn>
-                <VCheckbox
+
+                <VBtn size="small" :disabled="isPreloaderExport">
+                  <RouterLink to="./product/form/kaspi" class="text-white">
+                    Добавить товар
+                  </RouterLink>
+                </VBtn>
+              </div>
+              <div class="d-flex flex-wrap gap-4 px-4 pb-3 align-center">
+                <VBtn
+                  size="small"
+                  color="error"
+                  :disabled="!store.selectedProductIds?.length"
+                  @click="batchUnsale"
+                >
+                  <VProgressCircular
+                    v-if="isPreloaderSendBatchUnsale"
+                    :disabled="isPreloaderSendBatchUnsale"
+                    class="mr-2"
+                    rounded
+                    indeterminate
+                    color="secondary"
+                    :width="2"
+                    size="x-small"
+                  />
+                  Снять с продажи
+                </VBtn>
+                <VBtn
+                  size="small"
+                  :disabled="!store.selectedProductIds?.length"
+                  @click="batchEnableBot"
+                >
+                  <VProgressCircular
+                    v-if="isPreloaderSendBatchEnableBot"
+                    :disabled="isPreloaderSendBatchEnableBot"
+                    color="primary"
+                  />
+                  Включить бота
+                </VBtn>
+                <VBtn
+                  size="small"
+                  color="error"
+                  :disabled="!store.selectedProductIds?.length"
+                  @click="batchDisableBot"
+                >
+                  <VProgressCircular
+                    v-if="isPreloaderSendBatchEnableBot"
+                    :disabled="isPreloaderSendBatchEnableBot"
+                    color="secondary"
+                  />
+                  Выключить бота
+                </VBtn>
+                <VCheckboxBtn
                   v-model="showOnlyBuyedCities"
                   label="Только купленные города"
                   @change="handleChangeShowOnlyBuyedCities"
                 />
-                <VCheckbox
+                <VCheckboxBtn
                   v-if="store.shops.length > 1"
                   v-model="showAllShopsProducts"
                   label="Показывать все магазины"
@@ -363,6 +401,7 @@ const handleChangeShowAllShopProducts = (event: any) => {
               </div>
             </VCard>
           </VCol>
+
           <VCol cols="12" md="12">
             <div v-if="!isPreloader && store.products.length > 0">
               <div class="d-flex align-center justify-space-between pb-5">

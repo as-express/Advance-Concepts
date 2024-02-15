@@ -202,7 +202,7 @@ const handleOpenDetourInfo = () => {
               store.shopById(product.shopId)?.discountCommission,
             )
           "
-          :delivery-price="product?.deliveryPrice || '0'"
+          :delivery-price="product?.deliveryPrice + (store.shopById(product.shopId)?.intercityDeliveryPrice || 0) || '0'"
           :minus-percent-margin="
             store.shopById(product.shopId)?.minusPercentMargin
           "
