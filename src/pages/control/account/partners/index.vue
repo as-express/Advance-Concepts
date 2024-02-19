@@ -251,6 +251,11 @@ const resolveTransaction = (isBonus: boolean) => {
 
   return { text: 'Оплата', color: 'success' }
 }
+
+const changeShopFreezeStatus = async (shopId: number, isFreezing: boolean) => {
+  const { requestStatus } = <RequestResult> await sendPost('shop/freeze', { id: shopId, isFreezing: !isFreezing })
+  if (requestStatus) fetchRows()
+}
 </script>
 
 <template>
@@ -651,14 +656,10 @@ const resolveTransaction = (isBonus: boolean) => {
                             />
                             <div class="text-standart-theme d-flex gap-2">
                               <div>#{{ shop.id }} {{ shop.name }}</div>
-                              <div v-if="shop.isFreezing">
-                                /
-                              </div>
-                              <div
-                                v-if="shop.isFreezing"
-                                class="text-info"
-                              >
-                                Заморожен
+                              <div class="d-flex">
+                                / <button class="text-info ml-2" @click="changeShopFreezeStatus(shop.id, shop.isFreezing)">
+                                  {{ shop.isFreezing ? 'Заморожен 🥶' : 'Разморожен 😊' }}
+                                </button>
                               </div>
                             </div>
                             <div
