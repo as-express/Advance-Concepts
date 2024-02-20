@@ -2,6 +2,8 @@
 import formatUtils from '@/plugins/format.utils'
 import type { RequestResult } from '@/plugins/request'
 import senderRequest from '@/plugins/request'
+import { getUserData } from '@/router/utils'
+
 import PreloaderCircular from '@/views/components/ui/PreloaderCircular.vue'
 import DateFormat from '@/views/components/resolvers/DateFormat.vue'
 import PayBoxInitModal from '@/views/components/partner/PayBoxInitModal.vue'
@@ -9,7 +11,7 @@ import PayBoxInitModal from '@/views/components/partner/PayBoxInitModal.vue'
 const { formatNumber } = formatUtils()
 
 const { sendGet } = senderRequest()
-
+const userData = getUserData()
 const isPreloader = ref(true)
 const isPayDialogOpen = ref(false)
 
@@ -41,7 +43,6 @@ const resolveDay = (days: number) => {
     ]
   }`
 }
-
 </script>
 
 <template>
@@ -81,9 +82,9 @@ const resolveDay = (days: number) => {
             <span class="font-weight-regular"> Баланс </span>
           </div>
           <div>
-            <span class="font-weight-semibold"
-              >{{ formatNumber(partner.balance) }} ₸</span
-            >
+            <span class="font-weight-semibold">
+              {{ formatNumber(partner.balance) }} ₸
+            </span>
           </div>
         </div>
       </VTimelineItem>
@@ -151,7 +152,9 @@ const resolveDay = (days: number) => {
       class="text-sm text-error font-weight-bold"
     >
       <div>Недостаточно средств на балансе, сервис отключен.</div>
-      <div class="mt-1">Пополните баланс, чтобы не терять прибыль.</div>
+      <div class="mt-1">
+        Пополните баланс, чтобы не терять прибыль.
+      </div>
     </div>
     <div v-else-if="partner.pricePerMonth > 0" class="text-sm">
       <div v-if="partner.reserveDays > 3" class="text-success">
@@ -175,10 +178,12 @@ const resolveDay = (days: number) => {
     <div v-else class="text-secondary text-sm pt-1">
       Вы не используете платные услуги
     </div>
-    <!-- <VBtn class="mt-2" @click="isPayDialogOpen = true">Пополнить баланс</VBtn> -->
+    <VBtn v-if="userData.id === 4" class="mt-2" @click="isPayDialogOpen = true">
+      Пополнить баланс
+    </VBtn>
     <PayBoxInitModal
-      :partnerId="partner"
       v-if="isPayDialogOpen"
+      :partner-id="userData.partnerId"
       @close="isPayDialogOpen = false"
     />
   </div>

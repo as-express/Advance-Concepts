@@ -17,10 +17,7 @@ const isConfirmChangeTariffDialogOpen = ref(false)
 const isPreloader = ref(false)
 const isDialogVisible = true
 
-const {
-  sendPost,
-  sendGet,
-} = senderRequest()
+const { sendPost, sendGet } = senderRequest()
 
 interface Emit {
   (e: 'close'): void
@@ -35,12 +32,13 @@ const currentTariffId = ref(props.tariffId)
 const fetch = async () => {
   isPreloader.value = true
 
-  const { requestStatus, data } = <RequestResult> await sendGet('tariff/get-list', {
-    shopId: props.id,
-  })
+  const { requestStatus, data } = <RequestResult>(
+    await sendGet('tariff/get-list', {
+      shopId: props.id,
+    })
+  )
 
-  if (requestStatus)
-    tariffList.value = data.list
+  if (requestStatus) tariffList.value = data.list
 
   isPreloader.value = false
 }
@@ -52,27 +50,22 @@ const close = () => {
 }
 
 const confirmChangeTariff = async (confirm: boolean) => {
-  if (!confirm)
-    return
+  if (!confirm) return
 
-  const { requestStatus, data } = <RequestResult> await sendPost('shop/change-tariff', {
-    shopId: props.id,
-    tariffId: currentTariffId.value,
-  })
+  const { requestStatus, data } = <RequestResult>(
+    await sendPost('shop/change-tariff', {
+      shopId: props.id,
+      tariffId: currentTariffId.value,
+    })
+  )
 
-  if (requestStatus)
-    emit('update')
+  if (requestStatus) emit('update')
 }
 </script>
 
 <template>
   <div>
-    <VDialog
-      v-model="isDialogVisible"
-      scrollable
-      persistent
-      max-width="800"
-    >
+    <VDialog v-model="isDialogVisible" scrollable persistent max-width="800">
       <DialogCloseBtn @click="close" />
 
       <VCard>
@@ -80,21 +73,24 @@ const confirmChangeTariff = async (confirm: boolean) => {
           <VCardTitle>Смена тарифа</VCardTitle>
         </VCardItem>
         <VDivider />
-        <VCardText
-          style="max-height: 350px;"
-        >
+        <VCardText style="max-height: 70vh">
           <VRow>
-            <VCol
-              cols="12"
-              md="12"
-            >
+            <VCol class="text-sm">
+              <ul>
+                <li class="text-info">- При оплате на 3 месяца предоставляется скидка 10%.</li>
+                <li class="text-info">- При оплате на 6 месяцев скидка составляет 15%.</li>
+                <li class="text-info">- При оплате на 12 месяцев  скидка составляет 20%.</li>
+                <li>Скидка действует на все тарифы, кроме тарифа "до 20 товаров". </li>
+              </ul>
+            </VCol>
+            <VCol cols="12" md="12">
               <VRadioGroup
                 v-model="currentTariffId"
                 class="custom-radio-options"
               >
                 <VRow>
                   <VCol
-                    v-for="(tariff, index) in tariffList"
+                    v-for="(tariff, index) in tariffList.sort((a, b) => a.price - b.price)"
                     :key="index"
                     cols="12"
                     md="4"
@@ -108,17 +104,15 @@ const confirmChangeTariff = async (confirm: boolean) => {
                         <h4 class="mb-2">
                           {{ tariff.name }}
                         </h4>
-                        <span
-                          v-if="tariff.price > 0"
-                          class="text-sm"
-                        >{{ formatNumber(tariff.price) }} ₸</span>
-                        <span
-                          v-else
-                          class="text-sm text-success"
-                        >Бесплатно</span>
+                        <span v-if="tariff.price > 0" class="text-sm">
+                          {{ formatNumber(tariff.price) }} ₸
+                        </span>
+                        <span v-else class="text-sm text-success">
+                          Бесплатно
+                        </span>
                       </div>
                       <VRadio
-                        style="margin-inline-start: 0;"
+                        style="margin-inline-start: 0"
                         inline
                         :value="tariff.id"
                         class="mt-1"
@@ -143,11 +137,7 @@ const confirmChangeTariff = async (confirm: boolean) => {
           >
             Сменить тариф
           </VBtn>
-          <VBtn
-            color="secondary"
-            variant="tonal"
-            @click="close"
-          >
+          <VBtn color="secondary" variant="tonal" @click="close">
             Закрыть
           </VBtn>
         </VCardText>
