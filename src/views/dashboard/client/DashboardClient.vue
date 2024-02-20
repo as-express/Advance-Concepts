@@ -25,11 +25,11 @@ import DashboardSuggestions from '@/views/dashboard/DashboardSuggestions.vue'
           <DashboardHelp />
         </VCol>
         <VCol cols="12" md="12">
-          <WidgetOrderStat v-if="1 === 2" />
+          <!-- <WidgetOrderStat /> -->
           <DashboardSuggestions />
         </VCol>
         <VCol cols="12" md="12">
-          <DashboardNews v-if="1 === 3" />
+          <!-- <DashboardNews /> -->
         </VCol>
       </VRow>
     </VCol>
