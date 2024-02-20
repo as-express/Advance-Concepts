@@ -8,23 +8,14 @@ const userData = getUserData()
 
 <template>
   <VCard>
-    <VRow
-      no-gutters
-    >
-      <VCol
-        cols="12"
-        md="8"
-      >
+    <VRow no-gutters>
+      <VCol cols="12" md="8">
         <VOverlay
           contained
           hide-overlay="false"
           class="d-flex align-center justify-center"
         >
-          <VProgressCircular
-            indeterminate
-            color="primary"
-            size="46"
-          />
+          <VProgressCircular indeterminate color="primary" size="46" />
         </VOverlay>
         <VCardText>
           <h6 class="text-lg text-no-wrap font-weight-semibold">
@@ -33,16 +24,9 @@ const userData = getUserData()
           <CompanyInfo />
         </VCardText>
       </VCol>
-      <VCol
-        class="d-none d-md-block border-s-sm"
-        cols="12"
-        md="4"
-      >
+      <VCol class="d-none d-md-block border-s-sm" cols="12" md="4">
         <div class="d-flex align-end h-100 pt-2">
-          <VImg
-            :src="welcomeImage"
-            height="200"
-          />
+          <VImg :src="welcomeImage" height="200" />
         </div>
       </VCol>
     </VRow>

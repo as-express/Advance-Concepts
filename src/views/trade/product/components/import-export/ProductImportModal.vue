@@ -36,13 +36,11 @@ const isPreloaderLastImport = ref(false)
 
 const fetchLast = async () => {
   isPreloaderLastImport.value = true
+
   const { requestStatus, data } = <RequestResult> await sendGet('shop/product/get-last', {
   })
 
-  if (requestStatus){
-   lastImport.value = data.data
-
-  }
+  if (requestStatus) lastImport.value = data.data
 
   isPreloaderLastImport.value = false
 }
