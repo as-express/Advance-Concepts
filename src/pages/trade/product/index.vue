@@ -88,7 +88,7 @@ const paginationData = computed(() => {
 const oldCurrentPage = ref()
 
 const fetchAllShopsProducts = async () => {
-  const productIds = store.products.map((product) => product.productId)
+  const productIds = store.products.map(product => product.productId)
 
   const { requestStatus, data } = <RequestResult>(
     await sendGet('shop/product/get-list-by-product-ids', {
@@ -173,7 +173,7 @@ const massiveChange = () => {
 const selectAll = () => {
   if (!isSelectedAll.value)
     store.setSelectedProducts(
-      store.products.map((product) => product.productId),
+      store.products.map(product => product.productId),
     )
   else store.setSelectedProducts([])
 }
@@ -325,7 +325,7 @@ const handleChangeShowAllShopProducts = (event: any) => {
                 </VBtn>
 
                 <VBtn size="small" :disabled="isPreloaderExport">
-                  <RouterLink to="./product/form/kaspi" class="text-white">
+                  <RouterLink to="/trade/product/form/kaspi" class="text-white">
                     Добавить товар
                   </RouterLink>
                 </VBtn>
