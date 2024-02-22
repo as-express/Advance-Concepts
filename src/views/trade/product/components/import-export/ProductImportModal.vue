@@ -63,10 +63,6 @@ const initImport = async () => {
 
 const userData = getUserData()
 
-const updateCounters() => {
-
-}
-
 socket.on(`SHOP_PRODUCT_IMPORT_EVENT_${userData.partnerId}`, () => {
   fetchLast()
 })
