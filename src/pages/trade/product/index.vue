@@ -89,6 +89,7 @@ const oldCurrentPage = ref()
 
 const fetchAllShopsProducts = async () => {
   const productIds = store.products.map(product => product.productId)
+  if (productIds.length === 0) return
 
   const { requestStatus, data } = <RequestResult>(
     await sendGet('shop/product/get-list-by-product-ids', {
