@@ -402,7 +402,7 @@ const handleChangeShowAllShopProducts = (event: any) => {
               </div>
             </VCard>
           </VCol>
-
+          <VCheckboxBtn v-model="isSelectedAll" class="px-3 shopProduct__select_all" label="выделить все" @click="selectAll" />
           <VCol cols="12" md="12">
             <div v-if="!isPreloader && store.products.length > 0">
               <div class="d-flex align-center justify-space-between pb-5">
