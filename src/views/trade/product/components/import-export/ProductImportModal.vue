@@ -67,6 +67,10 @@ socket.on(`SHOP_PRODUCT_IMPORT_EVENT_${userData.partnerId}`, () => {
   fetchLast()
 })
 
+socket.on(`SHOP_PRODUCT_IMPORT_EVENT_PROCESSING_${userData.partnerId}`, () => {
+  fetchLast()
+})
+
 const fileDropped = (dropFile: File) => {
   file.value = dropFile
 }

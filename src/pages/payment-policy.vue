@@ -112,7 +112,7 @@ import VisaMasterCard from '@/assets/images/logos/visa-mastercard.jpg'
         </li>
       </ul>
 
-      <h2>Правила доставки товара</h2>
+      <h2>Правила доставки услуги</h2>
 
       <p>
         Доступ к системе активируется сразу после оплаты с использованием карты.
