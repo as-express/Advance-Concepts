@@ -206,7 +206,7 @@ const clearFilter = () => {
                     scope="col"
                   >
                     <SortField
-                      label="Продажи за 7 д."
+                      label="Продажи за 14 д."
                       field="orderCount"
                       :sort-by="tableParams.sort.sortBy"
                       :desc="tableParams.sort.isSortDesc"
@@ -217,7 +217,7 @@ const clearFilter = () => {
                     scope="col"
                   >
                     <SortField
-                      label="Оборот за 7 д."
+                      label="Оборот за 14 д."
                       field="turnover"
                       :sort-by="tableParams.sort.sortBy"
                       :desc="tableParams.sort.isSortDesc"
