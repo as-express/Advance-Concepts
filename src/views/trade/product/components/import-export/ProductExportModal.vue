@@ -3,6 +3,7 @@ import type { RequestResult } from '@/plugins/request'
 import PreloaderCircular from '@/views/components/ui/PreloaderCircular.vue'
 
 import senderRequest from '@/plugins/request'
+import { CDN_URL } from '@/plugins/consts'
 import DialogCloseBtn from '@core/components/DialogCloseBtn.vue'
 import DateFormat from '@/views/components/resolvers/DateFormat.vue'
 import { useSocketIO } from '@/plugins/socket.io'
@@ -76,7 +77,11 @@ socket.on(`SHOP_PRODUCT_EXPORT_EVENT_${props.shopId}`, () => fetchList())
             <tbody class="compact-row">
               <tr v-for="expData in rows" :key="expData.filePath">
                 <th>
-                  <a :href="expData.filePath" target="_blank">{{ expData.filePath }}</a>
+                  <a 
+                  :href="`${CDN_URL}${expData.filePath}`"
+                  target="_blank">
+                  {{ expData.filePath }}
+                </a>
                 </th>
                 <th>
                   <DateFormat :date="expData.created" />
