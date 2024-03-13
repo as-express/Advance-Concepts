@@ -5,7 +5,7 @@ import formatUtils from '@/plugins/format.utils'
 
 const props = defineProps({
   date: {
-    type: Number,
+    type: [Number, String], // Accepts both string and number types
     required: true,
   },
   disabledTimeAgo: {
@@ -16,10 +16,6 @@ const props = defineProps({
 })
 
 const { formatDate } = formatUtils()
-//
-// TimeAgo.addDefaultLocale(ru)
-//
-// const timeAgo = new TimeAgo('ru-RU')
 </script>
 
 <template>

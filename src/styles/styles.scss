@@ -130,6 +130,10 @@ th:last-child, td:last-child {
   border-right:0!important;
 }
 
+.compact-row th {
+  height: 2.3rem !important;
+}
+
 thead {
   font-size: .80rem;
 }
