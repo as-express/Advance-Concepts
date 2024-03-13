@@ -141,7 +141,6 @@ const clearFilter = () => {
               </VResponsive>
               <VSpacer />
               <VBtn
-                v-if="1 === 2"
                 variant="outlined"
                 color="info"
                 prepend-icon="tabler-database-export"
@@ -207,7 +206,7 @@ const clearFilter = () => {
                     scope="col"
                   >
                     <SortField
-                      label="Продажи за 30 д."
+                      label="Продажи за 14 д."
                       field="orderCount"
                       :sort-by="tableParams.sort.sortBy"
                       :desc="tableParams.sort.isSortDesc"
@@ -218,7 +217,7 @@ const clearFilter = () => {
                     scope="col"
                   >
                     <SortField
-                      label="Оборот за 30 д."
+                      label="Оборот за 14 д."
                       field="turnover"
                       :sort-by="tableParams.sort.sortBy"
                       :desc="tableParams.sort.isSortDesc"
@@ -287,24 +286,23 @@ const clearFilter = () => {
                   </td>
                   <td>
                     <div class="text-standart-theme">
-                      {{ row.category.categoryName }}
+                      {{ row.categoryName }}
                     </div>
                     <div class="mt-1 text-caption">
-                      {{ row.category.root.categoryName }}
+                      {{ row.categoryRootName }}
                     </div>
                     <div
-                      v-if="row.categoryCommission"
                       class="text-caption"
                     >
-                      Комиссия: {{ row.categoryCommission.commission }}% / {{ row.categoryCommission.commissionPromo }}%
+                      Комиссия: {{ row.commission }}% / {{ row.commissionPromo }}%
                     </div>
                   </td>
                   <td>
                     <div
-                      v-if="row.brand"
+                      v-if="row.brandName"
                       class="text-no-wrap"
                     >
-                      {{ row.brand.brandName }}
+                      {{ row.brandName }}
                     </div>
                     <div
                       v-else
