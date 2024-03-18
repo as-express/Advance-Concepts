@@ -130,6 +130,10 @@ th:last-child, td:last-child {
   border-right:0!important;
 }
 
+.compact-row th {
+  height: 2.3rem !important;
+}
+
 thead {
   font-size: .80rem;
 }
@@ -304,6 +308,10 @@ td .point-address {
   gap: 15px;
 }
 
+.shopProduct__select_all {
+  display: none;
+}
+
 .shopProduct__city {
   margin-left: 27px;
   border-radius: 6px;
@@ -370,9 +378,6 @@ td .point-address {
   .shopProduct__city {
     margin-left:0!important;
   }
-  .shopProduct__header {
-    display: none;
-  }
   .shopProduct__mobLabel {
     display: block;
     font-size:12px;
@@ -403,6 +408,10 @@ td .point-address {
     align-items: center;
     justify-content: space-between;
   }
+  .shopProduct__select_all {
+    display: flex;
+    flex: 0 0 auto;
+  }  
   .shopProduct__mobLabel {
     margin-bottom:0;
   }

@@ -10,46 +10,25 @@ import DashboardMyStats from '@/views/dashboard/manager/DashboardMyStats.vue'
 
 <template>
   <VRow>
-    <VCol
-      cols="12"
-      md="6"
-    >
+    <VCol cols="12" md="6">
       <VRow>
-        <VCol
-          cols="12"
-          md="12"
-        >
+        <VCol cols="12" md="12">
           <DashboardDemetra />
         </VCol>
-        <VCol
-          cols="12"
-          md="12"
-        >
+        <VCol cols="12" md="12">
           <DashboardHealth />
         </VCol>
       </VRow>
     </VCol>
-    <VCol
-      cols="12"
-      md="6"
-    >
+    <VCol cols="12" md="6">
       <VRow>
-        <VCol
-          cols="12"
-          md="12"
-        >
+        <VCol cols="12" md="12">
           <DashboardManagerStat />
         </VCol>
-        <VCol
-          cols="12"
-          md="12"
-        >
+        <VCol cols="12" md="12">
           <DashboardKaspiBot />
         </VCol>
-        <VCol
-          cols="12"
-          md="12"
-        >
+        <VCol cols="12" md="12">
           <DashboardProductAnalytics />
         </VCol>
       </VRow>

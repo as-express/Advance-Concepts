@@ -16,6 +16,7 @@ import type { ProductVisibleElements } from '@/views/trade/product/types'
 import { initProductVisibleElements } from '@/views/trade/product/types'
 import { TABLE_MODULE } from '@/plugins/table/consts'
 import ProductImportModal from '@/views/trade/product/components/import-export/ProductImportModal.vue'
+import ProductExportModal from '@/views/trade/product/components/import-export/ProductExportModal.vue'
 import ProductDetourModal from '@/views/trade/product/components/modal/ProductDetourModal.vue'
 import MassiveChangeModal from '@/views/trade/product/components/modal/MassiveChangeModal.vue'
 import ProductFilterDrawer from '@/views/trade/product/components/trade/filter/ProductFilterDrawer.vue'
@@ -25,7 +26,6 @@ const moduleName = TABLE_MODULE.SHOP_PRODUCT
 const store = useTradeProductStore()
 
 const isPreloader = ref(false)
-const isPreloaderExport = ref(false)
 const totalRows = ref(0)
 const totalPages = ref(1)
 const filterList = ref([])
@@ -34,6 +34,7 @@ const activeFilter = ref(false)
 const isFirstLoadCompleted = ref(false)
 
 const isImportDialogOpen = ref(false)
+const isExportDialogOpen = ref(false)
 const isMassiveChangeDialogOpen = ref(false)
 
 const isProductFilterDrawerOpen = ref(false)
@@ -224,20 +225,6 @@ const batchDisableBot = async () => {
   isPreloaderSendBatchEnableBot.value = false
 }
 
-const exportProducts = async () => {
-  isPreloaderExport.value = true
-
-  const { requestStatus, data } = <RequestResult>(
-    await sendPost('shop/product/export', {
-      shopId: store.selectedShop?.id,
-    })
-  )
-
-  if (requestStatus) window.location.href = data.fileUrl
-
-  isPreloaderExport.value = false
-}
-
 const handleChangeShowOnlyBuyedCities = (event: any) => {
   const value = event?.target?.checked
 
@@ -309,23 +296,13 @@ const handleChangeShowAllShopProducts = (event: any) => {
                 <VBtn
                   color="secondary"
                   size="small"
-                  :disabled="isPreloaderExport"
-                  @click="exportProducts"
+                  @click="isExportDialogOpen = true"
                 >
-                  <VProgressCircular
-                    v-if="isPreloaderExport"
-                    class="mr-2"
-                    rounded
-                    indeterminate
-                    color="secondary"
-                    :width="2"
-                    size="x-small"
-                  />
-                  <VIcon v-else icon="tabler-database-export" class="mr-md-1" />
+                  <VIcon icon="tabler-database-export" class="mr-md-1" />
                   <span>Экспорт</span>
                 </VBtn>
 
-                <VBtn size="small" :disabled="isPreloaderExport">
+                <VBtn size="small">
                   <RouterLink to="/trade/product/form/kaspi" class="text-white">
                     Добавить товар
                   </RouterLink>
@@ -402,7 +379,7 @@ const handleChangeShowAllShopProducts = (event: any) => {
               </div>
             </VCard>
           </VCol>
-
+          <VCheckboxBtn v-model="isSelectedAll" class="px-3 shopProduct__select_all" label="выделить все" @click="selectAll" />
           <VCol cols="12" md="12">
             <div v-if="!isPreloader && store.products.length > 0">
               <div class="d-flex align-center justify-space-between pb-5">
@@ -483,11 +460,17 @@ const handleChangeShowAllShopProducts = (event: any) => {
     />
     <ProductImportModal
       v-if="isImportDialogOpen"
+      :shop-id="store.selectedShop?.id"
       @close="isImportDialogOpen = false"
     />
+    <ProductExportModal
+      v-if="isExportDialogOpen && store.selectedShop?.id"
+      :shop-id="store.selectedShop?.id"
+      @close="isExportDialogOpen = false"
+    />
     <MassiveChangeModal
-      v-if="isMassiveChangeDialogOpen"
-      :shop-id="store.selectedShop.id"
+      v-if="isMassiveChangeDialogOpen && store.selectedShop?.id"
+      :shop-id="store.selectedShop?.id"
       @close="isMassiveChangeDialogOpen = false"
       @update="massiveChange"
     />
