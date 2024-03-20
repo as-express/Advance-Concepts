@@ -45,6 +45,7 @@ const close = () => emit('close')
 const form = async () => {
   const { requestStatus } = <RequestResult> await sendPost('shop/product/one-product-sync', {
     shopId: props.id,
+    isOneSale: formData.value.isOnSale,
     ...formData.value,
   })
 
@@ -107,7 +108,7 @@ const onSubmit = () => {
                 md="12"
               >
                 <VTextField
-                  v-model.number="formData.sku"
+                  v-model="formData.sku"
                   label="SKU - артикул"
                 />
               </VCol>

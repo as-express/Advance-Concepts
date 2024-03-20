@@ -262,7 +262,7 @@ const changeShopFreezeStatus = async (shopId: number, isFreezing: boolean) => {
 }
 
 const changeShopSyncStatus = async (shopId: number, isSyncOn: boolean) => {
-  const { requestStatus } = <RequestResult> await sendPost('shop/sync', { id: shopId, isSyncOn: !isSyncOn})
+  const { requestStatus } = <RequestResult> await sendPost('shop/disable-sync', { id: shopId, isSyncOn: !isSyncOn})
   if (requestStatus) fetchRows()
 }
 </script>
