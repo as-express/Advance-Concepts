@@ -178,7 +178,7 @@ const resolveDay = (days: number) => {
     <div v-else class="text-secondary text-sm pt-1">
       Вы не используете платные услуги
     </div>
-    <VBtn v-if="userData.id === 4" class="mt-2" @click="isPayDialogOpen = true">
+    <VBtn class="mt-2" @click="isPayDialogOpen = true">
       Пополнить баланс
     </VBtn>
     <PayBoxInitModal
