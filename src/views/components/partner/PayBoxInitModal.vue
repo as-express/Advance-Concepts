@@ -67,7 +67,7 @@ const close = () => emit('close')
                   clearable
                   suffix="₸"
                   type="number"
-                  :rules="[minValidator(formData.sum, 0)]"
+                  :rules="[minValidator(formData.sum, 100)]"
                   placeholder="Напишите сумму пополнения в тенге"
                 />
               </VCol>
@@ -84,9 +84,10 @@ const close = () => emit('close')
               </VLabel>
               <VCol cols="12" md="4">
                 <SubmitBtn
+                  :disabled="!isFormValid"
                   :preloader="isPreloader"
                   btn-text="Пополнить"
-                ></SubmitBtn>
+                />
               </VCol>
             </VRow>
           </VForm>
