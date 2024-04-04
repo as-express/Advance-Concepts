@@ -255,7 +255,7 @@ const handleChangeShowAllShopProducts = (event: any) => {
                 <VBtnToggle
                   mandatory
                   divided
-                  style="height: 30px"
+                  style="height: 50px; overflow-x: scroll"
                   color="primary"
                   variant="outlined"
                 >
