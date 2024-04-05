@@ -408,6 +408,9 @@ td .point-address {
     align-items: center;
     justify-content: space-between;
   }
+  .shopProduct__header {
+    display: none;
+  }
   .shopProduct__select_all {
     display: flex;
     flex: 0 0 auto;

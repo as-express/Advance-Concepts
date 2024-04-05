@@ -23,12 +23,14 @@ const settings = ref({
     percent: 10,
     all: true,
     onlyPriceEdged: false,
+    onlyNoPrice: false,
   },
   maxPrice: {
     on: false,
     percent: 20,
     all: true,
     onlyPriceEdged: false,
+    onlyNoPrice: false,
   },
 })
 
@@ -116,13 +118,18 @@ const onSubmit = () => {
               </div>
               <VCheckbox
                 v-model="settings.minPrice.all"
-                :disabled="isPreloader || settings.minPrice.onlyPriceEdged"
+                :disabled="isPreloader || settings.minPrice.onlyPriceEdged || settings.minPrice.onlyNoPrice"
                 label="Применить только для товаров, которые уже имеют минимальную цену"
               />
               <VCheckbox
                 v-model="settings.minPrice.onlyPriceEdged"
-                :disabled="isPreloader || settings.minPrice.all"
+                :disabled="isPreloader || settings.minPrice.all || settings.minPrice.onlyNoPrice"
                 label="Применить только для товаров, где достигнута минимальная цена"
+              />
+              <VCheckbox
+                v-model="settings.minPrice.onlyNoPrice"
+                :disabled="isPreloader || settings.minPrice.all || settings.minPrice.onlyPriceEdged"
+                label="Применить только для товаров, где не указана минимальная цена"
               />
             </div>
           </div>
@@ -158,13 +165,18 @@ const onSubmit = () => {
               </div>
               <VCheckbox
                 v-model="settings.maxPrice.all"
-                :disabled="isPreloader || settings.maxPrice.onlyPriceEdged"
+                :disabled="isPreloader || settings.maxPrice.onlyPriceEdged || settings.maxPrice.onlyNoPrice"
                 label="Применить только для товаров, которые уже имеют максимальную цену"
               />
               <VCheckbox
                 v-model="settings.maxPrice.onlyPriceEdged"
-                :disabled="isPreloader || settings.maxPrice.all"
+                :disabled="isPreloader || settings.maxPrice.all || settings.maxPrice.onlyNoPrice"
                 label="Применить только для товаров, где достигнута максимальная цена"
+              />
+              <VCheckbox
+                v-model="settings.maxPrice.onlyNoPrice"
+                :disabled="isPreloader || settings.maxPrice.all || settings.maxPrice.onlyPriceEdged"
+                label="Применить только для товаров, где не указана максимальная цена"
               />
             </div>
           </div>

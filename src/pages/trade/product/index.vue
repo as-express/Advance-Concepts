@@ -394,7 +394,6 @@ const handleChangeShowAllShopProducts = (event: any) => {
                   :length="totalPages"
                 />
               </div>
-
               <div class="shopProduct__header py-2 px-3">
                 <div>
                   <VCheckbox v-model="isSelectedAll" @click="selectAll" />

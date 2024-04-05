@@ -16,6 +16,7 @@ import { TABLE_MODULE } from '@/plugins/table/consts'
 import DateFormat from '@/views/components/resolvers/DateFormat.vue'
 import SwitchEditable from '@/views/components/editable/SwitchEditable.vue'
 import ShopDiscountModal from '@/views/control/trade/shop/ShopDiscountModal.vue'
+import SyncOfferModal from '@/views/control/trade/shop/SyncOfferModal.vue'
 
 const { formatNumber, formatDate, formatPhone } = formatUtils()
 
@@ -53,6 +54,7 @@ const rows = ref<PartnerRow[]>([])
 const selectedId = ref(0)
 
 const isPartnerCommentDialogOpen = ref(false)
+const isSyncOfferDialogOpen = ref(false)
 const isConfirmAcceptDialogOpen = ref(false)
 const isFormCommentDrawerOpen = ref(false)
 const isConfirmSignInDialogOpen = ref(false)
@@ -128,6 +130,8 @@ const selectEntity = (id: number, type: string) => {
     isPartnerChangeManagerDialogOpen.value = true
   else if (type === 'shopDiscount')
     isShopDiscountDialogOpen.value = true
+  else if (type === 'syncOffer')
+    isSyncOfferDialogOpen.value = true
   else
     isConfirmAcceptDialogOpen.value = true
 }
@@ -254,6 +258,11 @@ const resolveTransaction = (isBonus: boolean) => {
 
 const changeShopFreezeStatus = async (shopId: number, isFreezing: boolean) => {
   const { requestStatus } = <RequestResult> await sendPost('shop/freeze', { id: shopId, isFreezing: !isFreezing })
+  if (requestStatus) fetchRows()
+}
+
+const changeShopSyncStatus = async (shopId: number, isSyncOn: boolean) => {
+  const { requestStatus } = <RequestResult> await sendPost('shop/disable-sync', { id: shopId, isSyncOn: !isSyncOn})
   if (requestStatus) fetchRows()
 }
 </script>
@@ -677,19 +686,22 @@ const changeShopFreezeStatus = async (shopId: number, isFreezing: boolean) => {
                                 Цена: {{ formatNumber(shop.tariffPrice) }} ₸
                               </div>
                             </div>
-                            <div
-                              class="mt-1 d-flex gap-2 flex-wrap"
-                            >
+                            <div class="mt-1 d-flex gap-2 flex-wrap">
+                              Синхронизация:<button class="text-info ml-2" @click="changeShopSyncStatus(shop.id, shop.isSyncOn)">
+                                {{ shop.isSyncOn ? 'Включена': 'Выключена' }}
+                                </button>
+                            </div>
+                            <div class="mt-1 d-flex gap-2 flex-wrap">
+                              <a class="text-link" @click="selectEntity(shop.id, 'syncOffer')">Синхронизировать товар</a>
+                            </div>
+                            <div class="mt-1 d-flex gap-2 flex-wrap">
                               <div
                                 v-if="shop.discountType"
                                 class="text-no-wrap text-warning"
                               >
                                 Скидка: {{ shop.discountValue }}{{ shop.discountType === 'PERCENT' ? '%' : ' ₸' }}
                               </div>
-                              <a
-                                class="text-link"
-                                @click="selectEntity(shop.id, 'shopDiscount')"
-                              >Настройка скидки</a>
+                              <a class="text-link" @click="selectEntity(shop.id, 'shopDiscount')">Настройка скидки</a>
                             </div>
                             <div class="mt-2 d-flex gap-2 flex-wrap">
                               <div class="text-no-wrap">
@@ -888,6 +900,12 @@ const changeShopFreezeStatus = async (shopId: number, isFreezing: boolean) => {
       v-model:isDialogVisible="isConfirmAcceptDialogOpen"
       confirmation-msg="Принять партнера?"
       @confirm="acceptPartner"
+    />
+    <SyncOfferModal
+      v-if="isSyncOfferDialogOpen"
+      v-model:id="selectedId"
+      @close="isSyncOfferDialogOpen = false"
+      @update="isSyncOfferDialogOpen = false"
     />
     <ConfirmationDialog
       v-model:isDialogVisible="isConfirmSignInDialogOpen"
