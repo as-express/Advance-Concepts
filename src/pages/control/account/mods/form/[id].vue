@@ -1,6 +1,6 @@
 <script lang="ts" setup>
-import type { RequestResult } from '@/plugins/request'
-import senderRequest from '@/plugins/request'
+import type { RequestResult } from '@/shared/request'
+import senderRequest from '@/shared/request'
 import { requiredValidator } from '@validators'
 import EntityNotFound from '@/views/components/ui/view/EntityNotFound.vue'
 import BackFormBtn from '@/views/components/ui/buttons/BackFormBtn.vue'
@@ -30,7 +30,7 @@ const fetch = async () => {
 
     return
   }
-  const { requestStatus, data } = <RequestResult> await sendGet('control/mod/get-by-id', { id: currentRoute.params.id })
+  const { requestStatus, data } = <RequestResult>await sendGet('control/mod/get-by-id', { id: currentRoute.params.id })
 
   if (requestStatus) {
     const { entity } = data
@@ -52,44 +52,23 @@ const getTitle = () => {
 
 <template>
   <VRow>
-    <VCol
-      v-if="!entityNotFound"
-      cols="12"
-      md="12"
-    >
-      <VCard
-        v-if="!isPreloader"
-        :title="$t(getTitle())"
-      >
+    <VCol v-if="!entityNotFound" cols="12" md="12">
+      <VCard v-if="!isPreloader" :title="$t(getTitle())">
         <VCardText>
           <VAlert class="text-warning mb-8">
             Изменения не требуют отправки формы
           </VAlert>
 
           <VRow>
-            <VCol
-              cols="12"
-              md="12"
-            >
-              <VTextField
-                v-model="formData.name"
-                :rules="[requiredValidator]"
-                label="Имя"
-                disabled
-              />
+            <VCol cols="12" md="12">
+              <VTextField v-model="formData.name" :rules="[requiredValidator]" label="Имя" disabled />
             </VCol>
             <VCol cols="12">
               <VDivider class="mt-2 mb-2" />
             </VCol>
-            <VCol
-              cols="12"
-            >
+            <VCol cols="12">
               <div class="d-flex align-center">
-                <VIcon
-                  size="32"
-                  class="mr-2"
-                  icon="tabler-lock"
-                />
+                <VIcon size="32" class="mr-2" icon="tabler-lock" />
                 <div>
                   <div class="font-weight-bold">
                     Опции
@@ -108,46 +87,25 @@ const getTitle = () => {
                     <th style="width:20%;">
                       Порядок
                     </th>
-                    <th
-                      v-if="formData.type !== 'CONTROL'"
-                      style="width:25%;"
-                    >
+                    <th v-if="formData.type !== 'CONTROL'" style="width:25%;">
                       Давать при регистрации
                     </th>
                   </tr>
                 </thead>
                 <tbody>
-                  <tr
-                    v-for="(option, optionIndex) in formData.options"
-                    :key="optionIndex"
-                  >
+                  <tr v-for="(option, optionIndex) in formData.options" :key="optionIndex">
                     <td>{{ option.id }}</td>
                     <td>
-                      <InputEditable
-                        v-model:value="option.name"
-                        format="text"
-                        field="name"
-                        api="mod-option/update-field"
-                        :payload="{ id: option.id }"
-                      />
+                      <InputEditable v-model:value="option.name" format="text" field="name"
+                        api="mod-option/update-field" :payload="{ id: option.id }" />
                     </td>
                     <td>
-                      <InputEditable
-                        v-model:value.number="option.weight"
-                        format="number"
-                        field="weight"
-                        api="mod-option/update-field"
-                        :payload="{ id: option.id }"
-                      />
+                      <InputEditable v-model:value.number="option.weight" format="number" field="weight"
+                        api="mod-option/update-field" :payload="{ id: option.id }" />
                     </td>
                     <td v-if="formData.type !== 'CONTROL'">
-                      <SwitchEditable
-                        type="switch"
-                        field="addAtRegister"
-                        api="mod-option/update-field"
-                        :value="option.addAtRegister"
-                        :payload="{ id: option.id }"
-                      />
+                      <SwitchEditable type="switch" field="addAtRegister" api="mod-option/update-field"
+                        :value="option.addAtRegister" :payload="{ id: option.id }" />
                     </td>
                   </tr>
                 </tbody>
@@ -155,29 +113,17 @@ const getTitle = () => {
             </VCol>
           </VRow>
           <VRow>
-            <VCol
-              cols="12"
-              class="d-flex justify-space-between"
-            >
+            <VCol cols="12" class="d-flex justify-space-between">
               <BackFormBtn />
             </VCol>
           </VRow>
         </VCardText>
       </VCard>
-      <div
-        v-else
-        class="text-center pa-10"
-      >
-        <VProgressCircular
-          indeterminate
-          color="primary"
-        />
+      <div v-else class="text-center pa-10">
+        <VProgressCircular indeterminate color="primary" />
       </div>
     </VCol>
-    <VCol
-      v-else
-      cols="12"
-    >
+    <VCol v-else cols="12">
       <EntityNotFound />
     </VCol>
   </VRow>

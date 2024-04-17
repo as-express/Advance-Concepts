@@ -1,12 +1,12 @@
 <script lang="ts" setup>
-import type { RequestResult } from '@/plugins/request'
-import senderRequest from '@/plugins/request'
+import type { RequestResult } from '@/shared/request'
+import senderRequest from '@/shared/request'
 import PreloaderCircular from '@/views/components/ui/PreloaderCircular.vue'
 import DialogCloseBtn from '@core/components/DialogCloseBtn.vue'
 import DateFormat from '@/views/components/resolvers/DateFormat.vue'
-import { CDN_URL } from '@/plugins/consts'
-import { useSocketIO } from '@/plugins/socket.io'
-import { getUserData } from '@/router/utils'
+import { CDN_URL } from '@/shared/consts'
+import { useSocketIO } from '@/shared/socket.io'
+import { getUserData } from '@/app/router/utils'
 import DropZone from '@/views/components/file/DropZone.vue'
 
 const emit = defineEmits<Emit>()
@@ -77,11 +77,11 @@ const fileDropped = (dropFile: File) => {
 
 const resolveGlobalError = (error: string) => {
   if (error === 'ERR_SHOP_PRODUCT_IMPORT_INCORRECT_FILE')
-    return 'Некорректный файл'
+    return $t('errors.incorrect-file')
   if (error === 'ERR_SHOP_PRODUCT_IMPORT_EMPTY_FILE')
-    return 'Пустой файл'
+    return $t('errors.empty-file')
 
-  return 'Неизвестная ошибка'
+  return $t('unknown-error')
 }
 </script>
 
@@ -97,7 +97,7 @@ const resolveGlobalError = (error: string) => {
 
       <VCard>
         <VCardItem class="pb-5">
-          <VCardTitle>Импорт товаров</VCardTitle>
+          <VCardTitle>{{ $t('pages.product.import-products') }}</VCardTitle>
         </VCardItem>
         <VDivider />
         <VCardText
@@ -115,13 +115,13 @@ const resolveGlobalError = (error: string) => {
             class="mt-4"
             @click="initImport"
           >
-            Импорт
+          {{ $t('pages.words.import') }}
           </VBtn>
         </VCardText>
         <VDivider />
         <VCardText>
           <div class="font-weight-bold mb-2">
-            Последний импорт
+            {{ $t('pages.product.last-import') }}
           </div>
           <div v-if="!isPreloaderLastImport">
             <div
@@ -135,10 +135,10 @@ const resolveGlobalError = (error: string) => {
                   <span>{{ lastImport.shopName }}</span>
                 </div>
                 <div class="d-flex gap-1 mb-1 text-secondary">
-                  <span>Всего:</span> <span>{{ lastImport.totalCount }}</span>
+                  <span>{{ $t('pages.words.total') }}:</span> <span>{{ lastImport.totalCount }}</span>
                 </div>
                 <div class="d-flex gap-1 mb-1 text-success">
-                  <span>Успешно:</span> {{ lastImport.successCount }}
+                  <span>{{ $t('pages.words.success') }}:</span> {{ lastImport.successCount }}
                 </div>
                 <div
                   v-if="lastImport.errorCount > 0"
@@ -161,7 +161,7 @@ const resolveGlobalError = (error: string) => {
                   v-if="lastImport.handleStatus"
                   :href="`${CDN_URL}${lastImport.filePath}`"
                   class="text-link"
-                >Скачать файл</a>
+                >{{ $t('pages.words.download-file') }}:</a>
                 <VProgressLinear
                   v-else
                   indeterminate
@@ -174,7 +174,8 @@ const resolveGlobalError = (error: string) => {
               v-else
               class="text-secondary"
             >
-              Импорт не производился
+            {{ $t('pages.product.no-imports') }}:
+              
             </div>
           </div>
           <div
@@ -194,8 +195,8 @@ const resolveGlobalError = (error: string) => {
             variant="tonal"
             @click="close"
           >
-            Закрыть
-          </VBtn>
+            {{ $t('pages.words.close') }}
+        </VBtn>
         </VCardText>
       </VCard>
     </VDialog>

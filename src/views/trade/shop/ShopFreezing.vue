@@ -1,6 +1,6 @@
 <script lang="ts" setup>
-import type { RequestResult } from '@/plugins/request'
-import senderRequest from '@/plugins/request'
+import type { RequestResult } from '@/shared/request'
+import senderRequest from '@/shared/request'
 
 interface Props {
   id: number

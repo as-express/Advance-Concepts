@@ -3,7 +3,7 @@ import image from '@/assets/images/illustrations/it-is-great.png'
 import miscMaskDark from '@/assets/images/pages/misc-mask-dark.png'
 import miscMaskLight from '@/assets/images/pages/misc-mask-light.png'
 import { useGenerateImageVariant } from '@core/composable/useGenerateImageVariant'
-import { logout } from '@/plugins/auth/service'
+import { logout } from '@/shared/auth/service'
 import ErrorHeader from '@core/components/ErrorHeader.vue'
 
 const authThemeMask = useGenerateImageVariant(miscMaskLight, miscMaskDark)

@@ -1,5 +1,5 @@
 @use "@configured-variables" as variables;
-@use "@/styles/variables/vuetify";
+@use "@/app/styles/variables/vuetify";
 @use "vuetify/lib/styles/tools/_elevation" as mixins_elevation;
 
 .v-switch.v-input,

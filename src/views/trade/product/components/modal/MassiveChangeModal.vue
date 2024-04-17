@@ -2,8 +2,8 @@
 import { VForm } from 'vuetify/components'
 import SubmitBtn from '@/views/components/ui/buttons/SubmitBtn.vue'
 import DialogCloseBtn from '@core/components/DialogCloseBtn.vue'
-import type { RequestResult } from '@/plugins/request'
-import senderRequest from '@/plugins/request'
+import type { RequestResult } from '@/shared/request'
+import senderRequest from '@/shared/request'
 import { requiredValidator } from '@validators'
 
 const props = defineProps<Props>()
@@ -78,7 +78,7 @@ const onSubmit = () => {
   >
     <DialogCloseBtn @click="close" />
 
-    <VCard title="Массовые изменения">
+    <VCard :title="$t('pages.product.massive-changes')">
       <VForm
         ref="refVForm"
         @submit.prevent="onSubmit"
@@ -86,21 +86,21 @@ const onSubmit = () => {
         <VDivider class="mt-4" />
         <VCardText>
           <p class="text-warning">
-            Вы можете установить для всех товаров мин.цены и макс.цены.<br>Достаточно указать процент.
+            {{$t('pages.product.you-can-massive-change')}}
           </p>
           <div>
             <VCheckbox
               v-model="settings.minPrice.on"
               :disabled="isPreloader"
               color="success"
-              label="Установить автоснижение и минимальные цены для всех товаров"
+              :label="$t('pages.product.massive-autolower')"
             />
             <div
               v-if="settings.minPrice.on"
               class="ml-4 mt-2"
             >
               <p class="text-sm">
-                Введите в поле значение в процентах.<br>Например, текущая цена товара 5 000₸,  вы ввели значение 10%.<br>Тогда минимальная цена товара станет (5 000 - 10%) = 4 500₸
+                {{$t('pages.product.massive-change-low-input-percent')}}                
               </p>
               <div
                 class="d-inline-block"
@@ -118,13 +118,13 @@ const onSubmit = () => {
               </div>
               <VCheckbox
                 v-model="settings.minPrice.all"
-                :disabled="isPreloader || settings.minPrice.onlyPriceEdged || settings.minPrice.onlyNoPrice"
-                label="Применить только для товаров, которые уже имеют минимальную цену"
+                :disabled="isPreloader || settings.minPrice.onlyPriceEdged"
+                :label="$t('pages.product.use-only-minprice-exist')"
               />
               <VCheckbox
                 v-model="settings.minPrice.onlyPriceEdged"
-                :disabled="isPreloader || settings.minPrice.all || settings.minPrice.onlyNoPrice"
-                label="Применить только для товаров, где достигнута минимальная цена"
+                :disabled="isPreloader || settings.minPrice.all"
+                :label="$t('pages.product.use-only-minprice-reach')"
               />
               <VCheckbox
                 v-model="settings.minPrice.onlyNoPrice"
@@ -139,15 +139,16 @@ const onSubmit = () => {
               v-model="settings.maxPrice.on"
               :disabled="isPreloader"
               color="success"
-              label="Установить автоповышение и максимальные цены для всех товаров"
-            />
+              :label="$t('pages.product.use-autoup-and-max')"
+              />
 
             <div
               v-if="settings.maxPrice.on"
               class="ml-4 mt-2"
             >
               <p class="text-sm">
-                Введите в поле ниже значение в процентах.<br>Например, текущая цена товара 5 000₸,  вы ввели значение 10%.<br>Тогда максимальная цена товара станет (5 000 + 10%) = 5 500₸
+                massive-change-low-input-percent
+                {{ $t('pages.product.massive-change-up-input-percent') }}
               </p>
               <div
                 class="d-inline-block"
@@ -165,13 +166,13 @@ const onSubmit = () => {
               </div>
               <VCheckbox
                 v-model="settings.maxPrice.all"
-                :disabled="isPreloader || settings.maxPrice.onlyPriceEdged || settings.maxPrice.onlyNoPrice"
-                label="Применить только для товаров, которые уже имеют максимальную цену"
+                :disabled="isPreloader || settings.maxPrice.onlyPriceEdged"
+                :label="$t('pages.product.use-only-maxprice-exist')"
               />
               <VCheckbox
                 v-model="settings.maxPrice.onlyPriceEdged"
-                :disabled="isPreloader || settings.maxPrice.all || settings.maxPrice.onlyNoPrice"
-                label="Применить только для товаров, где достигнута максимальная цена"
+                :disabled="isPreloader || settings.maxPrice.all"
+                :label="$t('pages.product.use-only-maxprice-reach')"
               />
               <VCheckbox
                 v-model="settings.maxPrice.onlyNoPrice"

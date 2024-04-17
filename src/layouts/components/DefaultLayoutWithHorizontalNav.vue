@@ -1,5 +1,7 @@
 <script lang="ts" setup>
-import navItems from '@/navigation/horizontal'
+import navItems from '@/shared/navigation/horizontal'
+import NavBarI18n from '@/layouts/components/NavBarI18n.vue'
+
 import { themeConfig } from '@themeConfig'
 
 // Composable
@@ -9,12 +11,8 @@ import { HorizontalNavLayout } from '@layouts'
 
 // Components
 import Footer from '@/layouts/components/Footer.vue'
-import NavBarI18n from '@/layouts/components/NavBarI18n.vue'
-import NavBarNotifications from '@/layouts/components/NavBarNotifications.vue'
-import NavbarShortcuts from '@/layouts/components/NavbarShortcuts.vue'
 import NavbarThemeSwitcher from '@/layouts/components/NavbarThemeSwitcher.vue'
 import UserProfile from '@/layouts/components/UserProfile.vue'
-import { VNodeRenderer } from '@layouts/components/VNodeRenderer'
 import NavBarMultipleAccounts from '@/layouts/components/NavBarMultipleAccounts.vue'
 import Message from '@/layouts/components/Message.vue'
 
@@ -34,6 +32,7 @@ injectSkinClasses()
     <!-- 👉 navbar -->
     <template #navbar>
       <VSpacer />
+      <NavBarI18n />
       <NavBarMultipleAccounts class="mr-1" />
       <NavbarThemeSwitcher class="mr-1" />
       <UserProfile />

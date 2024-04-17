@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import formatUtils from '@/plugins/format.utils'
+import formatUtils from '@/shared/format.utils'
 
 const props = defineProps({
   price: {

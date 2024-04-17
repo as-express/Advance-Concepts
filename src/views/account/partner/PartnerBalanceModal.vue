@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import { VForm } from 'vuetify/components'
-import type { RequestResult } from '@/plugins/request'
-import senderRequest from '@/plugins/request'
+import type { RequestResult } from '@/shared/request'
+import senderRequest from '@/shared/request'
 import DialogCloseBtn from '@core/components/DialogCloseBtn.vue'
 import { betweenValidator, requiredValidator } from '@validators'
 import SubmitBtn from '@/views/components/ui/buttons/SubmitBtn.vue'

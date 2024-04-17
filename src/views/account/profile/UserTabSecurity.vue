@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import { VForm } from 'vuetify/components'
 import { confirmedValidator, minLengthValidator, requiredValidator } from '@validators'
-import type { RequestResult } from '@/plugins/request'
-import senderRequest from '@/plugins/request'
-import formatUtils from '@/plugins/format.utils'
+import type { RequestResult } from '@/shared/request'
+import senderRequest from '@/shared/request'
+import formatUtils from '@/shared/format.utils'
 
 const { formatDate } = formatUtils()
 
@@ -56,7 +56,7 @@ const onSubmit = () => {
             color="warning"
             class="mb-4"
           >
-            <span>Минимум 8 символов</span>
+            <span>{{ $t('pages.product.min-8-words') }}</span>
           </VAlert>
 
           <VForm
@@ -70,7 +70,7 @@ const onSubmit = () => {
               >
                 <VTextField
                   v-model="formData.currentPassword"
-                  :label="'Текущий пароль'"
+                  :label="$t('pages.common.current-password')"
                   :type="isCurrentPasswordVisible ? 'text' : 'password'"
                   :append-inner-icon="isCurrentPasswordVisible ? 'tabler-eye-off' : 'tabler-eye'"
                   :rules="[requiredValidator]"
@@ -83,7 +83,7 @@ const onSubmit = () => {
               >
                 <VTextField
                   v-model="formData.newPassword"
-                  :label="'Новый пароль'"
+                  :label="$t('pages.common.new-password')"
                   :type="isNewPasswordVisible ? 'text' : 'password'"
                   :append-inner-icon="isNewPasswordVisible ? 'tabler-eye-off' : 'tabler-eye'"
                   :rules="[requiredValidator, minLengthValidator(formData.newPassword, 8)]"
@@ -96,7 +96,7 @@ const onSubmit = () => {
               >
                 <VTextField
                   v-model="formData.confirmPassword"
-                  :label="'Подтверждение пароля'"
+                  :label="$t('pages.common.confirm-password')"
                   :type="isConfirmPasswordVisible ? 'text' : 'password'"
                   :append-inner-icon="isConfirmPasswordVisible ? 'tabler-eye-off' : 'tabler-eye'"
                   :rules="[requiredValidator, confirmedValidator(formData.newPassword, formData.confirmPassword)]"
@@ -106,7 +106,7 @@ const onSubmit = () => {
 
               <VCol cols="12">
                 <VBtn type="submit">
-                  Сменить пароль
+                  {{$t('pages.common.change-password')}}
                 </VBtn>
               </VCol>
             </VRow>

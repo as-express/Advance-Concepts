@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import ConfirmationDialog from '@/views/components/ConfirmationDialog.vue'
-import type { RequestResult } from '@/plugins/request'
-import senderRequest from '@/plugins/request'
+import type { RequestResult } from '@/shared/request'
+import senderRequest from '@/shared/request'
 import PreloaderCircular from '@/views/components/ui/PreloaderCircular.vue'
 import notFoundImage from '@/assets/images/illustrations/sitting-man-with-laptop.png'
 import ShopPlan from '@/views/trade/shop/ShopPlan.vue'

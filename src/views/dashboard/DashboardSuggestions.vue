@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import { VForm } from 'vuetify/components'
-import type { RequestResult } from '@/plugins/request'
-import senderRequest from '@/plugins/request'
+import type { RequestResult } from '@/shared/request'
+import senderRequest from '@/shared/request'
 import { requiredValidator } from '@validators'
 
 const rating = ref(0)
@@ -14,7 +14,7 @@ const {
 const refVForm = ref<VForm>()
 
 const addReview = async () => {
-  const res = <RequestResult> await sendPost('media/review/create', {
+  const res = <RequestResult>await sendPost('media/review/create', {
     rating: rating.value,
     comment: comment.value,
   })
@@ -38,49 +38,34 @@ const onSubmit = () => {
 <template>
   <VCard>
     <VCardItem class="text-center pb-0">
-      <VCardTitle>Оцените DEMETRA, нам очень важно Ваше мнение.</VCardTitle>
+      <VCardTitle>
+        {{ $t('pages.dashboard.feedback.review-demetra') }}
+      </VCardTitle>
     </VCardItem>
     <VCardText>
-      <VForm
-        ref="refVForm"
-        @submit.prevent="onSubmit"
-      >
+      <VForm ref="refVForm" @submit.prevent="onSubmit">
         <div class="text-center">
           <div class="d-flex flex-column align-center mb-2">
-            <VRating
-              v-model="rating"
-              size="x-large"
-            />
+            <VRating v-model="rating" size="x-large" />
           </div>
-          <div
-            v-if="rating !== 0"
-            class="mb-4"
-          >
+          <div v-if="rating !== 0" class="mb-4">
             <div v-if="rating > 3">
-              Рады с Вами сотрудничать 😍
+              {{ $t('pages.dashboard.feedback.glad-to-cooperate') }}
             </div>
             <div v-else-if="rating <= 3">
-              Обязательно напишите что Вам не понравилось 😳
+              {{ $t('pages.dashboard.feedback.write-positive-feedback') }}
             </div>
           </div>
         </div>
-        <VTextarea
-          v-model="comment"
-          placeholder="Напишите комментарий, отзыв, предложение..."
-          rows="3"
-          :rules="[requiredValidator]"
-        />
+        <VTextarea v-model="comment" :placeholder="$t('pages.dashboard.feedback.write-comment')" rows="3"
+          :rules="[requiredValidator]" />
         <div class="text-right">
-          <VBtn
-            class="mt-4"
-            :disabled="rating === 0"
-            type="submit"
-          >
-            Отправить
+          <VBtn class="mt-4" :disabled="rating === 0" type="submit">
+            {{ $t('pages.common.send') }}
+
           </VBtn>
         </div>
       </VForm>
     </VCardText>
   </VCard>
 </template>
-

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { PerfectScrollbar } from 'vue3-perfect-scrollbar'
-import formatUtils from '@/plugins/format.utils'
+import formatUtils from '@/shared/format.utils'
 import PreloaderCircular from '@/views/components/ui/PreloaderCircular.vue'
 
 const props = defineProps<Props>()

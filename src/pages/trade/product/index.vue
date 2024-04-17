@@ -1,26 +1,26 @@
 <script setup lang="ts">
 import shopNotFoundImage from '@/assets/images/illustrations/sitting-man-with-laptop.png'
 
-import type { RequestResult } from '@/plugins/request'
-import senderRequest from '@/plugins/request'
+import type { RequestResult } from '@/shared/request'
+import senderRequest from '@/shared/request'
 import {
   getModuleVisibleElements,
   getPaginationData,
   getTableParams,
   saveModuleVisibleElements,
   saveTableParams,
-} from '@/plugins/table/service'
+} from '@/shared/table/service'
 import PreloaderCircular from '@/views/components/ui/PreloaderCircular.vue'
 import RowsNotFound from '@/views/components/ui/RowsNotFound.vue'
 import type { ProductVisibleElements } from '@/views/trade/product/types'
 import { initProductVisibleElements } from '@/views/trade/product/types'
-import { TABLE_MODULE } from '@/plugins/table/consts'
+import { TABLE_MODULE } from '@/shared/table/consts'
 import ProductImportModal from '@/views/trade/product/components/import-export/ProductImportModal.vue'
 import ProductExportModal from '@/views/trade/product/components/import-export/ProductExportModal.vue'
 import ProductDetourModal from '@/views/trade/product/components/modal/ProductDetourModal.vue'
 import MassiveChangeModal from '@/views/trade/product/components/modal/MassiveChangeModal.vue'
 import ProductFilterDrawer from '@/views/trade/product/components/trade/filter/ProductFilterDrawer.vue'
-import { useTradeProductStore } from '@/stores/TradeProduct/TradeProductStore'
+import { useTradeProductStore } from '@/shared//TradeProduct/TradeProductStore'
 
 const moduleName = TABLE_MODULE.SHOP_PRODUCT
 const store = useTradeProductStore()
@@ -255,7 +255,7 @@ const handleChangeShowAllShopProducts = (event: any) => {
                 <VBtnToggle
                   mandatory
                   divided
-                  style="height: 50px; overflow-x: scroll"
+                  class="h-max overflow-x-scroll md:overflow-x-hidden"
                   color="primary"
                   variant="outlined"
                 >
@@ -283,7 +283,7 @@ const handleChangeShowAllShopProducts = (event: any) => {
               <VDivider />
               <div class="d-flex flex-wrap gap-4 pa-4 align-center">
                 <VBtn size="small" @click="isMassiveChangeDialogOpen = true">
-                  Массовые изменения
+                  {{$t("pages.product.massive-changes")}}
                 </VBtn>
                 <VBtn
                   color="secondary"
@@ -304,7 +304,7 @@ const handleChangeShowAllShopProducts = (event: any) => {
 
                 <VBtn size="small">
                   <RouterLink to="/trade/product/form/kaspi" class="text-white">
-                    Добавить товар
+                    {{$t("pages.product.add-product")}}
                   </RouterLink>
                 </VBtn>
               </div>
@@ -325,7 +325,7 @@ const handleChangeShowAllShopProducts = (event: any) => {
                     :width="2"
                     size="x-small"
                   />
-                  Снять с продажи
+                  {{$t("pages.product.unsale")}}
                 </VBtn>
                 <VBtn
                   size="small"
@@ -337,7 +337,7 @@ const handleChangeShowAllShopProducts = (event: any) => {
                     :disabled="isPreloaderSendBatchEnableBot"
                     color="primary"
                   />
-                  Включить бота
+                  {{$t("pages.product.enable-bot")}}
                 </VBtn>
                 <VBtn
                   size="small"
@@ -350,17 +350,17 @@ const handleChangeShowAllShopProducts = (event: any) => {
                     :disabled="isPreloaderSendBatchEnableBot"
                     color="secondary"
                   />
-                  Выключить бота
+                  {{$t("pages.product.disable-bot")}}
                 </VBtn>
                 <VCheckboxBtn
                   v-model="showOnlyBuyedCities"
-                  label="Только купленные города"
+                  :label="$t('pages.product.only-buyed-cities')"
                   @change="handleChangeShowOnlyBuyedCities"
                 />
                 <VCheckboxBtn
                   v-if="store.shops.length > 1"
                   v-model="showAllShopsProducts"
-                  label="Показывать все магазины"
+                  :label="$t('pages.product.show-all-cities')"
                   @change="handleChangeShowAllShopProducts"
                 />
               </div>
@@ -374,7 +374,7 @@ const handleChangeShowAllShopProducts = (event: any) => {
                   @click="clearFilter"
                 />
                 <span class="text-warning">
-                  Активен фильтр, часть товаров не отображается.
+                  {{$t("pages.product.active-filter-not-all-cities-showed")}}
                 </span>
               </div>
             </VCard>
@@ -406,16 +406,15 @@ const handleChangeShowAllShopProducts = (event: any) => {
                       : 'shopProduct__grid__useXml'
                   "
                 >
-                  <div>Город / место</div>
-                  <div v-if="store.selectedShop?.isUseXml">Предзаказ</div>
-                  <div>1 место</div>
-                  <div>Закуп.цена</div>
-                  <div>Цена / маржа</div>
-                  <div>Мин.цена / маржа</div>
-                  <div>Макс.цена</div>
-                  <div>Шаг</div>
-                  <div>Точки продаж</div>
-                  <div>Настройки</div>
+                  <div v-if="store.selectedShop?.isUseXml">{{$t("pages.product.preorder")}}</div>
+                  <div>{{$t("pages.product.first-place")}}</div>
+                  <div>{{ $t("pages.product.purchase-price") }}</div>
+                  <div>{{ $t("pages.product.price-margin") }}</div>
+                  <div>{{ $t("pages.product.min-price-margin") }}</div>
+                  <div>{{ $t("pages.product.max-price-margin") }}</div>
+                  <div>{{ $t("pages.product.step") }}</div>
+                  <div>{{ $t("pages.product.shop-point") }}</div>
+                  <div>{{ $t("pages.product.settings") }}</div>
                 </div>
               </div>
               <VLazy
@@ -447,7 +446,7 @@ const handleChangeShowAllShopProducts = (event: any) => {
               </div>
             </div>
             <PreloaderCircular v-else-if="isPreloader" class="mt-8" />
-            <RowsNotFound v-else text="Товары не найдены" />
+            <RowsNotFound v-else :text="$t('pages.product.settings')"/>
           </VCol>
         </VRow>
       </VCol>
@@ -486,15 +485,15 @@ const handleChangeShowAllShopProducts = (event: any) => {
   <div v-else-if="!isPreloader" class="justify-center h-100 align-center">
     <div class="text-center mt-8">
       <img :src="shopNotFoundImage" height="200" />
-      <h2 class="mt-2">Магазины KASPI отсутствуют</h2>
-      <h3>Чтобы видить товары добавьте магазин</h3>
+      <h2 class="mt-2">{{ $t('pages.product.no-shop-kaspi') }}</h2>
+      <h3>{{ $t('pages.product.to-see-products-add-shop') }}</h3>
       <VBtn
         prepend-icon="tabler-plus"
         class="mt-6"
         variant="tonal"
         :to="{ name: 'trade-shop-form-kaspi-id', params: { id: 'new' } }"
       >
-        Добавить магазин
+        {{ $t("pages.shop.add-shop") }}
       </VBtn>
     </div>
   </div>

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import debounce from 'lodash.debounce'
-import type { ITableParams } from '@/plugins/table/service'
+import type { ITableParams } from '@/shared/table/service'
 
 interface Emit {
   (e: 'onInputSearch', value: string): void

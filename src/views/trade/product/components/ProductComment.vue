@@ -14,7 +14,7 @@ const text = ref(props.text)
 
 <template>
   <div class="d-flex">
-    <span class="pr-2">Заметка:</span>
+    <span class="pr-2">{{ $t('pages.product.note') }}:</span>
     <InputEditable
       v-model:value="text"
       style="min-width:300px;"

@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import { inject } from 'vue'
-import { getVerticalMenu } from '@/navigation/vertical'
+import { getVerticalMenu } from '@/shared/navigation/vertical'
 
 // Composable
 import { useSkins } from '@core/composable/useSkins'
@@ -61,7 +61,7 @@ emitter.on('myevent', () => {
         </VBtn>
 
         <VSpacer />
-
+        <NavBarI18n />
         <NavBarMultipleAccounts class="mr-1" />
         <NavbarThemeSwitcher class="mr-1" />
         <UserProfile />

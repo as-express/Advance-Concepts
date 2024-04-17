@@ -1,17 +1,17 @@
 <script setup lang="ts">
 import debounce from 'lodash.debounce'
-import type { RequestResult } from '@/plugins/request'
-import senderRequest from '@/plugins/request'
+import type { RequestResult } from '@/shared/request'
+import senderRequest from '@/shared/request'
 import ConfirmationDialog from '@/views/components/ConfirmationDialog.vue'
 import SortField from '@/views/components/table/SortField.vue'
 import TablePreloader from '@/views/components/table/TablePreloader.vue'
-import { getPaginationData, getTableParams, saveTableParams } from '@/plugins/table/service'
+import { getPaginationData, getTableParams, saveTableParams } from '@/shared/table/service'
 import TableRowsNotFound from '@/views/components/table/TableRowsNotFound.vue'
-import { TABLE_MODULE, filterBooleanItems } from '@/plugins/table/consts'
-import formatUtils from '@/plugins/format.utils'
+import { TABLE_MODULE, filterBooleanItems } from '@/shared/table/consts'
+import formatUtils from '@/shared/format.utils'
 import StatusBoolean from '@/views/components/resolvers/StatusBoolean.vue'
 import TableAvatar from '@/views/components/table/TableAvatar.vue'
-import { getUserData } from '@/router/utils'
+import { getUserData } from '@/app/router/utils'
 
 const { formatNumber, formatDate } = formatUtils()
 

@@ -8,7 +8,7 @@ import authV2LoginIllustrationBorderedLight from '@/assets/images/pages/auth-v2-
 import authV2LoginIllustrationBorderedDark from '@/assets/images/pages/auth-v2-login-illustration-bordered-dark.png'
 import authV2MaskLight from '@/assets/images/pages/misc-mask-light.png'
 import authV2MaskDark from '@/assets/images/pages/misc-mask-dark.png'
-import formatUtils from '@/plugins/format.utils'
+import formatUtils from '@/shared/format.utils'
 
 const { formatNumber } = formatUtils()
 

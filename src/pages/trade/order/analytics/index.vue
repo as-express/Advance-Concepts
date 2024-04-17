@@ -1,10 +1,10 @@
 <script setup lang="ts">
 import WidgetOrderStat from '@/views/dashboard/widgets/WidgetOrderStat.vue'
 import TableAvatar from '@/views/components/table/TableAvatar.vue'
-import type { RequestResult } from '@/plugins/request'
-import senderRequest from '@/plugins/request'
+import type { RequestResult } from '@/shared/request'
+import senderRequest from '@/shared/request'
 import PreloaderCircular from '@/views/components/ui/PreloaderCircular.vue'
-import formatUtils from '@/plugins/format.utils'
+import formatUtils from '@/shared/format.utils'
 import OrderAnalyticsProduct from '@/views/trade/order/analytics/OrderAnalyticsProduct.vue'
 
 const { formatNumber } = formatUtils()

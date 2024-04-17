@@ -1,22 +1,23 @@
 <script setup lang="ts">
 import debounce from 'lodash.debounce'
-import type { RequestResult } from '@/plugins/request'
-import senderRequest from '@/plugins/request'
+
+// import TableAvatar from '@/views/components/table/TableAvatar.vue'
+import DateFormat from '@/views/components/resolvers/DateFormat.vue'
 import ConfirmationDialog from '@/views/components/ConfirmationDialog.vue'
-import { getPaginationData, getTableParams, saveTableParams } from '@/plugins/table/service'
-import formatUtils from '@/plugins/format.utils'
+import SwitchEditable from '@/views/components/editable/SwitchEditable.vue'
+import SyncOfferModal from '@/views/control/trade/shop/SyncOfferModal.vue'
+import ShopDiscountModal from '@/views/control/trade/shop/ShopDiscountModal.vue'
+import PartnerBalanceModal from '@/views/account/partner/PartnerBalanceModal.vue'
 import PartnerCommentsModal from '@/views/account/partner/PartnerCommentsModal.vue'
 import FormPartnerCommentDrawer from '@/views/account/partner/FormPartnerCommentDrawer.vue'
-import TableAvatar from '@/views/components/table/TableAvatar.vue'
-import { addMultipleAccount, saveLoginData } from '@/plugins/auth/service'
-import PartnerBalanceModal from '@/views/account/partner/PartnerBalanceModal.vue'
 import PartnerChangeManagerModal from '@/views/account/partner/PartnerChangeManagerModal.vue'
-import StatusBoolean from '@/views/components/resolvers/StatusBoolean.vue'
-import { TABLE_MODULE } from '@/plugins/table/consts'
-import DateFormat from '@/views/components/resolvers/DateFormat.vue'
-import SwitchEditable from '@/views/components/editable/SwitchEditable.vue'
-import ShopDiscountModal from '@/views/control/trade/shop/ShopDiscountModal.vue'
-import SyncOfferModal from '@/views/control/trade/shop/SyncOfferModal.vue'
+
+import senderRequest from '@/shared/request'
+import formatUtils from '@/shared/format.utils'
+import { TABLE_MODULE } from '@/shared/table/consts'
+import type { RequestResult } from '@/shared/request'
+import { addMultipleAccount, saveLoginData } from '@/shared/auth/service'
+import { getPaginationData, getTableParams, saveTableParams } from '@/shared/table/service'
 
 const { formatNumber, formatDate, formatPhone } = formatUtils()
 
@@ -72,9 +73,9 @@ const filters = {
   new: false,
   test: false,
   paid: false,
-  withoutManager: false,
   free: false,
   lowBalance: false,
+  withoutManager: false,
   overduePayment: false,
   disabled: false,
 }

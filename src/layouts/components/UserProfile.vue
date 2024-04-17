@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import { logout } from '@/plugins/auth/service'
-import { getUserData } from '@/router/utils'
-import { CDN_URL } from '@/plugins/consts'
+import { logout } from '@/shared/auth/service'
+import { getUserData } from '@/app/router/utils'
+import { CDN_URL } from '@/shared/consts'
 
 const router = useRouter()
 const userData = getUserData()
@@ -14,63 +14,23 @@ const initLogout = () => {
 </script>
 
 <template>
-  <VBadge
-    dot
-    location="bottom right"
-    offset-x="3"
-    offset-y="3"
-    bordered
-    color="success"
-  >
-    <VAvatar
-      class="cursor-pointer"
-      color="primary"
-      variant="tonal"
-    >
-      <VImg
-        v-if="userData && userData.avatar"
-        class="popup-avatar"
-        cover
-        :src="`${CDN_URL}${userData.avatar}`"
-      />
-      <VIcon
-        v-else
-        icon="tabler-user"
-      />
+  <VBadge dot location="bottom right" offset-x="3" offset-y="3" bordered color="success">
+    <VAvatar class="cursor-pointer" color="primary" variant="tonal">
+      <VImg v-if="userData && userData.avatar" class="popup-avatar" cover :src="`${CDN_URL}${userData.avatar}`" />
+      <VIcon v-else icon="tabler-user" />
 
       <!-- SECTION Menu -->
-      <VMenu
-        activator="parent"
-        width="230"
-        location="bottom end"
-        offset="14px"
-      >
+      <VMenu activator="parent" width="230" location="bottom end" offset="14px">
         <VList>
           <!-- 👉 User Avatar & Name -->
           <VListItem>
             <template #prepend>
               <VListItemAction start>
-                <VBadge
-                  dot
-                  location="bottom right"
-                  offset-x="3"
-                  offset-y="3"
-                  color="success"
-                >
-                  <VAvatar
-                    color="primary"
-                    variant="tonal"
-                  >
-                    <VImg
-                      v-if="userData && userData.avatar"
-                      class="popup-avatar2"
-                      cover
-                      :src="`${CDN_URL}${userData.avatar}`"
-                    />
-                    <VIcon
-                      v-else
-                      icon="tabler-user"
-                    />
+                <VBadge dot location="bottom right" offset-x="3" offset-y="3" color="success">
+                  <VAvatar color="primary" variant="tonal">
+                    <VImg v-if="userData && userData.avatar" class="popup-avatar2" cover
+                      :src="`${CDN_URL}${userData.avatar}`" />
+                    <VIcon v-else icon="tabler-user" />
                   </VAvatar>
                 </VBadge>
               </VListItemAction>
@@ -87,42 +47,24 @@ const initLogout = () => {
           <!-- 👉 Profile -->
           <VListItem :to="{ name: 'profile-id', params: { id: 'my', tab: 'account' } }">
             <template #prepend>
-              <VIcon
-                class="me-2"
-                icon="tabler-user"
-                size="22"
-              />
+              <VIcon class="me-2" icon="tabler-user" size="22" />
             </template>
 
-            <VListItemTitle>Мой профиль</VListItemTitle>
+            <VListItemTitle>{{ $t('pages.common.my-profile') }}</VListItemTitle>
           </VListItem>
 
-          <VListItem
-            v-if="userData?.partnerId"
-            :to="{ name: 'plan' }"
-          >
+          <VListItem v-if="userData?.partnerId" :to="{ name: 'plan' }">
             <template #prepend>
-              <VIcon
-                class="me-2"
-                icon="tabler-cash"
-                size="22"
-              />
+              <VIcon class="me-2" icon="tabler-cash" size="22" />
             </template>
 
-            <VListItemTitle>Оплата</VListItemTitle>
+            <VListItemTitle>{{ $t('pages.common.payment') }}</VListItemTitle>
           </VListItem>
 
           <!-- 👉 FAQ -->
-          <VListItem
-            v-if="1 === 2"
-            :to="{ name: 'faq' }"
-          >
+          <VListItem v-if="1 === 2" :to="{ name: 'faq' }">
             <template #prepend>
-              <VIcon
-                class="me-2"
-                icon="tabler-help"
-                size="22"
-              />
+              <VIcon class="me-2" icon="tabler-help" size="22" />
             </template>
 
             <VListItemTitle>Помощь</VListItemTitle>
@@ -132,19 +74,12 @@ const initLogout = () => {
           <VDivider class="my-2" />
 
           <!-- 👉 Logout -->
-          <VListItem
-            link
-            @click="initLogout"
-          >
+          <VListItem link @click="initLogout">
             <template #prepend>
-              <VIcon
-                class="me-2"
-                icon="tabler-logout"
-                size="22"
-              />
+              <VIcon class="me-2" icon="tabler-logout" size="22" />
             </template>
 
-            <VListItemTitle>Выйти</VListItemTitle>
+            <VListItemTitle>{{ $t('pages.common.exit') }}</VListItemTitle>
           </VListItem>
         </VList>
       </VMenu>

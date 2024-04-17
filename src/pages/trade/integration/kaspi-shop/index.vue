@@ -1,11 +1,11 @@
 <script setup lang="ts">
-import type { RequestResult } from '@/plugins/request'
-import senderRequest from '@/plugins/request'
+import type { RequestResult } from '@/shared/request'
+import senderRequest from '@/shared/request'
 import ConfirmationDialog from '@/views/components/ConfirmationDialog.vue'
 import sliderBar1 from '@/assets/images/illustrations/sitting-girl-with-laptop.png'
 import TableAvatar from '@/views/components/table/TableAvatar.vue'
 import InputEditable from '@/views/components/editable/InputEditable.vue'
-import formatUtils from '@/plugins/format.utils'
+import formatUtils from '@/shared/format.utils'
 import KaspiShopInfo from '@/views/trade/integration/kaspi-shop/components/KaspiShopInfo.vue'
 import SwitchEditable from '@/views/components/editable/SwitchEditable.vue'
 
@@ -450,7 +450,7 @@ const relaunch = async (integrationId: number) => {
                     Тариф / Лимиты
                   </div>
                   <p class="text-sm pt-1 text-warning">
-                    Оплата списывается автоматически с баланса
+                    {{ $t('pages.shop.automatic-withdrawal')}}
                   </p>
                   <VTimeline
                     align="start"

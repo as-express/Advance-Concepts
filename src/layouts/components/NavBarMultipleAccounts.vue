@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import { getLocalStorageArrayJSON, multipleLogin } from '@/plugins/auth/service'
+import { getLocalStorageArrayJSON, multipleLogin } from '@/shared/auth/service'
 import TableAvatar from '@/views/components/table/TableAvatar.vue'
 
 const accounts = ref(getLocalStorageArrayJSON('multipleAccounts'))

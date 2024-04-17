@@ -1,7 +1,7 @@
 <script lang="ts" setup>
-import type { RequestResult } from '@/plugins/request'
-import senderRequest from '@/plugins/request'
-import formatUtils from '@/plugins/format.utils'
+import type { RequestResult } from '@/shared/request'
+import senderRequest from '@/shared/request'
+import formatUtils from '@/shared/format.utils'
 import DialogCloseBtn from '@core/components/DialogCloseBtn.vue'
 import TableAvatar from '@/views/components/table/TableAvatar.vue'
 

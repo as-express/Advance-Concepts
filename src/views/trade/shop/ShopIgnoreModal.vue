@@ -2,8 +2,8 @@
 import { VForm } from 'vuetify/components'
 import DialogCloseBtn from '@core/components/DialogCloseBtn.vue'
 import PreloaderCircular from '@/views/components/ui/PreloaderCircular.vue'
-import type { RequestResult } from '@/plugins/request'
-import senderRequest from '@/plugins/request'
+import type { RequestResult } from '@/shared/request'
+import senderRequest from '@/shared/request'
 import { requiredValidator } from '@validators'
 
 const props = defineProps<Props>()

@@ -6,7 +6,7 @@ import ProductTitle from '@/views/trade/product/components/ProductTitle.vue'
 import SwitchEditable from '@/views/components/editable/SwitchEditable.vue'
 import ProductCategoryInfo from '@/views/trade/product/components/ProductCategoryInfo.vue'
 import ProductDampingLevel from '@/views/trade/product/components/ProductDampingLevel.vue'
-import { useTradeProductStore } from '@/stores/TradeProduct/TradeProductStore'
+import { useTradeProductStore } from '@/shared//TradeProduct/TradeProductStore'
 
 const props = defineProps<{
   product: ITradeShopProduct

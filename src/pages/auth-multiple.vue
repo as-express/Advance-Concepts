@@ -4,7 +4,7 @@ import miscMaskDark from '@/assets/images/pages/misc-mask-dark.png'
 import miscMaskLight from '@/assets/images/pages/misc-mask-light.png'
 
 import { useGenerateImageVariant } from '@core/composable/useGenerateImageVariant'
-import { logout } from '@/plugins/auth/service'
+import { logout } from '@/shared/auth/service'
 
 const authThemeMask = useGenerateImageVariant(miscMaskLight, miscMaskDark)
 

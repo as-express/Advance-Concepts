@@ -1,9 +1,9 @@
 <script lang="ts" setup>
-import type { RequestResult } from '@/plugins/request'
-import senderRequest from '@/plugins/request'
+import type { RequestResult } from '@/shared/request'
+import senderRequest from '@/shared/request'
 import PreloaderCircular from '@/views/components/ui/PreloaderCircular.vue'
-import { useSocketIO } from '@/plugins/socket.io'
-import { SOCKET_EVENTS } from '@/plugins/consts'
+import { useSocketIO } from '@/shared/socket.io'
+import { SOCKET_EVENTS } from '@/shared/consts'
 
 const { socket } = useSocketIO()
 

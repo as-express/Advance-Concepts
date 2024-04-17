@@ -254,11 +254,13 @@ const isOneTimePasswordDialogVisible = ref(false)
             order-md="1"
             class="d-flex flex-column justify-center align-center"
           >
+          <div class="flex justify-center">
             <VImg
+              class="w-52"
               :src="laptopGirl"
-              :width="200"
               :style="$vuetify.display.smAndDown ? '' : 'position: absolute; bottom: 0;'"
             />
+          </div>
           </VCol>
         </VRow>
       </VCard>

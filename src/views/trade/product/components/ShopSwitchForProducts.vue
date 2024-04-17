@@ -1,6 +1,6 @@
 <script lang="ts" setup>
-import type { RequestResult } from '@/plugins/request'
-import senderRequest from '@/plugins/request'
+import type { RequestResult } from '@/shared/request'
+import senderRequest from '@/shared/request'
 import shopNotFoundImage from '@/assets/images/illustrations/sitting-girl-with-laptop-2.png'
 import PreloaderCircular from '@/views/components/ui/PreloaderCircular.vue'
 

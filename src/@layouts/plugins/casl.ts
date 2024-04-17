@@ -1,5 +1,5 @@
 import type { RouteLocationNormalized } from 'vue-router'
-import ability from '@/plugins/casl/ability'
+import ability from '@/shared/plugins/casl/ability'
 import type { NavGroup } from '@layouts/types'
 
 /**

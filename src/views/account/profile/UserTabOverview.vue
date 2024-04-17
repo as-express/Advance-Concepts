@@ -2,8 +2,8 @@
 import { VForm } from 'vuetify/components'
 import noReferalImage from '@/assets/images/illustrations/laptop-girl.png'
 import { emailValidator, requiredValidator } from '@validators'
-import type { RequestResult } from '@/plugins/request'
-import senderRequest from '@/plugins/request'
+import type { RequestResult } from '@/shared/request'
+import senderRequest from '@/shared/request'
 import TableAvatar from '@/views/components/table/TableAvatar.vue'
 import DateFormat from '@/views/components/resolvers/DateFormat.vue'
 import PreloaderCircular from '@/views/components/ui/PreloaderCircular.vue'
@@ -38,7 +38,7 @@ const sendInviteEmailStatus = ref(false)
 const copyInviteLinkStatus = ref(false)
 
 const sendReferalEmail = async () => {
-  const res = <RequestResult> await sendPost('user-referal/send-invite-email', { email: email.value })
+  const res = <RequestResult>await sendPost('user-referal/send-invite-email', { email: email.value })
   if (res.requestStatus) {
     refVForm.value?.reset()
     refVForm.value?.resetValidation()
@@ -77,7 +77,7 @@ const referalTotal = ref(0)
 const fetchReferals = async () => {
   isPreloaderReferal.value = true
 
-  const { requestStatus, data } = <RequestResult> await sendGet('user-referal/get-user-referals', {})
+  const { requestStatus, data } = <RequestResult>await sendGet('user-referal/get-user-referals', {})
 
   if (requestStatus) {
     referalList.value = data.list
@@ -95,66 +95,47 @@ fetchReferals()
       <VCard>
         <VCardText>
           <h3 class="mb-8 text-center">
-            Приглашайте новых пользователей<br>Зарабатывайте {{ props.referalPercent }}% с каждой оплаты пожизненно!
+            {{ $t('pages.profile.invite-new-users') }}<br>
+            {{ $t('pages.profile.earn-percent', { percent: props.referalPercent })}}
           </h3>
           <VRow cols="12">
             <VCol md="4">
               <div class="text-center">
-                <VAvatar
-                  color="warning"
-                  size="100"
-                  variant="tonal"
-                >
-                  <VIcon
-                    size="40"
-                    icon="tabler-message"
-                  />
+                <VAvatar color="warning" size="100" variant="tonal">
+                  <VIcon size="40" icon="tabler-message" />
                 </VAvatar>
                 <h4 class="mt-4">
-                  Отправьте приглашение
+                  {{ $t('pages.profile.send-refferal') }}
                 </h4>
                 <div class="text-sm mt-1">
-                  Отправьте реферальную ссылку
+                  {{ $t('pages.profile.send-refferal-link') }}
                 </div>
               </div>
             </VCol>
             <VCol md="4">
               <div class="text-center">
-                <VAvatar
-                  color="info"
-                  size="100"
-                  variant="tonal"
-                >
-                  <VIcon
-                    size="40"
-                    icon="tabler-user-plus"
-                  />
+                <VAvatar color="info" size="100" variant="tonal">
+                  <VIcon size="40" icon="tabler-user-plus" />
                 </VAvatar>
                 <h4 class="mt-4">
-                  Регистрация
+                  {{ $t('pages.common.register') }}
                 </h4>
                 <div class="text-sm mt-1">
-                  Пользователь регистрируется
+                  {{ $t('pages.profile.user-registering') }}
                 </div>
               </div>
             </VCol>
             <VCol md="4">
               <div class="text-center">
-                <VAvatar
-                  color="success"
-                  size="100"
-                  variant="tonal"
-                >
-                  <VIcon
-                    size="40"
-                    icon="tabler-cash"
-                  />
+                <VAvatar color="success" size="100" variant="tonal">
+                  <VIcon size="40" icon="tabler-cash" />
                 </VAvatar>
                 <h4 class="mt-4">
-                  Оплачивает
+                  {{ $t('pages.profile.paying') }}
                 </h4>
                 <div class="text-sm mt-1">
-                  Вы получаете {{ props.referalPercent }}% 🎉
+                  {{ $t('pages.profile.you-get-refferal-percent') }}
+                  {{ props.referalPercent }}% 🎉
                 </div>
               </div>
             </VCol>
@@ -163,63 +144,43 @@ fetchReferals()
         <VDivider />
         <VCardText class="ml-8 mr-8">
           <div>
-            <VForm
-              ref="refVForm"
-              @submit.prevent="onSubmit"
-            >
+            <VForm ref="refVForm" @submit.prevent="onSubmit">
               <h3 class="mb-4">
-                Пригласить пользователя
+                {{ $t('pages.profile.invite-user') }}
               </h3>
               <p class="text-secondary">
-                Введите эл.почту друга и пригласите его присоединиться к DEMETRA 😍
+                {{ $t('pages.profile.enter-email-and-invite') }}
               </p>
               <div class="d-flex">
-                <VTextField
-                  v-model="email"
-                  placeholder="email@gmail.com"
-                  :rules="[requiredValidator, emailValidator]"
-                />
-                <VBtn
-                  class="ml-2"
-                  type="submit"
-                >
-                  Отправить
+                <VTextField v-model="email" placeholder="email@gmail.com"
+                  :rules="[requiredValidator, emailValidator]" />
+                <VBtn class="ml-2" type="submit">
+                  {{ $t('pages.common.send') }}
                 </VBtn>
               </div>
             </VForm>
-            <div
-              v-if="sendInviteEmailStatus"
-              class="mt-3 text-success"
-            >
-              Приглашение отправлено! Вы можете отправить ещё парочку 😋
+            <div v-if="sendInviteEmailStatus" class="mt-3 text-success">
+              {{ $t('pages.profile.invite-sended') }}
             </div>
           </div>
           <div class="mt-8">
             <h4 class="mb-4">
-              Поделитесь пригласительной ссылкой
+              {{ $t('pages.profile.invite-with-link') }}
             </h4>
             <p class="text-secondary">
-              Скопируйте ссылку отправьте другу или поделитесь в социальных сетях 🥳
+              {{ $t('pages.profile.copy-invite-link-social') }}
             </p>
             <div class="d-flex">
-              <VTextField
-                ref="refLink"
-                :value="`https://demetra.systems/register/?productId=${props.userId}`"
-                readonly
-              >
+              <VTextField ref="refLink" :value="`https://demetra.systems/register/?productId=${props.userId}`" readonly>
                 <template #append-inner>
-                  <span
-                    class="text-success cursor-pointer"
-                    @click="copyLink"
-                  >Скопировать</span>
+                  <span class="text-success cursor-pointer" @click="copyLink">
+                    {{ $t('pages.common.copy') }}
+                  </span>
                 </template>
               </VTextField>
             </div>
-            <div
-              v-if="copyInviteLinkStatus"
-              class="mt-3 text-success"
-            >
-              Ссылка скопирована! Поделитесь ей со своими друзьями 😌
+            <div v-if="copyInviteLinkStatus" class="mt-3 text-success">
+              {{ $t('pages.profile.invite-link-copied') }}
             </div>
           </div>
         </VCardText>
@@ -230,43 +191,28 @@ fetchReferals()
       <!-- 👉 Activity timeline -->
       <VCard :title="`Список приглашенных пользователей (${referalTotal})`">
         <VCardText>
-          <div
-            v-if="!isPreloaderReferal && referalList.length === 0"
-            class="justify-center h-100 align-center"
-          >
-            <div
-              class="text-center mt-4"
-            >
-              <img
-                :src="noReferalImage"
-                alt="Нет рефералов"
-                height="100"
-              >
+          <div v-if="!isPreloaderReferal && referalList.length === 0" class="justify-center h-100 align-center">
+            <div class="text-center mt-4">
+              <div class="flex justify-center">
+                <img class="h-40" :src="noReferalImage" alt="Нет рефералов" >
+              </div>
               <h2 class="mt-2">
-                Рефералы отсутствуют
+              {{ $t('pages.common.no-refferals') }}
               </h2>
               <h3>
-                Но это легко исправить 😉
+                {{ $t('pages.profile.but-it-can-be-easily-solve') }}
               </h3>
               <p class="mt-2">
-                Скопируйте ссылку и отправьте её своим друзьям
+                {{ $t('pages.profile.copy-invite-link') }}
               </p>
             </div>
           </div>
-          <div
-            v-else-if="isPreloaderReferal"
-            class="pa-4"
-          >
+          <div v-else-if="isPreloaderReferal" class="pa-4">
             <PreloaderCircular />
           </div>
           <div v-else>
-            <VList
-              border
-            >
-              <template
-                v-for="(row, index) in referalList"
-                :key="index"
-              >
+            <VList border>
+              <template v-for="(row, index) in referalList" :key="index">
                 <VListItem>
                   <template #prepend>
                     <TableAvatar :img="row.user.avatar" />
@@ -279,61 +225,20 @@ fetchReferals()
                   </VListItemSubtitle>
 
                   <template #append>
-                    <DateFormat
-                      class="text-sm text-secondary"
-                      :date="row.created"
-                    />
+                    <DateFormat class="text-sm text-secondary" :date="row.created" />
                   </template>
                 </VListItem>
                 <VDivider v-if="index !== referalList.length - 1" />
               </template>
             </VList>
             <div class="text-center mt-6">
-              Круто! Не останавливайтесь на достигнутом 🤩
+              {{ $t('pages.profile.great-dont-stop') }}
             </div>
           </div>
         </VCardText>
       </VCard>
     </VCol>
 
-    <VCol
-      v-if="1 === 2"
-      cols="12"
-    >
-      <VCard title="Список оплат">
-        <VCardText>
-          <VList class="card-list">
-            <VListItem
-              v-for="transition in transitions"
-              :key="transition.title"
-            >
-              <template #prepend>
-                <VAvatar
-                  size="34"
-                  :color="transition.avatarColor"
-                  variant="tonal"
-                  rounded
-                >
-                  <VIcon :icon="transition.avatarIcon" />
-                </VAvatar>
-              </template>
-
-              <VListItemTitle class="font-weight-semibold">
-                {{ transition.title }}
-              </VListItemTitle>
-              <VListItemSubtitle class="text-secondary mt-1">
-                {{ transition.subtitle }} - Тест Компания
-              </VListItemSubtitle>
-
-              <template #append>
-                <div class="d-flex align-center">
-                  <span :class="`${transition.profit ? 'text-success' : 'text-error'} me-2`">{{ transition.stats }}</span>
-                </div>
-              </template>
-            </VListItem>
-          </VList>
-        </VCardText>
-      </VCard>
-    </VCol>
+    
   </VRow>
 </template>

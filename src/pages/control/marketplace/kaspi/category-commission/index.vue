@@ -1,10 +1,10 @@
 <script setup lang="ts">
 import debounce from 'lodash.debounce'
-import type { RequestResult } from '@/plugins/request'
-import senderRequest from '@/plugins/request'
+import type { RequestResult } from '@/shared/request'
+import senderRequest from '@/shared/request'
 import SortField from '@/views/components/table/SortField.vue'
 import TablePreloader from '@/views/components/table/TablePreloader.vue'
-import { getPaginationData, getTableParams, saveTableParams } from '@/plugins/table/service'
+import { getPaginationData, getTableParams, saveTableParams } from '@/shared/table/service'
 import TableRowsNotFound from '@/views/components/table/TableRowsNotFound.vue'
 import InputEditable from '@/views/components/editable/InputEditable.vue'
 

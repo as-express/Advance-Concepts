@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import TimeAgo from 'javascript-time-ago'
 import ru from 'javascript-time-ago/locale/ru'
-import formatUtils from '@/plugins/format.utils'
+import formatUtils from '@/shared/format.utils'
 
 const props = defineProps({
   date: {

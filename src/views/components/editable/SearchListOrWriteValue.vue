@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import debounce from 'lodash.debounce'
-import type { RequestResult } from '@/plugins/request'
-import senderRequest from '@/plugins/request'
+import type { RequestResult } from '@/shared/request'
+import senderRequest from '@/shared/request'
 import { selectedIdValidator } from '@validators'
 
 const props = defineProps<Props>()

@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import welcomeImage from '@/assets/images/illustrations/girl-presents.png'
-import { getUserData } from '@/router/utils'
+import { getUserData } from '@/app/router/utils'
 import CompanyInfo from '@/views/components/partner/CompanyInfo.vue'
 
 const userData = getUserData()
@@ -19,7 +19,8 @@ const userData = getUserData()
         </VOverlay>
         <VCardText>
           <h6 class="text-lg text-no-wrap font-weight-semibold">
-            Добро пожаловать, {{ userData.name }}! 🎉
+            {{ $t('pages.dashboard.info.welcome') }},
+            {{ userData.name }}! 🎉
           </h6>
           <CompanyInfo />
         </VCardText>

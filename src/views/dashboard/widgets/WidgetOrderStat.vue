@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import { createChart } from 'lightweight-charts'
-import formatUtils from '@/plugins/format.utils'
+import formatUtils from '@/shared/format.utils'
 import { useThemeConfig } from '@core/composable/useThemeConfig'
 
 const props = defineProps<Props>()

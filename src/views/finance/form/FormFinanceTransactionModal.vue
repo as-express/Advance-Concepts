@@ -3,8 +3,8 @@
 import type { VForm } from 'vuetify/components'
 
 import { requiredValidator } from '@validators'
-import type { RequestResult } from '@/plugins/request'
-import senderRequest from '@/plugins/request'
+import type { RequestResult } from '@/shared/request'
+import senderRequest from '@/shared/request'
 import FinanceItem from '@/views/finance/components/FinanceItem.vue'
 import type { TransactionInfo } from '@/views/finance/consts'
 import DialogCloseBtn from '@core/components/DialogCloseBtn.vue'

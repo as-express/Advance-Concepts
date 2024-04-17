@@ -3,7 +3,7 @@ import { VNodeRenderer } from '@layouts/components/VNodeRenderer'
 import { themeConfig } from '@themeConfig'
 import NavbarThemeSwitcher from '@/layouts/components/NavbarThemeSwitcher.vue'
 import NavBarI18n from '@/layouts/components/NavBarI18n.vue'
-import { getUserData } from '@/router/utils'
+import { getUserData } from '@/app/router/utils'
 
 const currentTheme = themeConfig.app.theme
 

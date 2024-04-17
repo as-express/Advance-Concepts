@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import formatUtils from '@/plugins/format.utils'
+import formatUtils from '@/shared/format.utils'
 import type { FinanceItemDto } from '@/views/finance/consts'
 
 interface Props {

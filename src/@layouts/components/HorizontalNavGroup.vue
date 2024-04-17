@@ -64,7 +64,7 @@ watch(() => route.path, () => {
       />
       <Component
         :is="config.app.enableI18n ? 'i18n-t' : 'span'"
-        v-bind="dynamicI18nProps(item.title, 'span')"
+        v-bind="dynamicI18nProps(config.app.enableI18n ? item.title: item.label, 'span')"
         class="nav-item-title"
       >
         {{ item.title }}

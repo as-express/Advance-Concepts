@@ -1,12 +1,12 @@
 <script lang="ts" setup>
 import { VForm } from 'vuetify/components'
-import type { RequestResult } from '@/plugins/request'
-import senderRequest from '@/plugins/request'
+import type { RequestResult } from '@/shared/request'
+import senderRequest from '@/shared/request'
 import { emailValidator, phoneValidator, requiredValidator } from '@validators'
 import SubmitBtn from '@/views/components/ui/buttons/SubmitBtn.vue'
 import EntityNotFound from '@/views/components/ui/view/EntityNotFound.vue'
 import PreloaderCircular from '@/views/components/ui/PreloaderCircular.vue'
-import { getUserData } from '@/router/utils'
+import { getUserData } from '@/app/router/utils'
 import BackFormBtn from "@/views/components/ui/buttons/BackFormBtn.vue";
 
 const {

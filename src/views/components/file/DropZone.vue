@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import { onMounted, onUnmounted } from 'vue'
-import formatUtils from '@/plugins/format.utils'
+import formatUtils from '@/shared/format.utils'
 
 interface Props {
   accept: string

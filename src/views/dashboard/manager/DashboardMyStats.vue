@@ -1,8 +1,8 @@
 <script lang="ts" setup>
 import type { VForm } from 'vuetify/components'
-import type { RequestResult } from '@/plugins/request'
-import senderRequest from '@/plugins/request'
-import formatUtils from '@/plugins/format.utils'
+import type { RequestResult } from '@/shared/request'
+import senderRequest from '@/shared/request'
+import formatUtils from '@/shared/format.utils'
 import PreloaderCircular from '@/views/components/ui/PreloaderCircular.vue'
 import SubmitBtn from '@/views/components/ui/buttons/SubmitBtn.vue'
 import DialogCloseBtn from '@core/components/DialogCloseBtn.vue'

@@ -69,7 +69,7 @@ const onCancel = () => {
           variant="elevated"
           @click="onConfirmation"
         >
-          Подтвердить
+          {{ $t('pages.common.accept') }}
         </VBtn>
 
         <VBtn
@@ -77,7 +77,7 @@ const onCancel = () => {
           variant="tonal"
           @click="onCancel"
         >
-          Отмена
+        {{ $t('pages.common.cancel') }}
         </VBtn>
       </VCardActions>
     </VCard>

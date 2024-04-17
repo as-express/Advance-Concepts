@@ -1,8 +1,8 @@
 <script lang="ts" setup>
 import { VForm } from 'vuetify/components'
 import { MARGIN_ITEMS } from '@/views/trade/shop/consts'
-import type { RequestResult } from '@/plugins/request'
-import senderRequest from '@/plugins/request'
+import type { RequestResult } from '@/shared/request'
+import senderRequest from '@/shared/request'
 import { marginTypeValidator, requiredValidator } from '@validators'
 import PreloaderCircular from '@/views/components/ui/PreloaderCircular.vue'
 
@@ -32,7 +32,7 @@ const sendForm = async () => {
 
   const api = props.type === 'shop' ? 'shop/update-margin' : 'leftover/update-margin'
 
-  const { requestStatus } = <RequestResult> await sendPost(api, {
+  const { requestStatus } = <RequestResult>await sendPost(api, {
     id: props.id,
     margin: margin.value,
     marginType: marginType.value,
@@ -66,82 +66,39 @@ watch(useMargin, () => {
   <VCardText class="border-t">
     <div class="d-flex align-center gap-4 mt-n2">
       <div class="font-weight-semibold">
-        Настройка маржинальности
+        {{ $t('pages.shop.margin-settings') }}
       </div>
-      <VSwitch
-        v-if="!props.alwaysEnable"
-        v-model="useMargin"
-        color="success"
-      />
+      <VSwitch v-if="!props.alwaysEnable" v-model="useMargin" color="success" />
     </div>
-    <p
-      v-if="props.type === 'shop'"
-      class="text-sm pt-2 text-secondary"
-    >
-      Укажите настройки маржинальности и Вам будет достаточно указать лишь оптовую цену у товаров.<br>
-      Минимальная цена будет изменяться автоматически с учетом комиссий KASPI, акций KASPI, минимальной маржи, стоимости доставки и т.д
+    <p v-if="props.type === 'shop'" class="text-sm pt-2 text-secondary">
+      {{ $t('pages.shop.margin-settings-body') }}
     </p>
-    <p
-      v-else
-      class="text-sm pt-2 text-warning"
-    >
-      Вы можете изменять настройки маржинальности для прайса без перезагрузки файла.<br>
-      Достаточно изменить значение, чтобы цены и минимальные цены изменились с учётом новых настроек.
+    <p v-else class="text-sm pt-2 text-warning">
+      {{ $t('pages.shop.margin-settings-body-1') }}
     </p>
     <div v-if="useMargin">
-      <VForm
-        ref="refForm"
-        v-model="isFormValid"
-        @submit.prevent="onSubmit"
-      >
+      <VForm ref="refForm" v-model="isFormValid" @submit.prevent="onSubmit">
         <div class="text-sm text-secondary">
-          Выберите тип маржинальности
+          {{ $t('pages.shop.select-marginity') }}
         </div>
-        <VRadioGroup
-          v-model="marginType"
-          class="mt-1"
-          inline
-        >
-          <VRadio
-            v-for="radio in MARGIN_ITEMS"
-            :key="radio"
-            :label="radio.label"
-            :color="radio.color"
-            :value="radio.value"
-          />
+        <VRadioGroup v-model="marginType" class="mt-1" inline>
+          <VRadio v-for="radio in MARGIN_ITEMS" :key="radio" :label="radio.label" :color="radio.color"
+            :value="radio.value" />
         </VRadioGroup>
-        <div
-          style="max-width: 700px"
-          class="mt-3 d-flex"
-        >
-          <VTextField
-            v-model.number="margin"
-            label="Значение"
-            type="number"
-            :rules="[requiredValidator, marginTypeValidator(marginType, margin)]"
-          />
-          <VBtn
-            class="ml-2"
-            variant="outlined"
-            type="submit"
-            :disabled="isSendForm"
-          >
-            <VProgressCircular
-              v-if="isSendForm"
-              indeterminate
-              class="mr-2"
-              size="small"
-            />
-            Сохранить
+        <div style="max-width: 700px" class="mt-3 d-flex">
+          <VTextField v-model.number="margin" label="Значение" type="number"
+            :rules="[requiredValidator, marginTypeValidator(marginType, margin)]" />
+          <VBtn class="ml-2" variant="outlined" type="submit" :disabled="isSendForm">
+            <VProgressCircular v-if="isSendForm" indeterminate class="mr-2" size="small" />
+            {{ $t('pages.common.save') }}
           </VBtn>
         </div>
       </VForm>
     </div>
-    <div
-      v-else
-      class="text-warning text-sm"
-    >
-      На данный момент у магазина отключена настройка маржинальности
+    <div v-else class="text-warning text-sm">
+      {{ $t('pages.shop.margin-off') }}
+
+
     </div>
   </VCardText>
 </template>

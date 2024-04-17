@@ -41,7 +41,7 @@ const { dynamicI18nProps } = useLayouts()
       <Component
         :is="config.app.enableI18n ? 'i18n-t' : 'span'"
         class="nav-item-title"
-        v-bind="dynamicI18nProps(item.title, 'span')"
+        v-bind="dynamicI18nProps(config.app.enableI18n ? item.title: item.label, 'span')"
       >
         {{ item.title }}
       </Component>

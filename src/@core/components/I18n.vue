@@ -2,20 +2,28 @@
 import type { Anchor } from 'vuetify/lib/components'
 import type { I18nLanguage } from '@layouts/types'
 
-const props = withDefaults(defineProps<Props>(), {
-  location: 'bottom end',
-})
-
-defineEmits<{
-  (e: 'change', id: string): void
-}>()
-
 interface Props {
   languages: I18nLanguage[]
   location?: Anchor
 }
 
-const { locale } = useI18n({ useScope: 'global' })
+const props = withDefaults(defineProps<Props>(), {
+  location: 'bottom end',
+})
+
+const emit = defineEmits<{
+  (e: 'change', id: string): void
+}>()
+
+
+let { locale } = useI18n({ useScope: 'global' })
+
+const handleLocaleChange = (localeCode:string) => {
+  emit('change', localeCode)
+  locale.value = localeCode; 
+  localStorage.setItem('lang',localeCode)
+}
+
 </script>
 
 <template>
@@ -25,7 +33,7 @@ const { locale } = useI18n({ useScope: 'global' })
     color="default"
     size="small"
   >
-    RU
+    {{locale}}
     <!-- Menu -->
     <VMenu
       activator="parent"
@@ -37,9 +45,11 @@ const { locale } = useI18n({ useScope: 'global' })
         <!-- List item -->
         <VListItem
           v-for="lang in props.languages"
-          :key="lang.i18nLang"
-          :value="lang.i18nLang"
-          @click="locale = lang.i18nLang; $emit('change', lang.i18nLang)"
+          :key="lang.locale"
+          :value="lang.locale"
+          @click="() => {
+              handleLocaleChange(lang.locale)
+          }"
         >
           <!-- Language label -->
           <VListItemTitle>{{ lang.label }}</VListItemTitle>

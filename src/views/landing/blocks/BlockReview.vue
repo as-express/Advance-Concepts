@@ -1,7 +1,7 @@
 <script lang="ts" setup>
-import type { RequestResult } from '@/plugins/request'
-import senderRequest from '@/plugins/request'
-import { CDN_URL } from '@/plugins/consts'
+import type { RequestResult } from '@/shared/request'
+import senderRequest from '@/shared/request'
+import { CDN_URL } from '@/shared/consts'
 import DateFormat from '@/views/components/resolvers/DateFormat.vue'
 
 const {

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { createChart } from 'lightweight-charts'
-import senderRequest from '@/plugins/request'
+import senderRequest from '@/shared/request'
 
 const {
   sendGet,

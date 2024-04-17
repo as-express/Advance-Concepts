@@ -32,7 +32,7 @@ module.exports = {
 
     // Enforce consistent spacing inside braces of object (Already present in TypeScript)
     'object-curly-spacing': ['error', 'always'],
-    'curly': ['error', 'multi'],
+    'curly': ['error', 'multi-or-nest'],
 
     // add parens ony when required in arrow function
     'arrow-parens': ['error', 'as-needed'],

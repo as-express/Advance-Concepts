@@ -8,10 +8,10 @@ import SwitchEditable from '@/views/components/editable/SwitchEditable.vue'
 import ProductComment from '@/views/trade/product/components/ProductComment.vue'
 import ProductCategoryInfo from '@/views/trade/product/components/ProductCategoryInfo.vue'
 import ProductDampingLevel from '@/views/trade/product/components/ProductDampingLevel.vue'
-import { useTradeProductStore } from '@/stores/TradeProduct/TradeProductStore'
+import { useTradeProductStore } from '@/shared//TradeProduct/TradeProductStore'
 import ConfirmationDialog from '@/views/components/ConfirmationDialog.vue'
-import type { RequestResult } from '@/plugins/request'
-import senderRequest from '@/plugins/request'
+import type { RequestResult } from '@/shared/request'
+import senderRequest from '@/shared/request'
 
 const props = defineProps<{
   product: ITradeShopProduct

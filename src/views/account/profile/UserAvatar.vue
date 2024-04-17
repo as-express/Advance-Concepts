@@ -1,10 +1,10 @@
 <script lang="ts" setup>
 import VuePictureCropper, { cropper } from 'vue-picture-cropper'
-import type { RequestResult } from '@/plugins/request'
-import senderRequest from '@/plugins/request'
+import type { RequestResult } from '@/shared/request'
+import senderRequest from '@/shared/request'
 import DialogCloseBtn from '@core/components/DialogCloseBtn.vue'
-import { CDN_URL } from '@/plugins/consts'
-import { getUserData, updateUserData } from '@/router/utils'
+import { CDN_URL } from '@/shared/consts'
+import { getUserData, updateUserData } from '@/app/router/utils'
 import SubmitBtn from '@/views/components/ui/buttons/SubmitBtn.vue'
 
 const props = defineProps({

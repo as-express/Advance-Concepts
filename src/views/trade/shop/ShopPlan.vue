@@ -2,7 +2,7 @@
 import ShopPlanModal from '@/views/trade/shop/ShopPlanModal.vue'
 import ShopCitiesModal from '@/views/trade/shop/ShopCitiesModal.vue'
 import ShopCityPointsModal from '@/views/trade/shop/ShopCityPointsModal.vue'
-import formatUtils from '@/plugins/format.utils'
+import formatUtils from '@/shared/format.utils'
 
 const props = defineProps<Props>()
 const emit = defineEmits<Emit>()
@@ -78,8 +78,8 @@ const resolveDiscountType = (type: string) => {
               transition="scale-transition"
               activator="parent"
             >
-              Текущий тариф магазина
-            </VTooltip>
+              {{$t('pages.shop.current-shop-price')}}
+          </VTooltip>
           </div>
         </template>
 
@@ -94,11 +94,13 @@ const resolveDiscountType = (type: string) => {
             >
               {{ props.shop.tariffName }}
             </span>
-            <span v-else class="pr-1">Без тарифа</span>
+            <span v-else class="pr-1">
+              {{ $t('pages.shop.without-tarrif') }}
+            </span>
             <span
               class="text-caption text-link"
               @click="selectEntity(props.shop.id, 'shopPlanModal')"
-            > (сменить)</span>
+            > ({{ $t('pages.words.exchange') }})</span>
           </div>
         </div>
       </VTimelineItem>
@@ -121,7 +123,7 @@ const resolveDiscountType = (type: string) => {
 
         <div class="d-flex justify-space-between text-subtitle-2">
           <span class="font-weight-regular">
-            Скидка
+            {{ $t('pages.words.discount') }}
           </span>
           <div>
             {{ formatNumber(props.shop.discountValue) }} {{ resolveDiscountType(props.shop.discountType) }}
@@ -146,14 +148,15 @@ const resolveDiscountType = (type: string) => {
               transition="scale-transition"
               activator="parent"
             >
-              Текущий тариф магазина
+            {{$t('pages.shop.current-shop-price')}}
+              
             </VTooltip>
           </div>
         </template>
 
         <div class="d-flex justify-space-between text-subtitle-2">
           <span class="font-weight-regular">
-            {{ props.shop.discountPrice ? 'Цена со скидкой' : 'Цена' }}
+            {{ props.shop.discountPrice ? $t('pages.shop.price-with-discount') : $t('pages.words.price') }}
           </span>
           <div>
             <span v-if="props.shop.discountPrice">
@@ -183,14 +186,14 @@ const resolveDiscountType = (type: string) => {
               transition="scale-transition"
               activator="parent"
             >
-              Ограничение товаров с ботом по тарифу
+            {{ $t('pages.shop.limit-products-by-tariff') }}
             </VTooltip>
           </div>
         </template>
 
         <div class="d-flex justify-space-between text-subtitle-2">
           <span class="font-weight-regular">
-            Товары с ботом
+            {{ $t('pages.shop.products-with-bot') }}
           </span>
           {{ props.shop.productBotEnabledCount }} из {{ !props.shop?.productBotLimit ? '∞' : props.shop.productBotLimit }}
         </div>
@@ -213,27 +216,26 @@ const resolveDiscountType = (type: string) => {
               transition="scale-transition"
               activator="parent"
             >
-              Бот обходит только купленные города<br>
-              На остальных городах цены будут меняться по основному городу
+            {{ $t('pages.shop.bot-works-only-buyed-cities-tooltip') }}<br>
+            {{ $t('pages.shop.bot-works-only-buyed-cities-tooltip-1') }}
             </VTooltip>
           </div>
         </template>
 
         <div class="d-flex justify-space-between text-subtitle-2">
           <span class="font-weight-regular">
-            Купленные города
+            {{ $t('pages.shop.buyed-cities') }}
           </span>
           <div v-if="props.shop.cityQuantity">
             {{ props.shop.cityPaidQuantity }} из {{ props.shop.cityQuantity }} <a
               class="text-link text-caption"
               @click="selectEntity(props.shop.id, 'citiesModal')"
-            >(открыть)</a>
+            >({{ $t('pages.common.open') }})</a>
           </div>
           <div
             v-else
             class="text-disabled"
-          >
-            отсутствуют
+          >{{ $t('pages.words.missing') }}
           </div>
         </div>
       </VTimelineItem>
@@ -256,14 +258,14 @@ const resolveDiscountType = (type: string) => {
               transition="scale-transition"
               activator="parent"
             >
-              Количество точек продаж у магазина
+              {{ $t('pages.shop.count-city-points') }}
             </VTooltip>
           </div>
         </template>
 
         <div class="d-flex justify-space-between text-subtitle-2">
           <span class="font-weight-regular">
-            Точки продаж
+            {{ $t('pages.shop.city-points') }}
           </span>
           <div v-if="props.shop.pointsQuantity">
             <a
@@ -275,7 +277,7 @@ const resolveDiscountType = (type: string) => {
             v-else
             class="text-disabled"
           >
-            отсутствуют
+            {{ $t('pages.words.missing') }}
           </div>
         </div>
       </VTimelineItem>

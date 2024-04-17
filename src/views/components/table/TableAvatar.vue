@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import { CDN_URL } from '@/plugins/consts'
+import { CDN_URL } from '@/shared/consts'
 
 const props = defineProps({
   img: {

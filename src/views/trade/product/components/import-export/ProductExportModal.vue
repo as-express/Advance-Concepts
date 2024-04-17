@@ -1,12 +1,12 @@
 <script lang="ts" setup>
-import type { RequestResult } from '@/plugins/request'
+import type { RequestResult } from '@/shared/request'
 import PreloaderCircular from '@/views/components/ui/PreloaderCircular.vue'
 
-import senderRequest from '@/plugins/request'
-import { CDN_URL } from '@/plugins/consts'
+import senderRequest from '@/shared/request'
+import { CDN_URL } from '@/shared/consts'
 import DialogCloseBtn from '@core/components/DialogCloseBtn.vue'
 import DateFormat from '@/views/components/resolvers/DateFormat.vue'
-import { useSocketIO } from '@/plugins/socket.io'
+import { useSocketIO } from '@/shared/socket.io'
 
 interface Props { shopId: number }
 interface Emit { (e: 'close'): void }
@@ -64,7 +64,7 @@ socket.on(`SHOP_PRODUCT_EXPORT_EVENT_${props.shopId}`, () => fetchList())
 
       <VCard>
         <VCardItem class="pb-5">
-          <VCardTitle>Экспорт товаров</VCardTitle>
+          <VCardTitle>{{ $t('pages.product.product-exports') }}</VCardTitle>
         </VCardItem>
         <div class="px-6">
           <VTable class="table-compact table-border border-0">
@@ -102,11 +102,12 @@ socket.on(`SHOP_PRODUCT_EXPORT_EVENT_${props.shopId}`, () => fetchList())
           class="mt-4"
           @click="initExport"
         >
-          Экспорт
+        {{ $t('pages.words.export') }}
+          
         </VBtn>
         <VCardText class="d-flex justify-end align-center flex-wrap gap-3 pt-5">
           <VBtn color="secondary" variant="tonal" @click="close">
-            Закрыть
+            {{ $t('pages.words.close') }}
           </VBtn>
         </VCardText>
       </VCard>

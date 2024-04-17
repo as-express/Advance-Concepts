@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { UserProperties } from '@/@fake-db/types'
-import senderRequest from '@/plugins/request'
+import senderRequest from '@/shared/request'
 
 const moduleName = 'dealList'
 

@@ -1,14 +1,14 @@
 <script setup lang="ts">
 import debounce from 'lodash.debounce'
-import type { RequestResult } from '@/plugins/request'
-import senderRequest from '@/plugins/request'
+import type { RequestResult } from '@/shared/request'
+import senderRequest from '@/shared/request'
 import ConfirmationDialog from '@/views/components/ConfirmationDialog.vue'
 import SortField from '@/views/components/table/SortField.vue'
 import StatusBoolean from '@/views/components/resolvers/StatusBoolean.vue'
 import TablePreloader from '@/views/components/table/TablePreloader.vue'
-import { getPaginationData, getTableParams, saveTableParams } from '@/plugins/table/service'
+import { getPaginationData, getTableParams, saveTableParams } from '@/shared/table/service'
 import TableRowsNotFound from '@/views/components/table/TableRowsNotFound.vue'
-import { TABLE_MODULE, filterBooleanItems } from '@/plugins/table/consts'
+import { TABLE_MODULE, filterBooleanItems } from '@/shared/table/consts'
 import InputEditable from '@/views/components/editable/InputEditable.vue'
 import SwitchEditable from '@/views/components/editable/SwitchEditable.vue'
 

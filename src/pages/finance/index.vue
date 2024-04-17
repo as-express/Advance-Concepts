@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import FinanceList from '@/views/finance/components/FinanceList.vue'
-import type { RequestResult } from '@/plugins/request'
-import senderRequest from '@/plugins/request'
-import formatUtils from '@/plugins/format.utils'
+import type { RequestResult } from '@/shared/request'
+import senderRequest from '@/shared/request'
+import formatUtils from '@/shared/format.utils'
 import AppDateTimePicker from '@core/components/AppDateTimePicker.vue'
 import FormFinanceTransactionModal from '@/views/finance/form/FormFinanceTransactionModal.vue'
 

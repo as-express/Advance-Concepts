@@ -138,7 +138,7 @@ export declare type HorizontalNavItems = (NavLink | NavGroup)[]
 
 interface I18nLanguage {
   label: string
-  i18nLang: string
+  locale: string
 }
 
 // avatar | text | icon

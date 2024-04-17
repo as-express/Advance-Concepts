@@ -9,38 +9,38 @@ const props = defineProps<Props>()
 const getText = () => {
   if (props.isRare) {
     return {
-      text: 'Бот обходит реже. Не указана или достигнута мин. цена',
+      text: $t('pages.product.bot.slow'),
       color: 'secondary',
     }
   }
 
   if (props.dampingLevel === 'high') {
     return {
-      text: 'Жесткий демпинг',
+      text: $t('pages.product.bot.high-damping') ,
       color: 'error',
     }
   }
 
   if (props.dampingLevel === 'medium')
-    return { text: 'Средний демпинг', color: 'warning' }
+    return { text: $t('pages.product.bot.medium-damping'), color: 'warning' }
 
   if (props.dampingLevel === 'low') {
     return {
-      text: 'Редкий демпинг',
+      text: $t('pages.product.bot.low-damping'),
       color: 'info',
     }
   }
 
   if (props.dampingLevel === 'veryLow') {
     return {
-      text: 'Демпинга почти нет',
+      text: $t('pages.product.bot.very-low-damping'),
       color: 'success',
     }
   }
 
   if (props.dampingLevel === 'none') {
     return {
-      text: 'Демпинг отсутствует',
+      text: $t('pages.product.bot.no-damping'),
       color: 'success',
     }
   }

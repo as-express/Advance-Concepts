@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import debounce from 'lodash.debounce'
 
-import type { RequestResult } from '@/plugins/request'
-import senderRequest from '@/plugins/request'
+import type { RequestResult } from '@/shared/request'
+import senderRequest from '@/shared/request'
 import ProductFilterDrawer from '@/views/trade/product/components/trade/filter/ProductFilterDrawer-111.vue'
 import {
   getModuleVisibleElements,
@@ -10,14 +10,14 @@ import {
   getTableParams,
   saveModuleVisibleElements,
   saveTableParams,
-} from '@/plugins/table/service'
+} from '@/shared/table/service'
 import PreloaderCircular from '@/views/components/ui/PreloaderCircular.vue'
 import RowsNotFound from '@/views/components/ui/RowsNotFound.vue'
 import type { ProductVisibleElements } from '@/views/trade/product/types'
 import { initProductVisibleElements } from '@/views/trade/product/types'
-import { TABLE_MODULE } from '@/plugins/table/consts'
+import { TABLE_MODULE } from '@/shared/table/consts'
 
-import formatUtils from '@/plugins/format.utils'
+import formatUtils from '@/shared/format.utils'
 import DateFormat from '@/views/components/resolvers/DateFormat.vue'
 import OmarketThead from '@/pages/omarket/product/components/OmarketThead.vue'
 import PosCitiesModal from '@/pages/omarket/product/components/PosCitiesModal.vue'

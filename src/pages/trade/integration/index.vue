@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import type { RequestResult } from '@/plugins/request'
-import senderRequest from '@/plugins/request'
+import type { RequestResult } from '@/shared/request'
+import senderRequest from '@/shared/request'
 import FormArticleDrawer from '@/views/control/finance/article/FormArticleDrawer.vue'
 import ConfirmationDialog from '@/views/components/ConfirmationDialog.vue'
 import { transactionTypes } from '@/views/control/finance/consts'

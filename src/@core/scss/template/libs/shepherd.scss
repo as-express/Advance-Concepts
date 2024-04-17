@@ -1,5 +1,5 @@
 @use "shepherd.js/dist/css/shepherd.css";
-@use "@styles/variables/_vuetify.scss" as variables;
+@use "@/app/styles/variables/_vuetify.scss" as variables;
 
 .shepherd-button {
   border-radius: variables.$button-border-radius;

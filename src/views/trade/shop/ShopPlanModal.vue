@@ -1,8 +1,8 @@
 <script lang="ts" setup>
 import DialogCloseBtn from '@core/components/DialogCloseBtn.vue'
-import type { RequestResult } from '@/plugins/request'
-import senderRequest from '@/plugins/request'
-import formatUtils from '@/plugins/format.utils'
+import type { RequestResult } from '@/shared/request'
+import senderRequest from '@/shared/request'
+import formatUtils from '@/shared/format.utils'
 import ConfirmationDialog from '@/views/components/ConfirmationDialog.vue'
 
 const props = defineProps<Props>()

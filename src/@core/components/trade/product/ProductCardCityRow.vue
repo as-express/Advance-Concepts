@@ -6,8 +6,8 @@ import SwitchEditable from '@/views/components/editable/SwitchEditable.vue'
 import InputEditable from '@/views/components/editable/InputEditable.vue'
 import MarginSpan from '@/views/components/editable/MarginSpan.vue'
 import { modifyCommission, resolvePosition } from '@/views/trade/product/consts'
-import formatUtils from '@/plugins/format.utils'
-import { useTradeProductStore } from '@/stores/TradeProduct/TradeProductStore'
+import formatUtils from '@/shared/format.utils'
+import { useTradeProductStore } from '@/shared//TradeProduct/TradeProductStore'
 
 const props = defineProps<{
   productCity: IProductCity

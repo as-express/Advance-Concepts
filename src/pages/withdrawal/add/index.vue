@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import { VForm } from 'vuetify/components'
-import type { RequestResult } from '@/plugins/request'
-import senderRequest from '@/plugins/request'
+import type { RequestResult } from '@/shared/request'
+import senderRequest from '@/shared/request'
 import { betweenValidator, requiredValidator } from '@validators'
 import SubmitBtn from '@/views/components/ui/buttons/SubmitBtn.vue'
 import BackFormBtn from '@/views/components/ui/buttons/BackFormBtn.vue'

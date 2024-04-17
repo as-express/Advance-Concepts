@@ -2,8 +2,8 @@
 import { VForm } from 'vuetify/components'
 import DialogCloseBtn from '@core/components/DialogCloseBtn.vue'
 import SubmitBtn from '@/views/components/ui/buttons/SubmitBtn.vue'
-import type { RequestResult } from '@/plugins/request'
-import senderRequest from '@/plugins/request'
+import type { RequestResult } from '@/shared/request'
+import senderRequest from '@/shared/request'
 
 interface Props {
   id: number
@@ -31,11 +31,11 @@ const formData = ref({
 
 const IS_ONSALE_TYPE = [
   {
-    label: 'Выставить на продажу',
+    label: 'На продаже',
     value: true,
   },
   {
-    label: 'Убрать с продаж',
+    label: 'В архиве',
     value: false,
   },
 ]
@@ -90,7 +90,6 @@ const onSubmit = () => {
                 cols="12"
                 md="12"
               >
-                <div> Тип скидки </div>
                 <VRadioGroup
                   v-model="formData.isOnSale"
                   inline

@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { VForm } from 'vuetify/components'
-import type { RequestResult } from '@/plugins/request'
-import senderRequest from '@/plugins/request'
-import { useAppAbility } from '@/plugins/casl/useAppAbility'
+import type { RequestResult } from '@/shared/request'
+import senderRequest from '@/shared/request'
+import { useAppAbility } from '@/shared/plugins/casl/useAppAbility'
 import { useGenerateImageVariant } from '@core/composable/useGenerateImageVariant'
 import { VNodeRenderer } from '@layouts/components/VNodeRenderer'
 import { themeConfig } from '@themeConfig'
@@ -14,7 +14,7 @@ import authV2LoginIllustrationDark from '@/assets/images/pages/auth-v2-login-ill
 import authV2LoginIllustrationLight from '@/assets/images/pages/auth-v2-login-illustration-light.png'
 import authV2MaskDark from '@/assets/images/pages/misc-mask-dark.png'
 import authV2MaskLight from '@/assets/images/pages/misc-mask-light.png'
-import { saveLoginData } from '@/plugins/auth/service'
+import { saveLoginData } from '@/shared/auth/service'
 import SubmitBtn from '@/views/components/ui/buttons/SubmitBtn.vue'
 
 const authThemeImg = useGenerateImageVariant(authV2LoginIllustrationLight, authV2LoginIllustrationDark, authV2LoginIllustrationBorderedLight, authV2LoginIllustrationBorderedDark, true)
