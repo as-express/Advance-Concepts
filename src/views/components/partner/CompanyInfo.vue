@@ -174,7 +174,7 @@ const resolveDay = (days: number) => {
     <div v-else class="text-secondary text-sm pt-1">
       {{ $t('pages.dashboard.info.not-using-paid-services') }}
     </div>
-    <VBtn v-if="userData.id === 4" class="mt-2" @click="isPayDialogOpen = true">
+    <VBtn class="mt-2" @click="isPayDialogOpen = true">
       {{ $t('pages.dashboard.info.replinish-balance') }}
     </VBtn>
     <PayBoxInitModal v-if="isPayDialogOpen" :partner-id="userData.partnerId" @close="isPayDialogOpen = false" />
