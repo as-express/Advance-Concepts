@@ -406,6 +406,7 @@ const handleChangeShowAllShopProducts = (event: any) => {
                       : 'shopProduct__grid__useXml'
                   "
                 >
+                  <div>{{$t("pages.product.city-place")}}</div>
                   <div v-if="store.selectedShop?.isUseXml">{{$t("pages.product.preorder")}}</div>
                   <div>{{$t("pages.product.first-place")}}</div>
                   <div>{{ $t("pages.product.purchase-price") }}</div>
