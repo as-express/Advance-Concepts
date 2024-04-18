@@ -78,10 +78,10 @@ const freezingModule = async (confirm: boolean) => {
       v-if="kaspiShops.length === 0"
       class="justify-center h-100 align-center border"
     >
-      <div class="text-center mt-8 mb-8">
+      <div class="text-center mt-8 mb-8 flex flex-col items-center justify-center">
         <img
+          class="w-72"
           :src="notFoundImage"
-          height="200"
         >
         <h2 class="mt-2">
           Подключенные модули отсутствуют

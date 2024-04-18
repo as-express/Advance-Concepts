@@ -108,8 +108,9 @@ const resolveMarginType = (type: string) => {
       v-if="totalRows === 0"
       class="justify-center h-100 align-center"
     >
-      <div class="text-center mt-8">
+      <div class="text-center mt-8 flex flex-col items-center justify-center">
         <img
+          class="w-72"
           :src="notFoundImage"
           height="200"
         >

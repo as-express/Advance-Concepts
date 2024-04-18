@@ -484,8 +484,8 @@ const handleChangeShowAllShopProducts = (event: any) => {
     />
   </div>
   <div v-else-if="!isPreloader" class="justify-center h-100 align-center">
-    <div class="text-center mt-8">
-      <img :src="shopNotFoundImage" height="200" />
+    <div class="text-center mt-8 flex flex-col items-center justify-center">
+      <img class="w-72 " :src="shopNotFoundImage" height="200" />
       <h2 class="mt-2">{{ $t('pages.product.no-shop-kaspi') }}</h2>
       <h3>{{ $t('pages.product.to-see-products-add-shop') }}</h3>
       <VBtn
