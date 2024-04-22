@@ -116,6 +116,7 @@
       "buyed-cities": "Купленные города",
       "bot-works-only-buyed-cities-tooltip": "Бот обходит только купленные города",
       "bot-works-only-buyed-cities-tooltip-1": "На остальных городах цены будут меняться по основному городу",
+      "without-tarrif": "Без тарифа",
       "count-city-points": "Количество точек продаж у магазина",
       "city-points": "Точки продаж",
       "margin-settings": "Настройка маржинальности",
