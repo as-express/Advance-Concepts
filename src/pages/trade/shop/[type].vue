@@ -113,7 +113,9 @@ const updateShopStatus = () => {
   <section v-if="!preloader">
     <div v-if="rows.length === 0" class="justify-center h-100 align-center">
       <div class="text-center mt-8">
-        <img :src="shopNotFoundImage" height="200">
+        <div class="flex justify-center">
+          <img :src="shopNotFoundImage" height="200">
+        </div>
         <h2 class="mt-2">
           {{ $t('pages.words.shops') }} {{ getTypeTitle() }} {{ $t('pages.words.does-not-exists') }}
         </h2>
@@ -252,7 +254,7 @@ const updateShopStatus = () => {
 
                       <div class="d-flex justify-space-between text-subtitle-2">
                         <span class="font-weight-regular">
-                          {{ $t('pages.shop.margin-for-delivery') }}
+                          {{ $t('pages.shop.margin-minus-percent') }}
                         </span>
                         <InputEditable v-model:value="row.minusPercentMargin" append=" %" format="number"
                           field="minusPercentMargin" api="shop/update-option" :payload="{ id: row.id }"
