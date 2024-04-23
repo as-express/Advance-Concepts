@@ -45,7 +45,7 @@ const close = () => emit('close')
 const form = async () => {
   const { requestStatus } = <RequestResult> await sendPost('shop/product/one-product-sync', {
     shopId: props.id,
-    isOneSale: formData.value.isOnSale,
+    isOnSale: formData.value.isOnSale,
     ...formData.value,
   })
 
