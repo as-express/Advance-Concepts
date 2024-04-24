@@ -1,4 +1,8 @@
 <script lang="ts" setup>
+import { useI18n } from 'vue-i18n'
+
+const { t } = useI18n()
+
 interface Props {
   detour?: number | null
 }
@@ -12,16 +16,15 @@ const resolveDetour = (detour: number) => {
   const checkTime = currentTime - detour
 
   let color = 'error'
-  let text = 'Не обходил'
+  let text = t('pages.product.bot.didnt-bypass')
 
-  if (!detour)
-    return { color, text }
+  if (!detour) return { color, text }
 
-  if (checkTime < 60000 && checkTime > 10000) { text = `${getSeconds(checkTime)} сек. назад` }
-  else if (checkTime < 10000) { text = 'Только что' }
-  else if (checkTime < 3600000 * 3) { text = `${getMinutes(checkTime)} мин. назад` }
+  if (checkTime < 60000 && checkTime > 10000) { text = `${getSeconds(checkTime)} ${t('pages.common.sec-before')}` }
+  else if (checkTime < 10000) { text = t('pages.product.bot.right-now') }
+  else if (checkTime < 3600000 * 3) { text = `${getMinutes(checkTime)} ${t('pages.common.sec-before')}` }
   else {
-    text = 'Давно'
+    text = t('pages.product.bot.long-time')
     color = 'secondary'
   }
 

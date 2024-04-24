@@ -172,7 +172,18 @@
         "medium-damping": "Средний демпинг",
         "low-damping": "Редкий демпинг",
         "very-low-damping": "Демпинга почти нет",
-        "no-damping": "Демпинг отсутствует"
+        "no-damping": "Демпинг отсутствует",
+        "didnt-bypass": "не обходил",
+        "right-now": "Только что",
+        "long time": "давно",
+        "on-sale":"На продаже",
+        "not-on-sale":"Не на продаже",
+        "bot-enabled": "Бот активирован",
+        "bot-disabled": "Бот не активирован",
+        "price-low": "пониж.",
+        "price-up": "повыш.",
+        "price-low-off": "понижение откл.",
+        "price-up-off": "повышение откл."
       }
     },
     "profile": {
@@ -217,6 +228,8 @@
       "active": "Активен",
       "open": "открыть",
       "register": "Регистрация",
+      "sec-before":"сек. назад",
+      "min-before": "мин. назад"
     },
     "words": {
       "missing": "отсутствуют",

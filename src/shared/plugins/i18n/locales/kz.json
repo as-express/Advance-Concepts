@@ -166,7 +166,18 @@
         "medium-damping": "Орташа демпинг",
         "low-damping": "Сирек демпинг",
         "very-low-damping": "Демпинг дерлік жоқ",
-        "no-damping": "демпинг жоқ"
+        "no-damping": "демпинг жоқ",
+        "didnt-bypass": "айнап өтпеді",
+        "right-now": "Дәл қазір",
+        "long time": "ұзақ уақыт бұрын",
+        "on-sale": "сатуда",
+        "not-on-sale": "Сатуда жоқ",
+        "bot-enabled": "Бот қосылған",
+        "bot-disabled": "Бот іске қосылмаған",
+        "price-low": "төмендету.",
+        "price-up": "арттыру.",
+        "price-low-off": "төмендету өшiр",
+        "price-up-off": "арттыру өшiр"
       }
     },
     "profile": {
@@ -210,6 +221,8 @@
       "active": "белсенді",
       "open": "open",
       "register": "Тіркеу",
+      "sec-before":"сек. бұрын",
+      "min-befor": "мин. бұрын"
     },
     "words": {
       "missing": "жоқ",

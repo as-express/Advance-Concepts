@@ -48,8 +48,8 @@ const handleUpdateProduct = (key: string, value: string | boolean) => {
             :value="product.isBotEnabled"
             class="text-sm mt-1"
             field="isBotEnabled"
-            enabled-text="Бот активирован"
-            disabled-text="Бот отключен"
+            :enabled-text="$t('pages.product.bot.bot-enabled')"
+            :disabled-text="$t('pages.product.bot.bot-disabled')"
             disabled-color="error"
             api="shop/product/change-bot-enabled"
             :payload="{
@@ -88,8 +88,8 @@ const handleUpdateProduct = (key: string, value: string | boolean) => {
           <SwitchEditable
             v-else
             :value="product.isOnSale"
-            enabled-text="На продаже"
-            disabled-text="Снят с продажи"
+            :enabled-text="$t('pages.product.bot.on-sale')"
+            :disabled-text="$t('pages.product.bot.not-in-sale')"
             field="isOnSale"
             api="shop/product/change-sale-status"
             :payload="{

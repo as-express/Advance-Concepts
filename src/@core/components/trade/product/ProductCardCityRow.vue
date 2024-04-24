@@ -298,15 +298,15 @@ const handleOpenDetourInfo = () => {
           productId: product.productId,
         }"
         api="shop/product/city/create-or-update"
-        enabled-text="Пониж."
-        disabled-text="Пониж."
+        :enabled-text="$t('pages.product.bot.price-low')"
+        :disabled-text="$t('pages.product.bot.price-low')"
         disabled-color="disabled"
         @update:value="
           (value, data) => handleChange('isDownPrice', value, data)
         "
       />
     </div>
-    <div v-else class="text-caption text-warning">Понижение откл.</div>
+    <div v-else class="text-caption text-warning">{{ $t('pages.product.bot.price-low-off') }}</div>
     <div v-if="store.shopById(product.shopId)?.isBotUp" class="d-flex gap-1">
       <SwitchEditable
         :value="props.productCity.isUpPrice"
@@ -318,13 +318,13 @@ const handleOpenDetourInfo = () => {
           productId: product.productId,
         }"
         api="shop/product/city/create-or-update"
-        enabled-text="Повыш."
-        disabled-text="Повыш."
+        :enabled-text="$t('pages.product.bot.price-up')"
+        :disabled-text="$t('pages.product.bot.price-up')"
         disabled-color="disabled"
         @update:value="(value, data) => handleChange('isUpPrice', value, data)"
       />
     </div>
-    <div v-else class="text-caption text-warning">Повышение откл.</div>
+    <div v-else class="text-caption text-warning">{{ $t('pages.product.bot.price-up-off') }}</div>
 
     <!-- <VBtn
       class="deleteShop"
