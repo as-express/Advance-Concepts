@@ -22,7 +22,7 @@ const resolveDetour = (detour: number) => {
 
   if (checkTime < 60000 && checkTime > 10000) { text = `${getSeconds(checkTime)} ${t('pages.common.sec-before')}` }
   else if (checkTime < 10000) { text = t('pages.product.bot.right-now') }
-  else if (checkTime < 3600000 * 3) { text = `${getMinutes(checkTime)} ${t('pages.common.sec-before')}` }
+  else if (checkTime < 3600000 * 3) { text = `${getMinutes(checkTime)} ${t('pages.common.min-before')}` }
   else {
     text = t('pages.product.bot.long-time')
     color = 'secondary'
