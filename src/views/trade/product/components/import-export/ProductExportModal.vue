@@ -10,7 +10,7 @@ import { useSocketIO } from '@/shared/socket.io'
 
 interface Props { shopId: number }
 interface Emit { (e: 'close'): void }
-interface ExportData { created: string; filePath: string}
+interface ExportData { created: string; filePath: string }
 
 const props = defineProps<Props>()
 const emit = defineEmits<Emit>()
@@ -21,6 +21,8 @@ const { sendGet, sendPost } = senderRequest()
 const rows = ref<Array<ExportData>>([])
 const isPreloader = ref(false)
 const canExport = ref(true)
+const brandList = ref([])
+const brandIds = ref([]);
 const isDialogVisible = ref(true)
 
 const close = () => emit('close')
@@ -30,10 +32,18 @@ const calculateCanExport = (lastExport) => {
   if (timeDiff < (5 * 60 * 1000)) canExport.value = false
 }
 
+
+
+const fetchBrands = async () => {
+  const { requestStatus, data } = <RequestResult>await sendGet('/shop/product/export-brands', { shopId: +props.shopId })
+
+  if (requestStatus) brandList.value = data
+}
+
 const fetchList = async () => {
   isPreloader.value = true
 
-  const { requestStatus, data } = <RequestResult> await sendGet('/shop/product/get-last-exports', { shopId: props.shopId })
+  const { requestStatus, data } = <RequestResult>await sendGet('/shop/product/get-last-exports', { shopId: props.shopId })
 
   if (requestStatus) {
     isPreloader.value = false
@@ -47,12 +57,15 @@ const fetchList = async () => {
 }
 
 const initExport = async () => {
-  const { requestStatus } = <RequestResult> await sendPost('/shop/product/export', { shopId: props.shopId })
+  
+  const body = { shopId: props.shopId, brandIds: brandIds.value }
+  const { requestStatus } = <RequestResult>await sendPost('/shop/product/export', body)
 
   if (requestStatus) isPreloader.value = true
 }
 
 fetchList()
+fetchBrands()
 
 socket.on(`SHOP_PRODUCT_EXPORT_EVENT_${props.shopId}`, () => fetchList())
 </script>
@@ -77,11 +90,9 @@ socket.on(`SHOP_PRODUCT_EXPORT_EVENT_${props.shopId}`, () => fetchList())
             <tbody class="compact-row">
               <tr v-for="expData in rows" :key="expData.filePath">
                 <th>
-                  <a 
-                  :href="`${CDN_URL}${expData.filePath}`"
-                  target="_blank">
-                  {{ expData.filePath }}
-                </a>
+                  <a :href="`${CDN_URL}${expData.filePath}`" target="_blank">
+                    {{ expData.filePath }}
+                  </a>
                 </th>
                 <th>
                   <DateFormat :date="expData.created" />
@@ -89,21 +100,28 @@ socket.on(`SHOP_PRODUCT_EXPORT_EVENT_${props.shopId}`, () => fetchList())
               </tr>
             </tbody>
           </VTable>
-          <div class="w-100" style="height: 48px;">
-            <PreloaderCircular v-if="isPreloader" class="pa-4"/>
-          </div>
         </div>
-
-        <VBtn
+        <VSelect 
+          class="mx-8 mt-4"
+          chips
+          multiple
+          clearable
+          v-model="brandIds"
+          item-title="brandName"
+          item-value="id"
+          label="Бренды" :items="brandList" 
+          />
+        <div class="w-100" style="height: 48px;">
+          <PreloaderCircular v-if="isPreloader" class="pa-4" />
+        </div>
+        <VBtn 
           v-if="!isPreloader"
           :disabled="!canExport"
           color="warning"
           variant="tonal"
           class="mt-4"
-          @click="initExport"
-        >
-        {{ $t('pages.words.export') }}
-          
+          @click="initExport">
+          {{ $t('pages.words.export') }}
         </VBtn>
         <VCardText class="d-flex justify-end align-center flex-wrap gap-3 pt-5">
           <VBtn color="secondary" variant="tonal" @click="close">

@@ -1,8 +1,8 @@
 <script lang="ts" setup>
 import type { RequestResult } from '@/shared/request'
 import senderRequest from '@/shared/request'
-import { useSocketIO } from '@/shared/socket.io'
 import { SOCKET_EVENTS } from '@/shared/consts'
+import { useSocketIO } from '@/shared/socket.io'
 
 const { socket } = useSocketIO()
 
