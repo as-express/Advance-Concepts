@@ -1,34 +1,344 @@
 <script lang="ts" setup>
-import { getLocalStorageArrayJSON } from '@/shared/auth/service';
-import AddExistingProductFromKaspi from '@/views/components/trade/product/form/AddExistingProductFromKaspi.vue'
-import SyncFromShopForm from '@/views/components/trade/product/form/SyncFromShopForm.vue'
+import { VForm } from 'vuetify/components'
+import { requiredValidator, requiredValidatorOnlyEnabled } from '@validators'
 
-const activeTab = ref('addKaspiProductFromSearch')
-const user = ref(getLocalStorageArrayJSON('userData'))
+import type { RequestResult } from '@/shared/request'
+import senderRequest from '@/shared/request'
+import SubmitBtn from '@/views/components/ui/buttons/SubmitBtn.vue'
+import EntityNotFound from '@/views/components/ui/view/EntityNotFound.vue'
 
+import SelectListProduct from '@/views/trade/product/components/SelectListProduct.vue'
+import ShopSwitchForProducts from '@/views/trade/product/components/ShopSwitchForProducts.vue'
+import ProductImage from '@/views/trade/product/components/ProductImage.vue'
+
+const query = ref('')
+const isFormValid = ref(false)
+const refForm = ref<VForm>()
+
+const isPreloader = ref(false)
+const isPreloaderSelect = ref(false)
+const isSendForm = ref(false)
+const isSearch = ref(false)
+const selectedShopId = ref(0)
+const currentRouter = useRouter()
+
+const { sendPost, sendGet } = senderRequest()
+
+const entityNotFound = ref(false)
+
+const stage = ref(1)
+const productList = ref([])
+const selectedProductId = ref('')
+const selectedProduct = ref(null)
+const shopData = ref<any>(null)
+const isGlobalPrice = ref(true)
+const globalPrice = ref(null)
+const isAllPoints = ref(false)
+const refPoints = ref([])
+const sku = ref('')
+
+const search = async () => {
+  isSearch.value = true
+  isPreloader.value = true
+
+  const { requestStatus, data } = <RequestResult>(
+    await sendGet('shop-kaspi-product/search-from-kaspi', {
+      query: query.value,
+    })
+  )
+
+  if (requestStatus) productList.value = data.list
+
+  isPreloader.value = false
+}
+
+const getProductMaster = async (productId: string) => {
+  isPreloaderSelect.value = true
+
+  const { requestStatus, data } = <RequestResult>(
+    await sendGet('shop-kaspi-product/get-product-master-from-kaspi', {
+      shopId: selectedShopId.value,
+      productId,
+    })
+  )
+
+  if (requestStatus) {
+    const findIndex = productList.value.findIndex(
+      (product: any) => product.id === productId,
+    )
+
+    selectedProduct.value = productList.value[findIndex]
+
+    shopData.value = data.shopData
+    sku.value = productId
+    stage.value = 2
+  }
+  isPreloaderSelect.value = false
+}
+
+const sendForm = async () => {
+  isSendForm.value = true
+
+  const { requestStatus, data } = <RequestResult>(
+    await sendPost('shop-kaspi-product/form', {
+      shopId: selectedShopId.value,
+      productId: selectedProductId.value,
+      sku: sku.value,
+      shopData: shopData.value,
+    })
+  )
+
+  if (requestStatus) return currentRouter.push('/trade/product/')
+
+  isSendForm.value = false
+}
+
+const onSubmit = () => {
+  refForm.value?.validate().then(async ({ valid }) => {
+    if (valid) await sendForm()
+  })
+}
+
+const selectProduct = async (productId: string) => {
+  selectedProductId.value = productId
+
+  return getProductMaster(productId)
+}
+
+const selectShop = (data: { id: number; selected: boolean }) => {
+  selectedShopId.value = data.id
+}
+
+const change = (field: string, value: any) => {
+  shopData.value.forEach((city: any, index: number) => {
+    if (field === 'available')
+      shopData.value[index].points.forEach((point: any, indexPoint: number) => {
+        shopData.value[index].points[indexPoint][field] = value
+      })
+    else shopData.value[index][field] = value
+  })
+}
+
+watch(isAllPoints, () => {
+  change('available', isAllPoints.value)
+})
+
+watch(globalPrice, () => {
+  change('price', globalPrice.value)
+})
+
+const back = () => {
+  stage.value = 1
+}
 </script>
 
 <template>
-    <VRow>
-        <VCol cols="12" md="10" offset="md-1">
-            <VCard>
-                <VTabs v-model="activeTab" direction="vertical">
-                    <VTab value="addKaspiProductFromSearch" class="text-high-emphasis">
-                        {{ $t("pages.product.form.add-product-from-search") }}
-                    </VTab>
-                    <VTab v-if="user.partnerId == 1"  value="SyncFromShopForm" class="text-high-emphasis">
-                        {{ $t("pages.product.form.sync-from-shop") }}
-                    </VTab>
-                </VTabs>
-                <VDivider />
+  <VRow v-if="!entityNotFound">
+    <VCol cols="12" md="8" offset="md-2">
+      <VCard title="Добавить товар">
+        <VCardText>
+          <VRow v-show="stage === 1">
+            <ShopSwitchForProducts @selected-shop="selectShop" />
+          </VRow>
+          <VRow v-if="selectedShopId" class="mt-n1">
+            <VCol v-if="stage === 1" cols="12" md="12">
+              <VRow>
+                <VCol cols="12">
+                  <div class="font-weight-semibold">
+                    Мой товар уже есть на Kaspi.kz
+                  </div>
+                </VCol>
+                <VCol cols="12">
+                  <VTextField
+                    v-model="query"
+                    label="Поиск по названию"
+                    type="text"
+                    hint="Например: apple iphone 13 черный"
+                    persistent-hint
+                    @keyup.enter="search"
+                  >
+                    <template #append-inner>
+                      <VFadeTransition leave-absolute>
+                        <VProgressCircular
+                          v-if="isPreloader"
+                          size="24"
+                          color="primary"
+                          indeterminate
+                        />
+                      </VFadeTransition>
+                    </template>
 
-                <div v-if="activeTab == 'addKaspiProductFromSearch'">
-                    <AddExistingProductFromKaspi />
+                    <!-- Append -->
+                    <template #append>
+                      <VBtn
+                        class="mt-n2"
+                        variant="outlined"
+                        :disabled="isPreloader"
+                        @click="search"
+                      >
+                        <span>Поиск</span>
+                      </VBtn>
+                    </template>
+                  </VTextField>
+                </VCol>
+                <VCol v-if="!isPreloader" cols="12" md="12">
+                  <VRow v-if="productList.length > 0" class="match-height mt-2">
+                    <VCol
+                      v-for="(product, index) in productList"
+                      :key="index"
+                      cols="12"
+                      md="4"
+                    >
+                      <SelectListProduct
+                        :product="product"
+                        :selected-id="selectedProductId"
+                        :preloader="isPreloaderSelect"
+                        @select="selectProduct"
+                      />
+                    </VCol>
+                  </VRow>
+                  <div v-else-if="isSearch" class="text-secondary text-center">
+                    Товары не найдены
+                  </div>
+                </VCol>
+              </VRow>
+            </VCol>
+            <VCol v-else-if="stage === 2" cols="12" md="12">
+              <VForm
+                ref="refForm"
+                v-model="isFormValid"
+                @submit.prevent="onSubmit"
+              >
+                <div class="d-flex align-center">
+                  <ProductImage :img="selectedProduct.thumbnailUrl" />
+                  <div class="text-sm">
+                    <a
+                      :href="`https://kaspi.kz/shop/p/p-${selectedProduct.id}`"
+                      class="text-link"
+                      target="_blank"
+                      >{{ selectedProduct.name }}</a
+                    >
+                    <div class="text-secondary mt-1">
+                      {{ selectedProduct.id }}
+                    </div>
+                  </div>
                 </div>
-                <div v-else>
-                    <SyncFromShopForm />
+                <div class="mt-6">
+                  <VTextField
+                    v-model="sku"
+                    label="Артикул"
+                    hint="Укажите желаемый артикул"
+                    persistent-hint
+                    :rules="[requiredValidator]"
+                  />
                 </div>
-            </VCard>
-        </VCol>
-    </VRow>
+                <div class="mt-6">
+                  <VTable class="border" style="border-bottom: 0 !important">
+                    <thead>
+                      <tr>
+                        <th>Город</th>
+                        <th>Цена (₸)</th>
+                        <th>Наличие в пунктах самовывоза</th>
+                      </tr>
+                      <tr>
+                        <th />
+                        <th>
+                          <VCheckbox
+                            v-model="isGlobalPrice"
+                            class="mt-n3"
+                            label="Одна для всех городов"
+                          />
+                          <VTextField
+                            v-model.number="globalPrice"
+                            :disabled="!isGlobalPrice"
+                            type="number"
+                            :rules="[
+                              requiredValidatorOnlyEnabled(
+                                globalPrice,
+                                isGlobalPrice,
+                              ),
+                            ]"
+                          />
+                        </th>
+                        <th>
+                          <VCheckbox v-model="isAllPoints" label="Все пункты" />
+                        </th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr v-for="(item, key) in shopData" :key="key">
+                        <td class="font-weight-semibold">
+                          {{ item.cityName }}
+                        </td>
+                        <td>
+                          <VTextField
+                            v-model.number="item.price"
+                            :disabled="isGlobalPrice"
+                            type="number"
+                            :rules="[
+                              requiredValidatorOnlyEnabled(
+                                globalPrice,
+                                isGlobalPrice,
+                              ),
+                            ]"
+                          />
+                        </td>
+                        <td>
+                          <div
+                            v-for="(point, indexPoint) in item.points"
+                            :key="indexPoint"
+                          >
+                            <VCheckbox
+                              ref="refPoints"
+                              v-model="point.available"
+                              :label="`${point.name} (${point.address})`"
+                            />
+                          </div>
+                        </td>
+                      </tr>
+                    </tbody>
+                  </VTable>
+                </div>
+                <div class="d-flex justify-space-between mt-6">
+                  <VBtn color="secondary" @click="back"> Назад </VBtn>
+                  <SubmitBtn :preloader="isSendForm" />
+                </div>
+              </VForm>
+            </VCol>
+          </VRow>
+          <div v-else class="text-sm mt-3 text-secondary">
+            Выберите магазин для которого хотите добавить товар
+          </div>
+        </VCardText>
+      </VCard>
+    </VCol>
+  </VRow>
+  <VRow v-else>
+    <VCol cols="12">
+      <EntityNotFound />
+    </VCol>
+  </VRow>
 </template>
+
+<style lang="scss">
+.custom-radio-options {
+  .v-selection-control-group {
+    inline-size: 100%;
+  }
+}
+
+.custom-option {
+  padding: 0.8rem;
+  border: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
+
+  &.active {
+    border-color: rgb(var(--v-theme-primary));
+  }
+}
+</style>
+
+<route lang="yaml">
+meta:
+  action: KaspiShopProductForm
+  subject: KaspiShop
+</route>

@@ -37,14 +37,16 @@ router.beforeEach((to, _, next) => {
   if (toSkip.includes(to.path)) return next()
 
   const isLoggedIn = isUserLoggedIn()
-  if (!isLoggedIn && !to.meta.notRequireAuth) return next({ name: 'login', query: { to: to.name !== 'index' ? to.fullPath : undefined } })
+  if (!isLoggedIn && !to.meta.notRequireAuth)
 
-  // if (!canNavigate(to) && !to.meta.notRequireAuth && !to.meta.notRequirePermission) {
-  //   if (!isLoggedIn)
-  //     return next({ name: 'login', query: { to: to.name !== 'index' ? to.fullPath : undefined } })
+    return next({ name: 'login', query: { to: to.name !== 'index' ? to.fullPath : undefined } })
 
-  //   return next({ name: 'not-access' })
-  // }
+  if (!canNavigate(to) && !to.meta.notRequireAuth && !to.meta.notRequirePermission) {
+    if (!isLoggedIn)
+      return next({ name: 'login', query: { to: to.name !== 'index' ? to.fullPath : undefined } })
+
+    return next({ name: 'not-access' })
+  }
 
   if (to.meta.redirectIfLoggedIn && isLoggedIn)
     next('/dashboard')

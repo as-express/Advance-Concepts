@@ -5,7 +5,7 @@ import shopNotFoundImage from '@/assets/images/illustrations/sitting-girl-with-l
 import PreloaderCircular from '@/views/components/ui/PreloaderCircular.vue'
 
 interface Emit {
-  (e: 'selectedShop', value: { id: number;  selected: boolean; isUseXml?: boolean }): void
+  (e: 'selectedShop', value: { id: number; selected: boolean }): void
 }
 
 const props = defineProps<Props>()
@@ -25,10 +25,9 @@ const isPreloader = ref(true)
 const shops = ref([])
 const shopId = ref(props.shopId)
 
-const selectedShop = (id: number, selected = false, isUseXml = false) => {
+const selectedShop = (id: number, selected = false) => {
   shopId.value = id
-  const shop = shops.value.find(el => el.id === id)
-  emit('selectedShop', { id, selected, isUseXml: shop?.isUseXml || isUseXml })
+  emit('selectedShop', { id, selected })
 }
 
 watch(() => shopId.value, id => {
@@ -47,7 +46,7 @@ const getShops = async () => {
         if (index !== -1)
           selectedShop(props.shopId)
         else
-          selectedShop(data.list[0].id, true, data.list[0].isUseXml)
+          selectedShop(data.list[0].id, true)
       }
     }
   }
