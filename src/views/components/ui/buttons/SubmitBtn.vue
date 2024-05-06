@@ -2,8 +2,10 @@
 interface Props {
   preloader: boolean
   icon?: string
+  iconSize?: number
   btnText?: string
   disabled?: boolean
+  noText?: boolean
 }
 
 const props = defineProps<Props>()
@@ -27,11 +29,12 @@ const props = defineProps<Props>()
         />
         <VIcon
           v-else
+          :size="iconSize || 16"
           :icon="props.icon ? props.icon : 'tabler-send'"
           color="white"
         />
       </div>
-      <span>{{ props.btnText ? props.btnText : 'Отправить' }}</span>
+      <span v-if="!noText">{{ props.btnText ? props.btnText : 'Отправить' }}</span>
     </div>
   </VBtn>
 </template>

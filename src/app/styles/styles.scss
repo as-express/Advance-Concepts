@@ -308,8 +308,29 @@ td .point-address {
   gap: 15px;
 }
 
+.shopProduct__headerInner__form {
+  align-items: center;
+  grid-gap: 6px;
+  display: grid;
+  flex: 1 1 100%;
+  gap: 6px;
+}
+
 .shopProduct__select_all {
   display: none;
+}
+
+.shopProduct__city__form {
+  border-radius: 6px;
+  font-size: .875rem;
+  display: grid;
+  background: #3e56720f;
+  gap: 6px;
+  grid-gap: 6px;
+
+  .text-caption{
+    line-height: normal;
+  }
 }
 
 .shopProduct__city {
@@ -351,7 +372,33 @@ td .point-address {
     minmax(70px, 15%)
     minmax(40px, 15%);
 }
+
+.shopProduct__grid__form {
+  grid-template-columns:
+    minmax(50px, 8%)
+    minmax(50px, 10%)
+    minmax(50px, 22%)
+    minmax(80px, 18%)
+    minmax(80px, 20%)
+    minmax(40px, 8%)
+    minmax(70px, 15%)
+}
+.shopProduct__grid__form__useXml {
+  grid-template-columns:
+  minmax(50px, 8%)
+  minmax(50px, 10%)
+  minmax(40px, 10%)
+  minmax(80px, 20%)
+  minmax(80px, 20%)
+  minmax(40px, 8%)
+  minmax(10px, 5%)
+  minmax(70px, 15%)
+}
 .v-theme--dark .shopProduct__city {
+  background: rgb(62 86 114 / 30%);
+}
+
+.v-theme--dark .shopProduct__city__form {
   background: rgb(62 86 114 / 30%);
 }
 .shopProduct__mobLabel {
@@ -388,6 +435,11 @@ td .point-address {
     gap: 0;
     grid-template-columns: repeat(4,1fr);
   }
+
+  .shopProduct__city__form {
+    gap: 0;
+    grid-template-columns: repeat(4,1fr);
+  }
   .shopProduct__city__item {
     padding: 10px 0;
     border-block-end-width: thin !important;
@@ -401,6 +453,9 @@ td .point-address {
 
 @media (max-width: 660px) {
   .shopProduct__city {
+    display: block;
+  }
+  .shopProduct__city__form {
     display: block;
   }
   .shopProduct__city__item {

@@ -55,9 +55,15 @@ export const useTradeProductStore = defineStore('tradeProductStore', () => {
     if (index !== -1) selectedProductIds.value.splice(index, 1)
   }
 
+  const deleteProductByIndex = (index:number) => {
+    if (index !== -1) products.value.splice(index, 1)
+  }
+
   // PRODUCTS
   const setProducts = (listProducts: ITradeShopProduct[]) =>
     (products.value = listProducts)
+
+  const getProducts = () => products.value
 
   const updateProduct = (product: ITradeShopProduct) => {
     for (let i = 0; i < products.value.length; i++)
@@ -178,6 +184,7 @@ export const useTradeProductStore = defineStore('tradeProductStore', () => {
     setSelectedShop,
 
     setProducts,
+    getProducts,
     updateProduct,
     updateProductCity,
     setFromNewProductCity,
@@ -185,6 +192,7 @@ export const useTradeProductStore = defineStore('tradeProductStore', () => {
     setSelectedProducts,
     addSelectedProduct,
     deleteSelectedProduct,
+    deleteProductByIndex,
 
     fetchShopCities,
     openDetourInfo,

@@ -20,6 +20,7 @@ import ProductExportModal from '@/views/trade/product/components/import-export/P
 import ProductDetourModal from '@/views/trade/product/components/modal/ProductDetourModal.vue'
 import MassiveChangeModal from '@/views/trade/product/components/modal/MassiveChangeModal.vue'
 import ProductFilterDrawer from '@/views/trade/product/components/trade/filter/ProductFilterDrawer.vue'
+import ProductCard from '@/views/components/trade/product/ProductCard.vue'
 import { useTradeProductStore } from '@/shared//TradeProduct/TradeProductStore'
 
 const moduleName = TABLE_MODULE.SHOP_PRODUCT

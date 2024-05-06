@@ -20,8 +20,10 @@ interface Emit {
 }
 
 const refVForm = ref<VForm>()
+const product = ref(null)
 const isPreloader = ref(false)
 const isDialogVisible = true
+
 
 const formData = ref({
   id: null,
@@ -43,14 +45,17 @@ const IS_ONSALE_TYPE = [
 const close = () => emit('close')
 
 const form = async () => {
-  const { requestStatus } = <RequestResult> await sendPost('shop/product/one-product-sync', {
+  isPreloader.value = true
+  const req = <RequestResult> await sendPost('shop/product/one-product-sync', {
     shopId: props.id,
-    isOnSale: formData.value.isOnSale,
     ...formData.value,
   })
 
-  if (requestStatus)
-    emit('update')
+  if (req.requestStatus) {
+    formData.value.sku = ''
+    product.value = req.offerList.data[0]
+  } 
+  isPreloader.value = false
 }
 
 const onSubmit = () => {
@@ -116,11 +121,19 @@ const onSubmit = () => {
                 md="12"
                 class="d-flex gap-4"
               >
-                <SubmitBtn btn-text="Синхронизировать" />
+                <SubmitBtn :preloader="isPreloader" btn-text="Синхронизировать" />
               </VCol>
             </VRow>
           </VForm>
         </VCardText>
+        <VDivider />
+        <VCard  v-if="product" class="flex flex-col gap-1 my-3 mx-4 rounded border border-slate-500 py-2 px-4">
+            <div > Артикул: <b>{{ product.sku }}</b></div>
+            <div > Название: <b>{{ product.masterTitle }}</b></div>
+            <div > Продукт ID: <b>{{ product.productId }}</b></div>
+            <div :class="product.isOnSale? 'text-green-400': 'text-red-400'"> {{ product.isOnSale? "на продаже": "в архиве"}}</div>
+          
+      </VCard>
         <VDivider />
 
         <VCardText

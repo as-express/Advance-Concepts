@@ -12,7 +12,7 @@ interface Props {
   payload: object
   notVisibleAppendNull?: boolean
   minWidth?: string
-  api: string
+  api?: string
   disabled?: boolean
   availableZero?: boolean
   title?: string
@@ -76,24 +76,30 @@ const sendValue = async () => {
     return emit('update:value', oldValue.value)
   }
 
-  isPreloader.value = true
-
+  
   const value = props.format === 'number' ? parseInt(`${newValue.value}`) : newValue.value
   const payload = <any>{ ...props.payload, field: props.field, value }
-
-  payload[props.field] = value
-
-  const { requestStatus, data } = <RequestResult> await sendPost(props.api, payload)
-  if (requestStatus) {
-    emit('update:value', value, data)
+    
+    payload[props.field] = value
+    
+  if(props.api) {
+    isPreloader.value = true
+    const { requestStatus, data } = <RequestResult> await sendPost(props.api, payload)
+    if (requestStatus) {
+      emit('update:value', value, data)
+      activeEditable.value = false
+      oldValue.value = newValue.value
+    }
+    else {
+      emit('update:value', oldValue.value)
+      activeEditable.value = false
+    }
+    isPreloader.value = false
+  } else {
+    emit('update:value', value)
     activeEditable.value = false
     oldValue.value = newValue.value
-  }
-  else {
-    emit('update:value', oldValue.value)
-    activeEditable.value = false
-  }
-  isPreloader.value = false
+  }  
 }
 </script>
 
