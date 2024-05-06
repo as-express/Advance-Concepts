@@ -184,10 +184,6 @@
         "price-up": "повыш.",
         "price-low-off": "понижение откл.",
         "price-up-off": "повышение откл."
-      },
-      "form": {
-        "sync-from-shop": "Синхронизировать с магазина",
-        "add-product-from-search": "Добавить товар c KASPI поиска"
       }
     },
     "profile": {

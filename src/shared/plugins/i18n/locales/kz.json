@@ -178,11 +178,7 @@
         "price-up": "арттыру.",
         "price-low-off": "төмендету өшiр",
         "price-up-off": "арттыру өшiр"
-      },
-      "form": {
-        "sync-from-shop": "Дүкеннен синхрондау",
-        "add-product-from-search": "KASPI іздеуінен тауар қосу"
-    }
+      }
     },
     "profile": {
       "security": "Security",
