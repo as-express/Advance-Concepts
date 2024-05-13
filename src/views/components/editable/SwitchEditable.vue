@@ -6,7 +6,7 @@ interface Props {
   type?: string
   field: string
   value: boolean
-  api: string
+  api?: string
   payload: object
   disabled?: boolean
   enabledColor?: string
@@ -45,22 +45,29 @@ interface Emit {
 const isPreloader = ref(false)
 
 const change = async () => {
-  isPreloader.value = true
-
+  
   const payload = <any>{ ...props.payload, field: props.field }
-
-  payload[props.field] = props?.type ? newValue.value : !newValue.value
-
-  const { requestStatus, data } = <RequestResult> await sendPost(props.api, payload)
-
-  if (requestStatus) {
-    if (!props?.type) newValue.value = !newValue.value
-    emit('update')
+    
+    payload[props.field] = props?.type ? newValue.value : !newValue.value
+    
+  if(props.api) {
+    isPreloader.value = true
+    const { requestStatus, data } = <RequestResult> await sendPost(props.api, payload)
+      if (requestStatus) {
+        if (!props?.type) newValue.value = !newValue.value
+        emit('update')
+      }
+      else newValue.value = oldValue.value
+      oldValue.value = newValue.value
+      emit('update:value', newValue.value, data?.data)
+      isPreloader.value = false
+      return
   }
-  else newValue.value = oldValue.value
+  if (!props?.type) newValue.value = !newValue.value
   oldValue.value = newValue.value
-  emit('update:value', newValue.value, data?.data)
-  isPreloader.value = false
+  emit('update:value', newValue.value)
+
+
 }
 </script>
 

@@ -88,7 +88,7 @@ const handleOpenDetourInfo = () => {
         shopId: product.shopId,
         productId: product.productId,
       }"
-      @update:value="(value, data) => handleChange('preOrder', value, data)"
+      @update:value="(value, data) => handleChange('preOrder', value || '', data)"
     />
   </div>
   <div class="shopProduct__city__item">
@@ -114,7 +114,7 @@ const handleOpenDetourInfo = () => {
         shopId: product.shopId,
         productId: product.productId,
       }"
-      @update:value="(value, data) => handleChange('provPrice', value, data)"
+      @update:value="(value, data) => handleChange('provPrice', value || '', data)"
     />
   </div>
   <div class="shopProduct__city__item">
@@ -149,7 +149,7 @@ const handleOpenDetourInfo = () => {
           shopId: product.shopId,
           productId: product.productId,
         }"
-        @update:value="(value, data) => handleChange('price', value, data)"
+        @update:value="(value, data) => handleChange('price', value || false, data)"
       />
       <div v-if="props.productCity.provPrice">
         <span class="pl-1 pr-1">/</span>
@@ -158,17 +158,14 @@ const handleOpenDetourInfo = () => {
           :prov-price="props.productCity.provPrice"
           :commission="
             modifyCommission(
-              product?.isPromo ? product?.commissionPromo : product?.commission,
-              store.shopById(product.shopId)?.discountCommission,
-            )
+              product?.isPromo ?
+                product?.commissionPromo :
+                product?.commission, store.shopById(product.shopId)?.discountCommission || 0)
+            || 0
           "
-          :delivery-price="product?.deliveryPrice + (store.shopById(product.shopId)?.intercityDeliveryPrice || 0) || '0'"
-          :minus-percent-margin="
-            store.shopById(product.shopId)?.minusPercentMargin
-          "
-          :use-margin-delivery="
-            store.shopById(product.shopId)?.isUseMarginDelivery
-          "
+          :delivery-price="product?.deliveryPrice + (store.shopById(product.shopId)?.intercityDeliveryPrice || 0) || 0"
+          :minus-percent-margin="store.shopById(product.shopId)?.minusPercentMargin || 0"
+          :use-margin-delivery="store.shopById(product.shopId)?.isUseMarginDelivery || false"
         />
       </div>
     </div>
@@ -189,7 +186,7 @@ const handleOpenDetourInfo = () => {
           shopId: product.shopId,
           productId: product.productId,
         }"
-        @update:value="(value, data) => handleChange('minPrice', value, data)"
+        @update:value="(value, data) => handleChange('minPrice', value || '', data)"
       />
       <div v-if="props.productCity.provPrice && props.productCity.minPrice">
         <span class="pl-1 pr-1">/</span>
@@ -199,16 +196,12 @@ const handleOpenDetourInfo = () => {
           :commission="
             modifyCommission(
               product?.isPromo ? product?.commissionPromo : product?.commission,
-              store.shopById(product.shopId)?.discountCommission,
+              store.shopById(product.shopId)?.discountCommission || 0,
             )
           "
-          :delivery-price="product?.deliveryPrice + (store.shopById(product.shopId)?.intercityDeliveryPrice || 0) || '0'"
-          :minus-percent-margin="
-            store.shopById(product.shopId)?.minusPercentMargin
-          "
-          :use-margin-delivery="
-            store.shopById(product.shopId)?.isUseMarginDelivery
-          "
+          :delivery-price="product?.deliveryPrice + (store.shopById(product.shopId)?.intercityDeliveryPrice || 0) || 0"
+          :minus-percent-margin="store.shopById(product.shopId)?.minusPercentMargin || 0"
+          :use-margin-delivery="store.shopById(product.shopId)?.isUseMarginDelivery || false"
         />
       </div>
     </div>
@@ -228,7 +221,7 @@ const handleOpenDetourInfo = () => {
         shopId: product.shopId,
         productId: product.productId,
       }"
-      @update:value="(value, data) => handleChange('maxPrice', value, data)"
+      @update:value="(value, data) => handleChange('maxPrice', value || '', data)"
     />
   </div>
   <div class="shopProduct__city__item">
@@ -246,7 +239,7 @@ const handleOpenDetourInfo = () => {
         shopId: product.shopId,
         productId: product.productId,
       }"
-      @update:value="(value, data) => handleChange('step', value, data)"
+      @update:value="(value, data) => handleChange('step', value || '', data)"
     />
   </div>
   <div class="shopProduct__city__item">

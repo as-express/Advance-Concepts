@@ -3,6 +3,8 @@ import type ITradeShopProduct from '@/entities/trade/shop/product/city/ITradeSho
 import DetourBotFormat from '@/views/components/resolvers/DetourBotFormat.vue'
 import ProductImage from '@/views/trade/product/components/ProductImage.vue'
 import ProductTitle from '@/views/trade/product/components/ProductTitle.vue'
+import ProductCardCityRow from '@/views/components/trade/product/ProductCardCityRow.vue'
+import RestProducts from '@/views/components/trade/product/RestProducts.vue'
 
 import SwitchEditable from '@/views/components/editable/SwitchEditable.vue'
 import ProductComment from '@/views/trade/product/components/ProductComment.vue'
