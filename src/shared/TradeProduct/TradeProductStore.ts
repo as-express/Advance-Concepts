@@ -55,9 +55,15 @@ export const useTradeProductStore = defineStore('tradeProductStore', () => {
     if (index !== -1) selectedProductIds.value.splice(index, 1)
   }
 
+  const deleteProductByIndex = (index:number) => {
+    if (index !== -1) products.value.splice(index, 1)
+  }
+
   // PRODUCTS
   const setProducts = (listProducts: ITradeShopProduct[]) =>
     (products.value = listProducts)
+
+  const getProducts = () => products.value
 
   const updateProduct = (product: ITradeShopProduct) => {
     for (let i = 0; i < products.value.length; i++)
@@ -81,6 +87,22 @@ export const useTradeProductStore = defineStore('tradeProductStore', () => {
     products.value[i].cities[j] = productCity
     for (const [key, value] of Object.entries(newProductCity))
       products.value[i].cities[j][key] = value
+  }
+
+  const updateAllCityKey = (productId: number, key: string, value: string | boolean ) => {
+    const i = products.value.findIndex(el => el.id === productId)
+    if (i === -1) return
+    for (let j = 0; j < products.value[i].cities.length; j++) {
+      products.value[i].cities[j][key] = value      
+    }
+  }
+
+  const updateAllRestCityKey = (productId: number, key: string, value: string | boolean ) => {
+    const i = restProducts.value.findIndex(el => el.id === productId)
+    if (i === -1) return
+    for (let j = 0; j < restProducts.value[i].cities.length; j++) {
+      restProducts.value[i].cities[j][key] = value      
+    }
   }
 
   // REST PRODUCTS
@@ -178,13 +200,16 @@ export const useTradeProductStore = defineStore('tradeProductStore', () => {
     setSelectedShop,
 
     setProducts,
+    getProducts,
     updateProduct,
     updateProductCity,
+    updateAllCityKey,
     setFromNewProductCity,
 
     setSelectedProducts,
     addSelectedProduct,
     deleteSelectedProduct,
+    deleteProductByIndex,
 
     fetchShopCities,
     openDetourInfo,
@@ -193,6 +218,7 @@ export const useTradeProductStore = defineStore('tradeProductStore', () => {
     updateRestProductCity,
     setFromNewRestProductCity,
     updateRestProduct,
+    updateAllRestCityKey,
     setRestProducts,
     getRestProducts,
 

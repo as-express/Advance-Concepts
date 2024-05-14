@@ -11,18 +11,6 @@ const router = createRouter({
     {
       path: '/',
       component: Landing,
-
-      // redirect: to => {
-      //   const userData = JSON.parse(localStorage.getItem('userData') || '{}')
-      //   const userRole = userData && userData.role ? userData.role : null
-      //
-      //   if (userRole === 'admin')
-      //     return { name: 'dashboards-analytics' }
-      //   if (userRole === 'client')
-      //     return { name: 'access-control' }
-      //
-      //   return { name: 'login', query: to.query }
-      // },
     },
     ...setupLayouts(routes),
   ],
@@ -37,13 +25,10 @@ router.beforeEach((to, _, next) => {
   if (toSkip.includes(to.path)) return next()
 
   const isLoggedIn = isUserLoggedIn()
-  if (!isLoggedIn && !to.meta.notRequireAuth)
-
-    return next({ name: 'login', query: { to: to.name !== 'index' ? to.fullPath : undefined } })
+  if (!isLoggedIn && !to.meta.notRequireAuth) return next({ name: 'login', query: { to: to.name !== 'index' ? to.fullPath : undefined } })
 
   if (!canNavigate(to) && !to.meta.notRequireAuth && !to.meta.notRequirePermission) {
-    if (!isLoggedIn)
-      return next({ name: 'login', query: { to: to.name !== 'index' ? to.fullPath : undefined } })
+    if (!isLoggedIn) return next({ name: 'login', query: { to: to.name !== 'index' ? to.fullPath : undefined } })
 
     return next({ name: 'not-access' })
   }

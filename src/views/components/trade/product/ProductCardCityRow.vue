@@ -30,6 +30,7 @@ const handleChange = (
   data?: any,
 ) => {
   const isDummy = !props.productCity.id || props.productCity.id === 0
+  console.log(data.entity)
 
   const tempObj: IProductCity =
     isDummy && data ? data.entity : { ...props.productCity, [key]: value }
@@ -56,7 +57,7 @@ const handleOpenDetourInfo = () => {
 
 <template>
   <div class="shopProduct__city__item">
-    <div class="shopProduct__mobLabel text-disabled">Город / место</div>
+    <div class="shopProduct__mobLabel text-disabled">{{$t("pages.product.city-place")}}</div>
     <div class="d-flex align-center text-no-wrap">
       <span class="pr-1 text-link" @click="handleOpenDetourInfo">
         {{ props.productCity.cityName }}
@@ -74,7 +75,7 @@ const handleOpenDetourInfo = () => {
     v-if="store.shopById(product.shopId)?.isUseXml"
     class="shopProduct__city__item"
   >
-    <div class="shopProduct__mobLabel text-disabled">Предзаказ</div>
+    <div class="shopProduct__mobLabel text-disabled">{{$t("pages.product.preorder")}}</div>
     <InputEditable
       :value="props.productCity.preOrder"
       available-zero
@@ -88,11 +89,11 @@ const handleOpenDetourInfo = () => {
         shopId: product.shopId,
         productId: product.productId,
       }"
-      @update:value="(value, data) => handleChange('preOrder', value, data)"
+      @update:value="(value, data) => handleChange('preOrder', value || '', data)"
     />
   </div>
   <div class="shopProduct__city__item">
-    <div class="shopProduct__mobLabel text-disabled">Цена 1 места</div>
+    <div class="shopProduct__mobLabel text-disabled">{{$t("pages.product.first-place")}}</div>
     {{
       props.productCity.firstPrice
         ? `${formatNumber(props.productCity.firstPrice)} ₸`
@@ -100,7 +101,7 @@ const handleOpenDetourInfo = () => {
     }}
   </div>
   <div class="shopProduct__city__item">
-    <div class="shopProduct__mobLabel text-disabled">Закуп.цена</div>
+    <div class="shopProduct__mobLabel text-disabled">{{ $t("pages.product.purchase-price") }}</div>
     <InputEditable
       :value="props.productCity.provPrice"
       not-visible-append-null
@@ -114,11 +115,11 @@ const handleOpenDetourInfo = () => {
         shopId: product.shopId,
         productId: product.productId,
       }"
-      @update:value="(value, data) => handleChange('provPrice', value, data)"
+      @update:value="(value, data) => handleChange('provPrice', value || '', data)"
     />
   </div>
   <div class="shopProduct__city__item">
-    <div class="shopProduct__mobLabel text-disabled">Цена</div>
+    <div class="shopProduct__mobLabel text-disabled">{{ $t("pages.product.price-margin") }}</div>
     <div class="d-flex text-no-wrap">
       <div
         v-if="!store.shopById(product.shopId)"
@@ -149,7 +150,7 @@ const handleOpenDetourInfo = () => {
           shopId: product.shopId,
           productId: product.productId,
         }"
-        @update:value="(value, data) => handleChange('price', value, data)"
+        @update:value="(value, data) => handleChange('price', value || false, data)"
       />
       <div v-if="props.productCity.provPrice">
         <span class="pl-1 pr-1">/</span>
@@ -158,23 +159,20 @@ const handleOpenDetourInfo = () => {
           :prov-price="props.productCity.provPrice"
           :commission="
             modifyCommission(
-              product?.isPromo ? product?.commissionPromo : product?.commission,
-              store.shopById(product.shopId)?.discountCommission,
-            )
+              product?.isPromo ?
+                product?.commissionPromo :
+                product?.commission, store.shopById(product.shopId)?.discountCommission || 0)
+            || 0
           "
-          :delivery-price="product?.deliveryPrice + (store.shopById(product.shopId)?.intercityDeliveryPrice || 0) || '0'"
-          :minus-percent-margin="
-            store.shopById(product.shopId)?.minusPercentMargin
-          "
-          :use-margin-delivery="
-            store.shopById(product.shopId)?.isUseMarginDelivery
-          "
+          :delivery-price="product?.deliveryPrice + (store.shopById(product.shopId)?.intercityDeliveryPrice || 0) || 0"
+          :minus-percent-margin="store.shopById(product.shopId)?.minusPercentMargin || 0"
+          :use-margin-delivery="store.shopById(product.shopId)?.isUseMarginDelivery || false"
         />
       </div>
     </div>
   </div>
   <div class="shopProduct__city__item">
-    <div class="shopProduct__mobLabel text-disabled">Мин.цена</div>
+    <div class="shopProduct__mobLabel text-disabled">{{ $t("pages.product.min-price-margin") }}</div>
     <div class="d-flex text-no-wrap">
       <InputEditable
         :value="props.productCity.minPrice"
@@ -189,7 +187,7 @@ const handleOpenDetourInfo = () => {
           shopId: product.shopId,
           productId: product.productId,
         }"
-        @update:value="(value, data) => handleChange('minPrice', value, data)"
+        @update:value="(value, data) => handleChange('minPrice', value || '', data)"
       />
       <div v-if="props.productCity.provPrice && props.productCity.minPrice">
         <span class="pl-1 pr-1">/</span>
@@ -199,22 +197,18 @@ const handleOpenDetourInfo = () => {
           :commission="
             modifyCommission(
               product?.isPromo ? product?.commissionPromo : product?.commission,
-              store.shopById(product.shopId)?.discountCommission,
+              store.shopById(product.shopId)?.discountCommission || 0,
             )
           "
-          :delivery-price="product?.deliveryPrice + (store.shopById(product.shopId)?.intercityDeliveryPrice || 0) || '0'"
-          :minus-percent-margin="
-            store.shopById(product.shopId)?.minusPercentMargin
-          "
-          :use-margin-delivery="
-            store.shopById(product.shopId)?.isUseMarginDelivery
-          "
+          :delivery-price="product?.deliveryPrice + (store.shopById(product.shopId)?.intercityDeliveryPrice || 0) || 0"
+          :minus-percent-margin="store.shopById(product.shopId)?.minusPercentMargin || 0"
+          :use-margin-delivery="store.shopById(product.shopId)?.isUseMarginDelivery || false"
         />
       </div>
     </div>
   </div>
   <div class="shopProduct__city__item">
-    <div class="shopProduct__mobLabel text-disabled">Макс.цена</div>
+    <div class="shopProduct__mobLabel text-disabled">{{ $t("pages.product.max-price-margin") }}</div>
     <InputEditable
       :value="props.productCity.maxPrice"
       not-visible-append-null
@@ -228,11 +222,11 @@ const handleOpenDetourInfo = () => {
         shopId: product.shopId,
         productId: product.productId,
       }"
-      @update:value="(value, data) => handleChange('maxPrice', value, data)"
+      @update:value="(value, data) => handleChange('maxPrice', value || '', data)"
     />
   </div>
   <div class="shopProduct__city__item">
-    <div class="shopProduct__mobLabel text-disabled">Шаг</div>
+    <div class="shopProduct__mobLabel text-disabled">{{ $t("pages.product.step") }}</div>
     <InputEditable
       :value="props.productCity.step"
       not-visible-append-null
@@ -246,11 +240,11 @@ const handleOpenDetourInfo = () => {
         shopId: product.shopId,
         productId: product.productId,
       }"
-      @update:value="(value, data) => handleChange('step', value, data)"
+      @update:value="(value, data) => handleChange('step', value || '', data)"
     />
   </div>
   <div class="shopProduct__city__item">
-    <div class="shopProduct__mobLabel text-disabled">Точки продаж</div>
+    <div class="shopProduct__mobLabel text-disabled">{{ $t("pages.product.shop-point") }}</div>
     <div v-if="points" class="d-flex flex-wrap gap-3 justify-start">
       <div
         v-for="(point, indexPoint) in points"

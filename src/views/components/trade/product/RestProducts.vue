@@ -7,6 +7,9 @@ import SwitchEditable from '@/views/components/editable/SwitchEditable.vue'
 import ProductCategoryInfo from '@/views/trade/product/components/ProductCategoryInfo.vue'
 import ProductDampingLevel from '@/views/trade/product/components/ProductDampingLevel.vue'
 import { useTradeProductStore } from '@/shared//TradeProduct/TradeProductStore'
+import ProductCardCityRow from '@/views/components/trade/product/ProductCardCityRow.vue'
+import ProductCardCityRowMassive from '@/views/components/trade/product/ProductCardCityRowMassive.vue'
+
 
 const props = defineProps<{
   product: ITradeShopProduct
@@ -22,6 +25,7 @@ const handleUpdateProduct = (key: string, value: string | boolean) => {
   tempProduct[key] = value
   store.updateRestProduct(tempProduct)
 }
+const gridClass = () => !store.shopById(props.product.shopId)?.isUseXml? 'shopProduct__grid': 'shopProduct__grid__useXml';
 </script>
 
 <template>
@@ -107,17 +111,17 @@ const handleUpdateProduct = (key: string, value: string | boolean) => {
         </div>
       </div>
     </div>
-    <div class="mt-4">
+    <div class="mt-2 flex flex-col gap-3">
+      <div v-if="product.cities.length > 1" class="shopProduct__city px-4 py-2 align-center" :class="gridClass()"> 
+          <ProductCardCityRowMassive :is-rest="true" :product="product" />
+        </div>
       <div
         v-for="(productCity, indexProductCity) in showOnlyBuyedCities
           ? store.filterBuyed(product.cities)
           : product.cities"
         :key="indexProductCity"
-        class="shopProduct__city px-4 py-2 align-center shopProduct__grid"
-        :class="{
-          'shopProduct__grid__useXml': store.shopById(product.shopId)?.isUseXml,
-          'mt-3': indexProductCity !== 0,
-        }"
+        class="shopProduct__city px-4 py-2 align-center "
+        :class="gridClass()"
       >
         <ProductCardCityRow
           :product-city="productCity"

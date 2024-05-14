@@ -5,7 +5,7 @@ import shopNotFoundImage from '@/assets/images/illustrations/sitting-girl-with-l
 import PreloaderCircular from '@/views/components/ui/PreloaderCircular.vue'
 
 interface Emit {
-  (e: 'selectedShop', value: { id: number; selected: boolean }): void
+  (e: 'selectedShop', value: { id: number;  selected: boolean; isUseXml?: boolean }): void
 }
 
 const props = defineProps<Props>()
@@ -25,9 +25,10 @@ const isPreloader = ref(true)
 const shops = ref([])
 const shopId = ref(props.shopId)
 
-const selectedShop = (id: number, selected = false) => {
+const selectedShop = (id: number, selected = false, isUseXml = false) => {
   shopId.value = id
-  emit('selectedShop', { id, selected })
+  const shop = shops.value.find(el => el.id === id)
+  emit('selectedShop', { id, selected, isUseXml: shop?.isUseXml || isUseXml })
 }
 
 watch(() => shopId.value, id => {
@@ -46,7 +47,7 @@ const getShops = async () => {
         if (index !== -1)
           selectedShop(props.shopId)
         else
-          selectedShop(data.list[0].id, true)
+          selectedShop(data.list[0].id, true, data.list[0].isUseXml)
       }
     }
   }
@@ -70,7 +71,7 @@ getShops()
     >
       <div class="text-secondary">
         <div class="mb-2">
-          Магазин ({{ shops.length }})
+          {{$t("pages.words.shops")}} ({{ shops.length }})
         </div>
         <div>
           <VBtnToggle
@@ -85,7 +86,7 @@ getShops()
               size="small"
               style="height:30px"
             >
-              Все
+              {{$t("pages.words.all")}}
             </VBtn>
             <VBtn
               v-for="(shop, key) in shops"
@@ -111,10 +112,10 @@ getShops()
         >
         <div>
           <h2 class="mt-2">
-            Активные магазины отсутствуют
+            {{$t("pages.product.no-shop-kaspi")}}
           </h2>
           <h3>
-            Но это легко исправить 😉
+            {{$t("pages.profile.but-it-can-be-easily-solve")}}
           </h3>
           <VBtn
             prepend-icon="tabler-plus"

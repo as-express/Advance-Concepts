@@ -20,6 +20,8 @@ import ProductExportModal from '@/views/trade/product/components/import-export/P
 import ProductDetourModal from '@/views/trade/product/components/modal/ProductDetourModal.vue'
 import MassiveChangeModal from '@/views/trade/product/components/modal/MassiveChangeModal.vue'
 import ProductFilterDrawer from '@/views/trade/product/components/trade/filter/ProductFilterDrawer.vue'
+import ProductsSearchBar from '@/views/components/trade/product/ProductsSearchBar.vue'
+import ProductCard from '@/views/components/trade/product/ProductCard.vue'
 import { useTradeProductStore } from '@/shared//TradeProduct/TradeProductStore'
 
 const moduleName = TABLE_MODULE.SHOP_PRODUCT
@@ -242,6 +244,8 @@ const handleChangeShowAllShopProducts = (event: any) => {
     ? localStorage.setItem('ShopProduct-ShowAllShopsProducts', 'true')
     : localStorage.removeItem('ShopProduct-ShowAllShopsProducts')
 }
+
+const gridClass = () => !store.selectedShop?.isUseXml? 'shopProduct__grid': 'shopProduct__grid__useXml';
 </script>
 
 <template>
@@ -398,14 +402,7 @@ const handleChangeShowAllShopProducts = (event: any) => {
                 <div>
                   <VCheckbox v-model="isSelectedAll" @click="selectAll" />
                 </div>
-                <div
-                  class="shopProduct__headerInner"
-                  :class="
-                    !store.selectedShop?.isUseXml
-                      ? 'shopProduct__grid'
-                      : 'shopProduct__grid__useXml'
-                  "
-                >
+                <div class="shopProduct__headerInner" :class="gridClass()">
                   <div>{{$t("pages.product.city-place")}}</div>
                   <div v-if="store.selectedShop?.isUseXml">{{$t("pages.product.preorder")}}</div>
                   <div>{{$t("pages.product.first-place")}}</div>
