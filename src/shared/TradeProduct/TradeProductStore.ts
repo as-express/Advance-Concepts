@@ -89,6 +89,22 @@ export const useTradeProductStore = defineStore('tradeProductStore', () => {
       products.value[i].cities[j][key] = value
   }
 
+  const updateAllCityKey = (productId: number, key: string, value: string | boolean ) => {
+    const i = products.value.findIndex(el => el.id === productId)
+    if (i === -1) return
+    for (let j = 0; j < products.value[i].cities.length; j++) {
+      products.value[i].cities[j][key] = value      
+    }
+  }
+
+  const updateAllRestCityKey = (productId: number, key: string, value: string | boolean ) => {
+    const i = restProducts.value.findIndex(el => el.id === productId)
+    if (i === -1) return
+    for (let j = 0; j < restProducts.value[i].cities.length; j++) {
+      restProducts.value[i].cities[j][key] = value      
+    }
+  }
+
   // REST PRODUCTS
   const setRestProducts = (listProducts: ITradeShopProduct[]) =>
     (restProducts.value = listProducts)
@@ -187,6 +203,7 @@ export const useTradeProductStore = defineStore('tradeProductStore', () => {
     getProducts,
     updateProduct,
     updateProductCity,
+    updateAllCityKey,
     setFromNewProductCity,
 
     setSelectedProducts,
@@ -201,6 +218,7 @@ export const useTradeProductStore = defineStore('tradeProductStore', () => {
     updateRestProductCity,
     setFromNewRestProductCity,
     updateRestProduct,
+    updateAllRestCityKey,
     setRestProducts,
     getRestProducts,
 

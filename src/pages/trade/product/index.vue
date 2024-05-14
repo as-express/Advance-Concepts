@@ -244,6 +244,8 @@ const handleChangeShowAllShopProducts = (event: any) => {
     ? localStorage.setItem('ShopProduct-ShowAllShopsProducts', 'true')
     : localStorage.removeItem('ShopProduct-ShowAllShopsProducts')
 }
+
+const gridClass = () => !store.selectedShop?.isUseXml? 'shopProduct__grid': 'shopProduct__grid__useXml';
 </script>
 
 <template>
@@ -400,14 +402,7 @@ const handleChangeShowAllShopProducts = (event: any) => {
                 <div>
                   <VCheckbox v-model="isSelectedAll" @click="selectAll" />
                 </div>
-                <div
-                  class="shopProduct__headerInner"
-                  :class="
-                    !store.selectedShop?.isUseXml
-                      ? 'shopProduct__grid'
-                      : 'shopProduct__grid__useXml'
-                  "
-                >
+                <div class="shopProduct__headerInner" :class="gridClass()">
                   <div>{{$t("pages.product.city-place")}}</div>
                   <div v-if="store.selectedShop?.isUseXml">{{$t("pages.product.preorder")}}</div>
                   <div>{{$t("pages.product.first-place")}}</div>

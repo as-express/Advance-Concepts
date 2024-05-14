@@ -30,6 +30,7 @@ const handleChange = (
   data?: any,
 ) => {
   const isDummy = !props.productCity.id || props.productCity.id === 0
+  console.log(data.entity)
 
   const tempObj: IProductCity =
     isDummy && data ? data.entity : { ...props.productCity, [key]: value }
@@ -56,7 +57,7 @@ const handleOpenDetourInfo = () => {
 
 <template>
   <div class="shopProduct__city__item">
-    <div class="shopProduct__mobLabel text-disabled">Город / место</div>
+    <div class="shopProduct__mobLabel text-disabled">{{$t("pages.product.city-place")}}</div>
     <div class="d-flex align-center text-no-wrap">
       <span class="pr-1 text-link" @click="handleOpenDetourInfo">
         {{ props.productCity.cityName }}
@@ -74,7 +75,7 @@ const handleOpenDetourInfo = () => {
     v-if="store.shopById(product.shopId)?.isUseXml"
     class="shopProduct__city__item"
   >
-    <div class="shopProduct__mobLabel text-disabled">Предзаказ</div>
+    <div class="shopProduct__mobLabel text-disabled">{{$t("pages.product.preorder")}}</div>
     <InputEditable
       :value="props.productCity.preOrder"
       available-zero
@@ -92,7 +93,7 @@ const handleOpenDetourInfo = () => {
     />
   </div>
   <div class="shopProduct__city__item">
-    <div class="shopProduct__mobLabel text-disabled">Цена 1 места</div>
+    <div class="shopProduct__mobLabel text-disabled">{{$t("pages.product.first-place")}}</div>
     {{
       props.productCity.firstPrice
         ? `${formatNumber(props.productCity.firstPrice)} ₸`
@@ -100,7 +101,7 @@ const handleOpenDetourInfo = () => {
     }}
   </div>
   <div class="shopProduct__city__item">
-    <div class="shopProduct__mobLabel text-disabled">Закуп.цена</div>
+    <div class="shopProduct__mobLabel text-disabled">{{ $t("pages.product.purchase-price") }}</div>
     <InputEditable
       :value="props.productCity.provPrice"
       not-visible-append-null
@@ -118,7 +119,7 @@ const handleOpenDetourInfo = () => {
     />
   </div>
   <div class="shopProduct__city__item">
-    <div class="shopProduct__mobLabel text-disabled">Цена</div>
+    <div class="shopProduct__mobLabel text-disabled">{{ $t("pages.product.price-margin") }}</div>
     <div class="d-flex text-no-wrap">
       <div
         v-if="!store.shopById(product.shopId)"
@@ -171,7 +172,7 @@ const handleOpenDetourInfo = () => {
     </div>
   </div>
   <div class="shopProduct__city__item">
-    <div class="shopProduct__mobLabel text-disabled">Мин.цена</div>
+    <div class="shopProduct__mobLabel text-disabled">{{ $t("pages.product.min-price-margin") }}</div>
     <div class="d-flex text-no-wrap">
       <InputEditable
         :value="props.productCity.minPrice"
@@ -207,7 +208,7 @@ const handleOpenDetourInfo = () => {
     </div>
   </div>
   <div class="shopProduct__city__item">
-    <div class="shopProduct__mobLabel text-disabled">Макс.цена</div>
+    <div class="shopProduct__mobLabel text-disabled">{{ $t("pages.product.max-price-margin") }}</div>
     <InputEditable
       :value="props.productCity.maxPrice"
       not-visible-append-null
@@ -225,7 +226,7 @@ const handleOpenDetourInfo = () => {
     />
   </div>
   <div class="shopProduct__city__item">
-    <div class="shopProduct__mobLabel text-disabled">Шаг</div>
+    <div class="shopProduct__mobLabel text-disabled">{{ $t("pages.product.step") }}</div>
     <InputEditable
       :value="props.productCity.step"
       not-visible-append-null
@@ -243,7 +244,7 @@ const handleOpenDetourInfo = () => {
     />
   </div>
   <div class="shopProduct__city__item">
-    <div class="shopProduct__mobLabel text-disabled">Точки продаж</div>
+    <div class="shopProduct__mobLabel text-disabled">{{ $t("pages.product.shop-point") }}</div>
     <div v-if="points" class="d-flex flex-wrap gap-3 justify-start">
       <div
         v-for="(point, indexPoint) in points"

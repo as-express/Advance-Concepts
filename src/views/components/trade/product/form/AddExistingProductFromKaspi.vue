@@ -144,15 +144,15 @@ const back = () => {
               <VRow>
                 <VCol cols="12">
                   <div class="font-weight-semibold">
-                    Мой товар уже есть на Kaspi.kz
+                    {{$t("pages.product.form.product-already-on-kaspi")}}
                   </div>
                 </VCol>
                 <VCol cols="12">
                   <VTextField
                     v-model="query"
                     type="text"
-                    label="Поиск по названию"
-                    hint="Например: apple iphone 13 черный"
+                    :label="$t('pages.common.search')"
+                    :hint="$t('pages.product.form.search-hint')"
                     persistent-hint 
                     @keyup.enter="search"
                   >
@@ -165,7 +165,7 @@ const back = () => {
                     <!-- Append -->
                     <template #append>
                       <VBtn class="mt-n2" variant="outlined" :disabled="isPreloader" @click="search">
-                        <span>Поиск</span>
+                        <span>{{$t("pages.common.search")}}</span>
                       </VBtn>
                     </template>
                   </VTextField>
@@ -178,7 +178,7 @@ const back = () => {
                     </VCol>
                   </VRow>
                   <div v-else-if="isSearch" class="text-secondary text-center">
-                    Товары не найдены
+                    {{$t("pages.product.product-not-found")}}
                   </div>
                 </VCol>
               </VRow>
@@ -208,9 +208,9 @@ const back = () => {
                   <VTable class="border" style="border-bottom: 0 !important">
                     <thead>
                       <tr>
-                        <th>Город</th>
-                        <th>Цена (₸)</th>
-                        <th>Наличие в пунктах самовывоза</th>
+                        <th>{{$t("pages.product.form.city")}}</th>
+                        <th>{{$t("pages.product.form.price")}}</th>
+                        <th>{{$t("pages.product.form.pickup-existance")}}</th>
                       </tr>
                       <tr>
                         <th />
@@ -256,14 +256,14 @@ const back = () => {
                   </VTable>
                 </div>
                 <div class="d-flex justify-space-between mt-6">
-                  <VBtn color="secondary" @click="back"> Назад </VBtn>
+                  <VBtn color="secondary" @click="back">{{$t("pages.common.back")}}</VBtn>
                   <SubmitBtn :preloader="isSendForm" />
                 </div>
               </VForm>
             </VCol>
           </VRow>
           <div v-else class="text-sm mt-3 text-secondary">
-            Выберите магазин для которого хотите добавить товар
+            {{$t("pages.product.form.select-shop-to-add-product")}}
           </div>
         </VCardText>
     </VCol>

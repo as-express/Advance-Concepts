@@ -7,13 +7,15 @@ import { VForm } from 'vuetify/components'
 import SubmitBtn from '@/views/components/ui/buttons/SubmitBtn.vue'
 import ProductCardForForm from '@/views/components/trade/product/form/ProductCardForForm.vue'
 import ShopSwitchForProducts from '@/views/trade/product/components/ShopSwitchForProducts.vue'
+import { useI18n } from 'vue-i18n'
 
+const { t } = useI18n()
 const { sendPost } = senderRequest()
 const currentRouter = useRouter()
 const store = useTradeProductStore()
 const IS_ONSALE_TYPE = [
-    { label: 'На продаже', value: true },
-    { label: 'В архиве', value: false },
+    { label: t('pages.product.bot.on-sale'), value: true },
+    { label: t('pages.product.bot.archived'), value: false },
 ]
 
 const selectedShopId = ref(0)
@@ -85,7 +87,7 @@ const saveProducts = async() => {
                     </VCol>
                     <VCol cols="12" md="12">
                         <VRow class="gap-3">
-                            <VTextField v-model="formData.sku" label="SKU - артикул" />
+                            <VTextField v-model="formData.sku" :label="$t('pages.product.form.search-label-article')" />
                             <SubmitBtn icon="tabler-search" :preloader="isPreloader" :icon-size="22" :no-text="true" />
                         </VRow>
                     </VCol>

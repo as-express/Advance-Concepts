@@ -7,6 +7,7 @@ interface Props {
   field: string
   value: boolean
   api?: string
+  isNumeric?: boolean
   payload: object
   disabled?: boolean
   enabledColor?: string
@@ -44,11 +45,13 @@ interface Emit {
 
 const isPreloader = ref(false)
 
+const toNumeric = (value: boolean) => value? 1:-1;
+
 const change = async () => {
   
   const payload = <any>{ ...props.payload, field: props.field }
-    
-    payload[props.field] = props?.type ? newValue.value : !newValue.value
+    const tempValue = props?.type ? newValue.value : !newValue.value
+    payload[props.field] = props.isNumeric? toNumeric(tempValue) : tempValue;
     
   if(props.api) {
     isPreloader.value = true

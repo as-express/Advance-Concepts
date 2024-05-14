@@ -71,7 +71,7 @@ getShops()
     >
       <div class="text-secondary">
         <div class="mb-2">
-          Магазин ({{ shops.length }})
+          {{$t("pages.words.shops")}} ({{ shops.length }})
         </div>
         <div>
           <VBtnToggle
@@ -86,7 +86,7 @@ getShops()
               size="small"
               style="height:30px"
             >
-              Все
+              {{$t("pages.words.all")}}
             </VBtn>
             <VBtn
               v-for="(shop, key) in shops"
@@ -112,10 +112,10 @@ getShops()
         >
         <div>
           <h2 class="mt-2">
-            Активные магазины отсутствуют
+            {{$t("pages.product.no-shop-kaspi")}}
           </h2>
           <h3>
-            Но это легко исправить 😉
+            {{$t("pages.profile.but-it-can-be-easily-solve")}}
           </h3>
           <VBtn
             prepend-icon="tabler-plus"

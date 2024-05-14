@@ -166,6 +166,8 @@
       "use-only-maxprice-exist": "Применить только для товаров, которые уже имеют максимальную цену ",
       "use-only-maxprice-reach": "Применить только для товаров, где достигнута максимальная цена ",
       "note": "Заметка ",
+      "all-cities": "Все города",
+      "all-cities-tooltip": "Здесь вы можете изменять цену, мин цену, макс цену, предзаказ, шаг и настройки сразу во всех городах в карте продукта",
       "bot": {
         "slow": "Бот обходит реже. Не указана или достигнута мин. цена ",
         "high-damping": "Жесткий демпинг ",
@@ -177,17 +179,25 @@
         "right-now": "только что ",
         "long-time": "давно ",
         "on-sale":"На продаже ",
-        "not-in-sale":"Не на продаже ",
+        "not-in-sale":" Не на продаже ",
+        "archived": "В архиве ",
         "bot-enabled": "Бот активирован ",
         "bot-disabled": "Бот не активирован ",
         "price-low": "пониж. ",
         "price-up": "повыш. ",
-        "price-low-off": "понижение откл. ",
-        "price-up-off": "повышение откл."
+        "price-low-off": "пониж откл. ",
+        "price-up-off": "повыш откл."
       },
       "form": {
         "sync-from-shop": "Синхронизировать с магазина ",
-        "add-product-from-search": "Добавить товар c KASPI поиска"
+        "add-product-from-search": "Добавить товар c KASPI поиска",
+        "product-already-on-kaspi":"Мой товар уже есть на Kaspi.kz",
+        "select-shop-to-add-product":"Выберите магазин для которого хотите добавить товар", 
+        "city": "Город",
+        "price": "Цена (₸)",
+        "pickup-existance": "Наличие в пунктах самовывоза",
+        "search-hint":"Например: apple iphone 13 черный",
+        "search-label-article": "SKU - артикул" 
       }
     },
     "profile": {
@@ -214,6 +224,7 @@
 
       },
     "common": {
+      "search-by-name":"Поиск по названию",
       "my-profile":"Мой профиль ",
       "payment": "Оплата ",
       "exit":"Выйти ",
@@ -233,9 +244,12 @@
       "open": "открыть ",
       "register": "Регистрация ",
       "sec-before":"сек. назад ",
-      "min-before": "мин. назад"
+      "min-before": "мин. назад",
+      "search": "Поиск",
+      "back": "Назад",
     },
     "words": {
+      "all": "все",
       "missing": "отсутствуют ",
       "exchange": "сменить ",
       "discount": "Скидка ",
