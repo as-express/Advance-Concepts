@@ -68,7 +68,6 @@ const getCityValueByKey = (key: string) => {
     </div>
     <div class="shopProduct__city__item">
         <div class="shopProduct__mobLabel text-disabled">{{$t("pages.product.first-place")}}</div>
-        ?
     </div>
     <div class="shopProduct__city__item">
         <div class="shopProduct__mobLabel text-disabled">{{ $t("pages.product.purchase-price") }}</div>
