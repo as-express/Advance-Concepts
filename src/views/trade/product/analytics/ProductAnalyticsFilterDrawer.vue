@@ -125,6 +125,7 @@ const onSubmitBrand = async () => {
   if(requestStatus) foundBrands.value = data;
 }
 
+
 </script>
 
 <template>

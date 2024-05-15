@@ -38,6 +38,15 @@ const filter = {
 
 const tableParams = reactive(getTableParams(moduleName, filter))
 
+const minimiseRangeBounds = (range: object) => {
+  let tempRange = {}
+  for (const key in range) {
+    if(range[key] < 0 ) tempRange[key] = 0;
+    else tempRange[key] = range[key];
+  }
+  return tempRange;
+}
+
 const fetchRows = async () => {
   saveTableParams(moduleName, tableParams)
 
@@ -49,7 +58,7 @@ const fetchRows = async () => {
 
     rows.value = list
     filterList.value = filters
-    rangeList.value = range
+    rangeList.value = minimiseRangeBounds(range),
     totalPages.value = pages !== 0 ? pages : 1
     totalRows.value = total
     firstLoad.value = true
