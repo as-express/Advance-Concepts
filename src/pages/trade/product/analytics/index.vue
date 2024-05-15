@@ -100,11 +100,7 @@ const clearFilter = () => {
 
 <template>
   <section>
-    <VAlert
-      class="mb-5 font-weight-bold"
-      color="success"
-      variant="tonal"
-    >
+    <VAlert class="mb-5 font-weight-bold" color="success" variant="tonal">
       Предлагаем Вашему вниманию аналитику по всем товарам на KASPI абсолютно бесплатно для наших партнеров 🥰<br>
       Справа есть превосходный фильтр для Вашего удобства, по которому Вы сможете найти товары по любым параметрам.<br>
       Также Вы можете воспользоваться поиском, указав необходимое название товара.
@@ -118,42 +114,19 @@ const clearFilter = () => {
               Хотите посмотреть определенный товар? Скопируйте с KASPI код товара и вставьте в поиск, пример: 109805124
             </div>
             <div class="d-flex flex-wrap gap-4">
-              <div
-                style="width: 80px;"
-              >
-                <VSelect
-                  v-model="tableParams.pagination.perPage"
-                  density="compact"
-                  variant="outlined"
-                  :items="[10, 20, 30, 50]"
-                />
+              <div style="width: 80px;">
+                <VSelect v-model="tableParams.pagination.perPage" density="compact" variant="outlined"
+                  :items="[10, 20, 30, 50]" />
               </div>
-              <VResponsive
-                min-width="250"
-              >
-                <VTextField
-                  v-model="searchQuery"
-                  prepend-inner-icon="tabler-search"
-                  placeholder="Поиск"
-                  clearable
-                  @input="onSearch"
-                />
+              <VResponsive min-width="250">
+                <VTextField v-model="searchQuery" prepend-inner-icon="tabler-search" placeholder="Поиск" clearable
+                  @input="onSearch" />
               </VResponsive>
               <VSpacer />
-              <VBtn
-                variant="outlined"
-                color="info"
-                prepend-icon="tabler-database-export"
-                size="small"
-              >
+              <VBtn variant="outlined" color="info" prepend-icon="tabler-database-export" size="small">
                 Экспорт
               </VBtn>
-              <VBtn
-                variant="outlined"
-                color="primary"
-                prepend-icon="tabler-filter"
-                @click="isFormDrawerVisible = true"
-              >
+              <VBtn variant="outlined" color="primary" prepend-icon="tabler-filter" @click="isFormDrawerVisible = true">
                 Фильтр
               </VBtn>
             </div>
@@ -165,113 +138,54 @@ const clearFilter = () => {
             <VTable>
               <thead class="text-no-wrap">
                 <tr>
-                  <th
-                    scope="col"
-                  >
+                  <th scope="col">
                     Товар
                   </th>
-                  <th
-                    scope="col"
-                  >
+                  <th scope="col">
                     Категория
                   </th>
-                  <th
-                    scope="col"
-                  >
+                  <th scope="col">
                     Бренд
                   </th>
-                  <th
-                    scope="col"
-                  >
-                    <SortField
-                      label="Цена"
-                      field="price"
-                      :sort-by="tableParams.sort.sortBy"
-                      :desc="tableParams.sort.isSortDesc"
-                      @sorted="sorted"
-                    />
+                  <th scope="col">
+                    <SortField label="Цена" field="price" :sort-by="tableParams.sort.sortBy"
+                      :desc="tableParams.sort.isSortDesc" @sorted="sorted" />
                   </th>
-                  <th
-                    scope="col"
-                  >
-                    <SortField
-                      label="Продавцы"
-                      field="sellerCount"
-                      :sort-by="tableParams.sort.sortBy"
-                      :desc="tableParams.sort.isSortDesc"
-                      @sorted="sorted"
-                    />
+                  <th scope="col">
+                    <SortField label="Продавцы" field="sellerCount" :sort-by="tableParams.sort.sortBy"
+                      :desc="tableParams.sort.isSortDesc" @sorted="sorted" />
                   </th>
-                  <th
-                    scope="col"
-                  >
-                    <SortField
-                      label="Продажи за 14 д."
-                      field="orderCount"
-                      :sort-by="tableParams.sort.sortBy"
-                      :desc="tableParams.sort.isSortDesc"
-                      @sorted="sorted"
-                    />
+                  <th scope="col">
+                    <SortField label="Продажи за 14 д." field="orderCount" :sort-by="tableParams.sort.sortBy"
+                      :desc="tableParams.sort.isSortDesc" @sorted="sorted" />
                   </th>
-                  <th
-                    scope="col"
-                  >
-                    <SortField
-                      label="Оборот за 14 д."
-                      field="turnover"
-                      :sort-by="tableParams.sort.sortBy"
-                      :desc="tableParams.sort.isSortDesc"
-                      @sorted="sorted"
-                    />
+                  <th scope="col">
+                    <SortField label="Оборот за 14 д." field="turnover" :sort-by="tableParams.sort.sortBy"
+                      :desc="tableParams.sort.isSortDesc" @sorted="sorted" />
                   </th>
-                  <th
-                    scope="col"
-                  >
-                    <SortField
-                      label="Отзывы"
-                      field="reviewCount"
-                      :sort-by="tableParams.sort.sortBy"
-                      :desc="tableParams.sort.isSortDesc"
-                      @sorted="sorted"
-                    />
+                  <th scope="col">
+                    <SortField label="Отзывы" field="reviewCount" :sort-by="tableParams.sort.sortBy"
+                      :desc="tableParams.sort.isSortDesc" @sorted="sorted" />
                   </th>
-                  <th
-                    scope="col"
-                  >
-                    <SortField
-                      label="Рейтинг"
-                      field="rating"
-                      :sort-by="tableParams.sort.sortBy"
-                      :desc="tableParams.sort.isSortDesc"
-                      @sorted="sorted"
-                    />
+                  <th scope="col">
+                    <SortField label="Рейтинг" field="rating" :sort-by="tableParams.sort.sortBy"
+                      :desc="tableParams.sort.isSortDesc" @sorted="sorted" />
                   </th>
                 </tr>
               </thead>
               <tbody>
-                <tr
-                  v-for="row in rows"
-                  :key="row.id"
-                >
+                <tr v-for="row in rows" :key="row.id">
                   <td style="max-width:280px">
-                    <div
-                      class="d-flex align-center"
-                    >
+                    <div class="d-flex align-center">
                       <div class="mr-3">
-                        <VAvatar
-                          rounded="sm"
-                          size="54"
-                        >
+                        <VAvatar rounded="sm" size="54">
                           <VImg :src="row.thumbnailUrl" />
                         </VAvatar>
                       </div>
                       <div>
                         <div>
-                          <a
-                            :href="`https://kaspi.kz/shop/p/p-${row.id}`"
-                            target="_blank"
-                            class="text-link font-weight-semibold"
-                          >
+                          <a :href="`https://kaspi.kz/shop/p/p-${row.id}`" target="_blank"
+                            class="text-link font-weight-semibold">
                             {{ row.name }}
                           </a>
                           <div class="text-caption mt-1 text-secondary">
@@ -291,32 +205,21 @@ const clearFilter = () => {
                     <div class="mt-1 text-caption">
                       {{ row.categoryRootName }}
                     </div>
-                    <div
-                      class="text-caption"
-                    >
+                    <div class="text-caption">
                       Комиссия: {{ row.commission }}% / {{ row.commissionPromo }}%
                     </div>
                   </td>
                   <td>
-                    <div
-                      v-if="row.brandName"
-                      class="text-no-wrap"
-                    >
+                    <div v-if="row.brandName" class="text-no-wrap">
                       {{ row.brandName }}
                     </div>
-                    <div
-                      v-else
-                      class="text-secondary"
-                    >
+                    <div v-else class="text-secondary">
                       Неизвестен
                     </div>
                   </td>
                   <td class="text-no-wrap">
                     <span v-if="row.sellerCount > 0">{{ formatNumber(row.price) }} ₸</span>
-                    <span
-                      v-else
-                      class="text-error"
-                    >Нет продавцов</span>
+                    <span v-else class="text-error">Нет продавцов</span>
                   </td>
                   <td class="text-sm">
                     {{ row.sellerCount }}
@@ -337,41 +240,24 @@ const clearFilter = () => {
                   </td>
                 </tr>
               </tbody>
-              <TableRowsNotFound
-                v-if="!rows.length"
-                text="Товары не найдены"
-                :colspan="10"
-              />
+              <TableRowsNotFound v-if="!rows.length" text="Товары не найдены" :colspan="10" />
             </VTable>
             <TablePreloader v-if="isPreloader" />
           </div>
           <VCardText class="d-flex align-center flex-wrap justify-space-between gap-4 py-3 px-5">
-            <span
-              class="text-sm text-disabled"
-            >
+            <span class="text-sm text-disabled">
               {{ paginationData }}
             </span>
 
-            <VPagination
-              v-model="tableParams.pagination.currentPage"
-              size="small"
-              :total-visible="5"
-              :length="totalPages"
-            />
+            <VPagination v-model="tableParams.pagination.currentPage" size="small" :total-visible="5"
+              :length="totalPages" />
           </VCardText>
         </VCard>
       </VCol>
     </VRow>
-    <ProductAnalyticsFilterDrawer
-      v-if="firstLoad"
-      v-model:isDrawerOpen="isFormDrawerVisible"
-      :selected-filters="tableParams.filter"
-      :filters="filterList"
-      :range="rangeList"
-      :is-preloader="isPreloader"
-      @clear-filter="clearFilter"
-      @update-range="updateRange"
-    />
+    <ProductAnalyticsFilterDrawer v-if="firstLoad" v-model:isDrawerOpen="isFormDrawerVisible"
+      :selected-filters="tableParams.filter" :filters="filterList" :range="rangeList" :is-preloader="isPreloader"
+      @clear-filter="clearFilter" @update-range="updateRange" />
   </section>
 </template>
 
