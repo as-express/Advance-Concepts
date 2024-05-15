@@ -13,12 +13,14 @@ const { t } = useI18n()
 const { sendPost } = senderRequest()
 const currentRouter = useRouter()
 const store = useTradeProductStore()
+
 const IS_ONSALE_TYPE = [
     { label: t('pages.product.bot.on-sale'), value: true },
     { label: t('pages.product.bot.archived'), value: false },
 ]
 
 const selectedShopId = ref(0)
+const notFoundMessage = ref(false)
 const isUseXml = ref(false)
 const refVForm = ref<VForm>()
 const isPreloader = ref(false)
@@ -34,12 +36,16 @@ const selectShop = (data: { id: number; selected: boolean, isUseXml: boolean }) 
 }
 
 const form = async () => {
+    notFoundMessage.value = false
     const { requestStatus, data} = <RequestResult>await sendPost('shop/product/one-product-sync-by-partner', {
         shopId: selectedShopId.value,
         ...formData.value,
     })
 
-    if (requestStatus) addOffer(data.productList[0])
+    if (requestStatus) {
+        if(data.data.length > 0) addOffer(data.data[0])
+        else notFoundMessage.value = true
+    }
 }
 
 const addOffer = (product: any) => {
@@ -96,10 +102,11 @@ const saveProducts = async() => {
         </VCardText>
         <VDivider />
 
-        <VLazy v-for="(product, indexProduct) in store.products" :key="indexProduct" unrender="true" :min-height="100">
+        <div v-for="(product, indexProduct) in store.products">
             <ProductCardForForm :is-use-xml="isUseXml" :product="product" :index-product="indexProduct"
                 @onDeleteOffer="onDeleteOffer" />
-        </VLazy>
+        </div>
+        <div class="text-red-400 w-full text-center my-3" v-if="notFoundMessage"> Не найдено </div>
         <div class="flex justify-center my-8">
             <VBtn :disabled="savePreloader" @click="saveProducts">Сохранить</VBtn>
         </div>

@@ -11,6 +11,7 @@ interface Props {
 
 const props = defineProps<Props>()
 const emit = defineEmits<Emit>()
+const notFoundMessage = ref(false)
 
 const { sendGet, sendPost } = senderRequest()
 
@@ -45,15 +46,17 @@ const IS_ONSALE_TYPE = [
 const close = () => emit('close')
 
 const form = async () => {
+  notFoundMessage.value = false;
   isPreloader.value = true
-  const req = <RequestResult> await sendPost('shop/product/one-product-sync', {
+  const {requestStatus, data} = <RequestResult> await sendPost('shop/product/one-product-sync', {
     shopId: props.id,
     ...formData.value,
   })
 
-  if (req.requestStatus) {
+  if (requestStatus) {
     formData.value.sku = ''
-    product.value = req.offerList.data[0]
+    if( data.data.length > 0 )product.value = data.data[0]
+    else notFoundMessage.value = true;
   } 
   isPreloader.value = false
 }
@@ -131,9 +134,9 @@ const onSubmit = () => {
             <div > Артикул: <b>{{ product.sku }}</b></div>
             <div > Название: <b>{{ product.masterTitle }}</b></div>
             <div > Продукт ID: <b>{{ product.productId }}</b></div>
-            <div :class="product.isOnSale? 'text-green-400': 'text-red-400'"> {{ product.isOnSale? "на продаже": "в архиве"}}</div>
-          
-      </VCard>
+            <div :class="product.isOnSale? 'text-green-400': 'text-red-400'"> {{ product.isOnSale? "на продаже": "в архиве"}}</div>  
+        </VCard>
+        <div class="text-red-400 w-full text-center my-3" v-if="notFoundMessage"> Не найдено </div>
         <VDivider />
 
         <VCardText
