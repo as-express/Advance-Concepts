@@ -6,9 +6,7 @@ import { useSocketIO } from '@/shared/socket.io'
 
 const { socket } = useSocketIO()
 
-const {
-  sendGet,
-} = senderRequest()
+const { sendGet } = senderRequest()
 
 interface Ad {
   type: string
