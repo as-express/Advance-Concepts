@@ -149,11 +149,34 @@ const onSubmitBrand = async () => {
       <VCard class="mt-n4" flat>
         <VCardText>
           <div v-for="(filter, index) in props.filters" :key="index">
-            <VDivider v-if="index !== 0" class="mt-3 mb-3" />
+            <VDivider v-if="index !== 0" class="mt-3 mb-3"/>
             <div class="mb-2 text-subtitle-2">
               {{ filter.label }}
             </div>
-            <div v-if="filter.items.length > 5" class="text-link text-caption mt-1" @click="showFilter(index)">
+            <div v-if="filter.items.length > 0">
+              <VCheckbox
+                v-for="(item, itemIndex) in filter.items"
+                :key="itemIndex"
+                v-model="selectedFilters[filter.key]"
+                density="compact"
+                :value="item.key"
+                :class="itemIndex < 5 || isShowFilter === index ? `d-block` : 'd-none'"
+              >
+                <template #label>
+                  <div class="text-sm">
+                    <span class="text-secondary">{{ item.key }}</span> <span class="text-disabled">({{ item.doc_count }})</span>
+                  </div>
+                </template>
+              </VCheckbox>
+            </div>
+            <div v-else class="text-sm text-secondary">
+              Не найдено
+            </div>
+            <div
+              v-if="filter.items.length > 5"
+              class="text-link text-caption mt-1"
+              @click="showFilter(index)"
+            >
               {{ isShowFilter === index ? 'Скрыть' : 'Показать еще' }}
             </div>
           </div>
