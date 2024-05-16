@@ -30,10 +30,7 @@ const handleChange = (
   data?: any,
 ) => {
   const isDummy = !props.productCity.id || props.productCity.id === 0
-  console.log(data.entity)
-
-  const tempObj: IProductCity =
-    isDummy && data ? data.entity : { ...props.productCity, [key]: value }
+  const tempObj: IProductCity = isDummy && data ? data.entity : { ...props.productCity, [key]: value }
 
   if (isDummy && data)
     !props.isRestProduct
