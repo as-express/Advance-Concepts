@@ -56,7 +56,7 @@ const onSubmit = () => {
             color="warning"
             class="mb-4"
           >
-            <span>{{ $t('pages.product.min-8-words') }}</span>
+            <span>{{ $t('pages.profile.min-8-character') }}</span>
           </VAlert>
 
           <VForm
