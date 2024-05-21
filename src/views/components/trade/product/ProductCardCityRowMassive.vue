@@ -87,7 +87,7 @@ const getCityValueByKey = (key: string) => {
             />
     </div>
     <div class="shopProduct__city__item">
-        <div class="shopProduct__mobLabel text-disabled">{{ $t("pages.product.price-margin") }}</div>
+        <div class="shopProduct__mobLabel text-disabled">{{ $t("pages.product.price") }}</div>
         <div class="d-flex text-no-wrap">
             <InputEditable
                 :value="getCityValueByKey('price')"
@@ -106,7 +106,7 @@ const getCityValueByKey = (key: string) => {
         </div>
     </div>
     <div class="shopProduct__city__item">
-        <div class="shopProduct__mobLabel text-disabled">{{ $t("pages.product.min-price-margin") }}</div>
+        <div class="shopProduct__mobLabel text-disabled">{{ $t("pages.product.min-price") }}</div>
         <div class="d-flex text-no-wrap">
             <InputEditable
                 :canSendZero="true"
@@ -126,7 +126,7 @@ const getCityValueByKey = (key: string) => {
         </div>
     </div>
     <div class="shopProduct__city__item">
-        <div class="shopProduct__mobLabel text-disabled">{{ $t("pages.product.max-price-margin") }}</div>
+        <div class="shopProduct__mobLabel text-disabled">{{ $t("pages.product.max-price") }}</div>
         <InputEditable
             :canSendZero="true"
             :value="getCityValueByKey('maxPrice')"
