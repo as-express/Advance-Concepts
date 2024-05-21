@@ -105,7 +105,7 @@ router.afterEach(() => {
 
     .layout-navbar {
       z-index: variables.$layout-horizontal-nav-layout-navbar-z-index;
-      block-size: variables.$layout-horizontal-nav-navbar-height;
+  
 
       // ℹ️ For now we are not independently managing navbar and horizontal nav so we won't use below style to avoid conflicting with combo style of navbar and horizontal nav
       // If we add independent style of navbar & horizontal nav then we have to add :not for avoiding conflict with combo styles

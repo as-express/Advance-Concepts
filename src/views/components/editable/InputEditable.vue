@@ -4,22 +4,22 @@ import type { RequestResult } from '@/shared/request'
 import senderRequest from '@/shared/request'
 
 interface Props {
-  format?: string
-  value?: string | number | undefined
+  title?: string
   field: string
+  value?: string | number | undefined
+  format?: string
   prepend?: string
   append?: string
-  payload: object
-  notVisibleAppendNull?: boolean
   minWidth?: string
   api?: string
+  payload: object
   disabled?: boolean
   availableZero?: boolean
-  title?: string
+  notVisibleAppendNull?: boolean
+  canSendZero?: boolean
 }
 
 const props = defineProps<Props>()
-
 const emit = defineEmits<Emit>()
 
 interface Emit {
@@ -71,13 +71,15 @@ const getValueResolve = () => {
 }
 
 const sendValue = async () => {
-  if (oldValue.value === newValue.value) {
+  const isChanged = oldValue.value === newValue.value;
+  const checkIsCanSendZeroAndValue = props.canSendZero && newValue.value === 0;
+  
+  if ( isChanged && !checkIsCanSendZeroAndValue) {
     activeEditable.value = false
 
     return emit('update:value', oldValue.value)
   }
 
-  
   const value = props.format === 'number' ? parseInt(`${newValue.value}`) : newValue.value
   const payload = <any>{ ...props.payload, field: props.field, value }
     

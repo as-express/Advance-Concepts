@@ -52,7 +52,7 @@ const getCityValueByKey = (key: string) => {
     </div>
     <div v-if="store.shopById(product.shopId)?.isUseXml" class="shopProduct__city__item">
         <div class="shopProduct__mobLabel text-disabled">{{$t("pages.product.preorder")}}</div>
-        <InputEditable 
+        <InputEditable  
             :value="getCityValueByKey('preOrder')"
             available-zero append=" д"
             format="number"
@@ -71,7 +71,7 @@ const getCityValueByKey = (key: string) => {
     </div>
     <div class="shopProduct__city__item">
         <div class="shopProduct__mobLabel text-disabled">{{ $t("pages.product.purchase-price") }}</div>
-        <InputEditable 
+        <InputEditable
             :value="getCityValueByKey('provPrice')"
             not-visible-append-null
             append=" ₸"
@@ -87,7 +87,7 @@ const getCityValueByKey = (key: string) => {
             />
     </div>
     <div class="shopProduct__city__item">
-        <div class="shopProduct__mobLabel text-disabled">{{ $t("pages.product.price-margin") }}</div>
+        <div class="shopProduct__mobLabel text-disabled">{{ $t("pages.product.price") }}</div>
         <div class="d-flex text-no-wrap">
             <InputEditable
                 :value="getCityValueByKey('price')"
@@ -101,14 +101,15 @@ const getCityValueByKey = (key: string) => {
                     productId: product.productId,
                 }"
                 api="shop/product/change-value-all-cities"
-                @update:sended="(value, data) => handleChange('price', value || false, data)" 
+                @update:sended="(value, data) => handleChange('price', value || '', data)" 
             />
         </div>
     </div>
     <div class="shopProduct__city__item">
-        <div class="shopProduct__mobLabel text-disabled">{{ $t("pages.product.min-price-margin") }}</div>
+        <div class="shopProduct__mobLabel text-disabled">{{ $t("pages.product.min-price") }}</div>
         <div class="d-flex text-no-wrap">
             <InputEditable
+                :canSendZero="true"
                 :value="getCityValueByKey('minPrice')"
                 not-visible-append-null
                 append=" ₸"
@@ -125,8 +126,9 @@ const getCityValueByKey = (key: string) => {
         </div>
     </div>
     <div class="shopProduct__city__item">
-        <div class="shopProduct__mobLabel text-disabled">{{ $t("pages.product.max-price-margin") }}</div>
+        <div class="shopProduct__mobLabel text-disabled">{{ $t("pages.product.max-price") }}</div>
         <InputEditable
+            :canSendZero="true"
             :value="getCityValueByKey('maxPrice')"
             not-visible-append-null
             append=" ₸"
