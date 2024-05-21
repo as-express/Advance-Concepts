@@ -1,11 +1,14 @@
 <script lang="ts" setup>
 import type { Component } from 'vue'
+
 import { PerfectScrollbar } from 'vue3-perfect-scrollbar'
-import { VNodeRenderer } from './VNodeRenderer'
-import { injectionKeyIsVerticalNavHovered, useLayouts } from '@layouts'
-import { VerticalNavGroup, VerticalNavLink, VerticalNavSectionTitle } from '@layouts/components'
+
 import { config } from '@layouts/config'
+import { injectionKeyIsVerticalNavHovered, useLayouts } from '@layouts'
 import type { NavGroup, NavLink, NavSectionTitle, VerticalNavItems } from '@layouts/types'
+import { VerticalNavGroup, VerticalNavLink, VerticalNavSectionTitle } from '@layouts/components'
+
+import { VNodeRenderer } from './VNodeRenderer'
 
 interface Props {
   tag?: string | Component
@@ -14,9 +17,7 @@ interface Props {
   toggleIsOverlayNavActive: (value: boolean) => void
 }
 
-const props = withDefaults(defineProps<Props>(), {
-  tag: 'aside',
-})
+const props = withDefaults(defineProps<Props>(), { tag: 'aside'})
 
 const refNav = ref()
 
@@ -31,11 +32,9 @@ const { isVerticalNavCollapsed: isCollapsed, isLessThanOverlayNavBreakpoint, isV
 const hideTitleAndIcon = isVerticalNavMini(windowWidth, isHovered)
 
 const resolveNavItemComponent = (item: NavLink | NavSectionTitle | NavGroup) => {
-  if ('heading' in item)
-    return VerticalNavSectionTitle
-  if ('children' in item)
-    return VerticalNavGroup
-
+  if ('heading' in item) return VerticalNavSectionTitle
+  if ('children' in item) return VerticalNavGroup
+  
   return VerticalNavLink
 }
 
@@ -74,10 +73,7 @@ const handleNavScroll = (evt: Event) => {
     <!-- 👉 Header -->
     <div class="nav-header">
       <slot name="nav-header">
-        <RouterLink
-          to="/"
-          class="app-logo d-flex align-center gap-x-3 app-title-wrapper"
-        >
+        <RouterLink to="/" class="app-logo d-flex align-center gap-x-3 app-title-wrapper">
           <VNodeRenderer :nodes="config.app.logo" />
         </RouterLink>
         <!-- 👉 Vertical nav actions -->

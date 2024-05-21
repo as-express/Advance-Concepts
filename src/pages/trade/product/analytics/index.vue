@@ -22,9 +22,7 @@ const totalRows = ref(0)
 const totalPages = ref(1)
 const rows = ref([])
 
-const {
-  sendGet,
-} = senderRequest()
+const { sendGet } = senderRequest()
 
 const filterList = ref([])
 const rangeList = ref()
@@ -80,8 +78,8 @@ const paginationData = computed(() => {
 const searchQuery = ref(tableParams.search)
 
 const onSearch = debounce(e => {
-  tableParams.search = e.target.value
-}, 500)
+  tableParams.search = e.target.value.trim();
+}, 500);
 
 const sorted = (sortBy: string, isSortDesc: boolean) => {
   tableParams.sort.sortBy = sortBy
@@ -89,7 +87,6 @@ const sorted = (sortBy: string, isSortDesc: boolean) => {
 }
 
 const updateRange = (range: any) => {
-  console.log(range)
   tableParams.filter = { ...tableParams.filter, ...range }
 
   // tableParams.pagination.currentPage = 1
@@ -105,15 +102,14 @@ const clearFilter = () => {
     ...filter,
   }
 }
+
+const clearSearch = () => {
+  tableParams.search = '';
+}
 </script>
 
 <template>
   <section>
-    <VAlert class="mb-5 font-weight-bold" color="success" variant="tonal">
-      Предлагаем Вашему вниманию аналитику по всем товарам на KASPI абсолютно бесплатно для наших партнеров 🥰<br>
-      Справа есть превосходный фильтр для Вашего удобства, по которому Вы сможете найти товары по любым параметрам.<br>
-      Также Вы можете воспользоваться поиском, указав необходимое название товара.
-    </VAlert>
     <VRow>
       <VCol cols="12">
         <VCard title="Аналитика товаров">
@@ -128,13 +124,15 @@ const clearFilter = () => {
                   :items="[10, 20, 30, 50]" />
               </div>
               <VResponsive min-width="250">
-                <VTextField v-model="searchQuery" prepend-inner-icon="tabler-search" placeholder="Поиск" clearable
+                <VTextField 
+                  v-model="searchQuery"
+                  prepend-inner-icon="tabler-search"
+                  placeholder="Поиск"
+                  clearable
+                  @click:clear="clearSearch"
                   @input="onSearch" />
               </VResponsive>
               <VSpacer />
-              <VBtn variant="outlined" color="info" prepend-icon="tabler-database-export" size="small">
-                Экспорт
-              </VBtn>
               <VBtn variant="outlined" color="primary" prepend-icon="tabler-filter" @click="isFormDrawerVisible = true">
                 Фильтр
               </VBtn>
