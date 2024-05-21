@@ -29,7 +29,7 @@ const close = () => emit('close')
 
 const calculateCanExport = (lastExport) => {
   const timeDiff = new Date() - new Date(lastExport.created);
-  if (timeDiff < (5 * 60 * 1000)) canExport.value = false
+  if (timeDiff < (5 * 1000)) canExport.value = false
 }
 
 
