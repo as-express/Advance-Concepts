@@ -1,16 +1,12 @@
 <script setup lang="ts">
 import formatUtils from '@/shared/format.utils'
-import type { RequestResult } from '@/shared/request'
 import senderRequest from '@/shared/request'
 import UserAvatar from '@/views/account/profile/UserAvatar.vue'
 import DateFormat from '@/views/components/resolvers/DateFormat.vue'
 
 const props = defineProps<Props>()
 
-const {
-  sendGet,
-} = senderRequest()
-
+const { sendGet } = senderRequest()
 const { formatNumber } = formatUtils()
 
 interface Props {
@@ -20,32 +16,14 @@ interface Props {
     email: string
     phone: string
     position: string
-    partner: {
-      company: string
-    }
+    companyName: string
     avatar: string
   }
 }
 
 const isUserInfoEditDialogVisible = ref(false)
 
-const userBalance = ref(null)
-
 const preloaderBalance = ref(false)
-
-const fetchBalance = async () => {
-  preloaderBalance.value = true
-
-  const res = <RequestResult> await sendGet('user-profile/get-balance', {})
-  if (res.requestStatus) {
-    const { balance } = res.data
-
-    userBalance.value = balance
-  }
-  preloaderBalance.value = false
-}
-
-fetchBalance()
 
 const currentRoutrer = useRouter()
 
@@ -66,11 +44,7 @@ const goWithdrawal = () => {
             {{ props.userData.name }}
           </h6>
 
-          <VChip
-            label
-            size="small"
-            class="text-capitalize mt-4"
-          >
+          <VChip label size="small" class="text-capitalize mt-4">
             {{ props.userData.position }}
           </VChip>
         </VCardText>
@@ -78,24 +52,12 @@ const goWithdrawal = () => {
 
         <!-- 👉 Details -->
         <VCardText>
-          <VTimeline
-            align="start"
-            justify="center"
-            truncate-line="both"
-            density="compact"
-          >
-            <VTimelineItem
-              size="x-small"
-              fill-dot
-            >
+          <VTimeline align="start" justify="center" truncate-line="both" density="compact">
+            <VTimelineItem size="x-small" fill-dot>
               <template #icon>
                 <div class="v-timeline-avatar-wrapper rounded-circle">
                   <VAvatar size="x-small">
-                    <VIcon
-                      size="16"
-                      icon="tabler-home"
-                      color="secondary"
-                    />
+                    <VIcon size="16" icon="tabler-home" color="secondary" />
                   </VAvatar>
                 </div>
               </template>
@@ -104,21 +66,14 @@ const goWithdrawal = () => {
                 <span class="font-weight-regular">
                   Компания
                 </span>
-                <span class="font-weight-semibold">{{ props.userData?.partner?.company ? props.userData.partner.company : 'DEMETRA' }}</span>
+                <span class="font-weight-semibold">{{ props.userData?.companyName || 'DEMETRA' }}</span>
               </div>
             </VTimelineItem>
-            <VTimelineItem
-              size="x-small"
-              fill-dot
-            >
+            <VTimelineItem size="x-small" fill-dot>
               <template #icon>
                 <div class="v-timeline-avatar-wrapper rounded-circle">
                   <VAvatar size="x-small">
-                    <VIcon
-                      size="16"
-                      icon="tabler-mail"
-                      color="secondary"
-                    />
+                    <VIcon size="16" icon="tabler-mail" color="secondary" />
                   </VAvatar>
                 </div>
               </template>
@@ -130,18 +85,11 @@ const goWithdrawal = () => {
                 <span class="font-weight-semibold">{{ props.userData.email }}</span>
               </div>
             </VTimelineItem>
-            <VTimelineItem
-              size="x-small"
-              fill-dot
-            >
+            <VTimelineItem size="x-small" fill-dot>
               <template #icon>
                 <div class="v-timeline-avatar-wrapper rounded-circle">
                   <VAvatar size="x-small">
-                    <VIcon
-                      size="16"
-                      icon="tabler-cash"
-                      color="secondary"
-                    />
+                    <VIcon size="16" icon="tabler-cash" color="secondary" />
                   </VAvatar>
                 </div>
               </template>
@@ -157,18 +105,11 @@ const goWithdrawal = () => {
                 </div>
               </div>
             </VTimelineItem>
-            <VTimelineItem
-              size="x-small"
-              fill-dot
-            >
+            <VTimelineItem size="x-small" fill-dot>
               <template #icon>
                 <div class="v-timeline-avatar-wrapper rounded-circle">
                   <VAvatar size="x-small">
-                    <VIcon
-                      size="16"
-                      icon="tabler-calendar"
-                      color="secondary"
-                    />
+                    <VIcon size="16" icon="tabler-calendar" color="secondary" />
                   </VAvatar>
                 </div>
               </template>
@@ -178,22 +119,16 @@ const goWithdrawal = () => {
                   Дата регистрации
                 </span>
                 <span class="font-weight-semibold">
-                  <DateFormat :date="props.userData.created" />
+                  <DateFormat v-if="props.userData.created" :date="props.userData.created" />
+                  <div v-else >No Date</div>
                 </span>
               </div>
             </VTimelineItem>
-            <VTimelineItem
-              size="x-small"
-              fill-dot
-            >
+            <VTimelineItem size="x-small" fill-dot>
               <template #icon>
                 <div class="v-timeline-avatar-wrapper rounded-circle">
                   <VAvatar size="x-small">
-                    <VIcon
-                      size="16"
-                      icon="tabler-cash"
-                      color="success"
-                    />
+                    <VIcon size="16" icon="tabler-cash" color="success" />
                   </VAvatar>
                 </div>
               </template>
@@ -203,28 +138,17 @@ const goWithdrawal = () => {
                   <span class="font-weight-regular">
                     Доход с рефералов
                   </span>
-                  (<span
-                    class="text-primary cursor-pointer"
-                    @click="goWithdrawal"
-                  >Вывести</span>)
+                  (<span class="text-primary cursor-pointer" @click="goWithdrawal">Вывести</span>)
                 </div>
-                <div
-                  v-if="!preloaderBalance"
-                  class="d-flex"
-                >
+                <div v-if="!preloaderBalance" class="d-flex">
                   <VHover>
                     <template #default="{ isHovering, props }">
-                      <VIcon
-                        v-bind="props"
-                        :color="isHovering ? '' : 'primary'"
-                        icon="tabler-refresh"
-                        class="cursor-pointer mr-1"
-                        @click="fetchBalance"
-                      />
+                      <VIcon v-bind="props" :color="isHovering ? '' : 'primary'" icon="tabler-refresh"
+                        class="cursor-pointer mr-1" @click="fetchBalance" />
                     </template>
                   </VHover>
 
-                  <span class="font-weight-semibold">{{ formatNumber(userBalance) }} ₸</span>
+                  <span class="font-weight-semibold">{{ formatNumber(0) }} ₸</span>
                 </div>
                 <div v-else>
                   Загрузка
@@ -238,16 +162,14 @@ const goWithdrawal = () => {
   </VRow>
 
   <!-- 👉 Edit user info dialog -->
-  <UserInfoEditDialog
-    v-model:isDialogVisible="isUserInfoEditDialogVisible"
-    :user-data="props.userData"
-  />
+  <UserInfoEditDialog v-model:isDialogVisible="isUserInfoEditDialogVisible" :user-data="props.userData" />
 </template>
 
 <style lang="scss" scoped>
 .v-timeline-avatar-wrapper {
   background-color: rgb(var(--v-theme-background));
 }
+
 .v-timeline--vertical.v-timeline {
   grid-row-gap: 14px;
 }

@@ -74,19 +74,19 @@ const isPreloaderReferal = ref(false)
 const referalList = ref([])
 const referalTotal = ref(0)
 
-const fetchReferals = async () => {
-  isPreloaderReferal.value = true
+// const fetchReferals = async () => {
+//   isPreloaderReferal.value = true
 
-  const { requestStatus, data } = <RequestResult>await sendGet('user-referal/get-user-referals', {})
+//   const { requestStatus, data } = <RequestResult>await sendGet('user-referal/get-user-referals', {})
 
-  if (requestStatus) {
-    referalList.value = data.list
-    referalTotal.value = referalList.value.length
-  }
-  isPreloaderReferal.value = false
-}
+//   if (requestStatus) {
+//     referalList.value = data.list
+//     referalTotal.value = referalList.value.length
+//   }
+//   isPreloaderReferal.value = false
+// }
 
-fetchReferals()
+// fetchReferals()
 </script>
 
 <template>
@@ -197,7 +197,7 @@ fetchReferals()
                 <img class="h-40" :src="noReferalImage" alt="Нет рефералов" >
               </div>
               <h2 class="mt-2">
-              {{ $t('pages.common.no-refferals') }}
+              {{ $t('pages.profile.no-referals') }}
               </h2>
               <h3>
                 {{ $t('pages.profile.but-it-can-be-easily-solve') }}
