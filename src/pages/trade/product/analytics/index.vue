@@ -78,7 +78,8 @@ const paginationData = computed(() => {
 const searchQuery = ref(tableParams.search)
 
 const onSearch = debounce(e => {
-  tableParams.search = e.target.value.trim();
+  const value = e.target.value.trim();
+  if(value !== '') tableParams.search = e.target.value.trim();
 }, 500);
 
 const sorted = (sortBy: string, isSortDesc: boolean) => {
