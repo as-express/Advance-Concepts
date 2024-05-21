@@ -236,7 +236,7 @@ const clearSearch = () => {
                     {{ row.orderCount }}
                   </td>
                   <td>
-                    {{ formatNumber(row.turnover) }} ₸
+                    {{ formatNumber(row.price * row.orderCount) }} ₸
                   </td>
                   <td>
                     {{ row.reviewCount }}
