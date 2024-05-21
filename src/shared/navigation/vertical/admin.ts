@@ -1,7 +1,7 @@
 export default [
   {
-    title: 'dashboard'
-    ,label: 'Рабочий стол',
+    title: 'dashboard',
+    label: 'Рабочий стол',
     icon: { icon: 'tabler-heart-rate-monitor' },
     to: 'dashboard',
   },

@@ -12,8 +12,8 @@ export default [
       //   action: 'KaspiShopForm',
       // },
       {
-        label: 'nav.analytics',
-        title: 'Аналитика товаров',
+        title: 'nav.analytics',
+        label: 'Аналитика товаров',
         icon: { icon: 'tabler-presentation-analytics' },
         to: 'trade-product-analytics',
         subject: 'ProductAnalytics',

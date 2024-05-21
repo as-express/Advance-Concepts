@@ -10,7 +10,7 @@
     "orders-kaspi": "KASPI Тауарлар ",
     "shop-kaspi": "KASPI дүкендері ",
     "tools": "Құралдар ",
-    "analytics": "Тақырыпты аналитика ",
+    "analytics": "Тауар аналитикасы ",
     "leftovers": "Қалдықтар ",
     "discount": "Жеңілдіктер ",
     "commissions-kaspi": "KASPI комиссиялары ",
@@ -18,7 +18,8 @@
     "reviews": "DEMETRA туралы пікірлер ",
     "manager-reviews": "Менеджерлер туралы пікірлер ",
     "employees": "Жұмысшылар ",
-    "venues": "Орындар"
+    "venues": "Орындар",
+    "kaspi":"KASPI",
   },
   "dashboard": "Бақылау тақтасы ",
   "pages": {

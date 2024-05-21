@@ -29,11 +29,12 @@ export default [
   //   action: 'EmployeeForm',
   //   subject: 'Employee',
   // },
-  // {
-  //   title: 'Аналитика товаров',
-  //   icon: { icon: 'tabler-presentation-analytics' },
-  //   to: 'trade-product-analytics',
-  //   subject: 'ProductAnalytics',
-  //   action: 'ProductAnalyticsRead',
-  // },
+  {
+    title: 'nav.analytics',
+    label: 'Аналитика товаров',
+    icon: { icon: 'tabler-presentation-analytics' },
+    to: 'trade-product-analytics',
+    subject: 'ProductAnalytics',
+    action: 'ProductAnalyticsRead',
+  },
 ]
