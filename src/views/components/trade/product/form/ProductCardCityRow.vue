@@ -182,7 +182,7 @@ const handleOpenDetourInfo = () => {
     </div>
   </div>
   <div class="shopProduct__city__item text-xs">
-    <div class="shopProduct__mobLabel text-disabled">{{ $t("pages.product.max-price-margin") }}</div>
+    <div class="shopProduct__mobLabel text-disabled">{{ $t("pages.product.max-price") }}</div>
     <InputEditable
       :value="props.productCity.maxPrice"
       not-visible-append-null
