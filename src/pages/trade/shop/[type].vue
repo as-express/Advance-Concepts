@@ -405,7 +405,7 @@ const updateShopStatus = () => {
                             <VIcon size="16" icon="tabler-arrow-down" color="error" />
                           </VAvatar>
                           <VTooltip location="top" transition="scale-transition" activator="parent">
-                            {{ $t('pages.words.bot-will-lower-price-tooltip') }}
+                            {{ $t('pages.shop.bot-will-lower-price-tooltip') }}
                           </VTooltip>
                         </div>
                       </template>
@@ -425,7 +425,7 @@ const updateShopStatus = () => {
                             <VIcon size="16" icon="tabler-arrow-up" color="success" />
                           </VAvatar>
                           <VTooltip location="top" transition="scale-transition" activator="parent">
-                            {{ $t('pages.words.bot-will-up-price-tooltip') }}
+                            {{ $t('pages.shop.bot-will-up-price-tooltip') }}
                           </VTooltip>
                         </div>
                       </template>
