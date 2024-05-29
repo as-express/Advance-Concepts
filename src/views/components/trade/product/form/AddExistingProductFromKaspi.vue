@@ -70,7 +70,7 @@ const getProductMaster = async (productId: string) => {
     selectedProduct.value = productList.value[findIndex]
 
     shopData.value = data.shopData
-    sku.value = productId
+    sku.value = data.shopData[0].sku
     stage.value = 2
   }
   isPreloaderSelect.value = false
