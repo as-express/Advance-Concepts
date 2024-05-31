@@ -29,7 +29,7 @@ const close = () => emit('close')
 
 const calculateCanExport = (lastExport) => {
   const timeDiff = new Date() - new Date(lastExport.created);
-  if (timeDiff < (5 * 60 * 1000)) canExport.value = false
+  if (timeDiff < (2 * 60 * 1000)) canExport.value = false
 }
 
 
@@ -57,11 +57,12 @@ const fetchList = async () => {
 }
 
 const initExport = async () => {
-  
+  canExport.value = false;
   const body = { shopId: props.shopId, brandIds: brandIds.value }
   const { requestStatus } = <RequestResult>await sendPost('/shop/product/export', body)
 
   if (requestStatus) isPreloader.value = true
+  else canExport.value = true;
 }
 
 fetchList()
