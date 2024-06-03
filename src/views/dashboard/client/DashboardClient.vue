@@ -14,9 +14,9 @@ import DashboardSuggestions from '@/views/dashboard/DashboardSuggestions.vue'
         <VCol cols="12" md="12">
           <DashboardCompany />
         </VCol>
-        <VCol cols="12" md="12">
+        <!-- <VCol cols="12" md="12">
           <WidgetPositionStat />
-        </VCol>
+        </VCol> -->
       </VRow>
     </VCol>
     <VCol cols="12" md="6">

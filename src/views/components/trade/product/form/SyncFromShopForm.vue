@@ -36,6 +36,7 @@ const selectShop = (data: { id: number; selected: boolean, isUseXml: boolean }) 
 }
 
 const form = async () => {
+    console.log('FORM SEARCH')
     notFoundMessage.value = false
     const { requestStatus, data} = <RequestResult>await sendPost('shop/product/one-product-sync-by-partner', {
         shopId: selectedShopId.value,
@@ -66,6 +67,7 @@ const onDeleteOffer = (index: number) => {
 }
 
 const saveProducts = async() => {
+    console.log('SAVE PRODUCTS')
     const products = JSON.parse(JSON.stringify(store.products));
     const { requestStatus, data} = <RequestResult> await sendPost('shop/product/one-product-sync-by-partner', {
         products,

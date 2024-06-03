@@ -18,6 +18,7 @@ import ShopIgnoreModal from '@/views/trade/shop/ShopIgnoreModal.vue'
 import ShopMarginConfig from '@/views/trade/shop/ShopMarginConfig.vue'
 
 const isConfirmDeleteDialogOpen = ref(false)
+const isConfirmEnableXmlDialogOpen = ref(false)
 const isShopIgnoreDialogOpen = ref(false)
 
 const preloader = ref(true)
@@ -66,6 +67,21 @@ const deleteEntity = (id: number) => {
 }
 
 const deleteConfirm = async (confirm: boolean) => {
+  if (!confirm) {
+    selectedId.value = 0
+
+    return
+  }
+
+  const { requestStatus } = <RequestResult>await sendPost('shop/delete', {
+    id: selectedId.value,
+  })
+
+  if (requestStatus)
+    await fetchRows()
+}
+
+const isUseXmlConfirm = async (confirm: boolean) => {
   if (!confirm) {
     selectedId.value = 0
 
@@ -321,6 +337,11 @@ const updateShopStatus = () => {
                         <DateFormat disabled-time-ago :date="row.created" />
                       </div>
                     </VTimelineItem>
+                    <ConfirmationDialog
+                      v-model:isDialogVisible="isConfirmEnableXmlDialogOpen"
+                      confirmation-msg="Вы уверены, что хотите изменить настройку XML?"
+                      @confirm="isUseXmlConfirm"
+                    />
                     <VTimelineItem size="x-small" fill-dot>
                       <template #icon>
                         <div class="v-timeline-avatar-wrapper rounded-circle">
@@ -405,7 +426,7 @@ const updateShopStatus = () => {
                             <VIcon size="16" icon="tabler-arrow-down" color="error" />
                           </VAvatar>
                           <VTooltip location="top" transition="scale-transition" activator="parent">
-                            {{ $t('pages.words.bot-will-lower-price-tooltip') }}
+                            {{ $t('pages.shop.bot-will-lower-price-tooltip') }}
                           </VTooltip>
                         </div>
                       </template>
@@ -425,7 +446,7 @@ const updateShopStatus = () => {
                             <VIcon size="16" icon="tabler-arrow-up" color="success" />
                           </VAvatar>
                           <VTooltip location="top" transition="scale-transition" activator="parent">
-                            {{ $t('pages.words.bot-will-up-price-tooltip') }}
+                            {{ $t('pages.shop.bot-will-up-price-tooltip') }}
                           </VTooltip>
                         </div>
                       </template>
@@ -546,8 +567,8 @@ const updateShopStatus = () => {
               </div>
             </div>
           </div>
-          <ShopMarginConfig :id="row.id" type="shop" :use-margin="row.useMargin" :margin="row.margin"
-            :margin-type="row.marginType" />
+          <!-- <ShopMarginConfig :id="row.id" type="shop" :use-margin="row.useMargin" :margin="row.margin"
+            :margin-type="row.marginType" /> -->
         </VCard>
       </VCol>
     </VRow>

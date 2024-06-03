@@ -100,7 +100,7 @@ const delShopOffer = async () => {
           <div>{{ $t("pages.product.purchase-price") }}</div>
           <div>{{ $t("pages.product.price-margin") }}</div>
           <div>{{ $t("pages.product.min-price-margin") }}</div>
-          <div>{{ $t("pages.product.max-price-margin") }}</div>
+          <div>{{ $t("pages.product.max-price") }}</div>
           <div>{{ $t("pages.product.step") }}</div>
           <div>{{ $t("pages.product.shop-point") }}</div>
         </div>
