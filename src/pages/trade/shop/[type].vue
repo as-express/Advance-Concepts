@@ -546,8 +546,8 @@ const updateShopStatus = () => {
               </div>
             </div>
           </div>
-          <ShopMarginConfig :id="row.id" type="shop" :use-margin="row.useMargin" :margin="row.margin"
-            :margin-type="row.marginType" />
+          <!-- <ShopMarginConfig :id="row.id" type="shop" :use-margin="row.useMargin" :margin="row.margin"
+            :margin-type="row.marginType" /> -->
         </VCard>
       </VCol>
     </VRow>
