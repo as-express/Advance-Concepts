@@ -17,10 +17,12 @@ const formData = ref({ sum: null })
 
 const isPreloader = ref(false)
 const isFormValid = ref(false)
+const minLimit = ref()
 const refForm = ref<VForm>()
 const isDialogVisible = true
 
 const { sendPost } = senderRequest()
+const { sendGet } = senderRequest()
 
 interface Emit {
   (e: 'close'): void
@@ -42,6 +44,16 @@ const onSubmit = () => {
     await initPay()
   })
 }
+
+const fetch = async () => {
+  const { data } = <RequestResult>(
+    await sendGet('payment-default/get-min-limit', {})
+  )
+
+  minLimit.value = data
+}
+
+fetch()
 
 const close = () => emit('close')
 </script>
@@ -67,7 +79,7 @@ const close = () => emit('close')
                   clearable
                   suffix="₸"
                   type="number"
-                  :rules="[minValidator(formData.sum, 100)]"
+                  :rules="[minValidator(formData.sum, minLimit)]"
                   placeholder="Напишите сумму пополнения в тенге"
                 />
               </VCol>
@@ -80,7 +92,8 @@ const close = () => emit('close')
                   class="text-primary"
                   target="_blank"
                 >
-                  политикой оплаты</RouterLink>
+                  политикой оплаты
+                </RouterLink>
               </VLabel>
               <VCol cols="12" md="4">
                 <SubmitBtn
