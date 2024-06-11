@@ -157,7 +157,6 @@ onMounted(() => {
 }
 
 .overlay {
-  background: rgba(255, 255, 255, 0.7);
   padding: 20px;
   width: 100%;
   display: flex;
