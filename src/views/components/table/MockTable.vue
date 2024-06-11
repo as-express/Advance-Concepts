@@ -5,7 +5,7 @@ import formatUtils from '@/shared/format.utils'
 import BuyAnalyticsModal from '@/views/account/partner/BuyAnalyticsModal.vue'
 import { RequestResult } from '@/shared/request';
 const { formatNumber } = formatUtils();
-
+const { sendGet } = senderRequest()
 defineProps({
   rows: Array,
 });
