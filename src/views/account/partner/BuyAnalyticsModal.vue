@@ -70,6 +70,12 @@ const onBuy = async () => {
 
   isPreloaderForm.value = false
 }
+
+const handleConfirm = (isConfirmed) => {
+  if (isConfirmed) {
+    onBuy()
+  }
+}
 </script>
 
 <template>
@@ -86,7 +92,7 @@ const onBuy = async () => {
     >
       <VCard>
         <VCardItem class="pb-5">
-          <VCardTitle v-if="totalPrice === 0">Тестовый период на услугу "Аналитика товаров</VCardTitle>
+          <VCardTitle v-if="totalPrice === 0">Тестовый период на услугу Аналитика товаров</VCardTitle>
           <VCardTitle v-if="totalPrice !== 0">Покупка доступа на Аналитику товаров</VCardTitle>
         </VCardItem>
 
@@ -94,9 +100,9 @@ const onBuy = async () => {
         <VCardText>
           <VRow v-if="!isPreloader">
             <VCol cols="12">
-              <p v-if="totalPrice === 0">Учитывая, что вы используете наш сервис - мы готовы предложить вам тестовый период на 3 дня использования аналитики!</p>
-              <p v-if="totalPrice === 30000">Учитывая, что вы используете наш сервис - вам это будет стоить 30000 тенге</p>
-              <p v-if="totalPrice === 50000">Мы предлагаем вам доступ за 50000 тенге</p>
+              <p v-if="totalPrice === 0">Вам будет доступно 3 дня тестового периода, по всем вопросам можете обратиться к вашему менеджеру</p>
+              <p v-if="totalPrice === 30000">Стоимость данной услуги 30 000тг. Данная сумма будет списываться с вашего баланса. За подробностями обратитесь к вашему менеджеру</p>
+              <p v-if="totalPrice === 50000">Стоимость данной услуги 50 000тг. Данная сумма будет списываться с вашего баланса. За подробностями обратитесь к вашему менеджеру</p>
             </VCol>
           </VRow>
           <PreloaderCircular
@@ -108,7 +114,7 @@ const onBuy = async () => {
         <VDivider />
 
         <VCardText
-          v-if="!isPreloader"
+          v-if="!isPreloader && totalPrice !== 0"
           class="d-flex justify-end flex-wrap gap-3 pt-5"
         >
           <VBtn
@@ -121,6 +127,27 @@ const onBuy = async () => {
             v-model:isDialogVisible="isConfirmBuyDialogOpen"
             confirmation-msg="Подтвердите покупку"
             @confirm="onBuy()"
+          />
+          <VBtn
+            color="secondary"
+            variant="tonal"
+            @click="close"
+          >Закрыть</VBtn>
+        </VCardText>
+        <VCardText
+          v-if="!isPreloader && totalPrice === 0"
+          class="d-flex justify-end flex-wrap gap-3 pt-5"
+        >
+          <VBtn
+            btn-text="Активировать"
+            variant="flat"
+            :preloader="isPreloaderForm"
+             @click="isConfirmBuyDialogOpen = true"
+          >Активировать</VBtn>
+          <ConfirmationDialog
+            v-model:isDialogVisible="isConfirmBuyDialogOpen"
+            confirmation-msg="Подтвердите действие"
+            @confirm="handleConfirm"
           />
           <VBtn
             color="secondary"
