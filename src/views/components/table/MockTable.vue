@@ -118,7 +118,7 @@ onMounted(() => {
                 </div>
               </td>
             </tr>
-            <tr v-if="index === Math.floor(rows.length / 2)">
+            <tr v-if="index === 0">
               <td colspan="9" class="overlay-container">
                 <div class="overlay">
                   <div class="text-center">
