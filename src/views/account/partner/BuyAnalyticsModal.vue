@@ -93,7 +93,7 @@ const handleConfirm = (isConfirmed) => {
       <VCard>
         <VCardItem class="pb-5">
           <VCardTitle v-if="totalPrice === 0">Тестовый период на услугу Аналитика товаров</VCardTitle>
-          <VCardTitle v-if="totalPrice !== 0">Покупка доступа на Аналитику товаров</VCardTitle>
+          <VCardTitle v-if="totalPrice !== 0">Подключение Аналитики товаров</VCardTitle>
         </VCardItem>
 
         <VDivider />
