@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import debounce from 'lodash.debounce'
-import type { RequestResult } from '@/shared/request'
+import { ref, reactive, computed, watchEffect } from 'vue'
+import { RequestResult } from '@/shared/request'
 import senderRequest from '@/shared/request'
 import TablePreloader from '@/views/components/table/TablePreloader.vue'
 import { getPaginationData, getTableParams, saveTableParams } from '@/shared/table/service'
@@ -10,6 +11,8 @@ import DateFormat from '@/views/components/resolvers/DateFormat.vue'
 import formatUtils from '@/shared/format.utils'
 import { TABLE_MODULE } from '@/shared/table/consts'
 import ProductAnalyticsFilterDrawer from '@/views/trade/product/analytics/ProductAnalyticsFilterDrawer.vue'
+import AuthorizedTable from '@/views/components/table/AuthorizedTable.vue'
+import MockTable from '@/views/components/table/MockTable.vue'
 
 const { formatNumber } = formatUtils()
 
@@ -21,9 +24,9 @@ const isPreloader = ref(true)
 const totalRows = ref(0)
 const totalPages = ref(1)
 const rows = ref([])
-
-const { sendGet } = senderRequest()
-
+let isAuthorized = ref(true)
+const { sendGet, sendPost } = senderRequest()
+const totalPrice = ref(0)
 const filterList = ref([])
 const rangeList = ref()
 
@@ -46,15 +49,15 @@ const minimiseRangeBounds = (range: object) => {
 }
 
 const fetchRows = async () => {
+  isPreloader.value = true
   saveTableParams(moduleName, tableParams)
 
-  isPreloader.value = true
 
   const { requestStatus, data } = <RequestResult> await sendGet('product-analytics/get-list', tableParams)
   if (requestStatus) {
-    const { list, total, pages, filters, range } = data
-
-    rows.value = list
+    const { list, total, pages, filters, range, isUseAnalytics } = data
+    isAuthorized = isUseAnalytics;
+    rows.value = list 
     filterList.value = filters
     rangeList.value = minimiseRangeBounds(range),
     totalPages.value = pages !== 0 ? pages : 1
@@ -82,6 +85,14 @@ const onSearch = debounce(e => {
   if(value !== '') tableParams.search = e.target.value.trim();
 }, 500);
 
+const onSorted = ({ sortBy, isSortDesc }) => {
+  isPreloader.value = true
+  tableParams.sort.sortBy = sortBy
+  tableParams.sort.isSortDesc = isSortDesc
+  fetchRows()
+  isPreloader.value = true
+}
+
 const sorted = (sortBy: string, isSortDesc: boolean) => {
   tableParams.sort.sortBy = sortBy
   tableParams.sort.isSortDesc = isSortDesc
@@ -93,6 +104,18 @@ const updateRange = (range: any) => {
   // tableParams.pagination.currentPage = 1
   // tableParams.filter = filters
   // fetchRows()
+}
+
+const buyAnalytics = async () => {
+  // saveTableParams(moduleName, tableParams)
+
+  // isPreloader.value = true
+
+  // const { requestStatus, data } = <RequestResult> await sendPost('product-analytics/buy', 'rr')
+  // if (requestStatus) {
+  //   console.log(data)
+  // }
+  // isPreloader.value = false
 }
 
 const clearFilter = () => {
@@ -107,6 +130,7 @@ const clearFilter = () => {
 const clearSearch = () => {
   tableParams.search = '';
 }
+
 </script>
 
 <template>
@@ -143,113 +167,13 @@ const clearSearch = () => {
           <VDivider />
 
           <div class="position-relative">
-            <VTable>
-              <thead class="text-no-wrap">
-                <tr>
-                  <th scope="col">
-                    Товар
-                  </th>
-                  <th scope="col">
-                    Категория
-                  </th>
-                  <th scope="col">
-                    Бренд
-                  </th>
-                  <th scope="col">
-                    <SortField label="Цена" field="price" :sort-by="tableParams.sort.sortBy"
-                      :desc="tableParams.sort.isSortDesc" @sorted="sorted" />
-                  </th>
-                  <th scope="col">
-                    <SortField label="Продавцы" field="sellerCount" :sort-by="tableParams.sort.sortBy"
-                      :desc="tableParams.sort.isSortDesc" @sorted="sorted" />
-                  </th>
-                  <th scope="col">
-                    <SortField label="Продажи за 14 д." field="orderCount" :sort-by="tableParams.sort.sortBy"
-                      :desc="tableParams.sort.isSortDesc" @sorted="sorted" />
-                  </th>
-                  <th scope="col">
-                    <SortField label="Оборот за 14 д." field="turnover" :sort-by="tableParams.sort.sortBy"
-                      :desc="tableParams.sort.isSortDesc" @sorted="sorted" />
-                  </th>
-                  <th scope="col">
-                    <SortField label="Отзывы" field="reviewCount" :sort-by="tableParams.sort.sortBy"
-                      :desc="tableParams.sort.isSortDesc" @sorted="sorted" />
-                  </th>
-                  <th scope="col">
-                    <SortField label="Рейтинг" field="rating" :sort-by="tableParams.sort.sortBy"
-                      :desc="tableParams.sort.isSortDesc" @sorted="sorted" />
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr v-for="row in rows" :key="row.id">
-                  <td style="max-width:280px">
-                    <div class="d-flex align-center">
-                      <div class="mr-3">
-                        <VAvatar rounded="sm" size="54">
-                          <VImg :src="row.thumbnailUrl" />
-                        </VAvatar>
-                      </div>
-                      <div>
-                        <div>
-                          <a :href="`https://kaspi.kz/shop/p/p-${row.id}`" target="_blank"
-                            class="text-link font-weight-semibold">
-                            {{ row.name }}
-                          </a>
-                          <div class="text-caption mt-1 text-secondary">
-                            <div>
-                              {{ row.id }}
-                            </div>
-                            <DateFormat :date="row.updated" />
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                  </td>
-                  <td>
-                    <div class="text-standart-theme">
-                      {{ row.categoryName }}
-                    </div>
-                    <div class="mt-1 text-caption">
-                      {{ row.categoryRootName }}
-                    </div>
-                    <div class="text-caption">
-                      Комиссия: {{ row.commission }}% / {{ row.commissionPromo }}%
-                    </div>
-                  </td>
-                  <td>
-                    <div v-if="row.brandName" class="text-no-wrap">
-                      {{ row.brandName }}
-                    </div>
-                    <div v-else class="text-secondary">
-                      Неизвестен
-                    </div>
-                  </td>
-                  <td class="text-no-wrap">
-                    <span v-if="row.sellerCount > 0">{{ formatNumber(row.price) }} ₸</span>
-                    <span v-else class="text-error">Нет продавцов</span>
-                  </td>
-                  <td class="text-sm">
-                    {{ row.sellerCount }}
-                  </td>
-                  <td>
-                    {{ row.orderCount }}
-                  </td>
-                  <td>
-                    {{ formatNumber(row.price * row.orderCount) }} ₸
-                  </td>
-                  <td>
-                    {{ row.reviewCount }}
-                  </td>
-                  <td>
-                    <div class="d-flex align-center flex-column">
-                      <span>{{ row.rating }}</span>
-                    </div>
-                  </td>
-                </tr>
-              </tbody>
-              <TableRowsNotFound v-if="!rows.length" text="Товары не найдены" :colspan="10" />
-            </VTable>
+            <component :is="isAuthorized? AuthorizedTable : MockTable" 
+            :rows="rows" 
+            :tableParams = "tableParams" 
+            @sorted="onSorted"
+            @change="(buyAnalytics())" 
+            @fetchRows ="fetchRows()"/>
+            
             <TablePreloader v-if="isPreloader" />
           </div>
           <VCardText class="d-flex align-center flex-wrap justify-space-between gap-4 py-3 px-5">
