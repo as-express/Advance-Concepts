@@ -49,9 +49,9 @@ const minimiseRangeBounds = (range: object) => {
 }
 
 const fetchRows = async () => {
+  isPreloader.value = true
   saveTableParams(moduleName, tableParams)
 
-  isPreloader.value = true
 
   const { requestStatus, data } = <RequestResult> await sendGet('product-analytics/get-list', tableParams)
   if (requestStatus) {

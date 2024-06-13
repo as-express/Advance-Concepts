@@ -122,11 +122,15 @@ onMounted(() => {
               <td colspan="9" class="overlay-container">
                 <div class="overlay">
                   <div class="text-center">
-                    <h3 class="text-uppercase">Желаете ли купить сервис аналитики?</h3>
+                    <h3 v-if="totalPrice !== 0" class="text-uppercase">Желаете ли купить сервис аналитики?</h3>
+                    <h3 v-if="totalPrice === 0" class="text-uppercase">Активировать тестовый период Аналитики</h3>
                   </div>
                   <div class="d-flex justify-center mt-3">
-                    <VBtn color="success" @click="handleClick">
+                    <VBtn v-if="totalPrice !== 0" color="success" @click="handleClick">
                       Купить
+                    </VBtn>
+                    <VBtn v-if="totalPrice === 0" color="success" @click="handleClick">
+                      Активировать
                     </VBtn>
                   </div>
                   <BuyAnalyticsModal
