@@ -351,9 +351,11 @@ const updateShopStatus = () => {
                           <VAvatar size="x-small">
                             <VIcon size="16" icon="tabler-check" color="secondary" />
                           </VAvatar>
-                          <VTooltip location="top" transition="scale-transition" activator="parent">
-                            На отключенный магазин изменения не будут применяться<br>
-                            Если необходимо временно отключить магазин, используйте ползунок
+                          <VTooltip location="top" transition="scale-transition" activator="parent" class="d-flex justify-space-between text-subtitle-2">
+                            <!--TODO Нужно чтобы это предложение переходил на вторую строку,а не длинным как в одной строке-->
+                            <span class="font-weight-regular">
+                                 {{ $t('pages.shop.use-timely') }}
+                            </span>
                           </VTooltip>
                         </div>
                       </template>
@@ -512,8 +514,8 @@ const updateShopStatus = () => {
                             <VIcon size="16" icon="tabler-alert-hexagon-off" color="error" />
                           </VAvatar>
                           <VTooltip location="top" transition="scale-transition" activator="parent">
-                            {{ $t('pages.shop.bot-steop-tooltip') }}<br>
-                            {{ $t('pages.shop.bot-steop-tooltip-1') }}
+                            <!-- Здесь добавила -->
+                            {{$t('pages.shop.use-id-shopcompet')}}
                           </VTooltip>
                         </div>
                       </template>
@@ -535,7 +537,8 @@ const updateShopStatus = () => {
               <div class="shopConfig">
                 <VCardText>
                   <div class="font-weight-semibold">
-                    Тариф / Лимиты
+                    <!-- Добавила вот этот ключ -->
+                    {{ $t('pages.shop.use-limits') }}
                   </div>
                   <p class="text-sm pt-1 text-warning">
                     {{ $t('pages.shop.automatic-withdrawal') }}
