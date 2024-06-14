@@ -76,6 +76,18 @@
           </VCardText>
         </VCard>
       </VCol>
+      <VCol cols="12" md="4"></VCol>
+      <VCol cols="12" md="4">
+        <VCard title="АНАЛИТИКА">
+          <VCardText class="d-flex flex-column align-center gap-4">
+            <div class="text-h6">Доступна скидка до 40%</div>
+            <div class="text-secondary">50 000тг</div>
+            <VBtn :to="{ name: 'register' }" class="pulse-btn-info mt-2">
+              Подключить
+            </VBtn>
+          </VCardText>
+        </VCard>
+      </VCol>
     </VRow>
   </section>
 </template>
