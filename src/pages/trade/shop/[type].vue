@@ -106,7 +106,6 @@ const changeExternalAuth = (id: number) => {
 }
 
 const updateShopStatus = () => {
-  console.log('rr')
   localStorage.removeItem(`${TABLE_MODULE.SHOP_PRODUCT}_TABLE_PARAMS`)
 }
 
