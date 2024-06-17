@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import type { Ref } from 'vue'
 import type { RequestResult } from '@/shared/request'
 import senderRequest from '@/shared/request'
 import ConfirmationDialog from '@/views/components/ConfirmationDialog.vue'
@@ -24,7 +25,7 @@ const isShopIgnoreDialogOpen = ref(false)
 const preloader = ref(true)
 const totalRows = ref(0)
 const totalPages = ref(1)
-const rows = ref([])
+const rows: Ref<any[]> = ref([])
 
 const {
   sendGet,
@@ -41,7 +42,7 @@ if (currentRoute.params.id !== 'kaspi')
 const fetchRows = async () => {
   preloader.value = true
 
-  const { requestStatus, data } = <RequestResult>await sendGet('shop/get-list', { shopTypeId })
+  const { requestStatus, data } = <RequestResult> await sendGet('shop/get-list', { shopTypeId })
 
   if (requestStatus) {
     const { list } = data
@@ -73,7 +74,7 @@ const deleteConfirm = async (confirm: boolean) => {
     return
   }
 
-  const { requestStatus } = <RequestResult>await sendPost('shop/delete', {
+  const { requestStatus } = <RequestResult> await sendPost('shop/delete', {
     id: selectedId.value,
   })
 
@@ -101,7 +102,7 @@ const isPreloaderSynch = ref(false)
 const synch = async (id: number) => {
   isPreloaderSynch.value = true
 
-  const { requestStatus } = <RequestResult>await sendPost('shop-kaspi/synch', { id })
+  const { requestStatus } = <RequestResult> await sendPost('shop-kaspi/synch', { id })
 
   if (requestStatus)
     await fetchRows()
@@ -123,6 +124,10 @@ const changeExternalAuth = (id: number) => {
 const updateShopStatus = () => {
   localStorage.removeItem(`${TABLE_MODULE.SHOP_PRODUCT}_TABLE_PARAMS`)
 }
+
+const updateState = async () => {
+  await fetchRows()
+}
 </script>
 
 <template>
@@ -138,8 +143,10 @@ const updateShopStatus = () => {
         <h3>
           {{ $t('pages.shop.we-can-fix-it') }}
         </h3>
-        <VBtn prepend-icon="tabler-plus" class="mt-6" variant="tonal"
-          :to="{ name: 'trade-shop-form-kaspi-id', params: { id: 'new' } }">
+        <VBtn
+          prepend-icon="tabler-plus" class="mt-6" variant="tonal"
+          :to="{ name: 'trade-shop-form-kaspi-id', params: { id: 'new' } }"
+        >
           {{ $t('pages.shop.add-shop') }}
         </VBtn>
       </div>
@@ -153,9 +160,14 @@ const updateShopStatus = () => {
               Магазины {{ getTypeTitle() }}
             </div>
             <VSpacer />
-            <VBtn v-if="1 == 3" icon="tabler-flag-filled" variant="text" color="info" size="small" />
-            <VBtn prepend-icon="tabler-plus" variant="outlined" color="success"
-              :to="{ name: 'trade-shop-form-kaspi-id', params: { id: 'new' } }">
+            <VBtn
+              v-if="1 == 3" icon="tabler-flag-filled" variant="text" color="info"
+              size="small"
+            />
+            <VBtn
+              prepend-icon="tabler-plus" variant="outlined" color="success"
+              :to="{ name: 'trade-shop-form-kaspi-id', params: { id: 'new' } }"
+            >
               {{ $t('pages.common.add') }}
             </VBtn>
           </div>
@@ -169,8 +181,10 @@ const updateShopStatus = () => {
                 <TableAvatar :size="50" :img="row.logo" icon="building-store" />
                 <div>
                   <div class="d-flex align-center">
-                    <a :href="`https://kaspi.kz/shop/info/merchant/${row.uniqueId}/address-tab/`" target="_blank"
-                      class="text-link font-weight-semibold">
+                    <a
+                      :href="`https://kaspi.kz/shop/info/merchant/${row.uniqueId}/address-tab/`" target="_blank"
+                      class="text-link font-weight-semibold"
+                    >
                       {{ row.name }}
                     </a>
                   </div>
@@ -180,19 +194,26 @@ const updateShopStatus = () => {
                       ID: {{ row.id }}
                     </div>
                     <span v-if="row.isUseXml">/</span>
-                    <a v-if="row.isUseXml" :href="`${API_URL}/shop/xml/get-xml/${row.id}/${row.uniqueId}`"
-                      target="_blank" class="text-primary">
+                    <a
+                      v-if="row.isUseXml" :href="`${API_URL}/shop/xml/get-xml/${row.id}/${row.uniqueId}`"
+                      target="_blank" class="text-primary"
+                    >
                       {{ $t('pages.common.link') }}
                       XML</a>
                   </div>
                 </div>
               </div>
               <div>
-                <VBtn icon size="x-small" variant="plain" color="default"
-                  :to="{ name: 'trade-shop-form-kaspi-id', params: { id: row.id } }">
+                <VBtn
+                  icon size="x-small" variant="plain" color="default"
+                  :to="{ name: 'trade-shop-form-kaspi-id', params: { id: row.id } }"
+                >
                   <VIcon size="22" icon="tabler-pencil" />
                 </VBtn>
-                <VBtn icon size="x-small" variant="plain" color="default" @click="deleteEntity(row.id)">
+                <VBtn
+                  icon size="x-small" variant="plain" color="default"
+                  @click="deleteEntity(row.id)"
+                >
                   <VIcon size="22" icon="tabler-trash" />
                 </VBtn>
               </div>
@@ -202,8 +223,10 @@ const updateShopStatus = () => {
           <div class="position-relative">
             <ShopFreezing v-if="row.planFreezing" :id="row.id" @update="fetchRows" />
             <ShopBlocked v-else-if="row.isBlocked" />
-            <ShopExternalAuthStatusError v-else-if="!row.isExternalAuthStatus" :auth-type="row.authType"
-              @change="changeExternalAuth(row.id)" />
+            <ShopExternalAuthStatusError
+              v-else-if="!row.isExternalAuthStatus" :auth-type="row.authType"
+              @change="changeExternalAuth(row.id)"
+            />
             <div class="d-flex flex-wrap">
               <div class="shopConfig">
                 <VCardText>
@@ -227,8 +250,10 @@ const updateShopStatus = () => {
                         <span class="font-weight-regular">
                           {{ $t('pages.words.pre-order') }}
                         </span>
-                        <StatusBoolean :status="row.isAllowedPreOrder" :enabled-text="$t('pages.shop.allowed-kaspi')"
-                          variant="text" />
+                        <StatusBoolean
+                          :status="row.isAllowedPreOrder" :enabled-text="$t('pages.shop.allowed-kaspi')"
+                          variant="text"
+                        />
                       </div>
                     </VTimelineItem>
                     <VTimelineItem size="x-small" fill-dot>
@@ -250,9 +275,11 @@ const updateShopStatus = () => {
                           {{ $t('pages.shop.delivery-price') }}
 
                         </span>
-                        <InputEditable v-model:value="row.intercityDeliveryPrice" append=" ₸" format="number"
+                        <InputEditable
+                          v-model:value="row.intercityDeliveryPrice" append=" ₸" format="number"
                           field="intercityDeliveryPrice" api="shop/update-option" :payload="{ id: row.id }"
-                          not-visible-append-null />
+                          not-visible-append-null
+                        />
                       </div>
                     </VTimelineItem>
                     <VTimelineItem size="x-small" fill-dot>
@@ -272,9 +299,11 @@ const updateShopStatus = () => {
                         <span class="font-weight-regular">
                           {{ $t('pages.shop.margin-minus-percent') }}
                         </span>
-                        <InputEditable v-model:value="row.minusPercentMargin" append=" %" format="number"
+                        <InputEditable
+                          v-model:value="row.minusPercentMargin" append=" %" format="number"
                           field="minusPercentMargin" api="shop/update-option" :payload="{ id: row.id }"
-                          not-visible-append-null />
+                          not-visible-append-null
+                        />
                       </div>
                     </VTimelineItem>
                     <VTimelineItem size="x-small" fill-dot>
@@ -294,8 +323,10 @@ const updateShopStatus = () => {
                         <span class="font-weight-regular">
                           {{ $t('pages.shop.margin-for-delivery') }}<br>
                         </span>
-                        <SwitchEditable v-model:value="row.isUseMarginDelivery" api="shop/update-option"
-                          field="isUseMarginDelivery" :payload="{ id: row.id }" type="switch" />
+                        <SwitchEditable
+                          v-model:value="row.isUseMarginDelivery" api="shop/update-option"
+                          field="isUseMarginDelivery" :payload="{ id: row.id }" type="switch"
+                        />
                       </div>
                     </VTimelineItem>
                     <VTimelineItem size="x-small" fill-dot>
@@ -316,9 +347,11 @@ const updateShopStatus = () => {
                         <span class="font-weight-regular">
                           {{ $t('pages.shop.discount-commission') }}
                         </span>
-                        <InputEditable v-model:value="row.discountCommission" append=" %" format="number"
+                        <InputEditable
+                          v-model:value="row.discountCommission" append=" %" format="number"
                           field="discountCommission" api="shop/update-option" :payload="{ id: row.id }"
-                          not-visible-append-null />
+                          not-visible-append-null
+                        />
                       </div>
                     </VTimelineItem>
                     <VTimelineItem size="x-small" fill-dot>
@@ -362,8 +395,36 @@ const updateShopStatus = () => {
                           {{ $t('pages.shop.xml-exchange') }}
 
                         </span>
-                        <SwitchEditable v-model:value="row.isUseXml" api="shop/update-option" field="isUseXml"
-                          :payload="{ id: row.id }" type="switch" />
+                        <SwitchEditable
+                          v-model:value="row.isUseXml" api="shop/update-option" field="isUseXml"
+                          :payload="{ id: row.id }" type="switch" @update:state="updateState"
+                        />
+                      </div>
+                    </VTimelineItem>
+                    <VTimelineItem v-if="row.isUseXml" size="x-small" fill-dot>
+                      <template #icon>
+                        <div class="v-timeline-avatar-wrapper rounded-circle">
+                          <VAvatar size="x-small">
+                            <VIcon size="16" icon="tabler-arrows-transfer-up" color="secondary" />
+                          </VAvatar>
+                          <VTooltip location="top" transition="scale-transition" activator="parent">
+                            {{ $t('pages.shop.preorder-tooltip') }}<br>
+                            {{ $t('pages.shop.preorder-tooltip-1') }}<br>
+                            {{ $t('pages.shop.preorder-tooltip-2') }}<br>
+                            {{ $t('pages.shop.preorder-tooltip-3') }}
+                          </VTooltip>
+                        </div>
+                      </template>
+
+                      <div class="d-flex justify-space-between text-subtitle-2">
+                        <span class="font-weight-regular">
+                          {{ $t('pages.shop.xml-exchange-15') }}
+
+                        </span>
+                        <SwitchEditable
+                          v-model:value="row.isUseXml15" api="shop/update-option" field="isUseXml15"
+                          :payload="{ id: row.id }" type="switch"
+                        />
                       </div>
                     </VTimelineItem>
                     <VTimelineItem size="x-small" fill-dot>
@@ -385,8 +446,10 @@ const updateShopStatus = () => {
                         <span class="font-weight-regular">
                           {{ row.isActive ? $t('pages.common.active') : $t('pages.words.not-active') }}
                         </span>
-                        <SwitchEditable v-model:value="row.isActive" api="shop/update-option" field="status"
-                          :payload="{ id: row.id }" type="switch" @update="updateShopStatus" />
+                        <SwitchEditable
+                          v-model:value="row.isActive" api="shop/update-option" field="status"
+                          :payload="{ id: row.id }" type="switch" @update="updateShopStatus"
+                        />
                       </div>
                     </VTimelineItem>
                   </VTimeline>
@@ -437,8 +500,10 @@ const updateShopStatus = () => {
                         <span class="font-weight-regular">
                           {{ $t('pages.shop.autolower-price') }}
                         </span>
-                        <SwitchEditable v-model:value="row.isBotDown" api="shop/update-option" field="isBotDown"
-                          :payload="{ id: row.id }" type="switch" :disabled="!$can('KaspiShopBot', 'KaspiShop')" />
+                        <SwitchEditable
+                          v-model:value="row.isBotDown" api="shop/update-option" field="isBotDown"
+                          :payload="{ id: row.id }" type="switch" :disabled="!$can('KaspiShopBot', 'KaspiShop')"
+                        />
                       </div>
                     </VTimelineItem>
                     <VTimelineItem size="x-small" fill-dot>
@@ -457,8 +522,10 @@ const updateShopStatus = () => {
                         <span class="font-weight-regular">
                           {{ $t('pages.shop.autoup-price') }}
                         </span>
-                        <SwitchEditable v-model:value="row.isBotUp" api="shop/update-option" field="isBotUp"
-                          :payload="{ id: row.id }" type="switch" :disabled="!$can('KaspiShopBot', 'KaspiShop')" />
+                        <SwitchEditable
+                          v-model:value="row.isBotUp" api="shop/update-option" field="isBotUp"
+                          :payload="{ id: row.id }" type="switch" :disabled="!$can('KaspiShopBot', 'KaspiShop')"
+                        />
                       </div>
                     </VTimelineItem>
                     <VTimelineItem size="x-small" fill-dot>
@@ -479,9 +546,11 @@ const updateShopStatus = () => {
                         <span class="font-weight-regular">
                           {{ $t('pages.shop.till-min-price') }}
                         </span>
-                        <SwitchEditable v-model:value="row.isPushToMinPrice" api="shop/update-option"
+                        <SwitchEditable
+                          v-model:value="row.isPushToMinPrice" api="shop/update-option"
                           field="isPushToMinPrice" :payload="{ id: row.id }" type="switch"
-                          :disabled="!$can('KaspiShopBot', 'KaspiShop')" />
+                          :disabled="!$can('KaspiShopBot', 'KaspiShop')"
+                        />
                       </div>
                     </VTimelineItem>
                     <VTimelineItem v-if="!row.adaptiveStep" size="x-small" fill-dot>
@@ -501,9 +570,11 @@ const updateShopStatus = () => {
                         <span class="font-weight-regular">
                           {{ $t('pages.shop.bot-step') }}
                         </span>
-                        <InputEditable v-model:value="row.botStep" append=" ₸" field="botStep" format="number"
+                        <InputEditable
+                          v-model:value="row.botStep" append=" ₸" field="botStep" format="number"
                           api="shop/update-option" :payload="{ id: row.id }" not-visible-append-null
-                          :disabled="!$can('KaspiShopBot', 'KaspiShop')" />
+                          :disabled="!$can('KaspiShopBot', 'KaspiShop')"
+                        />
                       </div>
                     </VTimelineItem>
                     <VTimelineItem size="x-small" fill-dot>
@@ -523,9 +594,11 @@ const updateShopStatus = () => {
                         <span class="font-weight-regular">
                           {{ $t('pages.shop.intercity-delivery') }}
                         </span>
-                        <SwitchEditable v-model:value="row.isIgnoreIntercityDelivery" api="shop/update-option"
+                        <SwitchEditable
+                          v-model:value="row.isIgnoreIntercityDelivery" api="shop/update-option"
                           field="isIgnoreIntercityDelivery" :payload="{ id: row.id }" type="switch"
-                          :disabled="!$can('KaspiShopBot', 'KaspiShop')" />
+                          :disabled="!$can('KaspiShopBot', 'KaspiShop')"
+                        />
                       </div>
                     </VTimelineItem>
                     <VTimelineItem size="x-small" fill-dot>
@@ -563,22 +636,25 @@ const updateShopStatus = () => {
                   </div>
                   <p class="text-sm pt-1 text-warning">
                     {{ $t('pages.shop.automatic-withdrawal') }}
-
                   </p>
                   <ShopPlan :shop="row" @update="fetchRows" />
                 </VCardText>
               </div>
             </div>
           </div>
-          <!-- <ShopMarginConfig :id="row.id" type="shop" :use-margin="row.useMargin" :margin="row.margin"
-            :margin-type="row.marginType" /> -->
+          <!--
+            <ShopMarginConfig :id="row.id" type="shop" :use-margin="row.useMargin" :margin="row.margin"
+            :margin-type="row.marginType" />
+          -->
         </VCard>
       </VCol>
     </VRow>
-    <ConfirmationDialog v-model:isDialogVisible="isConfirmDeleteDialogOpen"
+    <ConfirmationDialog
+      v-model:isDialogVisible="isConfirmDeleteDialogOpen"
       :confirmation-msg="$t('pages.shop.delete-shop-confirmation-title')"
       :additional-msg="$t('pages.shop.delete-shop-confirmation-body')"
-      additional-color="error" @confirm="deleteConfirm" />
+      additional-color="error" @confirm="deleteConfirm"
+    />
     <ShopIgnoreModal v-if="isShopIgnoreDialogOpen" :id="selectedId" @close="isShopIgnoreDialogOpen = false" />
   </section>
 

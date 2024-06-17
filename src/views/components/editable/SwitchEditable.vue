@@ -23,11 +23,12 @@ const emit = defineEmits<Emit>()
 const { sendPost } = senderRequest()
 
 const valueResolve = () => {
-  if (props.value)
+  if (props.value) {
     return {
       text: props.enabledText ? props.enabledText : 'Вкл',
       color: props.enabledColor ? props.enabledColor : 'success',
     }
+  }
 
   return {
     text: props.disabledText ? props.disabledText : 'Выкл',
@@ -41,36 +42,40 @@ const newValue = ref(oldValue.value)
 interface Emit {
   (e: 'update:value', value: boolean, data?: any): void
   (e: 'update'): void
+  (e: 'update:state'): void
 }
 
 const isPreloader = ref(false)
 
-const toNumeric = (value: boolean) => value? 1:-1;
+const toNumeric = (value: boolean) => value ? 1 : -1
 
 const change = async () => {
-  
   const payload = <any>{ ...props.payload, field: props.field }
-    const tempValue = props?.type ? newValue.value : !newValue.value
-    payload[props.field] = props.isNumeric? toNumeric(tempValue) : tempValue;
-    
-  if(props.api) {
+
+  const tempValue = props?.type ? newValue.value : !newValue.value
+
+  payload[props.field] = props.isNumeric ? toNumeric(tempValue) : tempValue
+
+  if (props.api) {
     isPreloader.value = true
+
     const { requestStatus, data } = <RequestResult> await sendPost(props.api, payload)
-      if (requestStatus) {
-        if (!props?.type) newValue.value = !newValue.value
-        emit('update')
-      }
-      else newValue.value = oldValue.value
-      oldValue.value = newValue.value
-      emit('update:value', newValue.value, data?.data)
-      isPreloader.value = false
-      return
+    if (requestStatus) {
+      if (!props?.type) newValue.value = !newValue.value
+      if (payload?.isUseXml === false)
+        emit('update:state')
+
+      emit('update')
+    }
+    else newValue.value = oldValue.value
+    oldValue.value = newValue.value
+    emit('update:value', newValue.value, data?.data)
+    isPreloader.value = false
+    return
   }
   if (!props?.type) newValue.value = !newValue.value
   oldValue.value = newValue.value
   emit('update:value', newValue.value)
-
-
 }
 </script>
 

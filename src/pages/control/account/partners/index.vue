@@ -263,7 +263,12 @@ const changeShopFreezeStatus = async (shopId: number, isFreezing: boolean) => {
 }
 
 const changeShopSyncStatus = async (shopId: number, isSyncOn: boolean) => {
-  const { requestStatus } = <RequestResult> await sendPost('shop/disable-sync', { id: shopId, isSyncOn: !isSyncOn})
+  const { requestStatus } = <RequestResult> await sendPost('shop/disable-sync', { id: shopId, isSyncOn: !isSyncOn })
+  if (requestStatus) fetchRows()
+}
+
+const changeShopBigXml = async (shopId: number, isBigXml: boolean) => {
+  const { requestStatus } = <RequestResult> await sendPost('shop/update-option', { field: 'isBigXml', id: shopId, isBigXml: !isBigXml })
   if (requestStatus) fetchRows()
 }
 </script>
@@ -689,8 +694,13 @@ const changeShopSyncStatus = async (shopId: number, isSyncOn: boolean) => {
                             </div>
                             <div class="mt-1 d-flex gap-2 flex-wrap">
                               Синхронизация:<button class="text-info ml-2" @click="changeShopSyncStatus(shop.id, shop.isSyncOn)">
-                                {{ shop.isSyncOn ? 'Включена': 'Выключена' }}
-                                </button>
+                                {{ shop.isSyncOn ? 'Включена' : 'Выключена' }}
+                              </button>
+                            </div>
+                            <div class="mt-1 d-flex gap-2 flex-wrap">
+                              Большой XML:<button class="text-info ml-2" @click="changeShopBigXml(shop.id, shop.isBigXml)">
+                                {{ shop.isBigXml ? 'Да' : 'Нет' }}
+                              </button>
                             </div>
                             <div class="mt-1 d-flex gap-2 flex-wrap">
                               <a class="text-link" @click="selectEntity(shop.id, 'syncOffer')">Синхронизировать товар</a>
