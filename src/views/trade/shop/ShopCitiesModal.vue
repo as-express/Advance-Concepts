@@ -139,7 +139,7 @@ const batchEnableCity = async () => {
         <VCardText style="max-height: 350px" class="pa-0">
           <div class="text-sm d-flex gap-2 flex-column pa-6">
             <div class="mt-1 font-weight-semibold text-secondary">
-              Цена за 1 город: 4 000 ₸
+              Цена за 1 город: 5 000 ₸
             </div>
 
             <div class="text-warning mt-1">
