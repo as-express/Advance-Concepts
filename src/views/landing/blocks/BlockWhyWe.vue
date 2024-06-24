@@ -88,7 +88,7 @@
                   />
                 </VAvatar>
                 <div class="font-weight-bold">
-                  2 года на рынке
+                  3 года на рынке
                 </div>
               </div>
             </template>
@@ -236,7 +236,7 @@
                 />
               </VAvatar>
               <div class="font-weight-bold">
-                2 года на рынке
+                3 года на рынке
               </div>
             </div>
           </template>
