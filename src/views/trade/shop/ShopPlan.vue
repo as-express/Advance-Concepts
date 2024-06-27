@@ -117,11 +117,11 @@ const resolveDiscountType = (type: string) => {
             {{ $t('pages.shop.bot-speed') }}
           </span>
           <div>
-            <span v-if="props.shop.tariffName" class="pr-1">
+            <span v-if="props.shop.queueTariffName" class="pr-1">
               {{ props.shop.queueTariffName }}
             </span>
             <span v-else class="pr-1">
-              5 минут({{ $t('pages.product.bot.high-damping') }})
+              Common
             </span>
             <span
               class="text-caption text-link"
