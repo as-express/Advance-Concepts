@@ -17,7 +17,11 @@ import formatUtils from '@/shared/format.utils'
 import { TABLE_MODULE } from '@/shared/table/consts'
 import type { RequestResult } from '@/shared/request'
 import { addMultipleAccount, saveLoginData } from '@/shared/auth/service'
-import { getPaginationData, getTableParams, saveTableParams } from '@/shared/table/service'
+import {
+  getPaginationData,
+  getTableParams,
+  saveTableParams,
+} from '@/shared/table/service'
 
 const { formatNumber, formatDate, formatPhone } = formatUtils()
 
@@ -28,6 +32,8 @@ interface PartnerRow {
   company: string
   balance: number
   created: number
+  isTestPeriodAnalytics: boolean
+  isPaidAnalytics: boolean
   inviter?: {
     name: string
   }
@@ -63,10 +69,7 @@ const isPartnerBalanceDialogOpen = ref(false)
 const isPartnerChangeManagerDialogOpen = ref(false)
 const isShopDiscountDialogOpen = ref(false)
 
-const {
-  sendGet,
-  sendPost,
-} = senderRequest()
+const { sendGet, sendPost } = senderRequest()
 
 const filters = {
   my: false,
@@ -78,6 +81,7 @@ const filters = {
   withoutManager: false,
   overduePayment: false,
   disabled: false,
+  analytics: false,
 }
 
 const tableParams = reactive(getTableParams(moduleName, filters))
@@ -87,7 +91,9 @@ const fetchRows = async () => {
 
   isPreloader.value = true
 
-  const { requestStatus, data } = <RequestResult> await sendGet('control/partner/get-list', tableParams)
+  const { requestStatus, data } = <RequestResult>(
+    await sendGet('control/partner/get-list', tableParams)
+  )
   if (requestStatus) {
     const { list, total, pages } = data
 
@@ -101,12 +107,17 @@ const fetchRows = async () => {
 watchEffect(fetchRows)
 
 const paginationData = computed(() => {
-  return getPaginationData(rows.value.length, tableParams.pagination.currentPage, tableParams.pagination.perPage, totalRows.value)
+  return getPaginationData(
+    rows.value.length,
+    tableParams.pagination.currentPage,
+    tableParams.pagination.perPage,
+    totalRows.value,
+  )
 })
 
 const searchQuery = ref(tableParams.search)
 
-const onSearch = debounce(e => {
+const onSearch = debounce((e) => {
   tableParams.pagination.currentPage = 1
   tableParams.search = e.target.value
 }, 500)
@@ -119,22 +130,15 @@ const clearSearch = () => {
 
 const selectEntity = (id: number, type: string) => {
   selectedId.value = id
-  if (type === 'openComments')
-    isPartnerCommentDialogOpen.value = true
-  else if (type === 'addComment')
-    isFormCommentDrawerOpen.value = true
-  else if (type === 'signInPartner')
-    isConfirmSignInDialogOpen.value = true
-  else if (type === 'balance')
-    isPartnerBalanceDialogOpen.value = true
+  if (type === 'openComments') isPartnerCommentDialogOpen.value = true
+  else if (type === 'addComment') isFormCommentDrawerOpen.value = true
+  else if (type === 'signInPartner') isConfirmSignInDialogOpen.value = true
+  else if (type === 'balance') isPartnerBalanceDialogOpen.value = true
   else if (type === 'changeManager')
     isPartnerChangeManagerDialogOpen.value = true
-  else if (type === 'shopDiscount')
-    isShopDiscountDialogOpen.value = true
-  else if (type === 'syncOffer')
-    isSyncOfferDialogOpen.value = true
-  else
-    isConfirmAcceptDialogOpen.value = true
+  else if (type === 'shopDiscount') isShopDiscountDialogOpen.value = true
+  else if (type === 'syncOffer') isSyncOfferDialogOpen.value = true
+  else isConfirmAcceptDialogOpen.value = true
 }
 
 const notConfirmed = () => {
@@ -142,27 +146,28 @@ const notConfirmed = () => {
 }
 
 const acceptPartner = async (confirm: boolean) => {
-  if (!confirm)
-    return notConfirmed()
+  if (!confirm) return notConfirmed()
 
-  const { requestStatus } = <RequestResult> await sendPost('control/partner/manager/accept', {
-    id: selectedId.value,
-  })
+  const { requestStatus } = <RequestResult>(
+    await sendPost('control/partner/manager/accept', {
+      id: selectedId.value,
+    })
+  )
 
-  if (requestStatus)
-    await fetchRows()
+  if (requestStatus) await fetchRows()
 }
 
 const signInPartner = async (confirm: boolean) => {
-  if (!confirm)
-    return notConfirmed()
+  if (!confirm) return notConfirmed()
 
   localStorage.removeItem('SHOP_PRODUCT_TABLE_PARAMS')
   localStorage.removeItem('PRODUCT_ANALYTICS_TABLE_PARAMS')
 
-  const { requestStatus, data } = <RequestResult> await sendPost('control/user/multiple-login', {
-    userId: selectedId.value,
-  })
+  const { requestStatus, data } = <RequestResult>(
+    await sendPost('control/user/multiple-login', {
+      userId: selectedId.value,
+    })
+  )
 
   if (requestStatus) {
     const { user } = data
@@ -213,6 +218,10 @@ const filterItems = [
     name: 'Отказ',
     value: 'disabled',
   },
+  {
+    name: 'Аналитика',
+    value: 'analytics',
+  },
 ]
 
 const clickFilter = (value: string) => {
@@ -225,50 +234,59 @@ const updateDiscount = () => {
 }
 
 const resolveColor = (status: boolean) => {
-  if (status)
-    return 'text-success'
+  if (status) return 'text-success'
 
   return 'text-error'
 }
 
-const resolveStatus = (isPaid: boolean, isTestPeriod: boolean, shops: any, isSpecial: boolean) => {
-  if (isSpecial)
-    return { text: 'ОСОБЕННЫЙ 😎', color: 'info' }
+const resolveStatus = (
+  isPaid: boolean,
+  isTestPeriod: boolean,
+  shops: any,
+  isSpecial: boolean,
+) => {
+  if (isSpecial) return { text: 'ОСОБЕННЫЙ 😎', color: 'info' }
 
-  if (isTestPeriod && isPaid)
-    return { text: 'Тест активен', color: 'warning' }
+  if (isTestPeriod && isPaid) return { text: 'Тест активен', color: 'warning' }
 
   if (isTestPeriod && !isPaid)
     return { text: 'Тест завершился', color: 'error' }
 
-  if (!shops?.length)
-    return { text: 'Пустой', color: 'secondary' }
+  if (!shops?.length) return { text: 'Пустой', color: 'secondary' }
 
-  if (isPaid)
-    return { text: 'Оплачен', color: 'success' }
+  if (isPaid) return { text: 'Оплачен', color: 'success' }
 
   return { text: 'Просрочен', color: 'error' }
 }
 
 const resolveTransaction = (isBonus: boolean) => {
-  if (isBonus)
-    return { text: 'Компенсация', color: 'error' }
+  if (isBonus) return { text: 'Компенсация', color: 'error' }
 
   return { text: 'Оплата', color: 'success' }
 }
 
 const changeShopFreezeStatus = async (shopId: number, isFreezing: boolean) => {
-  const { requestStatus } = <RequestResult> await sendPost('shop/freeze', { id: shopId, isFreezing: !isFreezing })
+  const { requestStatus } = <RequestResult>(
+    await sendPost('shop/freeze', { id: shopId, isFreezing: !isFreezing })
+  )
   if (requestStatus) fetchRows()
 }
 
 const changeShopSyncStatus = async (shopId: number, isSyncOn: boolean) => {
-  const { requestStatus } = <RequestResult> await sendPost('shop/disable-sync', { id: shopId, isSyncOn: !isSyncOn })
+  const { requestStatus } = <RequestResult>(
+    await sendPost('shop/disable-sync', { id: shopId, isSyncOn: !isSyncOn })
+  )
   if (requestStatus) fetchRows()
 }
 
 const changeShopBigXml = async (shopId: number, isBigXml: boolean) => {
-  const { requestStatus } = <RequestResult> await sendPost('shop/update-option', { field: 'isBigXml', id: shopId, isBigXml: !isBigXml })
+  const { requestStatus } = <RequestResult>(
+    await sendPost('shop/update-option', {
+      field: 'isBigXml',
+      id: shopId,
+      isBigXml: !isBigXml,
+    })
+  )
   if (requestStatus) fetchRows()
 }
 </script>
@@ -280,9 +298,7 @@ const changeShopBigXml = async (shopId: number, isBigXml: boolean) => {
         <VCard title="Партнеры">
           <VDivider />
           <VCardText class="d-flex flex-wrap gap-4">
-            <VResponsive
-              min-width="250"
-            >
+            <VResponsive min-width="250">
               <VTextField
                 v-model="searchQuery"
                 prepend-inner-icon="tabler-search"
@@ -297,14 +313,15 @@ const changeShopBigXml = async (shopId: number, isBigXml: boolean) => {
               prepend-icon="tabler-plus"
               variant="outlined"
               color="success"
-              :to="{ name: 'control-account-partners-form-id', params: { id: 'new' } }"
+              :to="{
+                name: 'control-account-partners-form-id',
+                params: { id: 'new' },
+              }"
             >
               Добавить
             </VBtn>
           </VCardText>
-          <VCardText
-            class="d-flex flex-wrap gap-2"
-          >
+          <VCardText class="d-flex flex-wrap gap-2">
             <VBtn
               v-for="(item, index) in filterItems"
               :key="index"
@@ -318,37 +335,53 @@ const changeShopBigXml = async (shopId: number, isBigXml: boolean) => {
           </VCardText>
         </VCard>
       </VCol>
-      <VCol
-        v-if="!isPreloader"
-        cols="12"
-      >
+      <VCol v-if="!isPreloader" cols="12">
         <VRow>
-          <VCol
-            v-for="row in rows"
-            :key="row.id"
-            cols="12"
-            md="12"
-          >
+          <VCol v-for="row in rows" :key="row.id" cols="12" md="12">
             <VCard>
               <VCardText class="border-b">
-                <div class="d-flex flex-column flex-md-row justify-space-between align-center">
-                  <div
-                    class="d-flex align-center"
-                  >
+                <div
+                  class="d-flex flex-column flex-md-row justify-space-between align-center"
+                >
+                  <div class="d-flex align-center">
                     <TableAvatar
                       :img="row.user.avatar"
                       class="d-none d-sm-block"
                     />
                     <div class="d-flex flex-column">
                       <div class="font-weight-semibold">
-                        <span class="text-standart-theme">#{{ row.id }} {{ row.companyName }}</span> - <span :class="`text-${resolveStatus(row.isPaid, row.isTestPeriod, row.shops, row.isSpecial).color}`">{{ resolveStatus(row.isPaid, row.isTestPeriod, row.shops, row.isSpecial).text }}</span>
+                        <span class="text-standart-theme"
+                          >#{{ row.id }} {{ row.companyName }}</span
+                        >
+                        -
+                        <span
+                          :class="`text-${
+                            resolveStatus(
+                              row.isPaid,
+                              row.isTestPeriod,
+                              row.shops,
+                              row.isSpecial,
+                            ).color
+                          }`"
+                          >{{
+                            resolveStatus(
+                              row.isPaid,
+                              row.isTestPeriod,
+                              row.shops,
+                              row.isSpecial,
+                            ).text
+                          }}</span
+                        >
                       </div>
-                      <span class="text-sm text-secondary">{{ row.user.name }}</span>
+                      <span class="text-sm text-secondary">{{
+                        row.user.name
+                      }}</span>
                       <div class="text-caption d-flex flex-wrap gap-1">
                         <a
                           class="text-link text-no-wrap"
                           :href="`tel:${row.user.phone}`"
-                        >{{ formatPhone(row.user.phone) }}</a>
+                          >{{ formatPhone(row.user.phone) }}</a
+                        >
                         <span>/</span>
                         <div>{{ row.user.email }}</div>
                       </div>
@@ -363,48 +396,40 @@ const changeShopBigXml = async (shopId: number, isBigXml: boolean) => {
                       variant="plain"
                       @click="selectEntity(row.user.id, 'signInPartner')"
                     >
-                      <VIcon
-                        size="20"
-                        icon="tabler-key"
-                      />
+                      <VIcon size="20" icon="tabler-key" />
                     </VBtn>
                     <VBtn
                       icon
                       size="x-small"
                       variant="plain"
                       color="default"
-                      :to="{ name: 'control-account-partners-form-id', params: { id: row.id } }"
+                      :to="{
+                        name: 'control-account-partners-form-id',
+                        params: { id: row.id },
+                      }"
                     >
-                      <VIcon
-                        size="22"
-                        icon="tabler-pencil"
-                      />
+                      <VIcon size="22" icon="tabler-pencil" />
                     </VBtn>
                   </div>
                 </div>
               </VCardText>
 
               <div class="position-relative">
-                <div
-                  class="d-flex flex-wrap"
-                >
+                <div class="d-flex flex-wrap">
                   <div class="shopConfig">
                     <VCardText>
-                      <div class="font-weight-semibold pb-4">
-                        Информация
-                      </div>
+                      <div class="font-weight-semibold pb-4">Информация</div>
                       <VTimeline
                         align="start"
                         justify="center"
                         truncate-line="both"
                         density="compact"
                       >
-                        <VTimelineItem
-                          size="x-small"
-                          fill-dot
-                        >
+                        <VTimelineItem size="x-small" fill-dot>
                           <template #icon>
-                            <div class="v-timeline-avatar-wrapper rounded-circle">
+                            <div
+                              class="v-timeline-avatar-wrapper rounded-circle"
+                            >
                               <VAvatar size="x-small">
                                 <VIcon
                                   size="16"
@@ -415,14 +440,12 @@ const changeShopBigXml = async (shopId: number, isBigXml: boolean) => {
                             </div>
                           </template>
 
-                          <div class="d-flex justify-space-between text-subtitle-2">
-                            <span class="font-weight-regular">
-                              Менеджер
-                            </span>
+                          <div
+                            class="d-flex justify-space-between text-subtitle-2"
+                          >
+                            <span class="font-weight-regular"> Менеджер </span>
                             <div class="d-flex align-center gap-2">
-                              <div
-                                v-if="row.manager"
-                              >
+                              <div v-if="row.manager">
                                 {{ row.manager.name }}
                               </div>
                               <div
@@ -434,9 +457,17 @@ const changeShopBigXml = async (shopId: number, isBigXml: boolean) => {
                               </div>
                               <div
                                 v-else
-                                :class="$can('PartnerAccept', 'Partner') ? 'text-success' : 'text-error'"
+                                :class="
+                                  $can('PartnerAccept', 'Partner')
+                                    ? 'text-success'
+                                    : 'text-error'
+                                "
                               >
-                                {{ $can('PartnerAccept', 'Partner') ? 'Свободен' : 'Отсутствует' }}
+                                {{
+                                  $can('PartnerAccept', 'Partner')
+                                    ? 'Свободен'
+                                    : 'Отсутствует'
+                                }}
                               </div>
                               <div
                                 v-if="$can('PartnerChangeManager', 'Partner')"
@@ -448,12 +479,11 @@ const changeShopBigXml = async (shopId: number, isBigXml: boolean) => {
                             </div>
                           </div>
                         </VTimelineItem>
-                        <VTimelineItem
-                          size="x-small"
-                          fill-dot
-                        >
+                        <VTimelineItem size="x-small" fill-dot>
                           <template #icon>
-                            <div class="v-timeline-avatar-wrapper rounded-circle">
+                            <div
+                              class="v-timeline-avatar-wrapper rounded-circle"
+                            >
                               <VAvatar size="x-small">
                                 <VIcon
                                   size="16"
@@ -464,18 +494,45 @@ const changeShopBigXml = async (shopId: number, isBigXml: boolean) => {
                             </div>
                           </template>
 
-                          <div class="d-flex justify-space-between text-subtitle-2">
-                            <span class="font-weight-regular">
-                              Баланс
-                            </span>
+                          <div
+                            class="d-flex justify-space-between text-subtitle-2"
+                          >
+                            <span class="font-weight-regular"> Баланс </span>
                             <div class="d-flex gap-1">
                               {{ formatNumber(row.balance) }} ₸
                               <div v-if="$can('PartnerBalance', 'Partner')">
                                 (<a
                                   class="text-link"
                                   @click="selectEntity(row.id, 'balance')"
-                                >Пополнить</a>)
+                                  >Пополнить</a
+                                >)
                               </div>
+                            </div>
+                          </div>
+                        </VTimelineItem>
+                        <VTimelineItem size="x-small" fill-dot>
+                          <template #icon>
+                            <div
+                              class="v-timeline-avatar-wrapper rounded-circle"
+                            >
+                              <VAvatar size="x-small">
+                                <VIcon
+                                  size="16"
+                                  icon="tabler-graph"
+                                  color="secondary"
+                                />
+                              </VAvatar>
+                            </div>
+                          </template>
+
+                          <div
+                            class="d-flex justify-space-between text-subtitle-2"
+                          >
+                            <span class="font-weight-regular"> Аналитика </span>
+                            <div class="d-flex gap-1">
+                              <div v-if="row.isTestPeriodAnalytics" class="text-info">Тестовый период</div>
+                              <div v-else-if="row.isPaidAnalytics" class="text-success">Да</div>
+                              <div v-else class="text-error">Нет</div>
                             </div>
                           </div>
                         </VTimelineItem>
@@ -485,7 +542,9 @@ const changeShopBigXml = async (shopId: number, isBigXml: boolean) => {
                           fill-dot
                         >
                           <template #icon>
-                            <div class="v-timeline-avatar-wrapper rounded-circle">
+                            <div
+                              class="v-timeline-avatar-wrapper rounded-circle"
+                            >
                               <VAvatar size="x-small">
                                 <VIcon
                                   size="16"
@@ -496,7 +555,9 @@ const changeShopBigXml = async (shopId: number, isBigXml: boolean) => {
                             </div>
                           </template>
 
-                          <div class="d-flex justify-space-between text-subtitle-2">
+                          <div
+                            class="d-flex justify-space-between text-subtitle-2"
+                          >
                             <span class="font-weight-regular">
                               Месячная стоимость
                             </span>
@@ -511,7 +572,9 @@ const changeShopBigXml = async (shopId: number, isBigXml: boolean) => {
                           fill-dot
                         >
                           <template #icon>
-                            <div class="v-timeline-avatar-wrapper rounded-circle">
+                            <div
+                              class="v-timeline-avatar-wrapper rounded-circle"
+                            >
                               <VAvatar size="x-small">
                                 <VIcon
                                   size="16"
@@ -522,7 +585,9 @@ const changeShopBigXml = async (shopId: number, isBigXml: boolean) => {
                             </div>
                           </template>
 
-                          <div class="d-flex justify-space-between text-subtitle-2">
+                          <div
+                            class="d-flex justify-space-between text-subtitle-2"
+                          >
                             <span class="font-weight-regular">
                               Сумма списания
                             </span>
@@ -537,7 +602,9 @@ const changeShopBigXml = async (shopId: number, isBigXml: boolean) => {
                           fill-dot
                         >
                           <template #icon>
-                            <div class="v-timeline-avatar-wrapper rounded-circle">
+                            <div
+                              class="v-timeline-avatar-wrapper rounded-circle"
+                            >
                               <VAvatar size="x-small">
                                 <VIcon
                                   size="16"
@@ -548,26 +615,34 @@ const changeShopBigXml = async (shopId: number, isBigXml: boolean) => {
                             </div>
                           </template>
 
-                          <div class="d-flex justify-space-between text-subtitle-2">
+                          <div
+                            class="d-flex justify-space-between text-subtitle-2"
+                          >
                             <span
                               class="font-weight-regular"
-                              :class="`text-${row.planStatus ? 'info' : 'error'}`"
+                              :class="`text-${
+                                row.planStatus ? 'info' : 'error'
+                              }`"
                             >
-                              {{ row.planStatus ? 'Тестовый до' : 'Тестовый завершился' }}
+                              {{
+                                row.planStatus
+                                  ? 'Тестовый до'
+                                  : 'Тестовый завершился'
+                              }}
                             </span>
                             <DateFormat
-                              :class="`text-${row.planStatus ? 'info' : 'error'}`"
+                              :class="`text-${
+                                row.planStatus ? 'info' : 'error'
+                              }`"
                               :date="row.testExpire"
                             />
                           </div>
                         </VTimelineItem>
-                        <VTimelineItem
-                          v-if="!row.free"
-                          size="x-small"
-                          fill-dot
-                        >
+                        <VTimelineItem v-if="!row.free" size="x-small" fill-dot>
                           <template #icon>
-                            <div class="v-timeline-avatar-wrapper rounded-circle">
+                            <div
+                              class="v-timeline-avatar-wrapper rounded-circle"
+                            >
                               <VAvatar size="x-small">
                                 <VIcon
                                   size="16"
@@ -578,7 +653,9 @@ const changeShopBigXml = async (shopId: number, isBigXml: boolean) => {
                             </div>
                           </template>
 
-                          <div class="d-flex justify-space-between text-subtitle-2">
+                          <div
+                            class="d-flex justify-space-between text-subtitle-2"
+                          >
                             <span class="font-weight-regular">
                               Дата пополнения
                             </span>
@@ -586,18 +663,16 @@ const changeShopBigXml = async (shopId: number, isBigXml: boolean) => {
                               v-if="row.transactions.length"
                               :date="row.transactions[0].date"
                             />
-                            <span
-                              v-else
-                              class="text-secondary"
-                            >Не производилось</span>
+                            <span v-else class="text-secondary"
+                              >Не производилось</span
+                            >
                           </div>
                         </VTimelineItem>
-                        <VTimelineItem
-                          size="x-small"
-                          fill-dot
-                        >
+                        <VTimelineItem size="x-small" fill-dot>
                           <template #icon>
-                            <div class="v-timeline-avatar-wrapper rounded-circle">
+                            <div
+                              class="v-timeline-avatar-wrapper rounded-circle"
+                            >
                               <VAvatar size="x-small">
                                 <VIcon
                                   size="16"
@@ -608,19 +683,20 @@ const changeShopBigXml = async (shopId: number, isBigXml: boolean) => {
                             </div>
                           </template>
 
-                          <div class="d-flex justify-space-between text-subtitle-2">
+                          <div
+                            class="d-flex justify-space-between text-subtitle-2"
+                          >
                             <span class="font-weight-regular">
                               Регистрация
                             </span>
                             <DateFormat :date="row.created" />
                           </div>
                         </VTimelineItem>
-                        <VTimelineItem
-                          size="x-small"
-                          fill-dot
-                        >
+                        <VTimelineItem size="x-small" fill-dot>
                           <template #icon>
-                            <div class="v-timeline-avatar-wrapper rounded-circle">
+                            <div
+                              class="v-timeline-avatar-wrapper rounded-circle"
+                            >
                               <VAvatar size="x-small">
                                 <VIcon
                                   size="16"
@@ -631,10 +707,10 @@ const changeShopBigXml = async (shopId: number, isBigXml: boolean) => {
                             </div>
                           </template>
 
-                          <div class="d-flex justify-space-between text-subtitle-2">
-                            <span class="font-weight-regular">
-                              Отказ
-                            </span>
+                          <div
+                            class="d-flex justify-space-between text-subtitle-2"
+                          >
+                            <span class="font-weight-regular"> Отказ </span>
                             <SwitchEditable
                               v-model:value="row.isRefused"
                               api="control/partner/change-isrefused"
@@ -650,38 +726,52 @@ const changeShopBigXml = async (shopId: number, isBigXml: boolean) => {
                       </VTimeline>
                     </VCardText>
                   </div>
-                  <VDivider
-                    class="d-none d-md-block"
-                    vertical
-                  />
+                  <VDivider class="d-none d-md-block" vertical />
                   <div class="shopConfig">
                     <VCardText>
                       <div class="font-weight-semibold pb-4">
-                        Магазины <span :class="`text-${row.shops.length > 0 ? 'secondary' : 'error'}`">({{ row.shops.length }})</span>
+                        Магазины
+                        <span
+                          :class="`text-${
+                            row.shops.length > 0 ? 'secondary' : 'error'
+                          }`"
+                          >({{ row.shops.length }})</span
+                        >
                       </div>
                       <div class="text-sm">
                         <div v-if="row.shops.length">
-                          <div
-                            v-for="(shop, key) in row.shops"
-                            :key="key"
-                          >
-                            <VDivider
-                              v-if="key !== 0"
-                              class="mt-2 mb-3"
-                            />
+                          <div v-for="(shop, key) in row.shops" :key="key">
+                            <VDivider v-if="key !== 0" class="mt-2 mb-3" />
                             <div class="text-standart-theme d-flex gap-2">
                               <div>#{{ shop.id }} {{ shop.name }}</div>
                               <div class="d-flex">
-                                / <button class="text-info ml-2" @click="changeShopFreezeStatus(shop.id, shop.isFreezing)">
-                                  {{ shop.isFreezing ? 'Заморожен 🥶' : 'Разморожен 😊' }}
+                                /
+                                <button
+                                  class="text-info ml-2"
+                                  @click="
+                                    changeShopFreezeStatus(
+                                      shop.id,
+                                      shop.isFreezing,
+                                    )
+                                  "
+                                >
+                                  {{
+                                    shop.isFreezing
+                                      ? 'Заморожен 🥶'
+                                      : 'Разморожен 😊'
+                                  }}
                                 </button>
                               </div>
                             </div>
                             <div
                               class="mt-1"
-                              :class="`text-${shop.authType === 'email' ? 'info' : 'warning'}`"
+                              :class="`text-${
+                                shop.authType === 'email' ? 'info' : 'warning'
+                              }`"
                             >
-                              {{ shop.authType === 'email' ? 'Эл. почта' : 'SMS' }}
+                              {{
+                                shop.authType === 'email' ? 'Эл. почта' : 'SMS'
+                              }}
                             </div>
                             <div class="mt-1 d-flex gap-2 flex-wrap">
                               <div class="text-no-wrap">
@@ -693,34 +783,67 @@ const changeShopBigXml = async (shopId: number, isBigXml: boolean) => {
                               </div>
                             </div>
                             <div class="mt-1 d-flex gap-2 flex-wrap">
-                              Синхронизация:<button class="text-info ml-2" @click="changeShopSyncStatus(shop.id, shop.isSyncOn)">
+                              Синхронизация:<button
+                                class="text-info ml-2"
+                                @click="
+                                  changeShopSyncStatus(shop.id, shop.isSyncOn)
+                                "
+                              >
                                 {{ shop.isSyncOn ? 'Включена' : 'Выключена' }}
                               </button>
                             </div>
                             <div class="mt-1 d-flex gap-2 flex-wrap">
-                              Большой XML:<button class="text-info ml-2" @click="changeShopBigXml(shop.id, shop.isBigXml)">
+                              Большой XML:<button
+                                class="text-info ml-2"
+                                @click="
+                                  changeShopBigXml(shop.id, shop.isBigXml)
+                                "
+                              >
                                 {{ shop.isBigXml ? 'Да' : 'Нет' }}
                               </button>
                             </div>
                             <div class="mt-1 d-flex gap-2 flex-wrap">
-                              <a class="text-link" @click="selectEntity(shop.id, 'syncOffer')">Синхронизировать товар</a>
+                              <a
+                                class="text-link"
+                                @click="selectEntity(shop.id, 'syncOffer')"
+                                >Синхронизировать товар</a
+                              >
                             </div>
                             <div class="mt-1 d-flex gap-2 flex-wrap">
                               <div
                                 v-if="shop.discountType"
                                 class="text-no-wrap text-warning"
                               >
-                                Скидка: {{ shop.discountValue }}{{ shop.discountType === 'PERCENT' ? '%' : ' ₸' }}
+                                Скидка: {{ shop.discountValue
+                                }}{{
+                                  shop.discountType === 'PERCENT' ? '%' : ' ₸'
+                                }}
                               </div>
-                              <a class="text-link" @click="selectEntity(shop.id, 'shopDiscount')">Настройка скидки</a>
+                              <a
+                                class="text-link"
+                                @click="selectEntity(shop.id, 'shopDiscount')"
+                                >Настройка скидки</a
+                              >
                             </div>
                             <div class="mt-2 d-flex gap-2 flex-wrap">
                               <div class="text-no-wrap">
-                                Товары с ботом: {{ shop.productBotEnabledCount }} из {{ shop.productBotLimit > 0 ? shop.productBotLimit : '∞' }}
+                                Товары с ботом:
+                                {{ shop.productBotEnabledCount }} из
+                                {{
+                                  shop.productBotLimit > 0
+                                    ? shop.productBotLimit
+                                    : '∞'
+                                }}
                               </div>
                               <div>/</div>
                               <div class="text-no-wrap">
-                                XML: <span :class="`text-${shop.isUseXml ? 'success' : 'secondary'}`">{{ shop.isUseXml ? 'Вкл' : 'Выкл' }}</span>
+                                XML:
+                                <span
+                                  :class="`text-${
+                                    shop.isUseXml ? 'success' : 'secondary'
+                                  }`"
+                                  >{{ shop.isUseXml ? 'Вкл' : 'Выкл' }}</span
+                                >
                               </div>
                             </div>
                             <div class="mt-1 d-flex flex-wrap gap-2">
@@ -738,15 +861,27 @@ const changeShopBigXml = async (shopId: number, isBigXml: boolean) => {
                             </div>
                             <div class="mt-1 d-flex gap-2 flex-wrap">
                               <div class="text-no-wrap">
-                                Понижение: <span :class="resolveColor(shop.isBotDown)">{{ shop.isBotDown ? 'Вкл' : 'Выкл' }}</span>
+                                Понижение:
+                                <span :class="resolveColor(shop.isBotDown)">{{
+                                  shop.isBotDown ? 'Вкл' : 'Выкл'
+                                }}</span>
                               </div>
                               <div>/</div>
                               <div class="text-no-wrap">
-                                Повышение: <span :class="resolveColor(shop.isBotUp)">{{ shop.isBotUp ? 'Вкл' : 'Выкл' }}</span>
+                                Повышение:
+                                <span :class="resolveColor(shop.isBotUp)">{{
+                                  shop.isBotUp ? 'Вкл' : 'Выкл'
+                                }}</span>
                               </div>
                               <div>/</div>
                               <div class="text-no-wrap">
-                                Добивание: <span :class="resolveColor(shop.isPushToMinPrice)">{{ shop.isPushToMinPrice ? 'Вкл' : 'Выкл' }}</span>
+                                Добивание:
+                                <span
+                                  :class="resolveColor(shop.isPushToMinPrice)"
+                                  >{{
+                                    shop.isPushToMinPrice ? 'Вкл' : 'Выкл'
+                                  }}</span
+                                >
                               </div>
                             </div>
                             <div class="mt-1 d-flex gap-2 flex-wrap">
@@ -755,14 +890,21 @@ const changeShopBigXml = async (shopId: number, isBigXml: boolean) => {
                               </div>
                               <div>/</div>
                               <div class="text-no-wrap">
-                                Не демпинговать межгород: <span :class="resolveColor(shop.isIgnoreIntercityDelivery)">{{ shop.isIgnoreIntercityDelivery ? 'Вкл' : 'Выкл' }}</span>
+                                Не демпинговать межгород:
+                                <span
+                                  :class="
+                                    resolveColor(shop.isIgnoreIntercityDelivery)
+                                  "
+                                  >{{
+                                    shop.isIgnoreIntercityDelivery
+                                      ? 'Вкл'
+                                      : 'Выкл'
+                                  }}</span
+                                >
                               </div>
                             </div>
                             <div class="mt-1 d-flex gap-2">
-                              <div
-                                v-if="shop.isBlocked"
-                                class="text-error"
-                              >
+                              <div v-if="shop.isBlocked" class="text-error">
                                 Заблокирован KASPI
                               </div>
                               <div
@@ -774,37 +916,29 @@ const changeShopBigXml = async (shopId: number, isBigXml: boolean) => {
                             </div>
                           </div>
                         </div>
-                        <div v-else>
-                          Магазины отсутствуют
-                        </div>
+                        <div v-else>Магазины отсутствуют</div>
                       </div>
                     </VCardText>
                   </div>
-                  <VDivider
-                    class="d-none d-md-block"
-                    vertical
-                  />
+                  <VDivider class="d-none d-md-block" vertical />
                   <div class="shopConfig">
                     <VCardText>
-                      <div class="font-weight-semibold">
-                        Комментарий
-                      </div>
+                      <div class="font-weight-semibold">Комментарий</div>
                       <div
                         class="mt-2 d-flex flex-column justify-space-between"
                       >
-                        <div
-                          v-if="row.comment"
-                          class="text-sm"
-                        >
-                          <div
-                            class="d-flex align-center"
-                          >
+                        <div v-if="row.comment" class="text-sm">
+                          <div class="d-flex align-center">
                             <TableAvatar :img="row.comment.user.avatar" />
 
                             <div>
                               <div class="d-flex align-center">
-                                <span class="mr-1 text-sm">{{ row.comment.user.name }}</span>
-                                <span class="text-disabled text-sm">({{ formatDate(row.comment.created) }})</span>
+                                <span class="mr-1 text-sm">{{
+                                  row.comment.user.name
+                                }}</span>
+                                <span class="text-disabled text-sm"
+                                  >({{ formatDate(row.comment.created) }})</span
+                                >
                               </div>
                               <div
                                 class="font-weight-semibold text-wrap text-sm mt-1"
@@ -819,12 +953,14 @@ const changeShopBigXml = async (shopId: number, isBigXml: boolean) => {
                             v-if="row.comment"
                             class="text-link"
                             @click="selectEntity(row.id, 'openComments')"
-                          >Смотреть все</a>
+                            >Смотреть все</a
+                          >
                           <span v-if="row.comment">/</span>
                           <a
                             class="text-link"
                             @click="selectEntity(row.id, 'addComment')"
-                          >Добавить</a>
+                            >Добавить</a
+                          >
                         </div>
                       </div>
                       <div v-if="!row.free">
@@ -832,11 +968,11 @@ const changeShopBigXml = async (shopId: number, isBigXml: boolean) => {
                           Пополнения баланса
                         </div>
                         <div class="text-sm">
-                          <div
-                            v-if="row.transactions.length"
-                          >
+                          <div v-if="row.transactions.length">
                             <div
-                              v-for="(item, indexTransaction) in row.transactions"
+                              v-for="(
+                                item, indexTransaction
+                              ) in row.transactions"
                               :key="indexTransaction"
                               class="d-flex flex-column gap-1"
                             >
@@ -845,7 +981,11 @@ const changeShopBigXml = async (shopId: number, isBigXml: boolean) => {
                                 class="mt-2 mb-2"
                               />
                               <div class="d-flex align-center gap-2">
-                                <div :class="`text-${resolveTransaction(item.isBonus).color}`">
+                                <div
+                                  :class="`text-${
+                                    resolveTransaction(item.isBonus).color
+                                  }`"
+                                >
                                   {{ resolveTransaction(item.isBonus).text }}
                                 </div>
                                 <DateFormat
@@ -856,19 +996,16 @@ const changeShopBigXml = async (shopId: number, isBigXml: boolean) => {
                               <div class="d-flex align-center gap-2">
                                 <span>{{ item.managerName }}</span>
                                 <span>-</span>
-                                <span class="font-weight-semibold">{{ formatNumber(item.sum) }} ₸</span>
+                                <span class="font-weight-semibold"
+                                  >{{ formatNumber(item.sum) }} ₸</span
+                                >
                               </div>
                               <div v-if="item.comment">
                                 Комментарий: {{ item.comment }}
                               </div>
                             </div>
                           </div>
-                          <div
-                            v-else
-                            class="text-secondary"
-                          >
-                            Отсутствуют
-                          </div>
+                          <div v-else class="text-secondary">Отсутствуют</div>
                         </div>
                       </div>
                     </VCardText>
@@ -893,17 +1030,9 @@ const changeShopBigXml = async (shopId: number, isBigXml: boolean) => {
           </VCol>
         </VRow>
       </VCol>
-      <VCol
-        v-else
-        cols="12"
-      >
-        <div
-          class="text-center pa-10"
-        >
-          <VProgressCircular
-            indeterminate
-            color="primary"
-          />
+      <VCol v-else cols="12">
+        <div class="text-center pa-10">
+          <VProgressCircular indeterminate color="primary" />
         </div>
       </VCol>
     </VRow>
