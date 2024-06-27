@@ -101,7 +101,7 @@ const confirmChangeTariff = async (confirm: boolean) => {
             <VCol class="text-sm">
               <ul>
                 <li class="text-info">
-                  - Это функция влияет на скорость бота на товарах со статусом
+                  - Эта функция влияет на скорость бота на товарах со статусом
                   "Жесткий демпинг".
                 </li>
               </ul>
