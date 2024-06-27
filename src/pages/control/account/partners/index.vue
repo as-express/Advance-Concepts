@@ -34,6 +34,7 @@ interface PartnerRow {
   created: number
   isTestPeriodAnalytics: boolean
   isPaidAnalytics: boolean
+  isUsedTestAnalytics: string
   inviter?: {
     name: string
   }
@@ -532,6 +533,7 @@ const changeShopBigXml = async (shopId: number, isBigXml: boolean) => {
                             <div class="d-flex gap-1">
                               <div v-if="row.isTestPeriodAnalytics" class="text-info">Тестовый период</div>
                               <div v-else-if="row.isPaidAnalytics" class="text-success">Да</div>
+                              <div v-else-if="row.isUsedTestAnalytics" class="text-warning">Тест завершился</div>
                               <div v-else class="text-error">Нет</div>
                             </div>
                           </div>
