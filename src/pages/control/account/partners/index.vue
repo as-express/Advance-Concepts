@@ -1154,7 +1154,7 @@ const changeShopBigXml = async (shopId: number, isBigXml: boolean) => {
       type="manager"
       @close="isShopSpeedDialogOpen = false"
       @update="fetchRows"
-
+    />
     <ConfirmationDialog
       v-model:isDialogVisible="isConfirmRestartBot"
       confirmation-msg="Вы уверены что хотите перезапустить бота?"
