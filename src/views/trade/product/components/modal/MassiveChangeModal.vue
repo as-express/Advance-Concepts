@@ -147,7 +147,7 @@ const onSubmit = () => {
               class="ml-4 mt-2"
             >
               <p class="text-sm">
-                massive-change-low-input-percent
+                <!-- massive-change-low-input-percent -->
                 {{ $t('pages.product.massive-change-up-input-percent') }}
               </p>
               <div

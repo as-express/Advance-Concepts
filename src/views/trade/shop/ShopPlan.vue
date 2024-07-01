@@ -2,6 +2,7 @@
 import ShopPlanModal from '@/views/trade/shop/ShopPlanModal.vue'
 import ShopCitiesModal from '@/views/trade/shop/ShopCitiesModal.vue'
 import ShopCityPointsModal from '@/views/trade/shop/ShopCityPointsModal.vue'
+import ShopSpeedModal from '@/views/trade/shop/ShopSpeedModal.vue'
 import formatUtils from '@/shared/format.utils'
 
 const props = defineProps<Props>()
@@ -18,6 +19,7 @@ interface Props {
     id: number
     tariffName: string
     tariffPrice: number
+    tariffId: number
     discountValue: number
     discountType: string
     discountPrice: number
@@ -25,19 +27,20 @@ interface Props {
     productBotLimit: number
     cityQuantity: number
     cityPaidQuantity: number
+    queueTariffName: string
+    queueTariffId: number
   }
 }
 const isCitiesDialogOpen = ref(false)
 const isShopPlanDialogOpen = ref(false)
 const isCityPointsDialogOpen = ref(false)
+const isShopSpeedDialogOpen = ref(false)
 
 const selectEntity = (id: number, type: string, otherId = null) => {
-  if (type === 'citiesModal')
-    isCitiesDialogOpen.value = true
-  else if (type === 'shopPlanModal')
-    isShopPlanDialogOpen.value = true
-  else if (type === 'cityPointsModal')
-    isCityPointsDialogOpen.value = true
+  if (type === 'citiesModal') isCitiesDialogOpen.value = true
+  else if (type === 'shopPlanModal') isShopPlanDialogOpen.value = true
+  else if (type === 'cityPointsModal') isCityPointsDialogOpen.value = true
+  else if (type === 'shopSpeedModal') isShopSpeedDialogOpen.value = true
 }
 
 const update = () => {
@@ -45,8 +48,7 @@ const update = () => {
 }
 
 const resolveDiscountType = (type: string) => {
-  if (type === 'PERCENT')
-    return '%'
+  if (type === 'PERCENT') return '%'
 
   return '₸'
 }
@@ -60,38 +62,26 @@ const resolveDiscountType = (type: string) => {
       truncate-line="both"
       density="compact"
     >
-      <VTimelineItem
-        size="x-small"
-        fill-dot
-      >
+      <VTimelineItem size="x-small" fill-dot>
         <template #icon>
           <div class="v-timeline-avatar-wrapper rounded-circle">
             <VAvatar size="x-small">
-              <VIcon
-                size="16"
-                icon="tabler-tag"
-                color="secondary"
-              />
+              <VIcon size="16" icon="tabler-tag" color="secondary" />
             </VAvatar>
             <VTooltip
               location="top"
               transition="scale-transition"
               activator="parent"
             >
-              {{$t('pages.shop.current-shop-price')}}
-          </VTooltip>
+              {{ $t('pages.shop.current-shop-price') }}
+            </VTooltip>
           </div>
         </template>
 
         <div class="d-flex justify-space-between text-subtitle-2">
-          <span class="font-weight-regular">
-            Тариф
-          </span>
+          <span class="font-weight-regular"> Тариф </span>
           <div>
-            <span
-              v-if="props.shop.tariffName"
-              class="pr-1"
-            >
+            <span v-if="props.shop.tariffName" class="pr-1">
               {{ props.shop.tariffName }}
             </span>
             <span v-else class="pr-1">
@@ -100,23 +90,51 @@ const resolveDiscountType = (type: string) => {
             <span
               class="text-caption text-link"
               @click="selectEntity(props.shop.id, 'shopPlanModal')"
-            > ({{ $t('pages.words.exchange') }})</span>
+            >
+              ({{ $t('pages.words.exchange') }})</span
+            >
           </div>
         </div>
       </VTimelineItem>
-      <VTimelineItem
-        v-if="props.shop.discountPrice"
-        size="x-small"
-        fill-dot
-      >
+      <VTimelineItem size="x-small" fill-dot>
         <template #icon>
           <div class="v-timeline-avatar-wrapper rounded-circle">
             <VAvatar size="x-small">
-              <VIcon
-                size="16"
-                icon="tabler-discount"
-                color="secondary"
-              />
+              <VIcon size="16" icon="tabler-run" color="secondary" />
+            </VAvatar>
+            <VTooltip
+              location="top"
+              transition="scale-transition"
+              activator="parent"
+            >
+              {{ $t('pages.shop.bot-speed') }}
+            </VTooltip>
+          </div>
+        </template>
+
+        <div class="d-flex justify-space-between text-subtitle-2">
+          <span class="font-weight-regular">
+            {{ $t('pages.shop.bot-speed') }}
+          </span>
+          <div>
+            <span v-if="props.shop.queueTariffName" class="pr-1">
+              {{ props.shop.queueTariffName }}
+            </span>
+            <span v-else class="pr-1"> Standard </span>
+            <span
+              class="text-caption text-link"
+              @click="selectEntity(props.shop.id, 'shopSpeedModal')"
+            >
+              ({{ $t('pages.words.exchange') }})</span
+            >
+          </div>
+        </div>
+      </VTimelineItem>
+      <VTimelineItem v-if="props.shop.discountPrice" size="x-small" fill-dot>
+        <template #icon>
+          <div class="v-timeline-avatar-wrapper rounded-circle">
+            <VAvatar size="x-small">
+              <VIcon size="16" icon="tabler-discount" color="secondary" />
             </VAvatar>
           </div>
         </template>
@@ -126,67 +144,55 @@ const resolveDiscountType = (type: string) => {
             {{ $t('pages.words.discount') }}
           </span>
           <div>
-            {{ formatNumber(props.shop.discountValue) }} {{ resolveDiscountType(props.shop.discountType) }}
+            {{ formatNumber(props.shop.discountValue) }}
+            {{ resolveDiscountType(props.shop.discountType) }}
           </div>
         </div>
       </VTimelineItem>
-      <VTimelineItem
-        size="x-small"
-        fill-dot
-      >
+      <VTimelineItem size="x-small" fill-dot>
         <template #icon>
           <div class="v-timeline-avatar-wrapper rounded-circle">
             <VAvatar size="x-small">
-              <VIcon
-                size="16"
-                icon="tabler-cash"
-                color="secondary"
-              />
+              <VIcon size="16" icon="tabler-cash" color="secondary" />
             </VAvatar>
             <VTooltip
               location="top"
               transition="scale-transition"
               activator="parent"
             >
-            {{$t('pages.shop.current-shop-price')}}
-              
+              {{ $t('pages.shop.current-shop-price') }}
             </VTooltip>
           </div>
         </template>
 
         <div class="d-flex justify-space-between text-subtitle-2">
           <span class="font-weight-regular">
-            {{ props.shop.discountPrice ? $t('pages.shop.price-with-discount') : $t('pages.words.price') }}
+            {{
+              props.shop.discountPrice
+                ? $t('pages.shop.price-with-discount')
+                : $t('pages.words.price')
+            }}
           </span>
           <div>
             <span v-if="props.shop.discountPrice">
               {{ formatNumber(props.shop.discountPrice) }} ₸
             </span>
-            <span v-else>
-              {{ formatNumber(props.shop.tariffPrice) }} ₸
-            </span>
+            <span v-else> {{ formatNumber(props.shop.tariffPrice) }} ₸ </span>
           </div>
         </div>
       </VTimelineItem>
-      <VTimelineItem
-        size="x-small"
-        fill-dot
-      >
+      <VTimelineItem size="x-small" fill-dot>
         <template #icon>
           <div class="v-timeline-avatar-wrapper rounded-circle">
             <VAvatar size="x-small">
-              <VIcon
-                size="16"
-                icon="tabler-cards"
-                color="secondary"
-              />
+              <VIcon size="16" icon="tabler-cards" color="secondary" />
             </VAvatar>
             <VTooltip
               location="top"
               transition="scale-transition"
               activator="parent"
             >
-            {{ $t('pages.shop.limit-products-by-tariff') }}
+              {{ $t('pages.shop.limit-products-by-tariff') }}
             </VTooltip>
           </div>
         </template>
@@ -195,29 +201,23 @@ const resolveDiscountType = (type: string) => {
           <span class="font-weight-regular">
             {{ $t('pages.shop.products-with-bot') }}
           </span>
-          {{ props.shop.productBotEnabledCount }} из {{ !props.shop?.productBotLimit ? '∞' : props.shop.productBotLimit }}
+          {{ props.shop.productBotEnabledCount }} из
+          {{ !props.shop?.productBotLimit ? '∞' : props.shop.productBotLimit }}
         </div>
       </VTimelineItem>
-      <VTimelineItem
-        size="x-small"
-        fill-dot
-      >
+      <VTimelineItem size="x-small" fill-dot>
         <template #icon>
           <div class="v-timeline-avatar-wrapper rounded-circle">
             <VAvatar size="x-small">
-              <VIcon
-                size="16"
-                icon="tabler-map-pin"
-                color="secondary"
-              />
+              <VIcon size="16" icon="tabler-map-pin" color="secondary" />
             </VAvatar>
             <VTooltip
               location="top"
               transition="scale-transition"
               activator="parent"
             >
-            {{ $t('pages.shop.bot-works-only-buyed-cities-tooltip') }}<br>
-            {{ $t('pages.shop.bot-works-only-buyed-cities-tooltip-1') }}
+              {{ $t('pages.shop.bot-works-only-buyed-cities-tooltip') }}<br />
+              {{ $t('pages.shop.bot-works-only-buyed-cities-tooltip-1') }}
             </VTooltip>
           </div>
         </template>
@@ -227,31 +227,23 @@ const resolveDiscountType = (type: string) => {
             {{ $t('pages.shop.buyed-cities') }}
           </span>
           <div v-if="props.shop.cityQuantity">
-            {{ props.shop.cityPaidQuantity }} из {{ props.shop.cityQuantity }} <a
+            {{ props.shop.cityPaidQuantity }} из {{ props.shop.cityQuantity }}
+            <a
               class="text-link text-caption"
               @click="selectEntity(props.shop.id, 'citiesModal')"
-            >({{ $t('pages.common.open') }})</a>
+              >({{ $t('pages.common.open') }})</a
+            >
           </div>
-          <div
-            v-else
-            class="text-disabled"
-          >{{ $t('pages.words.missing') }}
+          <div v-else class="text-disabled">
+            {{ $t('pages.words.missing') }}
           </div>
         </div>
       </VTimelineItem>
-      <VTimelineItem
-        v-if="1 === 2"
-        size="x-small"
-        fill-dot
-      >
+      <VTimelineItem v-if="1 === 2" size="x-small" fill-dot>
         <template #icon>
           <div class="v-timeline-avatar-wrapper rounded-circle">
             <VAvatar size="x-small">
-              <VIcon
-                size="16"
-                icon="tabler-square-dot"
-                color="secondary"
-              />
+              <VIcon size="16" icon="tabler-square-dot" color="secondary" />
             </VAvatar>
             <VTooltip
               location="top"
@@ -271,12 +263,10 @@ const resolveDiscountType = (type: string) => {
             <a
               class="text-link"
               @click="selectEntity(props.shop.id, 'cityPointsModal')"
-            >{{ props.shop.pointsQuantity }} шт</a>
+              >{{ props.shop.pointsQuantity }} шт</a
+            >
           </div>
-          <div
-            v-else
-            class="text-disabled"
-          >
+          <div v-else class="text-disabled">
             {{ $t('pages.words.missing') }}
           </div>
         </div>
@@ -291,6 +281,7 @@ const resolveDiscountType = (type: string) => {
       v-if="isShopPlanDialogOpen"
       :id="props.shop.id"
       :tariff-id="props.shop.tariffId"
+      type="partner"
       @close="isShopPlanDialogOpen = false"
       @update="update"
     />
@@ -298,6 +289,14 @@ const resolveDiscountType = (type: string) => {
       v-if="isCityPointsDialogOpen"
       :id="props.shop.id"
       @close="isCityPointsDialogOpen = false"
+    />
+    <ShopSpeedModal
+      v-if="isShopSpeedDialogOpen"
+      :id="$props.shop.id"
+      :queueTariffId="props.shop.queueTariffId"
+      type="partner"
+      @close="isShopSpeedDialogOpen = false"
+      @update="update"
     />
   </div>
 </template>
