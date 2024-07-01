@@ -32,6 +32,9 @@ interface PartnerRow {
   company: string
   balance: number
   created: number
+  isTestPeriodAnalytics: boolean
+  isPaidAnalytics: boolean
+  isUsedTestAnalytics: string
   inviter?: {
     name: string
   }
@@ -81,6 +84,7 @@ const filters = {
   withoutManager: false,
   overduePayment: false,
   disabled: false,
+  analytics: false,
 }
 interface Emit {
   (e: 'update'): void
@@ -236,6 +240,10 @@ const filterItems = [
     name: 'Отказ',
     value: 'disabled',
   },
+  {
+    name: 'Аналитика',
+    value: 'analytics',
+  },
 ]
 
 const clickFilter = (value: string) => {
@@ -258,6 +266,7 @@ const triggerRestartBot = (shopId: number) => {
 
   selectedShopId.value = shopId
 }
+
 
 const resolveStatus = (
   isPaid: boolean,
@@ -527,6 +536,33 @@ const changeShopBigXml = async (shopId: number, isBigXml: boolean) => {
                                   >Пополнить</a
                                 >)
                               </div>
+                            </div>
+                          </div>
+                        </VTimelineItem>
+                        <VTimelineItem size="x-small" fill-dot>
+                          <template #icon>
+                            <div
+                              class="v-timeline-avatar-wrapper rounded-circle"
+                            >
+                              <VAvatar size="x-small">
+                                <VIcon
+                                  size="16"
+                                  icon="tabler-graph"
+                                  color="secondary"
+                                />
+                              </VAvatar>
+                            </div>
+                          </template>
+
+                          <div
+                            class="d-flex justify-space-between text-subtitle-2"
+                          >
+                            <span class="font-weight-regular"> Аналитика </span>
+                            <div class="d-flex gap-1">
+                              <div v-if="row.isTestPeriodAnalytics" class="text-info">Тестовый период</div>
+                              <div v-else-if="row.isPaidAnalytics" class="text-success">Да</div>
+                              <div v-else-if="row.isUsedTestAnalytics" class="text-warning">Тест завершился</div>
+                              <div v-else class="text-error">Нет</div>
                             </div>
                           </div>
                         </VTimelineItem>
@@ -802,6 +838,7 @@ const changeShopBigXml = async (shopId: number, isBigXml: boolean) => {
                                 @click="selectEntity(shop.id, 'syncOffer')"
                                 >Синхронизировать товар</a
                               >
+
                             </div>
                             <div class="mt-1 d-flex gap-2 flex-wrap">
                               <a
@@ -809,6 +846,7 @@ const changeShopBigXml = async (shopId: number, isBigXml: boolean) => {
                                 @click="triggerRestartBot(shop.id)"
                                 >Перезапустить бота</a
                               >
+
                             </div>
                             <div class="mt-1 d-flex gap-2 flex-wrap">
                               <div
