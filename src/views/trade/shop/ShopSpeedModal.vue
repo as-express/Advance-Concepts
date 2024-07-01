@@ -40,7 +40,7 @@ const tariffList = ref([])
 const tariffConstant = [
   {
     id: 1,
-    name: 'TurboPlus',
+    name: 'Turbo-Plus',
     speed: 3,
   },
   {
@@ -118,7 +118,7 @@ const confirmChangeTariff = async (confirm: boolean) => {
       <DialogCloseBtn @click="close" />
       <VCard>
         <VCardItem class="pb-5">
-          <VCardTitle>Смена тарифа бота</VCardTitle>
+          <VCardTitle>Смена скорости бота</VCardTitle>
         </VCardItem>
         <VDivider />
         <VCardText style="max-height: 70vh">
@@ -159,7 +159,7 @@ const confirmChangeTariff = async (confirm: boolean) => {
                           Каждую минуту
                         </span>
                         <span v-else class="text-sm text-bold-2">
-                          Каждые {{ tariff.speed }} минут
+                          До {{ tariff.speed }} минут
                         </span>
                       </div>
                       <VRadio
@@ -205,7 +205,7 @@ const confirmChangeTariff = async (confirm: boolean) => {
     <InfoDialog
       v-else
       v-model:isDialogVisible="isConfirmChangeTariffDialogOpen"
-      confirmation-msg="Чтобы сменить тариф бота, нужно обратиться к менеджеру"
+      confirmation-msg="Чтобы сменить скорость бота, нужно обратиться к менеджеру"
       additional-color="warning"
     />
   </div>
