@@ -100,7 +100,7 @@ const resolveDiscountType = (type: string) => {
         <template #icon>
           <div class="v-timeline-avatar-wrapper rounded-circle">
             <VAvatar size="x-small">
-              <VIcon size="16" icon="tabler-tag" color="secondary" />
+              <VIcon size="16" icon="tabler-run" color="secondary" />
             </VAvatar>
             <VTooltip
               location="top"
@@ -117,12 +117,10 @@ const resolveDiscountType = (type: string) => {
             {{ $t('pages.shop.bot-speed') }}
           </span>
           <div>
-            <span v-if="props.shop.tariffName" class="pr-1">
+            <span v-if="props.shop.queueTariffName" class="pr-1">
               {{ props.shop.queueTariffName }}
             </span>
-            <span v-else class="pr-1">
-              5 минут({{ $t('pages.product.bot.high-damping') }})
-            </span>
+            <span v-else class="pr-1"> Standard </span>
             <span
               class="text-caption text-link"
               @click="selectEntity(props.shop.id, 'shopSpeedModal')"
@@ -283,6 +281,7 @@ const resolveDiscountType = (type: string) => {
       v-if="isShopPlanDialogOpen"
       :id="props.shop.id"
       :tariff-id="props.shop.tariffId"
+      type="partner"
       @close="isShopPlanDialogOpen = false"
       @update="update"
     />
@@ -295,6 +294,7 @@ const resolveDiscountType = (type: string) => {
       v-if="isShopSpeedDialogOpen"
       :id="$props.shop.id"
       :queueTariffId="props.shop.queueTariffId"
+      type="partner"
       @close="isShopSpeedDialogOpen = false"
       @update="update"
     />
