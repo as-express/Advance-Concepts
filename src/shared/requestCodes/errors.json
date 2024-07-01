@@ -236,7 +236,7 @@
   },
   "ERR_SHOP_IGNORE_LIMITED": {
     "title": "Вы достигли лимита 5 магазинов",
-    "text": "Удалите какой нибудь",
+    "text": "Удалите какой-нибудь",
     "icon": "warning"
   },
   "ERR_SHOP_IGNORE_INCORRECT_MERCHANT_ID": {
@@ -276,6 +276,21 @@
   "NOT_ENOUGH_BALANCE": {
     "title": "Пополните баланс перед покупкой!",
     "text": "Для дальнейших деталей - обратитесь к менеджеру",
+    "icon": "warning"
+  },
+  "ERR_SHOP_PRODUCT_EXPORT_MULTIPLE_FILE": {
+    "title": "Предыдущий экспорт еще не сформировался!",
+    "text": "Для дальнейших деталей - обратитесь к менеджеру",
+    "icon": "warning"
+  },
+  "ERR_SHOP_PRODUCT_IMPORT_MULTIPLE_FILE_UPLOADING": {
+    "title": "Предыдущий импорт файл еще не обработался!",
+    "text": "Для дальнейших деталей - обратитесь к менеджеру",
+    "icon": "warning"
+  },
+  "ERR_QUIT_TURBO": {
+    "title": "Смена тарифа Turbo",
+    "text": "Для смены тарифа Turbo обратитесь к менеджеру",
     "icon": "warning"
   }
 }

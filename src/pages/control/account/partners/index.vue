@@ -11,6 +11,8 @@ import PartnerBalanceModal from '@/views/account/partner/PartnerBalanceModal.vue
 import PartnerCommentsModal from '@/views/account/partner/PartnerCommentsModal.vue'
 import FormPartnerCommentDrawer from '@/views/account/partner/FormPartnerCommentDrawer.vue'
 import PartnerChangeManagerModal from '@/views/account/partner/PartnerChangeManagerModal.vue'
+import ShopSpeedModal from '@/views/trade/shop/ShopSpeedModal.vue'
+import ShopPlanModal from '@/views/trade/shop/ShopPlanModal.vue'
 
 import senderRequest from '@/shared/request'
 import formatUtils from '@/shared/format.utils'
@@ -60,6 +62,8 @@ const totalRows = ref(0)
 const totalPages = ref(1)
 const rows = ref<PartnerRow[]>([])
 const selectedId = ref(0)
+const queueTariffId = ref()
+const tariffId = ref()
 
 const isPartnerCommentDialogOpen = ref(false)
 const isSyncOfferDialogOpen = ref(false)
@@ -69,8 +73,11 @@ const isConfirmSignInDialogOpen = ref(false)
 const isPartnerBalanceDialogOpen = ref(false)
 const isPartnerChangeManagerDialogOpen = ref(false)
 const isShopDiscountDialogOpen = ref(false)
+const isShopSpeedDialogOpen = ref(false)
+const isShopPlanDialogOpen = ref(false)
 const isConfirmRestartBot = ref(false)
 const selectedShopId = ref()
+
 
 const { sendGet, sendPost } = senderRequest()
 
@@ -135,8 +142,16 @@ const clearSearch = () => {
   fetchRows()
 }
 
-const selectEntity = (id: number, type: string) => {
+const selectEntity = (
+  id: number,
+  type: string,
+  queueTariffIdVar: number | null = null,
+  tariffIdVar: number | null = null,
+) => {
   selectedId.value = id
+  queueTariffId.value = queueTariffIdVar
+  tariffId.value = tariffIdVar
+
   if (type === 'openComments') isPartnerCommentDialogOpen.value = true
   else if (type === 'addComment') isFormCommentDrawerOpen.value = true
   else if (type === 'signInPartner') isConfirmSignInDialogOpen.value = true
@@ -145,6 +160,8 @@ const selectEntity = (id: number, type: string) => {
     isPartnerChangeManagerDialogOpen.value = true
   else if (type === 'shopDiscount') isShopDiscountDialogOpen.value = true
   else if (type === 'syncOffer') isSyncOfferDialogOpen.value = true
+  else if (type === 'shopSpeedModal') isShopSpeedDialogOpen.value = true
+  else if (type === 'shopPlanModal') isShopPlanDialogOpen.value = true
   else isConfirmAcceptDialogOpen.value = true
 }
 
@@ -260,6 +277,7 @@ const resolveColor = (status: boolean) => {
 
   return 'text-error'
 }
+
 
 const triggerRestartBot = (shopId: number) => {
   isConfirmRestartBot.value = true
@@ -940,6 +958,43 @@ const changeShopBigXml = async (shopId: number, isBigXml: boolean) => {
                                       : 'Выкл'
                                   }}</span
                                 >
+
+                              </div>
+                            </div>
+                            <div class="mt-1 d-flex gap-2 flex-wrap">
+                              <div class="text-no-wrap">
+                                Тариф бота: {{ shop.queueTariffName }}
+                                <span
+                                  class="text-caption text-link"
+                                  @click="
+                                    selectEntity(
+                                      shop.id,
+                                      'shopSpeedModal',
+                                      shop.queueTariffId,
+                                    )
+                                  "
+                                >
+                                  ({{ $t('pages.words.exchange') }})</span
+                                >
+                              </div>
+                            </div>
+                            <div class="mt-1 d-flex gap-2 flex-wrap">
+                              <div class="text-no-wrap">
+                                Тариф магазина: {{ shop.tariffName }}
+                                <span
+                                  class="text-caption text-link"
+                                  @click="
+                                    selectEntity(
+                                      shop.id,
+                                      'shopPlanModal',
+                                      shop.queueTariffId,
+                                      shop.tariffId,
+                                    )
+                                  "
+                                >
+                                  ({{ $t('pages.words.exchange') }})</span
+                                >
+
                               </div>
                             </div>
                             <div class="mt-1 d-flex gap-2">
@@ -1118,6 +1173,23 @@ const changeShopBigXml = async (shopId: number, isBigXml: boolean) => {
       :id="selectedId"
       @close="isShopDiscountDialogOpen = false"
       @update="updateDiscount"
+    />
+
+    <ShopPlanModal
+      v-if="isShopPlanDialogOpen"
+      :id="selectedId"
+      :tariff-id="tariffId"
+      type="manager"
+      @close="isShopPlanDialogOpen = false"
+      @update="fetchRows"
+    />
+    <ShopSpeedModal
+      v-if="isShopSpeedDialogOpen"
+      :id="selectedId"
+      :queueTariffId="queueTariffId"
+      type="manager"
+      @close="isShopSpeedDialogOpen = false"
+      @update="fetchRows"
     />
     <ConfirmationDialog
       v-model:isDialogVisible="isConfirmRestartBot"
