@@ -28,8 +28,11 @@
     "icon": "success"
   },
 
-
-
+  "SUCCESS_SHOP_PRODUCT_BOT_RELOAD": {
+    "toast": true,
+    "title": "Бот успешно перезапущен",
+    "icon": "success"
+  },
 
   "UPDATED": {
     "toast": true,

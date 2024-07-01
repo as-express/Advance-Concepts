@@ -69,6 +69,8 @@ const isConfirmSignInDialogOpen = ref(false)
 const isPartnerBalanceDialogOpen = ref(false)
 const isPartnerChangeManagerDialogOpen = ref(false)
 const isShopDiscountDialogOpen = ref(false)
+const isConfirmRestartBot = ref(false)
+const selectedShopId = ref()
 
 const { sendGet, sendPost } = senderRequest()
 
@@ -84,6 +86,10 @@ const filters = {
   disabled: false,
   analytics: false,
 }
+interface Emit {
+  (e: 'update'): void
+}
+const emit = defineEmits<Emit>()
 
 const tableParams = reactive(getTableParams(moduleName, filters))
 
@@ -144,6 +150,21 @@ const selectEntity = (id: number, type: string) => {
 
 const notConfirmed = () => {
   selectedId.value = 0
+}
+
+const confirmRestartBot = async (confirm: boolean) => {
+  if (!confirm) return
+
+  const { requestStatus, data } = <RequestResult>(
+    await sendPost('shop/product/change-bot-status-all-products', {
+      shopId: selectedShopId.value,
+      isBotEnabled: true,
+      reloadBot: true,
+      isOnSale: true,
+    })
+  )
+
+  if (requestStatus) emit('update')
 }
 
 const acceptPartner = async (confirm: boolean) => {
@@ -239,6 +260,13 @@ const resolveColor = (status: boolean) => {
 
   return 'text-error'
 }
+
+const triggerRestartBot = (shopId: number) => {
+  isConfirmRestartBot.value = true
+
+  selectedShopId.value = shopId
+}
+
 
 const resolveStatus = (
   isPaid: boolean,
@@ -810,6 +838,15 @@ const changeShopBigXml = async (shopId: number, isBigXml: boolean) => {
                                 @click="selectEntity(shop.id, 'syncOffer')"
                                 >Синхронизировать товар</a
                               >
+
+                            </div>
+                            <div class="mt-1 d-flex gap-2 flex-wrap">
+                              <a
+                                class="text-link"
+                                @click="triggerRestartBot(shop.id)"
+                                >Перезапустить бота</a
+                              >
+
                             </div>
                             <div class="mt-1 d-flex gap-2 flex-wrap">
                               <div
@@ -1081,6 +1118,13 @@ const changeShopBigXml = async (shopId: number, isBigXml: boolean) => {
       :id="selectedId"
       @close="isShopDiscountDialogOpen = false"
       @update="updateDiscount"
+    />
+    <ConfirmationDialog
+      v-model:isDialogVisible="isConfirmRestartBot"
+      confirmation-msg="Вы уверены что хотите перезапустить бота?"
+      additional-msg="Не пользуйтесь этой функцией слишкком часто"
+      additional-color="warning"
+      @confirm="confirmRestartBot"
     />
   </section>
 </template>
