@@ -4,18 +4,21 @@ import type { RequestResult } from '@/shared/request'
 import senderRequest from '@/shared/request'
 import formatUtils from '@/shared/format.utils'
 import ConfirmationDialog from '@/views/components/ConfirmationDialog.vue'
+import InfoDialog from '@/views/components/InfoDialog.vue'
 
 // Учитывая что наши тарифа будут с такими [{id: 1, name: 'Turbo'}, {id: 2, name: 'Common'}, {id: 3, name: 'Slow'}]
 const enum QUEUE_CHANGE_TYPE {
   up = 'up',
   down = 'down',
 }
+
 const props = defineProps<Props>()
 const emit = defineEmits<Emit>()
 
 interface Props {
   id: number
   queueTariffId: number
+  type: string
 }
 const pricePerMonth = ref()
 const turboMessage = ref()
@@ -37,17 +40,17 @@ const tariffList = ref([])
 const tariffConstant = [
   {
     id: 1,
-    name: 'Turbo',
+    name: 'TurboPlus',
     speed: 3,
   },
   {
     id: 2,
-    name: 'Common',
+    name: 'Turbo',
     speed: 5,
   },
   {
     id: 3,
-    name: 'Slow',
+    name: 'Standard',
     speed: 10,
   },
 ]
@@ -74,8 +77,7 @@ const fetch = async () => {
 }
 
 watch(currentTariffId, () => {
-  if (currentTariffId.value === 2)
-    queueMultiplier.value = 2 
+  if (currentTariffId.value === 2) queueMultiplier.value = 2
   else queueMultiplier.value = 4
 
   if (currentTariffId.value < props.queueTariffId)
@@ -103,7 +105,10 @@ const confirmChangeTariff = async (confirm: boolean) => {
     })
   )
 
-  if (requestStatus) emit('update')
+  if (requestStatus) {
+    emit('update')
+    close()
+  }
 }
 </script>
 
@@ -113,7 +118,7 @@ const confirmChangeTariff = async (confirm: boolean) => {
       <DialogCloseBtn @click="close" />
       <VCard>
         <VCardItem class="pb-5">
-          <VCardTitle>Смена тарифа бота {{ queueTariffId }}</VCardTitle>
+          <VCardTitle>Смена тарифа бота</VCardTitle>
         </VCardItem>
         <VDivider />
         <VCardText style="max-height: 70vh">
@@ -148,10 +153,10 @@ const confirmChangeTariff = async (confirm: boolean) => {
                           {{ tariff.name }}
                         </h4>
                         <span
-                          v-if="tariff.name === 'Turbo'"
-                          class="text-sm text-bold-2"
+                          v-if="tariff.name === 'TurboPlus'"
+                          class="text-sm text-success text-bold-2"
                         >
-                          Каждые 3 минуты
+                          Каждую минуту
                         </span>
                         <span v-else class="text-sm text-bold-2">
                           Каждые {{ tariff.speed }} минут
@@ -190,15 +195,18 @@ const confirmChangeTariff = async (confirm: boolean) => {
       </VCard>
     </VDialog>
     <ConfirmationDialog
+      v-if="props.type === 'manager'"
       v-model:isDialogVisible="isConfirmChangeTariffDialogOpen"
       confirmation-msg="Вы уверены?"
-      :additional-msg="
-        currentTariffId < queueTariffId
-          ? turboMessage
-          : 'Вы меняете тариф магазина'
-      "
+      :additional-msg="'Вы меняете тариф магазина'"
       additional-color="warning"
       @confirm="confirmChangeTariff"
+    />
+    <InfoDialog
+      v-else
+      v-model:isDialogVisible="isConfirmChangeTariffDialogOpen"
+      confirmation-msg="Чтобы сменить тариф бота, нужно обратиться к менеджеру"
+      additional-color="warning"
     />
   </div>
 </template>
