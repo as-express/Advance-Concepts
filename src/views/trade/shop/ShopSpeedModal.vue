@@ -153,10 +153,10 @@ const confirmChangeTariff = async (confirm: boolean) => {
                           {{ tariff.name }}
                         </h4>
                         <span
-                          v-if="tariff.name === 'TurboPlus'"
+                          v-if="tariff.name === 'Turbo-Plus'"
                           class="text-sm text-success text-bold-2"
                         >
-                          Каждую минуту
+                          От 1 до 3 минут
                         </span>
                         <span v-else class="text-sm text-bold-2">
                           До {{ tariff.speed }} минут
