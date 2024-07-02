@@ -11,9 +11,9 @@ import PartnerBalanceModal from '@/views/account/partner/PartnerBalanceModal.vue
 import PartnerCommentsModal from '@/views/account/partner/PartnerCommentsModal.vue'
 import FormPartnerCommentDrawer from '@/views/account/partner/FormPartnerCommentDrawer.vue'
 import PartnerChangeManagerModal from '@/views/account/partner/PartnerChangeManagerModal.vue'
+import ChangePartnerPaymentModal from '@/views/account/partner/ChangePaymentModal.vue'
 import ShopSpeedModal from '@/views/trade/shop/ShopSpeedModal.vue'
 import ShopPlanModal from '@/views/trade/shop/ShopPlanModal.vue'
-
 import senderRequest from '@/shared/request'
 import formatUtils from '@/shared/format.utils'
 import { TABLE_MODULE } from '@/shared/table/consts'
@@ -77,6 +77,7 @@ const isShopSpeedDialogOpen = ref(false)
 const isShopPlanDialogOpen = ref(false)
 const isConfirmRestartBot = ref(false)
 const selectedShopId = ref()
+const isChangePaymentDialogOpen = ref()
 
 
 const { sendGet, sendPost } = senderRequest()
@@ -160,6 +161,7 @@ const selectEntity = (
     isPartnerChangeManagerDialogOpen.value = true
   else if (type === 'shopDiscount') isShopDiscountDialogOpen.value = true
   else if (type === 'syncOffer') isSyncOfferDialogOpen.value = true
+  else if (type === 'changePayment') isChangePaymentDialogOpen.value = true
   else if (type === 'shopSpeedModal') isShopSpeedDialogOpen.value = true
   else if (type === 'shopPlanModal') isShopPlanDialogOpen.value = true
   else isConfirmAcceptDialogOpen.value = true
@@ -577,9 +579,25 @@ const changeShopBigXml = async (shopId: number, isBigXml: boolean) => {
                           >
                             <span class="font-weight-regular"> Аналитика </span>
                             <div class="d-flex gap-1">
-                              <div v-if="row.isTestPeriodAnalytics" class="text-info">Тестовый период</div>
-                              <div v-else-if="row.isPaidAnalytics" class="text-success">Да</div>
-                              <div v-else-if="row.isUsedTestAnalytics" class="text-warning">Тест завершился</div>
+                              <div
+                                v-if="row.isTestPeriodAnalytics"
+                                class="text-info"
+                              >
+                                Тестовый период
+                              </div>
+                              <div
+                                v-else-if="row.isPaidAnalytics"
+                                class="text-success"
+                              >
+                                Да
+                              </div>
+                              <div
+                                v-else-if="row.isUsedTestAnalytics"
+                                class="text-warning"
+                              >
+                                Тест завершился
+                              </div>
+
                               <div v-else class="text-error">Нет</div>
                             </div>
                           </div>
@@ -609,8 +627,17 @@ const changeShopBigXml = async (shopId: number, isBigXml: boolean) => {
                             <span class="font-weight-regular">
                               Месячная стоимость
                             </span>
-                            <div>
+                            <div
+                              class="d-flex justify-space-between text-subtitle-2 gap-1"
+                            >
                               {{ formatNumber(row.pricePerMonth) }} ₸ / мес.
+                              <div v-if="$can('PartnerBalance', 'Partner')">
+                                (<a
+                                  class="text-link"
+                                  @click="selectEntity(row.id, 'changePayment')"
+                                  >Изменить</a
+                                >)
+                              </div>
                             </div>
                           </div>
                         </VTimelineItem>
@@ -1197,6 +1224,12 @@ const changeShopBigXml = async (shopId: number, isBigXml: boolean) => {
       additional-msg="Не пользуйтесь этой функцией слишкком часто"
       additional-color="warning"
       @confirm="confirmRestartBot"
+    />
+    <ChangePartnerPaymentModal
+      v-if="isChangePaymentDialogOpen"
+      v-model:id="selectedId"
+      @close="isChangePaymentDialogOpen = false"
+      @update-rows="fetchRows"
     />
   </section>
 </template>
