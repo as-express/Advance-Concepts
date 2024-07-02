@@ -287,6 +287,7 @@ const triggerRestartBot = (shopId: number) => {
   selectedShopId.value = shopId
 }
 
+
 const resolveStatus = (
   isPaid: boolean,
   isTestPeriod: boolean,
@@ -596,6 +597,7 @@ const changeShopBigXml = async (shopId: number, isBigXml: boolean) => {
                               >
                                 Тест завершился
                               </div>
+
                               <div v-else class="text-error">Нет</div>
                             </div>
                           </div>
