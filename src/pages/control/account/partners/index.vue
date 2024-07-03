@@ -838,6 +838,9 @@ const changeShopBigXml = async (shopId: number, isBigXml: boolean) => {
                                 </button>
                               </div>
                             </div>
+                            <div class="mt-1 d-flex gap-2 flex-wrap">
+                              Дата добавления:  {{ formatDate(shop.created) }}
+                            </div>
                             <div
                               class="mt-1"
                               :class="`text-${
