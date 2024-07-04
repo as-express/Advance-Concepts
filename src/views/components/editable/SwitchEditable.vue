@@ -1,6 +1,7 @@
 <script lang="ts" setup>
 import type { RequestResult } from '@/shared/request'
 import senderRequest from '@/shared/request'
+import ConfirmationDialog from '@/views/components/ConfirmationDialog.vue'
 
 interface Props {
   type?: string
@@ -14,6 +15,10 @@ interface Props {
   enabledText?: string
   disabledText?: string
   disabledColor?: string
+  additionalMessage?: string
+  additionalMessageCancel?: string
+  confirmationMessage?: string
+  confirmationMessageCancel?: string
 }
 
 const props = defineProps<Props>()
@@ -47,7 +52,23 @@ interface Emit {
 
 const isPreloader = ref(false)
 
-const toNumeric = (value: boolean) => value ? 1 : -1
+const toNumeric = (value: boolean) => (value ? 1 : -1)
+
+const dialog = ref(false)
+
+const handleSwitchChange = () => {
+  dialog.value = true
+}
+
+const confirmChange = async () => {
+  dialog.value = false
+  await change()
+}
+
+const cancelChange = () => {
+  newValue.value = !newValue.value
+  dialog.value = false
+}
 
 const change = async () => {
   const payload = <any>{ ...props.payload, field: props.field }
@@ -59,15 +80,15 @@ const change = async () => {
   if (props.api) {
     isPreloader.value = true
 
-    const { requestStatus, data } = <RequestResult> await sendPost(props.api, payload)
+    const { requestStatus, data } = <RequestResult>(
+      await sendPost(props.api, payload)
+    )
     if (requestStatus) {
       if (!props?.type) newValue.value = !newValue.value
-      if (payload?.isUseXml === false)
-        emit('update:state')
+      if (payload?.isUseXml === false) emit('update:state')
 
       emit('update')
-    }
-    else newValue.value = oldValue.value
+    } else newValue.value = oldValue.value
     oldValue.value = newValue.value
     emit('update:value', newValue.value, data?.data)
     isPreloader.value = false
@@ -82,7 +103,16 @@ const change = async () => {
 <template>
   <div v-if="!isPreloader">
     <VSwitch
-      v-if="props.type === 'switch'"
+      v-if="props.type === 'switch-confirm'"
+      v-model="newValue"
+      density="compact"
+      class="ma-n1"
+      color="success"
+      :disabled="props.disabled"
+      @change="handleSwitchChange"
+    />
+    <VSwitch
+      v-else-if="props.type === 'switch'"
       v-model="newValue"
       density="compact"
       class="ma-n1"
@@ -95,7 +125,8 @@ const change = async () => {
         v-if="!props.disabled"
         :class="`text-${valueResolve().color} font-weight-semibold`"
         @click="change"
-      >{{ valueResolve().text }}</a>
+        >{{ valueResolve().text }}</a
+      >
       <span v-else :class="`text-${valueResolve().color}`">{{
         valueResolve().text
       }}</span>
@@ -107,5 +138,18 @@ const change = async () => {
     color="primary"
     size="x-small"
     width="1"
+  />
+
+  <ConfirmationDialog
+    v-model:isDialogVisible="dialog"
+    :confirmation-msg="
+      newValue ? props.confirmationMessage : props.confirmationMessageCancel
+    "
+    :additional-msg="
+      newValue ? props.additionalMessage : props.additionalMessageCancel
+    "
+    :persistent-prop="true"
+    @confirm="confirmChange"
+    @cancel="cancelChange"
   />
 </template>
