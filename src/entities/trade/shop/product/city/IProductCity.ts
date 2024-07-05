@@ -15,5 +15,6 @@ export default interface IProductCity {
   isUpPrice: boolean
   newPrice: number
   firstPrice: number
+  quantity: number
   points: IPoint[]
 }
