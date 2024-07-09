@@ -4,8 +4,15 @@ import { ref } from 'vue'
 const activeToggle = ref(false)
 const toggles = ref([false, true, false])
 
-const mode = ref('middle')
+const mode = ref('turbo')
 const handleToggleChange = (newMode: string) => {
+  console.log(mode.value, newMode, mode.value === newMode)
+  if (mode.value === newMode) {
+    console.log(mode.value)
+    // Если текущий режим уже активен, не делаем ничего
+    return
+  }
+  console.log(mode.value, newMode)
   mode.value = newMode
 }
 
@@ -19,23 +26,23 @@ const prices = ref<Record<string, Array<string>>>({
     '100 000 ₸',
     '50 000тг',
   ],
-  middle: [
+  turbo: [
     '20 000 ₸',
-    '45 000 ₸',
-    '50 000 ₸',
-    '70 000 ₸',
-    '105 000 ₸',
-    '130 000 ₸',
-    '70 000тг',
-  ],
-  ultra: [
-    '30 000 ₸',
     '60 000 ₸',
-    '75 000 ₸',
+    '70 000 ₸',
+    '100 000 ₸',
+    '160 000 ₸',
+    '200 000 ₸',
+    '100 000тг',
+  ],
+  turboPlus: [
+    '30 000 ₸',
     '90 000 ₸',
-    '120 000 ₸',
+    '105 000 ₸',
     '150 000 ₸',
-    '90 000тг',
+    '240 000 ₸',
+    '300 000 ₸',
+    '150 000тг',
   ],
 })
 
@@ -65,6 +72,7 @@ const currentPrice = computed(() => {
                 <label class="switch">
                   <input
                     type="checkbox"
+                     :disabled="mode === 'standard'"
                     :checked="mode === 'standard'"
                     @change="handleToggleChange('standard')"
                   />
@@ -76,13 +84,14 @@ const currentPrice = computed(() => {
           </VCol>
           <VCol cols="3">
             <VCardText class="d-flex flex-column align-center gap-4">
-              <div class="text-h6">MIDDLE</div>
+              <div class="text-h6">TURBO</div>
               <div>
                 <label class="switch">
                   <input
                     type="checkbox"
-                    :checked="mode === 'middle'"
-                    @change="handleToggleChange('middle')"
+                     :disabled="mode === 'turbo'"
+                    :checked="mode === 'turbo'"
+                    @change="handleToggleChange('turbo')"
                   />
                   <span class="slider"></span>
                 </label>
@@ -92,13 +101,14 @@ const currentPrice = computed(() => {
           </VCol>
           <VCol cols="3">
             <VCardText class="d-flex flex-column align-center gap-4">
-              <div class="text-h6">ULTRA</div>
+              <div class="text-h6">TURBO+</div>
               <div>
                 <label class="switch">
                   <input
                     type="checkbox"
-                    :checked="mode === 'ultra'"
-                    @change="handleToggleChange('ultra')"
+                    :disabled="mode === 'turboPlus'"
+                    :checked="mode === 'turboPlus'"
+                    @change="handleToggleChange('turboPlus')"
                   />
                   <span class="slider"></span>
                 </label>
