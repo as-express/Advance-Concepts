@@ -292,5 +292,10 @@
     "title": "Смена тарифа Turbo",
     "text": "Для смены тарифа Turbo обратитесь к менеджеру",
     "icon": "warning"
+  },
+  "ERR_MAX_PRICE_MUST_BE_GREATER_THAN_MIN_PRICE": {
+    "title": "Максимальная цена не была обновлена",
+    "text": "Максимальная цена должна быть выше минимальной цены",
+    "icon": "error"
   }
 }
