@@ -5,6 +5,7 @@ import successCodes from '@/shared/requestCodes/success.json'
 import errorCodes from '@/shared/requestCodes/errors.json'
 import { logout } from '@/shared/auth/service'
 import { API_URL_OMARKET } from '@/shared/consts'
+import { LEADERS_REVIEWS_URL } from '@/shared/consts'
 
 export interface RequestResult {
   requestStatus: boolean
@@ -68,7 +69,7 @@ export default function senderRequest() {
   }
 
   const sendGet = (api: string, payload: any, microservice = 'default') => new Promise(resolve => {
-    const url = microservice === 'default' ? api : `${API_URL_OMARKET}/${api}`
+    const url = microservice === 'default' ? api : `${LEADERS_REVIEWS_URL}/${api}`
 
     axios
       .get(url, {
