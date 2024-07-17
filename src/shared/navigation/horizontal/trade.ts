@@ -27,7 +27,7 @@ export default [
     title: 'nav.reviewsKaspi',
     label: 'Отзывы KASPI',
     icon: { icon: 'tabler-messages' },
-    to: 'trade-shop-reviews',
+    to: 'trade-shop-kaspi-reviews',
     subject: 'Reviews',
     action: 'KaspiReviews',
   },

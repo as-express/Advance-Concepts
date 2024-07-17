@@ -15,6 +15,7 @@ export enum TABLE_MODULE {
   LEFTOVER = 'LEFTOVER',
   LEFTOVER_PRODUCT = 'LEFTOVER_PRODUCT',
   OMARKET_PRODUCT = 'OMARKET_PRODUCT',
+  KASPI_REVIEW = 'KASPI_REVIEW',
 }
 
 export const filterBooleanItems = [
@@ -27,4 +28,3 @@ export const filterBooleanItems = [
     value: false,
   },
 ]
-

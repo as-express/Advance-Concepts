@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import senderRequest, { RequestResult } from '@/shared/request'
 import ShopKaspiReviewCard from '@/layouts/components/ShopKaspiReviewCard.vue'
+import KaspiListReview from '@/views/components/kaspi-reviews/list.vue'
 
 const { sendGet } = senderRequest()
 
@@ -10,7 +11,7 @@ const isPreloader = ref(true)
 
 const getShops = async () => {
   const { requestStatus, data } = <RequestResult>(
-    await sendGet('shop/get-list-kaspi-reviews', {})
+    await sendGet('shop/get-list-shops-kaspi-reviews', {})
   )
 
   if (requestStatus) shopList.value = data.list
@@ -35,7 +36,7 @@ getShops()
           <div
             class="d-flex justify-space-between flex-wrap gap-4 pa-3 align-center"
           >
-            <div class="v-card-title">Магазины с подключенным отзывником</div>
+            <div class="v-card-title">Отзывы KASPI - автоматизируют процесс обратной связи с вашим клиентом</div>
             <!-- <VBtn
               prepend-icon="tabler-plus"
               variant="outlined"
@@ -70,7 +71,7 @@ getShops()
             <ShopKaspiReviewCard :shop="selectedShop" class="mt-6" />
           </div>
           <div class="layout-main__right pl-6">
-            <RouterView :shopId="selectedShop?.id" />
+            <KaspiListReview :shopId="selectedShop.id" />
           </div>
         </div>
       </VCol>
