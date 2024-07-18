@@ -4,22 +4,22 @@ import {
   MessageStatus,
   MessageTransport,
 } from '@/shared/kaspi-reviews/interfaces'
-
+import BaseFormatDate from '@/views/components/ui/BaseFormatDate.vue'
 
 const props = defineProps<{
-  message: IKaspiReviewOrder;
-}>();
+  message: IKaspiReviewOrder
+}>()
 
-const message = props.message;
+const message = props.message
 
 const getTransportColor = (color: MessageTransport) => {
   switch (color) {
     case MessageTransport.WHATSAPP:
-      return '#25D366';
+      return '#25D366'
     default:
-      return 'info';
+      return 'info'
   }
-};
+}
 </script>
 
 <template>
@@ -45,19 +45,24 @@ const getTransportColor = (color: MessageTransport) => {
       </div>
     </div>
     <p class="mb-0 mt-2 font-weight-medium">
-      {{ message.text }}
+      {{ message.text }}. Ссылка на отзыв
+      <a :href="message.reviewUrl" target="_blank" rel="noopener noreferrer">
+        {{ message.reviewUrl }}
+      </a>
+      <VTooltip location="top" transition="scale-transition" activator="parent">
+        Ссылка открывается только с приложения Kaspi
+      </VTooltip>
     </p>
-
     <div class="mt-2 d-flex gap-2">
       <VChip
-        size="x-small"
+        size="small"
         rounded="0"
         v-if="message?.transport"
         :color="getTransportColor(message.transport)"
       >
         {{ message.transport }}
       </VChip>
-      <VChip size="x-small" rounded="0" v-if="!message?.sentDate" color="info">
+      <VChip size="small" rounded="0" v-if="!message?.sentDate" color="info">
         В очереди
       </VChip>
     </div>

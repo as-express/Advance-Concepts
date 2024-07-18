@@ -2,6 +2,7 @@
 import senderRequest, { RequestResult } from '@/shared/request'
 import ShopKaspiReviewCard from '@/layouts/components/ShopKaspiReviewCard.vue'
 import KaspiListReview from '@/views/components/kaspi-reviews/list.vue'
+import { MessageStatus } from '@/shared/kaspi-reviews/interfaces'
 
 const { sendGet } = senderRequest()
 
@@ -21,9 +22,9 @@ const getShops = async () => {
 
 watch(shopList, async (shopList) => {
   if (shopList && shopList.length && !selectedShop.value) {
-    selectedShop.value = shopList[0];
+    selectedShop.value = shopList[0]
   }
-});
+})
 
 getShops()
 </script>
@@ -36,7 +37,10 @@ getShops()
           <div
             class="d-flex justify-space-between flex-wrap gap-4 pa-3 align-center"
           >
-            <div class="v-card-title">Отзывы KASPI - автоматизируют процесс обратной связи с вашим клиентом</div>
+            <div class="v-card-title">
+              Отзывы KASPI - автоматизируют процесс обратной связи с вашим
+              клиентом
+            </div>
             <!-- <VBtn
               prepend-icon="tabler-plus"
               variant="outlined"
@@ -67,11 +71,14 @@ getShops()
                 variant="text"
               />
             </VCard>
-
+            
             <ShopKaspiReviewCard :shop="selectedShop" class="mt-6" />
           </div>
           <div class="layout-main__right pl-6">
-            <KaspiListReview :shopId="selectedShop.id" />
+            <KaspiListReview
+              :shopId="selectedShop.id"
+              :messageStatus="MessageStatus.SENT"
+            />
           </div>
         </div>
       </VCol>

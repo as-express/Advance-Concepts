@@ -92,8 +92,8 @@ onMounted(() => {
       </div>
     </div>
   </VCard>
-  <MarketplaceAttachTemplateModal
+  <!-- <MarketplaceAttachTemplateModal
     :shop="shop"
     v-model="showTemplateAttachModal"
-  />
+  /> -->
 </template>

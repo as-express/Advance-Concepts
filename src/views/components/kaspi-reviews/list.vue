@@ -22,13 +22,16 @@ const props = defineProps<{
 
 const moduleName = TABLE_MODULE.KASPI_REVIEW
 
-const tableParams = reactive(getTableParams(moduleName))
+const filters = {
+  messageStatus: props.messageStatus,
+}
+
+const tableParams = reactive(getTableParams(moduleName, filters))
 
 const isPreloader = ref(false)
 const isLoadedSuccess = ref(true)
 
 const rows = ref<IKaspiReviewOrder[]>()
-const rowsCount = computed<number>(() => rows.value?.length || 0)
 const totalRows = ref(0)
 const totalPages = ref(1)
 
@@ -65,16 +68,41 @@ watchEffect(() => {
 
 const paginationData = computed(() => {
   return getPaginationData(
-    rows.value?.length || 0,
+    rows?.value?.length!,
     tableParams.pagination.currentPage,
     tableParams.pagination.perPage,
-    rowsCount.value,
+    totalRows.value,
   )
 })
+
+const type = ref(MessageStatus.SENT)
+
+const currentTab = computed(() => {
+  return !type.value || type.value === MessageStatus.SENT ? 0 : 1
+})
+
+const filterMessagesType = (typeVar: MessageStatus) => {
+  type.value = typeVar
+  tableParams.filter.messageStatus = typeVar
+}
 </script>
 
 <template>
   <VCard>
+    <VTabs v-model="currentTab">
+      <VTab
+        :color="!type || type === MessageStatus.SENT ? 'primary' : 'default'"
+        @click="filterMessagesType(MessageStatus.SENT)"
+      >
+        Отправленные
+      </VTab>
+      <VTab
+        :color="type === MessageStatus.WAITING ? 'primary' : 'secondary'"
+        @click="filterMessagesType(MessageStatus.WAITING)"
+      >
+        В очереди
+      </VTab>
+    </VTabs>
     <div class="d-flex flex-column">
       <VCardText class="d-flex flex-wrap px-4">
         <div class="d-flex align-center gap-4">
@@ -84,45 +112,47 @@ const paginationData = computed(() => {
               density="compact"
               :items="[10, 20, 30, 50, 100]"
               :value="tableParams.pagination.perPage"
-              @update:model-value="
-                tableParams.pagination.perPage = parseInt($event, 10)
-              "
+              v-model="tableParams.pagination.perPage"
             />
           </div>
         </div>
       </VCardText>
-      <VDivider />
+      <VDivider class="opacity" />
       <VProgressCircular v-if="isPreloader" />
       <div v-else-if="!rows?.length" class="pa-8 text-center text-secondary">
         Сообщение не найдены
       </div>
       <div v-else class="py-4 w-100">
         <div v-for="(order, index) in rows" :key="order.id">
-          <VDivider v-if="index !== 0" class="mt-6 mb-6" />
+          <VDivider v-if="index !== 0" class="mt-6 mb-6 opacity" />
           <KaspiReviewCard :message="order" />
         </div>
       </div>
     </div>
     <VDivider />
-    <div
-      v-if="!isPreloader && isLoadedSuccess && rows?.length"
-      class="d-flex align-center justify-space-between mt-4 gap-4 px-4 pb-4"
-    >
-      <span class="text-sm text-disabled d-none d-lg-block">
-        {{ paginationData }}
-      </span>
-      <VPagination
-        v-model="tableParams.pagination.currentPage"
-        size="x-small"
-        :total-visible="5"
-        :length="totalPages"
-      />
-    </div>
   </VCard>
+  <div
+    v-if="!isPreloader && isLoadedSuccess && rows?.length"
+    class="d-flex align-center justify-space-between mt-4 gap-4 px-4 pb-4"
+  >
+    <span class="text-sm text-disabled d-none d-lg-block">
+      {{ paginationData }}
+    </span>
+    <VPagination
+      v-model="tableParams.pagination.currentPage"
+      size="small"
+      :total-visible="5"
+      :length="totalPages"
+    />
+  </div>
 </template>
 
 <style scoped>
 .review-low-rating {
   border-left: 4px solid red;
+}
+
+.opacity {
+  opacity: 1;
 }
 </style>

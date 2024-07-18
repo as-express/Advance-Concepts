@@ -13,6 +13,7 @@ export interface IKaspiReviewOrder {
   customerLastName: string
   customerCellPhone: string
   transport: MessageTransport
+  reviewUrl: string
 }
 
 export enum MessageTransport {

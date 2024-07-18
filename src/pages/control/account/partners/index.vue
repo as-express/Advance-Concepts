@@ -13,6 +13,7 @@ import PartnerCommentsModal from '@/views/account/partner/PartnerCommentsModal.v
 import FormPartnerCommentDrawer from '@/views/account/partner/FormPartnerCommentDrawer.vue'
 import PartnerChangeManagerModal from '@/views/account/partner/PartnerChangeManagerModal.vue'
 import ChangePartnerPaymentModal from '@/views/account/partner/ChangePaymentModal.vue'
+import ShopQuantityModal from '@/views/trade/shop/ShopQuantityModal.vue'
 import ShopSpeedModal from '@/views/trade/shop/ShopSpeedModal.vue'
 import ShopPlanModal from '@/views/trade/shop/ShopPlanModal.vue'
 import senderRequest from '@/shared/request'
@@ -66,6 +67,10 @@ const selectedId = ref(0)
 const queueTariffId = ref()
 const tariffId = ref()
 
+const apiToken = ref('')
+const isKaspiReviewsOn = ref()
+const isOrdersFunctionOn = ref()
+
 const isPartnerCommentDialogOpen = ref(false)
 const isSyncOfferDialogOpen = ref(false)
 const isConfirmAcceptDialogOpen = ref(false)
@@ -82,6 +87,7 @@ const isChangePaymentDialogOpen = ref()
 const dialogConfirmationWithPreloader = ref<InstanceType<
   typeof ConfirmationDialogWithLoader
 > | null>(null)
+const isShopQunatityDialogOpen = ref(false)
 
 const { sendGet, sendPost } = senderRequest()
 
@@ -168,6 +174,21 @@ const selectEntity = (
   else if (type === 'shopSpeedModal') isShopSpeedDialogOpen.value = true
   else if (type === 'shopPlanModal') isShopPlanDialogOpen.value = true
   else isConfirmAcceptDialogOpen.value = true
+}
+
+const selectShopQuantiy = (
+  shopId: number,
+  type: string,
+  apiTokenVar: string,
+  isKaspiReviewsOnVar: boolean,
+  isOrdersFunctionOnVar: boolean,
+) => {
+  selectedId.value = shopId
+  apiToken.value = apiTokenVar
+  isKaspiReviewsOn.value = isKaspiReviewsOnVar
+  isOrdersFunctionOn.value = isOrdersFunctionOnVar
+
+  if (type === 'shopQuantityModal') isShopQunatityDialogOpen.value = true
 }
 
 const notConfirmed = () => {
@@ -843,7 +864,7 @@ const changeShopBigXml = async (shopId: number, isBigXml: boolean) => {
                               </div>
                             </div>
                             <div class="mt-1 d-flex gap-2 flex-wrap">
-                              Дата добавления:  {{ formatDate(shop.created) }}
+                              Дата добавления: {{ formatDate(shop.created) }}
                             </div>
                             <div
                               class="mt-1"
@@ -1025,6 +1046,23 @@ const changeShopBigXml = async (shopId: number, isBigXml: boolean) => {
                                 >
                                   ({{ $t('pages.words.exchange') }})</span
                                 >
+                              </div>
+                            </div>
+                            <div class="mt-1 d-flex gap-2 flex-wrap">
+                              <div
+                                class="text-no-wrap text-link"
+                                @click="
+                                  selectShopQuantiy(
+                                    shop.id,
+                                    'shopQuantityModal',
+                                    shop.apiToken,
+                                    shop.isKaspiReviewsOn,
+                                    shop.isOrdersFunctionOn,
+                                  )
+                                "
+                              >
+                                <!-- НУЖНО СДЕЛАТЬ МОДАЛКУ И АПИШКУ -->
+                                Контроль остатков/Отзывы KASPI
                               </div>
                             </div>
                             <div class="mt-1 d-flex gap-2">
@@ -1224,7 +1262,7 @@ const changeShopBigXml = async (shopId: number, isBigXml: boolean) => {
     <ConfirmationDialogWithLoader
       v-model:isDialogVisible="isConfirmRestartBot"
       confirmation-msg="Вы уверены что хотите перезапустить бота?"
-      additional-msg="Не пользуйтесь этой функцией слишкком часто"
+      additional-msg="Не пользуйтесь этой функцией слишком часто"
       additional-color="warning"
       ref="dialogConfirmationWithPreloader"
       @confirm="confirmRestartBot"
@@ -1234,6 +1272,15 @@ const changeShopBigXml = async (shopId: number, isBigXml: boolean) => {
       v-model:id="selectedId"
       @close="isChangePaymentDialogOpen = false"
       @update-rows="fetchRows"
+    />
+    <ShopQuantityModal
+      v-if="isShopQunatityDialogOpen"
+      :is-kaspi-reviews-on="isKaspiReviewsOn"
+      :is-orders-function-on="isOrdersFunctionOn"
+      :shop-id="selectedId"
+      :api-token="apiToken"
+      @close="isShopQunatityDialogOpen = false"
+      @update="fetchRows"
     />
   </section>
 </template>
