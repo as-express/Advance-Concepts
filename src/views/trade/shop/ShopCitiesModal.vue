@@ -17,6 +17,7 @@ const isConfirmBuyCityDialogOpen = ref(false)
 const isConfirmDisableCityDialogOpen = ref(false)
 const isPreloader = ref(false)
 const isDialogVisible = true
+const isConfirmChangeMainCityDialogOpen = ref(false)
 
 const { sendGet, sendPost } = senderRequest()
 
@@ -29,6 +30,8 @@ const price = ref()
 const selectedCityName = ref('')
 const selectedCityId = ref()
 const isPreloaderSendBatch = ref(false)
+const selectedShopId = ref()
+const selectedDirCityId = ref()
 
 const fetchList = async () => {
   isPreloader.value = true
@@ -88,13 +91,27 @@ const confirmDisableCity = async (isConfirm: boolean) => {
   if (requestStatus) await fetchList()
 }
 
-const changeMainCity = async (shopCityId: number) => {
+const changeMainCity = async (
+  dirCityId: string,
+  cityName: string,
+  shopId: number,
+) => {
+  selectedCityName.value = cityName
+  selectedShopId.value = shopId
+  selectedDirCityId.value = dirCityId
+
+  isConfirmChangeMainCityDialogOpen.value = true
+}
+
+const confirmChangeMainCity = async () => {
   const { requestStatus } = <RequestResult>(
     await sendPost('shop/change-main-city', {
-      id: shopCityId,
-      shopId: props.id,
+      shopId: selectedShopId.value,
+      dirCityId: selectedDirCityId.value,
     })
   )
+
+  isConfirmChangeMainCityDialogOpen.value = false
 
   if (requestStatus) await fetchList()
 }
@@ -146,8 +163,14 @@ const batchEnableCity = async () => {
               Если Вы хотите купить город которого нет в списке, добавьте точку
               продаж в кабинете KASPI
             </div>
+            <div class="text-warning">
+              Чтобы сменить основной город, нажмите на город который хотите
+              сделать основным
+            </div>
             <VBtn
-              v-if="cityList.filter((city) => city.status === 'INACTIVE').length > 0"
+              v-if="
+                cityList.filter((city) => city.status === 'INACTIVE').length > 0
+              "
               size="small"
               class="w-max"
               :disabled="isPreloaderSendBatch"
@@ -175,9 +198,34 @@ const batchEnableCity = async () => {
                 :class="indexCity % 2 ? 'tr-shop' : ''"
               >
                 <td class="pl-6">
-                  <div class="d-flex gap-2 align-center font-weight-semibold">
-                    <span>{{ city.cityName }}</span>
-                  </div>
+                  <VHover v-slot="{ isHovering, props }">
+                    <div
+                      v-bind="props"
+                      :class="[
+                        'd-flex gap-2 align-center font-weight-semibold',
+                      ]"
+                    >
+                      <span v-if="city.isMainCity">
+                        {{ city.cityName }}
+                        <span class="text-success"> (основной город) </span>
+                      </span>
+                      <span
+                        v-else
+                        @click="
+                          changeMainCity(
+                            city.cityId,
+                            city.cityName,
+                            city.shopId,
+                          )
+                        "
+                        :class="[
+                          { 'hover-css': isHovering },
+                          { 'text-success': isHovering },
+                        ]"
+                        >{{ city.cityName }}
+                      </span>
+                    </div>
+                  </VHover>
                 </td>
                 <td>
                   <div class="d-flex gap-2">
@@ -240,5 +288,19 @@ const batchEnableCity = async () => {
       additional-color="warning"
       @confirm="confirmDisableCity"
     />
+    <ConfirmationDialog
+      v-model:isDialogVisible="isConfirmChangeMainCityDialogOpen"
+      :confirmation-msg="`Вы уверены что хотите сделать город '${selectedCityName}' основным городом?`"
+      additional-msg="Все не купленные города ставят цену по основному городу"
+      additional-color="warning"
+      @confirm="confirmChangeMainCity"
+    />
   </div>
 </template>
+
+<style scoped>
+.hover-css {
+  cursor: pointer;
+  transition: 0.5s;
+}
+</style>
