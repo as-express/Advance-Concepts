@@ -2,6 +2,7 @@
 import senderRequest, { RequestResult } from '@/shared/request'
 import BaseFormatDate from '@/views/components/ui/BaseFormatDate.vue'
 import PreloaderCircular from '@/views/components/ui/PreloaderCircular.vue'
+import KaspiReviewTemplates from '@/views/components/kaspi-reviews/templates-list.vue'
 
 const { sendGet } = senderRequest()
 
@@ -50,7 +51,7 @@ onMounted(() => {
   <VCard class="mt-6">
     <div class="d-flex flex-column align-center">
       <div class="d-flex align-center pa-4">
-          {{ shop.name }}
+        {{ shop.name }}
       </div>
       <div class="w-100 mt-4 text-sm">
         <div class="d-flex justify-space-between border-b pb-2 mb-2 px-4">
@@ -92,8 +93,9 @@ onMounted(() => {
       </div>
     </div>
   </VCard>
-  <!-- <MarketplaceAttachTemplateModal
+  <KaspiReviewTemplates
+    v-if="showTemplateAttachModal"
     :shop="shop"
-    v-model="showTemplateAttachModal"
-  /> -->
+    @close="showTemplateAttachModal = false"
+  />
 </template>
