@@ -4,6 +4,7 @@ import debounce from 'lodash.debounce'
 // import TableAvatar from '@/views/components/table/TableAvatar.vue'
 import DateFormat from '@/views/components/resolvers/DateFormat.vue'
 import ConfirmationDialog from '@/views/components/ConfirmationDialog.vue'
+import ConfirmationDialogWithLoader from '@/views/components/ConfirmationDialogWithLoader.vue'
 import SwitchEditable from '@/views/components/editable/SwitchEditable.vue'
 import SyncOfferModal from '@/views/control/trade/shop/SyncOfferModal.vue'
 import ShopDiscountModal from '@/views/control/trade/shop/ShopDiscountModal.vue'
@@ -78,7 +79,9 @@ const isShopPlanDialogOpen = ref(false)
 const isConfirmRestartBot = ref(false)
 const selectedShopId = ref()
 const isChangePaymentDialogOpen = ref()
-
+const dialogConfirmationWithPreloader = ref<InstanceType<
+  typeof ConfirmationDialogWithLoader
+> | null>(null)
 
 const { sendGet, sendPost } = senderRequest()
 
@@ -183,6 +186,9 @@ const confirmRestartBot = async (confirm: boolean) => {
     })
   )
 
+  if (dialogConfirmationWithPreloader.value) {
+    dialogConfirmationWithPreloader.value.triggerFinishConfirm()
+  }
   if (requestStatus) emit('update')
 }
 
@@ -279,7 +285,6 @@ const resolveColor = (status: boolean) => {
 
   return 'text-error'
 }
-
 
 const triggerRestartBot = (shopId: number) => {
   isConfirmRestartBot.value = true
@@ -596,6 +601,7 @@ const changeShopBigXml = async (shopId: number, isBigXml: boolean) => {
                               >
                                 Тест завершился
                               </div>
+
                               <div v-else class="text-error">Нет</div>
                             </div>
                           </div>
@@ -881,7 +887,6 @@ const changeShopBigXml = async (shopId: number, isBigXml: boolean) => {
                                 @click="selectEntity(shop.id, 'syncOffer')"
                                 >Синхронизировать товар</a
                               >
-
                             </div>
                             <div class="mt-1 d-flex gap-2 flex-wrap">
                               <a
@@ -889,7 +894,6 @@ const changeShopBigXml = async (shopId: number, isBigXml: boolean) => {
                                 @click="triggerRestartBot(shop.id)"
                                 >Перезапустить бота</a
                               >
-
                             </div>
                             <div class="mt-1 d-flex gap-2 flex-wrap">
                               <div
@@ -983,7 +987,6 @@ const changeShopBigXml = async (shopId: number, isBigXml: boolean) => {
                                       : 'Выкл'
                                   }}</span
                                 >
-
                               </div>
                             </div>
                             <div class="mt-1 d-flex gap-2 flex-wrap">
@@ -1019,7 +1022,6 @@ const changeShopBigXml = async (shopId: number, isBigXml: boolean) => {
                                 >
                                   ({{ $t('pages.words.exchange') }})</span
                                 >
-
                               </div>
                             </div>
                             <div class="mt-1 d-flex gap-2">
@@ -1216,11 +1218,12 @@ const changeShopBigXml = async (shopId: number, isBigXml: boolean) => {
       @close="isShopSpeedDialogOpen = false"
       @update="fetchRows"
     />
-    <ConfirmationDialog
+    <ConfirmationDialogWithLoader
       v-model:isDialogVisible="isConfirmRestartBot"
       confirmation-msg="Вы уверены что хотите перезапустить бота?"
       additional-msg="Не пользуйтесь этой функцией слишкком часто"
       additional-color="warning"
+      ref="dialogConfirmationWithPreloader"
       @confirm="confirmRestartBot"
     />
     <ChangePartnerPaymentModal

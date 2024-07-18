@@ -164,6 +164,10 @@ const getCityValueByKey = (key: string) => {
         <div class="shopProduct__mobLabel text-disabled">{{ $t("pages.product.shop-point") }}</div>
         <div class=""></div>
     </div>
+    <div class="shopProduct__city__item">
+        <div class="shopProduct__mobLabel text-disabled"></div>
+        <div class=""></div>
+    </div>
     <div v-if="product.isBotEnabled" class="shopProduct__city__item item__no-border-bottom" style="line-height: 1.2">
         <div v-if="store.shopById(product.shopId)?.isBotDown" class="d-flex gap-1">
             <SwitchEditable
