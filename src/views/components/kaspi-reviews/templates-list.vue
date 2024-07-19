@@ -2,8 +2,9 @@
 import { ref, onMounted } from 'vue'
 import senderRequest, { RequestResult } from '@/shared/request'
 import InputEditable from '@/views/components/editable/InputEditable.vue'
+import ConfirmationDialog from '@/views/components/ConfirmationDialog.vue'
 
-const { sendGet } = senderRequest()
+const { sendGet, sendPost } = senderRequest()
 
 interface IShop {
   id: number
@@ -31,9 +32,8 @@ const isOpen = ref(true)
 const isTemplatesPreloader = ref(true)
 const isTemplatesSuccessfullLoaded = ref(false)
 const templates = ref<IMessageTemplate[]>([])
-const shop = props.shop
-const isAttachingPreloader = ref(false)
 const selectedTemplateId = ref<number>()
+const isConfirmationDialogVisible = ref(false)
 
 const close = () => {
   emit('close')
@@ -60,20 +60,20 @@ onMounted(() => {
   fetchTemplates()
 })
 
-const onAttach = async (template: IMessageTemplate) => {
-  selectedTemplateId.value = template.id
-  isAttachingPreloader.value = true
+const openDialog = (id: number) => {
+  selectedTemplateId.value = id
+  isConfirmationDialogVisible.value = true
+}
 
-  const { requestStatus, data } = <RequestResult>await sendGet('api', {})
+const confirm = async (confirm: boolean) => {
+  if (!confirm) return
 
-  if (requestStatus) {
-    if (data) {
-      shop.messageTemplate = template
-    }
-  }
+  await sendPost('/shop/delete-template-message', {
+    id: selectedTemplateId.value,
+  })
 
-  selectedTemplateId.value = undefined
-  isAttachingPreloader.value = false
+  isConfirmationDialogVisible.value = false
+  fetchTemplates()
 }
 </script>
 
@@ -86,25 +86,36 @@ const onAttach = async (template: IMessageTemplate) => {
       <VCardItem class="pb-5">
         <VCardTitle>Список шаблонов сообщений</VCardTitle>
       </VCardItem>
-      <VList lines="one">
+      <VList lines="one" class="d-flex flex-column gap-3">
         <VListItem
           v-for="(template, index) in templates"
           :key="index"
           class="border-md pb-6 pr-0"
-          rounded-lg
+          rounded
         >
           <div class="d-flex justify-end pointer">
-            <VIcon color="error">mdi-delete</VIcon>
+            <VIcon @click="openDialog(template.id)" color="error"
+              >mdi-delete</VIcon
+            >
           </div>
           <InputEditable
             field="text"
-            :payload="{ text: template.text }"
+            :payload="{ text: template.text, id: template.id }"
             format="text"
+            api="/shop/edit-template-message"
             :value="template.text"
+            @update:value="fetchTemplates"
           />
         </VListItem>
       </VList>
     </VCard>
+    <ConfirmationDialog
+      confirmation-msg="Вы уверены что хотите удалить данный шаблон"
+      :is-dialog-visible="isConfirmationDialogVisible"
+      :persistent-prop="true"
+      @cancel="isConfirmationDialogVisible = false"
+      @confirm="confirm"
+    />
   </VDialog>
 </template>
 
