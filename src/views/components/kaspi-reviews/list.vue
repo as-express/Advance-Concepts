@@ -118,9 +118,11 @@ const filterMessagesType = (typeVar: MessageStatus) => {
         </div>
       </VCardText>
       <VDivider class="opacity" />
-      <VProgressCircular v-if="isPreloader" />
+      <div v-if="isPreloader" class="d-flex justify-center align-center p-6">
+      <VProgressCircular indeterminate color="primary" />
+      </div>
       <div v-else-if="!rows?.length" class="pa-8 text-center text-secondary">
-        Сообщение не найдены
+        Сообщения не найдены
       </div>
       <div v-else class="py-4 w-100">
         <div v-for="(order, index) in rows" :key="order.id">

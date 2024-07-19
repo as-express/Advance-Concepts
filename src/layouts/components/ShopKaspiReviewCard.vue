@@ -2,12 +2,15 @@
 import senderRequest, { RequestResult } from '@/shared/request'
 import BaseFormatDate from '@/views/components/ui/BaseFormatDate.vue'
 import PreloaderCircular from '@/views/components/ui/PreloaderCircular.vue'
+import KaspiReviewTemplates from '@/views/components/kaspi-reviews/templates-list.vue'
+import KaspiReviewCreateModal from '@/views/components/kaspi-reviews/form.vue'
 
 const { sendGet } = senderRequest()
 
 const isStatsPreloader = ref(true)
 const showTemplateAttachModal = ref(false)
 const stats = ref()
+const isCreateKaspiReviewVisible = ref(false)
 
 interface IShop {
   id: number
@@ -50,7 +53,7 @@ onMounted(() => {
   <VCard class="mt-6">
     <div class="d-flex flex-column align-center">
       <div class="d-flex align-center pa-4">
-          {{ shop.name }}
+        {{ shop.name }}
       </div>
       <div class="w-100 mt-4 text-sm">
         <div class="d-flex justify-space-between border-b pb-2 mb-2 px-4">
@@ -74,26 +77,35 @@ onMounted(() => {
           <div
             class="w-100 py-2 d-flex align-center justify-center gap-1 flex-column"
           >
-            <div
-              v-if="!shop.messageTemplate"
-              class="font-weight-bold text-error text-center"
-            >
-              У магазина не используется шаблон
+            <div class="d-flex flex-column gap-2">
+              <VBtn
+                size="small"
+                color="light-info"
+                @click="showTemplateAttachModal = true"
+              >
+                Список шаблонов
+              </VBtn>
+              <VBtn
+                @click="isCreateKaspiReviewVisible = true"
+                size="small"
+                color="light-success"
+              >
+                Добавить шаблон
+              </VBtn>
             </div>
-            <VBtn
-              size="small"
-              color="light-info"
-              @click="showTemplateAttachModal = true"
-            >
-              Список шаблонов
-            </VBtn>
           </div>
         </div>
       </div>
     </div>
   </VCard>
-  <!-- <MarketplaceAttachTemplateModal
+  <KaspiReviewTemplates
+    v-if="showTemplateAttachModal"
     :shop="shop"
-    v-model="showTemplateAttachModal"
-  /> -->
+    @close="showTemplateAttachModal = false"
+  />
+  <KaspiReviewCreateModal
+    v-if="isCreateKaspiReviewVisible"
+    :shop="shop"
+    @close="isCreateKaspiReviewVisible = false"
+  />
 </template>

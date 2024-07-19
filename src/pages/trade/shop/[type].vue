@@ -16,15 +16,13 @@ import { API_URL } from '@/shared/consts'
 import ShopFreezing from '@/views/trade/shop/ShopFreezing.vue'
 import ShopBlocked from '@/views/trade/shop/ShopBlocked.vue'
 import ShopIgnoreModal from '@/views/trade/shop/ShopIgnoreModal.vue'
-import ShopMarginConfig from '@/views/trade/shop/ShopMarginConfig.vue'
+
 
 const isConfirmDeleteDialogOpen = ref(false)
 const isConfirmEnableXmlDialogOpen = ref(false)
 const isShopIgnoreDialogOpen = ref(false)
 
 const preloader = ref(true)
-const totalRows = ref(0)
-const totalPages = ref(1)
 const rows: Ref<any[]> = ref([])
 
 const { sendGet, sendPost } = senderRequest()
