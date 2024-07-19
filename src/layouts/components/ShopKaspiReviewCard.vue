@@ -17,6 +17,8 @@ interface IShop {
   name: string
   createdDate: Date
   messageTemplate: any
+  endTestPeriodKaspiReviewDate: Date
+  isTestPeriodKaspiReview: boolean
 }
 
 interface IShopStats {
@@ -57,19 +59,35 @@ onMounted(() => {
       </div>
       <div class="w-100 mt-4 text-sm">
         <div class="d-flex justify-space-between border-b pb-2 mb-2 px-4">
-          <span>Добавлена</span>
+          <span>Добавлен</span>
           <BaseFormatDate class="font-weight-medium" :date="shop.createdDate" />
+        </div>
+        <div class="d-flex justify-space-between border-b pb-2 mb-2 px-4">
+          <span>Статус</span>
+          <span
+            v-if="
+              shop.endTestPeriodKaspiReviewDate &&
+              shop.isTestPeriodKaspiReview === true
+            "
+            class="text-warning"
+            >Тестовый период до
+            <BaseFormatDate
+              class="font-weight-medium"
+              :date="shop.endTestPeriodKaspiReviewDate"
+          /></span>
         </div>
         <PreloaderCircular :size="25" v-if="isStatsPreloader" />
         <div v-else class="border-b">
           <div class="d-flex justify-space-between mb-1 px-4">
             <span>Отправлено</span>
-            <span class="font-weight-medium">{{ stats.sentMessages }} шт</span>
+            <span class="font-weight-medium"
+              >{{ stats.sentMessages ? stats.sentMessages : 0 }} шт</span
+            >
           </div>
           <div class="d-flex justify-space-between mb-1 px-4">
             <span>В очереди</span>
             <span class="font-weight-medium"
-              >{{ stats.waitingMessages }} шт</span
+              >{{ stats.waitingMessages ? stats.waitingMessages : 0 }} шт</span
             >
           </div>
         </div>
