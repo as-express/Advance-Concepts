@@ -4,13 +4,20 @@ import BaseFormatDate from '@/views/components/ui/BaseFormatDate.vue'
 import PreloaderCircular from '@/views/components/ui/PreloaderCircular.vue'
 import KaspiReviewTemplates from '@/views/components/kaspi-reviews/templates-list.vue'
 import KaspiReviewCreateModal from '@/views/components/kaspi-reviews/form.vue'
+import ConfirmationDialog from '@/views/components/ConfirmationDialog.vue'
 
-const { sendGet } = senderRequest()
+const { sendGet, sendPost } = senderRequest()
 
 const isStatsPreloader = ref(true)
 const showTemplateAttachModal = ref(false)
 const stats = ref()
 const isCreateKaspiReviewVisible = ref(false)
+const isConfirmationDialogVisible = ref(false)
+
+interface Emit {
+  (e: 'update'): void
+}
+const emit = defineEmits<Emit>()
 
 interface IShop {
   id: number
@@ -19,6 +26,8 @@ interface IShop {
   messageTemplate: any
   endTestPeriodKaspiReviewDate: Date
   isTestPeriodKaspiReview: boolean
+  isKaspiReviewsOn: boolean
+  isUsedTestPeriodKaspiReview: boolean
 }
 
 interface IShopStats {
@@ -29,8 +38,6 @@ interface IShopStats {
 const props = defineProps<{
   shop: IShop
 }>()
-
-const shop = props.shop
 
 const fetchShopStats = async () => {
   isStatsPreloader.value = true
@@ -46,6 +53,17 @@ const fetchShopStats = async () => {
   isStatsPreloader.value = false
 }
 
+const confirm = async (isConfirmed: boolean) => {
+  if (!confirm) return (isConfirmationDialogVisible.value = false)
+
+  const { requestStatus, data } = <RequestResult>(
+    await sendPost('partner/activate-kaspi-review-test', {})
+  )
+  emit('update')
+
+  isConfirmationDialogVisible.value = false
+}
+
 onMounted(() => {
   fetchShopStats()
 })
@@ -55,26 +73,30 @@ onMounted(() => {
   <VCard class="mt-6">
     <div class="d-flex flex-column align-center">
       <div class="d-flex align-center pa-4">
-        {{ shop.name }}
+        {{ props.shop.name }}
       </div>
       <div class="w-100 mt-4 text-sm">
         <div class="d-flex justify-space-between border-b pb-2 mb-2 px-4">
           <span>Добавлен</span>
-          <BaseFormatDate class="font-weight-medium" :date="shop.createdDate" />
+          <BaseFormatDate class="font-weight-medium" :date="props.shop.createdDate" />
         </div>
         <div class="d-flex justify-space-between border-b pb-2 mb-2 px-4">
           <span>Статус</span>
           <span
             v-if="
-              shop.endTestPeriodKaspiReviewDate &&
-              shop.isTestPeriodKaspiReview === true
+              props.shop.endTestPeriodKaspiReviewDate &&
+              props.shop.isTestPeriodKaspiReview === true
             "
             class="text-warning"
             >Тестовый период до
             <BaseFormatDate
               class="font-weight-medium"
-              :date="shop.endTestPeriodKaspiReviewDate"
+              :date="props.shop.endTestPeriodKaspiReviewDate"
           /></span>
+          <span v-else-if="props.shop.isKaspiReviewsOn === true" class="text-success">
+            Активен
+          </span>
+          <span v-else class="text-error"> Неактивен </span>
         </div>
         <PreloaderCircular :size="25" v-if="isStatsPreloader" />
         <div v-else class="border-b">
@@ -95,7 +117,7 @@ onMounted(() => {
           <div
             class="w-100 py-2 d-flex align-center justify-center gap-1 flex-column"
           >
-            <div class="d-flex flex-column gap-2">
+            <div class="d-flex gap-2 p-4">
               <VBtn
                 size="small"
                 color="light-info"
@@ -111,6 +133,15 @@ onMounted(() => {
                 Добавить шаблон
               </VBtn>
             </div>
+            <div v-if="!props.shop.isUsedTestPeriodKaspiReview">
+              <VBtn
+                size="small"
+                color="primary"
+                @click="isConfirmationDialogVisible = true"
+              >
+                Активировать Тестовый период
+              </VBtn>
+            </div>
           </div>
         </div>
       </div>
@@ -118,12 +149,19 @@ onMounted(() => {
   </VCard>
   <KaspiReviewTemplates
     v-if="showTemplateAttachModal"
-    :shop="shop"
+    :shop="props.shop"
     @close="showTemplateAttachModal = false"
   />
   <KaspiReviewCreateModal
     v-if="isCreateKaspiReviewVisible"
-    :shop="shop"
+    :shop="props.shop"
     @close="isCreateKaspiReviewVisible = false"
+  />
+  <ConfirmationDialog
+    confirmation-msg="Вы уверены что хотите активировать тестовый период на KASPI отзывы?"
+    :is-dialog-visible="isConfirmationDialogVisible"
+    @cancel="isConfirmationDialogVisible = false"
+    @confirm="confirm"
+    :persistent-prop="true"
   />
 </template>
