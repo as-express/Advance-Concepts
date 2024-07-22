@@ -15,7 +15,12 @@ const getShops = async () => {
     await sendGet('shop/get-list-shops-kaspi-reviews', {})
   )
 
-  if (requestStatus) shopList.value = data.list
+  if (requestStatus) {
+    shopList.value = data.list
+    if (shopList && shopList.value.length) {
+      selectedShop.value = shopList.value[0]
+    }
+  }
 
   isPreloader.value = false
 }
@@ -71,8 +76,12 @@ getShops()
                 variant="text"
               />
             </VCard>
-            
-            <ShopKaspiReviewCard :shop="selectedShop" class="mt-6" />
+
+            <ShopKaspiReviewCard
+              :shop="selectedShop"
+              class="mt-6"
+              @update="getShops"
+            />
           </div>
           <div class="layout-main__right pl-6">
             <KaspiListReview
