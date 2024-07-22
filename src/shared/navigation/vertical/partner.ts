@@ -37,4 +37,12 @@ export default [
     subject: 'ProductAnalytics',
     action: 'ProductAnalyticsRead',
   },
+  {
+    title: 'nav.reviewsKaspi',
+    label: 'Отзывы KASPI',
+    icon: { icon: 'tabler-messages' },
+    to: 'trade-shop-kaspi-reviews',
+    subject: 'Reviews',
+    action: 'KaspiReviews',
+  },
 ]

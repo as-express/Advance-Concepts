@@ -19,7 +19,8 @@
     "manager-reviews": "Менеджерлер туралы пікірлер ",
     "employees": "Жұмысшылар ",
     "venues": "Орындар",
-    "kaspi":"KASPI"
+    "kaspi": "KASPI",
+    "reviewsKaspi": "Пікірлер KASPI"
   },
   "dashboard": "Бақылау тақтасы ",
   "pages": {
@@ -83,7 +84,7 @@
       "preorder-tooltip-2": "KASPI тіркелгісінде XML сілтемесін орнату ",
       "preorder-tooltip-3": "Егер түсініксіз болса, менеджеріңізге хабарласыңыз. ",
       "xml-exchange": "XML арқылы алмасу ",
-			"xml-exchange-15": "XML арқылы алмасу 15 минут сайын ",
+      "xml-exchange-15": "XML арқылы алмасу 15 минут сайын ",
       "bot-settings": "Бот параметрлері ",
       "dont-have-access-bot-settings": "Сіз бот параметрлерін өзгертуге рұқсатыңыз жоқ ",
       "inactive-city-tooltip": "Белсенді емес қалалар негізгі қаламен жаңартылады ",
@@ -151,6 +152,7 @@
       "min-price": "Төменгі баға ",
       "max-price": "Макс. баға",
       "step": "Қадам ",
+      "quantity": "Саны ",
       "shop-point": "Сату нүктелері ",
       "settings": "Параметрлер ",
       "product-not-found": "Тауар табылмады ",
@@ -205,9 +207,9 @@
         "city": "Қала",
         "price": "Бағасы (₸)",
         "pickup-existance": "Алу пункттеріндегі қолжетімділік",
-        "search-hint":"Мысалы: Apple iPhone 13 black",
-        "search-label-article": "SKU - артикул" 
-    }
+        "search-hint": "Мысалы: Apple iPhone 13 black",
+        "search-label-article": "SKU - артикул"
+      }
     },
     "profile": {
       "security": "Security ",
@@ -232,7 +234,7 @@
       "min-8-character": "Кемінде 8 таңба "
     },
     "common": {
-      "search-by-name":"Аты бойынша іздеу",
+      "search-by-name": "Аты бойынша іздеу",
       "my-profile": "Менің профилім ",
       "төлем": "төлем ",
       "exit": "Шығу ",
@@ -251,7 +253,7 @@
       "active": "Белсенді ",
       "open": "ашу",
       "register": "Тіркеу ",
-      "sec-before":"сек. бұрын ",
+      "sec-before": "сек. бұрын ",
       "min-befor": "мин. бұрын",
       "search": "Іздеу",
       "back": "Артқа"

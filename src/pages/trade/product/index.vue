@@ -412,6 +412,7 @@ const gridClass = () => !store.selectedShop?.isUseXml? 'shopProduct__grid': 'sho
                   <div>{{ $t("pages.product.max-price") }}</div>
                   <div>{{ $t("pages.product.step") }}</div>
                   <div>{{ $t("pages.product.shop-point") }}</div>
+                  <div>{{ $t("pages.product.quantity") }}</div>
                   <div>{{ $t("pages.product.settings") }}</div>
                 </div>
               </div>
