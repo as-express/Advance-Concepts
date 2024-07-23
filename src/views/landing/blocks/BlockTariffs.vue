@@ -1,8 +1,9 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { ref, computed} from 'vue'
+// const toggles = ref([ true, false])
+const isTurboOn = computed(() => mode.value === 'turbo');
+const isTurboPlusOn = computed(() => mode.value === 'turboPlus');
 
-const activeToggle = ref(false)
-const toggles = ref([false, true, false])
 
 const mode = ref('turbo')
 const handleToggleChange = (newMode: string) => {
@@ -16,33 +17,45 @@ const handleToggleChange = (newMode: string) => {
   mode.value = newMode
 }
 
+
+
 const prices = ref<Record<string, Array<string>>>({
-  standard: [
+  // standard: [
+  //   '10 000 ₸',
+  //   '30 000 ₸',
+  //   '35 000 ₸',
+  //   '50 000 ₸',
+  //   '80 000 ₸',
+  //   '100 000 ₸',
+  //   '50 000тг',
+  // ],
+  turbo: [
     '10 000 ₸',
     '30 000 ₸',
     '35 000 ₸',
     '50 000 ₸',
     '80 000 ₸',
     '100 000 ₸',
-    '50 000тг',
+    '12000 ₸',
+    '50 000 ₸',
   ],
-  turbo: [
-    '20 000 ₸',
+  turboPlus: [
+  '20 000 ₸',
     '60 000 ₸',
     '70 000 ₸',
     '100 000 ₸',
     '160 000 ₸',
     '200 000 ₸',
-    '100 000тг',
-  ],
-  turboPlus: [
-    '30 000 ₸',
-    '90 000 ₸',
-    '105 000 ₸',
-    '150 000 ₸',
-    '240 000 ₸',
-    '300 000 ₸',
-    '150 000тг',
+    '12000 ₸',
+    '50 000 ₸',
+
+    // '30 000 ₸',
+    // '90 000 ₸',
+    // '105 000 ₸',
+    // '150 000 ₸',
+    // '240 000 ₸',
+    // '300 000 ₸',
+    // '150 000тг',
   ],
 })
 
@@ -61,11 +74,11 @@ const currentPrice = computed(() => {
     </div>
 
     <div class="mb-10 rounded-xl " cols="12" md="4">
-      <div class="text-center" title="Speed">
+      <div class="text-center " title="Speed">
         <div
-          class="d-flex  justify-center align-center rounded  custom-color max-w-fit m-auto"
+          class="d-flex  justify-evenly align-center rounded  custom-color max-w-fit m-auto"
         >
-          <VCol cols="3">
+          <!-- <VCol cols="3">
             <VCardText class="d-flex flex-column align-center gap-4">
               <div class="text-h6">STANDARD</div>
               <div>
@@ -81,7 +94,7 @@ const currentPrice = computed(() => {
                 <p>{{ toggles[0] ? 'ON' : 'OFF' }}</p>
               </div>
             </VCardText>
-          </VCol>
+          </VCol> -->
           <VCol cols="3">
             <VCardText class="d-flex flex-column align-center gap-4">
               <div class="text-h6">TURBO</div>
@@ -95,7 +108,7 @@ const currentPrice = computed(() => {
                   />
                   <span class="slider"></span>
                 </label>
-                <p>{{ toggles[1] ? 'ON' : 'OFF' }}</p>
+                <p>{{ isTurboOn ? 'ON' : 'OFF' }}</p>
               </div>
             </VCardText>
           </VCol>
@@ -112,7 +125,7 @@ const currentPrice = computed(() => {
                   />
                   <span class="slider"></span>
                 </label>
-                <p>{{ toggles[2] ? 'ON' : 'OFF' }}</p>
+                <p>{{ isTurboPlusOn ? 'ON' : 'OFF' }}</p>
               </div>
             </VCardText>
           </VCol>
@@ -187,12 +200,23 @@ const currentPrice = computed(() => {
           </VCardText>
         </VCard>
       </VCol>
-      <VCol cols="12" md="4"></VCol>
+      <VCol cols="12" md="4">
+        <VCard title="Отзывы в KASPI">
+          <VCardText class="d-flex flex-column align-center gap-4">
+            <div class="text-h6">Улучшим ваш рейтинг</div>
+            <div class="text-secondary">{{ currentPrice[6] }}</div>
+            <VBtn :to="{ name: 'register' }" class="pulse-btn-info mt-2">
+              Подключить
+            </VBtn>
+          </VCardText>
+        </VCard>
+      </VCol>
+      <!-- <VCol cols="12" md="4"></VCol>  -->
       <VCol cols="12" md="4">
         <VCard title="АНАЛИТИКА">
           <VCardText class="d-flex flex-column align-center gap-4">
             <div class="text-h6">Доступна скидка до 40%</div>
-            <div class="text-secondary">{{ currentPrice[6] }}</div>
+            <div class="text-secondary">{{ currentPrice[7] }}</div>
             <VBtn :to="{ name: 'register' }" class="pulse-btn-info mt-2">
               Подключить
             </VBtn>

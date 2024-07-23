@@ -10,6 +10,9 @@ import BlockAlso from '@/views/landing/blocks/BlockAlso.vue'
 import BlockBeginners from '@/views/landing/blocks/BlockBeginners.vue'
 import BlockTariffs from '@/views/landing/blocks/BlockTariffs.vue'
 import BlockReview from '@/views/landing/blocks/BlockReview.vue'
+import BlockLineChart from '@/views/landing/blocks/BlockLineChart.vue'
+import BlockAnalytics from '@/views/landing/blocks/BlockAnalytics.vue'
+import Test from '@/views/landing/blocks/Test.vue'
 </script>
 
 <template>
@@ -29,6 +32,10 @@ import BlockReview from '@/views/landing/blocks/BlockReview.vue'
       <BlockReview />
       <VDivider class="mt-16" />
       <BlockTariffs />
+      <!-- <VDivider class="mt-16" />
+      <BlockAnalytics />
+      <VDivider class="mt-16" />
+      <BlockLineChart /> -->
       <VDivider class="mt-16" />
       <BlockBeginners />
       <VDivider class="mt-16" />
