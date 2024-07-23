@@ -123,6 +123,8 @@ const onSubmit = () => {
             {{ $t('pages.dashboard.help.tech-support-cell-phone') }}
           </span>
           <span class="font-weight-bold">+7 747 904 1331</span>
+          <span class="font-weight-bold">+7 778 840 7178</span>
+          <span class="font-weight-bold">+7 778 859 4643</span>
         </div>
       </VCardText>
       <VDivider />
