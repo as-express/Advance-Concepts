@@ -42,18 +42,10 @@ getShops()
           <div
             class="d-flex justify-space-between flex-wrap gap-4 pa-3 align-center"
           >
-            <div class="v-card-title">
+            <div class="v-card-title wr">
               Отзывы KASPI - автоматизируют процесс обратной связи с вашим
               клиентом
             </div>
-            <!-- <VBtn
-              prepend-icon="tabler-plus"
-              variant="outlined"
-              color="success"
-              :to="{ name: 'trade-shop-form-kaspi-id', params: { id: 'new' } }"
-            >
-              {{ $t('pages.common.add') }}
-            </VBtn> -->
           </div>
         </VCard>
       </VCol>
@@ -101,7 +93,7 @@ meta:
   subject: Reviews
 </route>
 
-<style lang="scss">
+<style scoped lang="scss">
 .layout-main {
   display: flex;
   width: 100%;
@@ -122,5 +114,26 @@ meta:
 
 .scroll {
   overflow: auto;
+}
+
+.wr {
+  flex: auto;
+  white-space: normal !important;
+}
+
+@media (max-width: 800px) {
+  .layout-main {
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  .layout-main__left {
+    width: 100%;
+  }
+
+  .layout-main__right {
+    width: 100%;
+    padding: 0 !important;
+  }
 }
 </style>
