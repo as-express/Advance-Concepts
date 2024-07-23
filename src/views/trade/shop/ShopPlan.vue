@@ -4,6 +4,7 @@ import ShopCitiesModal from '@/views/trade/shop/ShopCitiesModal.vue'
 import ShopCityPointsModal from '@/views/trade/shop/ShopCityPointsModal.vue'
 import ShopSpeedModal from '@/views/trade/shop/ShopSpeedModal.vue'
 import formatUtils from '@/shared/format.utils'
+import ApiKeyModal from '@/views/trade/shop/ApiKeyModal.vue'
 
 const props = defineProps<Props>()
 const emit = defineEmits<Emit>()
@@ -29,18 +30,25 @@ interface Props {
     cityPaidQuantity: number
     queueTariffName: string
     queueTariffId: number
+    isKaspiReviewsOn: boolean
+    isOrdersFunctionOn: boolean
   }
 }
 const isCitiesDialogOpen = ref(false)
 const isShopPlanDialogOpen = ref(false)
 const isCityPointsDialogOpen = ref(false)
 const isShopSpeedDialogOpen = ref(false)
+const selectedShopName = ref('')
+const isApikeyDialogVisible = ref(false)
 
-const selectEntity = (id: number, type: string, otherId = null) => {
+const selectEntity = (id: number, type: string, shopName: string = '') => {
+  selectedShopName.value = shopName
+
   if (type === 'citiesModal') isCitiesDialogOpen.value = true
   else if (type === 'shopPlanModal') isShopPlanDialogOpen.value = true
   else if (type === 'cityPointsModal') isCityPointsDialogOpen.value = true
   else if (type === 'shopSpeedModal') isShopSpeedDialogOpen.value = true
+  else if (type === 'shopApiModal') isApikeyDialogVisible.value = true
 }
 
 const update = () => {
@@ -239,6 +247,72 @@ const resolveDiscountType = (type: string) => {
           </div>
         </div>
       </VTimelineItem>
+      <VTimelineItem size="x-small" fill-dot>
+        <template #icon>
+          <div class="v-timeline-avatar-wrapper rounded-circle">
+            <VAvatar size="x-small">
+              <VIcon size="16" icon="tabler-box" color="secondary" />
+            </VAvatar>
+            <VTooltip
+              location="top"
+              transition="scale-transition"
+              activator="parent"
+            >
+              {{ $t('pages.shop.kaspi-orders-tooltip') }}
+            </VTooltip>
+          </div>
+        </template>
+
+        <div class="d-flex justify-space-between text-subtitle-2">
+          <span class="font-weight-regular">
+            {{ $t('pages.shop.kaspi-orders') }}
+          </span>
+          <span
+            class="pointer"
+            :class="shop.isOrdersFunctionOn ? 'text-success' : 'text-error'"
+          >
+            {{ shop.isOrdersFunctionOn ? 'Вкл' : 'Выкл' }}
+            <a
+              class="text-link text-caption"
+              @click="selectEntity(props.shop.id, 'shopApiModal', props.shop.name)"
+              >({{ $t('pages.common.add-api-key') }})</a
+            >
+          </span>
+        </div>
+      </VTimelineItem>
+      <VTimelineItem size="x-small" fill-dot>
+        <template #icon>
+          <div class="v-timeline-avatar-wrapper rounded-circle">
+            <VAvatar size="x-small">
+              <VIcon size="16" icon="tabler-message" color="secondary" />
+            </VAvatar>
+            <VTooltip
+              location="top"
+              transition="scale-transition"
+              activator="parent"
+            >
+              {{ $t('pages.shop.kaspi-reviews-tooltip') }}
+            </VTooltip>
+          </div>
+        </template>
+
+        <div class="d-flex justify-space-between text-subtitle-2">
+          <span class="font-weight-regular">
+            {{ $t('pages.shop.kaspi-reviews') }}
+          </span>
+          <span
+            class="pointer"
+            :class="shop.isKaspiReviewsOn ? 'text-success' : 'text-error'"
+          >
+            {{ shop.isKaspiReviewsOn ? 'Вкл' : 'Выкл' }}
+            <a
+              class="text-link text-caption"
+              @click="selectEntity(props.shop.id, 'shopApiModal', props.shop.name )"
+              >({{ $t('pages.common.add-api-key') }})</a
+            >
+          </span>
+        </div>
+      </VTimelineItem>
       <VTimelineItem v-if="1 === 2" size="x-small" fill-dot>
         <template #icon>
           <div class="v-timeline-avatar-wrapper rounded-circle">
@@ -298,5 +372,20 @@ const resolveDiscountType = (type: string) => {
       @close="isShopSpeedDialogOpen = false"
       @update="update"
     />
+    <ApiKeyModal
+      v-if="isApikeyDialogVisible"
+      :shop-name="selectedShopName"
+      :shop-id="props.shop.id"
+      :api-token="props.shop.apiToken"
+      @close="isApikeyDialogVisible = false"
+      @update="update"
+    />
   </div>
 </template>
+
+<style scoped>
+.pointer:hover {
+  transition: 0.4s;
+  cursor: pointer;
+}
+</style>
