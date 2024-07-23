@@ -133,7 +133,7 @@ onMounted(() => {
                 Добавить шаблон
               </VBtn>
             </div>
-            <div v-if="!props.shop.isUsedTestPeriodKaspiReview">
+            <div v-if="!props.shop.isUsedTestPeriodKaspiReview && !props.shop.isKaspiReviewsOn">
               <VBtn
                 size="small"
                 color="primary"
