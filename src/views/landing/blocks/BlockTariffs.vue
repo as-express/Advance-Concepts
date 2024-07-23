@@ -7,13 +7,10 @@ const isTurboPlusOn = computed(() => mode.value === 'turboPlus');
 
 const mode = ref('turbo')
 const handleToggleChange = (newMode: string) => {
-  console.log(mode.value, newMode, mode.value === newMode)
   if (mode.value === newMode) {
-    console.log(mode.value)
     // Если текущий режим уже активен, не делаем ничего
     return
-  }
-  console.log(mode.value, newMode)
+  } 
   mode.value = newMode
 }
 
@@ -36,7 +33,7 @@ const prices = ref<Record<string, Array<string>>>({
     '50 000 ₸',
     '80 000 ₸',
     '100 000 ₸',
-    '12000 ₸',
+    '12 000 ₸',
     '50 000 ₸',
   ],
   turboPlus: [
@@ -46,7 +43,7 @@ const prices = ref<Record<string, Array<string>>>({
     '100 000 ₸',
     '160 000 ₸',
     '200 000 ₸',
-    '12000 ₸',
+    '12 000 ₸',
     '50 000 ₸',
 
     // '30 000 ₸',
