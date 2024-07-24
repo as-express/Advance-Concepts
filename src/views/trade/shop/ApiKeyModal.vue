@@ -64,22 +64,29 @@ const sendApiKey = async () => {
         <VDivider />
         <VCardText class="pa-0" style="max-height: 350px">
           <div v-if="!isPreloader" class="px-10 pt-2">
-            <div
-              v-if="!props.apiToken"
-              class="d-flex justify-space-between gap-3 mb-5"
-            >
-              <VTextField
-                v-model:model-value="apiToken"
-                label="Интеграционный ключ"
-              />
-              <SubmitBtn
-                @click="sendApiKey"
-                :preloader="isSendPreloader"
-                btn-text="Сохранить"
-              />
+            <div v-if="!props.apiToken" class="d-flex flex-column">
+              <div class="d-flex justify-space-between gap-3 mb-5">
+                <VTextField
+                  v-model:model-value="apiToken"
+                  label="API ключ"
+                />
+                <SubmitBtn
+                  @click="sendApiKey"
+                  :preloader="isSendPreloader"
+                  btn-text="Сохранить"
+                />
+              </div>
+              <div>
+                <a
+                  href="https://guide.kaspi.kz/partner/ru/shop/api/general/q3196"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  >Инструкция по получению API ключа</a
+                >
+              </div>
             </div>
             <div v-else class="text-success mb-5">
-              Интеграционный ключ сохранен
+              API ключ сохранен
             </div>
           </div>
           <PreloaderCircular v-else />
