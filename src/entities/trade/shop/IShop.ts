@@ -10,4 +10,6 @@ export default interface IShop {
   intercityDeliveryPrice: number
   minusPercentMargin: number
   isUseMarginDelivery: boolean
+  isOrdersFunctionOn: boolean
+  isKaspiReviewsOn: boolean
 }

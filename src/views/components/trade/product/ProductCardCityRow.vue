@@ -315,7 +315,7 @@ const handleOpenDetourInfo = () => {
     </div>
     <div v-else class="text-secondary">Отсутствуют</div>
   </div>
-  <div class="shopProduct__city__item">
+  <div v-if="store.shopById(product.shopId).isOrdersFunctionOn" class="shopProduct__city__item">
     <div class="shopProduct__mobLabel text-disabled">
       {{ $t('pages.product.shop-point') }}
     </div>
