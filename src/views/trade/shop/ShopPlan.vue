@@ -138,7 +138,8 @@ const resolveDiscountType = (type: string) => {
           </div>
         </div>
       </VTimelineItem>
-      <VTimelineItem v-if="props.shop.discountPrice" size="x-small" fill-dot>
+      <!-- dont uncomment please, ask Tokesh before uncomment -->
+      <!-- <VTimelineItem v-if="props.shop.discountPrice" size="x-small" fill-dot>
         <template #icon>
           <div class="v-timeline-avatar-wrapper rounded-circle">
             <VAvatar size="x-small">
@@ -156,7 +157,7 @@ const resolveDiscountType = (type: string) => {
             {{ resolveDiscountType(props.shop.discountType) }}
           </div>
         </div>
-      </VTimelineItem>
+      </VTimelineItem> -->
       <VTimelineItem size="x-small" fill-dot>
         <template #icon>
           <div class="v-timeline-avatar-wrapper rounded-circle">
