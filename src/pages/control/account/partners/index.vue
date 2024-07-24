@@ -93,7 +93,7 @@ const { sendGet, sendPost } = senderRequest()
 
 const filters = {
   my: false,
-  new: false,
+  reviews: false,
   test: false,
   paid: false,
   free: false,
@@ -255,8 +255,8 @@ const filterItems = [
     value: 'my',
   },
   {
-    name: 'Новые за 3 дня',
-    value: 'new',
+    name: 'Отзывник',
+    value: 'reviews',
   },
   {
     name: 'Свободные',
