@@ -357,10 +357,36 @@ td .point-address {
     minmax(40px, 8%)
     minmax(10px, 5%)
     minmax(70px, 15%)
-    minmax(70px, 15%)
     minmax(40px, 15%);
 }
 .shopProduct__grid__useXml {
+  grid-template-columns:
+    minmax(50px, 10%)
+    minmax(40px, 6%)
+    minmax(50px, 5%)
+    minmax(40px, 6%)
+    minmax(80px, 20%)
+    minmax(80px, 20%)
+    minmax(40px, 8%)
+    minmax(10px, 5%)
+    minmax(70px, 15%)
+    minmax(40px, 15%);
+}
+
+.shopProduct__grid__orders {
+  grid-template-columns:
+    minmax(50px, 10%)
+    minmax(50px, 5%)
+    minmax(40px, 6%)
+    minmax(80px, 20%)
+    minmax(80px, 20%)
+    minmax(40px, 8%)
+    minmax(10px, 5%)
+    minmax(70px, 15%)
+    minmax(70px, 15%)
+    minmax(40px, 15%);
+}
+.shopProduct__grid__useXml__orders {
   grid-template-columns:
     minmax(50px, 10%)
     minmax(40px, 6%)

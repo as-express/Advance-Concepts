@@ -91,7 +91,7 @@ const paginationData = computed(() => {
 const oldCurrentPage = ref()
 
 const fetchAllShopsProducts = async () => {
-  const productIds = store.products.map(product => product.productId)
+  const productIds = store.products.map((product) => product.productId)
   if (productIds.length === 0) return
 
   const { requestStatus, data } = <RequestResult>(
@@ -177,7 +177,7 @@ const massiveChange = () => {
 const selectAll = () => {
   if (!isSelectedAll.value)
     store.setSelectedProducts(
-      store.products.map(product => product.productId),
+      store.products.map((product) => product.productId),
     )
   else store.setSelectedProducts([])
 }
@@ -245,7 +245,17 @@ const handleChangeShowAllShopProducts = (event: any) => {
     : localStorage.removeItem('ShopProduct-ShowAllShopsProducts')
 }
 
-const gridClass = () => !store.selectedShop?.isUseXml? 'shopProduct__grid': 'shopProduct__grid__useXml';
+const gridClass = () => {
+  if (store.selectedShop?.isUseXml) {
+    if (store.selectedShop?.isOrdersFunctionOn) {
+      return 'shopProduct__grid__useXml__orders'
+    }
+    return 'shopProduct__grid__useXml'
+  }
+
+  if (store.selectedShop?.isOrdersFunctionOn) return 'shopProduct__grid__orders'
+  return 'shopProduct__grid'
+}
 </script>
 
 <template>
@@ -287,7 +297,7 @@ const gridClass = () => !store.selectedShop?.isUseXml? 'shopProduct__grid': 'sho
               <VDivider />
               <div class="d-flex flex-wrap gap-4 pa-4 align-center">
                 <VBtn size="small" @click="isMassiveChangeDialogOpen = true">
-                  {{$t("pages.product.massive-changes")}}
+                  {{ $t('pages.product.massive-changes') }}
                 </VBtn>
                 <VBtn
                   color="secondary"
@@ -308,7 +318,7 @@ const gridClass = () => !store.selectedShop?.isUseXml? 'shopProduct__grid': 'sho
 
                 <VBtn size="small">
                   <RouterLink to="/trade/product/form/kaspi" class="text-white">
-                    {{$t("pages.product.add-product")}}
+                    {{ $t('pages.product.add-product') }}
                   </RouterLink>
                 </VBtn>
               </div>
@@ -329,7 +339,7 @@ const gridClass = () => !store.selectedShop?.isUseXml? 'shopProduct__grid': 'sho
                     :width="2"
                     size="x-small"
                   />
-                  {{$t("pages.product.unsale")}}
+                  {{ $t('pages.product.unsale') }}
                 </VBtn>
                 <VBtn
                   size="small"
@@ -341,7 +351,7 @@ const gridClass = () => !store.selectedShop?.isUseXml? 'shopProduct__grid': 'sho
                     :disabled="isPreloaderSendBatchEnableBot"
                     color="primary"
                   />
-                  {{$t("pages.product.enable-bot")}}
+                  {{ $t('pages.product.enable-bot') }}
                 </VBtn>
                 <VBtn
                   size="small"
@@ -354,7 +364,7 @@ const gridClass = () => !store.selectedShop?.isUseXml? 'shopProduct__grid': 'sho
                     :disabled="isPreloaderSendBatchEnableBot"
                     color="secondary"
                   />
-                  {{$t("pages.product.disable-bot")}}
+                  {{ $t('pages.product.disable-bot') }}
                 </VBtn>
                 <VCheckboxBtn
                   v-model="showOnlyBuyedCities"
@@ -378,12 +388,17 @@ const gridClass = () => !store.selectedShop?.isUseXml? 'shopProduct__grid': 'sho
                   @click="clearFilter"
                 />
                 <span class="text-warning">
-                  {{$t("pages.product.active-filter-not-all-cities-showed")}}
+                  {{ $t('pages.product.active-filter-not-all-cities-showed') }}
                 </span>
               </div>
             </VCard>
           </VCol>
-          <VCheckboxBtn v-model="isSelectedAll" class="px-3 shopProduct__select_all" label="выделить все" @click="selectAll" />
+          <VCheckboxBtn
+            v-model="isSelectedAll"
+            class="px-3 shopProduct__select_all"
+            label="выделить все"
+            @click="selectAll"
+          />
           <VCol cols="12" md="12">
             <div v-if="!isPreloader && store.products.length > 0">
               <div class="d-flex align-center justify-space-between pb-5">
@@ -403,17 +418,21 @@ const gridClass = () => !store.selectedShop?.isUseXml? 'shopProduct__grid': 'sho
                   <VCheckbox v-model="isSelectedAll" @click="selectAll" />
                 </div>
                 <div class="shopProduct__headerInner" :class="gridClass()">
-                  <div>{{$t("pages.product.city-place")}}</div>
-                  <div v-if="store.selectedShop?.isUseXml">{{$t("pages.product.preorder")}}</div>
-                  <div>{{$t("pages.product.first-place")}}</div>
-                  <div>{{ $t("pages.product.purchase-price") }}</div>
-                  <div>{{ $t("pages.product.price-margin") }}</div>
-                  <div>{{ $t("pages.product.min-price-margin") }}</div>
-                  <div>{{ $t("pages.product.max-price") }}</div>
-                  <div>{{ $t("pages.product.step") }}</div>
-                  <div>{{ $t("pages.product.shop-point") }}</div>
-                  <div>{{ $t("pages.product.quantity") }}</div>
-                  <div>{{ $t("pages.product.settings") }}</div>
+                  <div>{{ $t('pages.product.city-place') }}</div>
+                  <div v-if="store.selectedShop?.isUseXml">
+                    {{ $t('pages.product.preorder') }}
+                  </div>
+                  <div>{{ $t('pages.product.first-place') }}</div>
+                  <div>{{ $t('pages.product.purchase-price') }}</div>
+                  <div>{{ $t('pages.product.price-margin') }}</div>
+                  <div>{{ $t('pages.product.min-price-margin') }}</div>
+                  <div>{{ $t('pages.product.max-price') }}</div>
+                  <div>{{ $t('pages.product.step') }}</div>
+                  <div>{{ $t('pages.product.shop-point') }}</div>
+                  <div v-if="store.selectedShop?.isOrdersFunctionOn">
+                    {{ $t('pages.product.quantity') }}
+                  </div>
+                  <div>{{ $t('pages.product.settings') }}</div>
                 </div>
               </div>
               <VLazy
@@ -445,7 +464,7 @@ const gridClass = () => !store.selectedShop?.isUseXml? 'shopProduct__grid': 'sho
               </div>
             </div>
             <PreloaderCircular v-else-if="isPreloader" class="mt-8" />
-            <RowsNotFound v-else :text="$t('pages.product.settings')"/>
+            <RowsNotFound v-else :text="$t('pages.product.settings')" />
           </VCol>
         </VRow>
       </VCol>
@@ -483,7 +502,7 @@ const gridClass = () => !store.selectedShop?.isUseXml? 'shopProduct__grid': 'sho
   </div>
   <div v-else-if="!isPreloader" class="justify-center h-100 align-center">
     <div class="text-center mt-8 flex flex-col items-center justify-center">
-      <img class="w-72 " :src="shopNotFoundImage" height="200" />
+      <img class="w-72" :src="shopNotFoundImage" height="200" />
       <h2 class="mt-2">{{ $t('pages.product.no-shop-kaspi') }}</h2>
       <h3>{{ $t('pages.product.to-see-products-add-shop') }}</h3>
       <VBtn
@@ -492,7 +511,7 @@ const gridClass = () => !store.selectedShop?.isUseXml? 'shopProduct__grid': 'sho
         variant="tonal"
         :to="{ name: 'trade-shop-form-kaspi-id', params: { id: 'new' } }"
       >
-        {{ $t("pages.shop.add-shop") }}
+        {{ $t('pages.shop.add-shop') }}
       </VBtn>
     </div>
   </div>

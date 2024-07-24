@@ -33,7 +33,9 @@ const { sendPost } = senderRequest()
 const isDeleteProductWindow = ref(false)
 
 const store = useTradeProductStore()
-const isSelected = computed(() => store.selectedProductIds.includes(props.product.productId))
+const isSelected = computed(() =>
+  store.selectedProductIds.includes(props.product.productId),
+)
 
 const handleUpdateProduct = (key: string, value: string | boolean) => {
   const tempProduct: ITradeShopProduct = { ...props.product }
@@ -65,8 +67,17 @@ const deleteShopProduct = async (confirm: boolean) => {
   if (requestStatus) emit('onDeleteShopProduct')
 }
 
-const gridClass = () => !store.selectedShop?.isUseXml? 'shopProduct__grid': 'shopProduct__grid__useXml';
+const gridClass = () => {
+  if (store.selectedShop?.isUseXml) {
+    if (store.selectedShop?.isOrdersFunctionOn) {
+      return 'shopProduct__grid__useXml__orders'
+    }
+    return 'shopProduct__grid__useXml'
+  }
 
+  if (store.selectedShop?.isOrdersFunctionOn) return 'shopProduct__grid__orders'
+  return 'shopProduct__grid'
+}
 </script>
 
 <template>
@@ -171,9 +182,13 @@ const gridClass = () => !store.selectedShop?.isUseXml? 'shopProduct__grid': 'sho
           </div>
         </div>
       </div>
-      
+
       <div class="mt-2 flex flex-col gap-3">
-        <div v-if="product.cities.length > 1" class="shopProduct__city px-4 py-2 align-center" :class="gridClass()"> 
+        <div
+          v-if="product.cities.length > 1"
+          class="shopProduct__city px-4 py-2 align-center"
+          :class="gridClass()"
+        >
           <ProductCardCityRowMassive :product="product" />
         </div>
         <div
@@ -181,7 +196,7 @@ const gridClass = () => !store.selectedShop?.isUseXml? 'shopProduct__grid': 'sho
             ? store.filterBuyed(product.cities)
             : product.cities"
           :key="indexProductCity"
-          class="shopProduct__city px-4 py-2 align-center "
+          class="shopProduct__city px-4 py-2 align-center"
           :class="gridClass()"
         >
           <ProductCardCityRow
