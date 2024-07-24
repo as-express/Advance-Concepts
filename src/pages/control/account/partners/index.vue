@@ -4,6 +4,7 @@ import debounce from 'lodash.debounce'
 // import TableAvatar from '@/views/components/table/TableAvatar.vue'
 import DateFormat from '@/views/components/resolvers/DateFormat.vue'
 import ConfirmationDialog from '@/views/components/ConfirmationDialog.vue'
+import ConfirmationDialogWithLoader from '@/views/components/ConfirmationDialogWithLoader.vue'
 import SwitchEditable from '@/views/components/editable/SwitchEditable.vue'
 import SyncOfferModal from '@/views/control/trade/shop/SyncOfferModal.vue'
 import ShopDiscountModal from '@/views/control/trade/shop/ShopDiscountModal.vue'
@@ -11,7 +12,10 @@ import PartnerBalanceModal from '@/views/account/partner/PartnerBalanceModal.vue
 import PartnerCommentsModal from '@/views/account/partner/PartnerCommentsModal.vue'
 import FormPartnerCommentDrawer from '@/views/account/partner/FormPartnerCommentDrawer.vue'
 import PartnerChangeManagerModal from '@/views/account/partner/PartnerChangeManagerModal.vue'
-
+import ChangePartnerPaymentModal from '@/views/account/partner/ChangePaymentModal.vue'
+import ShopQuantityModal from '@/views/trade/shop/ShopQuantityModal.vue'
+import ShopSpeedModal from '@/views/trade/shop/ShopSpeedModal.vue'
+import ShopPlanModal from '@/views/trade/shop/ShopPlanModal.vue'
 import senderRequest from '@/shared/request'
 import formatUtils from '@/shared/format.utils'
 import { TABLE_MODULE } from '@/shared/table/consts'
@@ -34,6 +38,7 @@ interface PartnerRow {
   created: number
   isTestPeriodAnalytics: boolean
   isPaidAnalytics: boolean
+  isUsedTestAnalytics: string
   inviter?: {
     name: string
   }
@@ -59,6 +64,12 @@ const totalRows = ref(0)
 const totalPages = ref(1)
 const rows = ref<PartnerRow[]>([])
 const selectedId = ref(0)
+const queueTariffId = ref()
+const tariffId = ref()
+
+const apiToken = ref('')
+const isKaspiReviewsOn = ref()
+const isOrdersFunctionOn = ref()
 
 const isPartnerCommentDialogOpen = ref(false)
 const isSyncOfferDialogOpen = ref(false)
@@ -68,6 +79,15 @@ const isConfirmSignInDialogOpen = ref(false)
 const isPartnerBalanceDialogOpen = ref(false)
 const isPartnerChangeManagerDialogOpen = ref(false)
 const isShopDiscountDialogOpen = ref(false)
+const isShopSpeedDialogOpen = ref(false)
+const isShopPlanDialogOpen = ref(false)
+const isConfirmRestartBot = ref(false)
+const selectedShopId = ref()
+const isChangePaymentDialogOpen = ref()
+const dialogConfirmationWithPreloader = ref<InstanceType<
+  typeof ConfirmationDialogWithLoader
+> | null>(null)
+const isShopQunatityDialogOpen = ref(false)
 
 const { sendGet, sendPost } = senderRequest()
 
@@ -83,6 +103,10 @@ const filters = {
   disabled: false,
   analytics: false,
 }
+interface Emit {
+  (e: 'update'): void
+}
+const emit = defineEmits<Emit>()
 
 const tableParams = reactive(getTableParams(moduleName, filters))
 
@@ -128,8 +152,16 @@ const clearSearch = () => {
   fetchRows()
 }
 
-const selectEntity = (id: number, type: string) => {
+const selectEntity = (
+  id: number,
+  type: string,
+  queueTariffIdVar: number | null = null,
+  tariffIdVar: number | null = null,
+) => {
   selectedId.value = id
+  queueTariffId.value = queueTariffIdVar
+  tariffId.value = tariffIdVar
+
   if (type === 'openComments') isPartnerCommentDialogOpen.value = true
   else if (type === 'addComment') isFormCommentDrawerOpen.value = true
   else if (type === 'signInPartner') isConfirmSignInDialogOpen.value = true
@@ -138,11 +170,47 @@ const selectEntity = (id: number, type: string) => {
     isPartnerChangeManagerDialogOpen.value = true
   else if (type === 'shopDiscount') isShopDiscountDialogOpen.value = true
   else if (type === 'syncOffer') isSyncOfferDialogOpen.value = true
+  else if (type === 'changePayment') isChangePaymentDialogOpen.value = true
+  else if (type === 'shopSpeedModal') isShopSpeedDialogOpen.value = true
+  else if (type === 'shopPlanModal') isShopPlanDialogOpen.value = true
   else isConfirmAcceptDialogOpen.value = true
+}
+
+const selectShopQuantiy = (
+  shopId: number,
+  type: string,
+  apiTokenVar: string,
+  isKaspiReviewsOnVar: boolean,
+  isOrdersFunctionOnVar: boolean,
+) => {
+  selectedId.value = shopId
+  apiToken.value = apiTokenVar
+  isKaspiReviewsOn.value = isKaspiReviewsOnVar
+  isOrdersFunctionOn.value = isOrdersFunctionOnVar
+
+  if (type === 'shopQuantityModal') isShopQunatityDialogOpen.value = true
 }
 
 const notConfirmed = () => {
   selectedId.value = 0
+}
+
+const confirmRestartBot = async (confirm: boolean) => {
+  if (!confirm) return
+
+  const { requestStatus, data } = <RequestResult>(
+    await sendPost('shop/product/change-bot-status-all-products', {
+      shopId: selectedShopId.value,
+      isBotEnabled: true,
+      reloadBot: true,
+      isOnSale: true,
+    })
+  )
+
+  if (dialogConfirmationWithPreloader.value) {
+    dialogConfirmationWithPreloader.value.triggerFinishConfirm()
+  }
+  if (requestStatus) emit('update')
 }
 
 const acceptPartner = async (confirm: boolean) => {
@@ -237,6 +305,12 @@ const resolveColor = (status: boolean) => {
   if (status) return 'text-success'
 
   return 'text-error'
+}
+
+const triggerRestartBot = (shopId: number) => {
+  isConfirmRestartBot.value = true
+
+  selectedShopId.value = shopId
 }
 
 const resolveStatus = (
@@ -530,8 +604,25 @@ const changeShopBigXml = async (shopId: number, isBigXml: boolean) => {
                           >
                             <span class="font-weight-regular"> Аналитика </span>
                             <div class="d-flex gap-1">
-                              <div v-if="row.isTestPeriodAnalytics" class="text-info">Тестовый период</div>
-                              <div v-else-if="row.isPaidAnalytics" class="text-success">Да</div>
+                              <div
+                                v-if="row.isTestPeriodAnalytics"
+                                class="text-info"
+                              >
+                                Тестовый период
+                              </div>
+                              <div
+                                v-else-if="row.isPaidAnalytics"
+                                class="text-success"
+                              >
+                                Да
+                              </div>
+                              <div
+                                v-else-if="row.isUsedTestAnalytics"
+                                class="text-warning"
+                              >
+                                Тест завершился
+                              </div>
+
                               <div v-else class="text-error">Нет</div>
                             </div>
                           </div>
@@ -561,8 +652,17 @@ const changeShopBigXml = async (shopId: number, isBigXml: boolean) => {
                             <span class="font-weight-regular">
                               Месячная стоимость
                             </span>
-                            <div>
+                            <div
+                              class="d-flex justify-space-between text-subtitle-2 gap-1"
+                            >
                               {{ formatNumber(row.pricePerMonth) }} ₸ / мес.
+                              <div v-if="$can('PartnerBalance', 'Partner')">
+                                (<a
+                                  class="text-link"
+                                  @click="selectEntity(row.id, 'changePayment')"
+                                  >Изменить</a
+                                >)
+                              </div>
                             </div>
                           </div>
                         </VTimelineItem>
@@ -763,6 +863,9 @@ const changeShopBigXml = async (shopId: number, isBigXml: boolean) => {
                                 </button>
                               </div>
                             </div>
+                            <div class="mt-1 d-flex gap-2 flex-wrap">
+                              Дата добавления: {{ formatDate(shop.created) }}
+                            </div>
                             <div
                               class="mt-1"
                               :class="`text-${
@@ -807,6 +910,13 @@ const changeShopBigXml = async (shopId: number, isBigXml: boolean) => {
                                 class="text-link"
                                 @click="selectEntity(shop.id, 'syncOffer')"
                                 >Синхронизировать товар</a
+                              >
+                            </div>
+                            <div class="mt-1 d-flex gap-2 flex-wrap">
+                              <a
+                                class="text-link"
+                                @click="triggerRestartBot(shop.id)"
+                                >Перезапустить бота</a
                               >
                             </div>
                             <div class="mt-1 d-flex gap-2 flex-wrap">
@@ -901,6 +1011,58 @@ const changeShopBigXml = async (shopId: number, isBigXml: boolean) => {
                                       : 'Выкл'
                                   }}</span
                                 >
+                              </div>
+                            </div>
+                            <div class="mt-1 d-flex gap-2 flex-wrap">
+                              <div class="text-no-wrap">
+                                Тариф бота: {{ shop.queueTariffName }}
+                                <span
+                                  class="text-caption text-link"
+                                  @click="
+                                    selectEntity(
+                                      shop.id,
+                                      'shopSpeedModal',
+                                      shop.queueTariffId,
+                                    )
+                                  "
+                                >
+                                  ({{ $t('pages.words.exchange') }})</span
+                                >
+                              </div>
+                            </div>
+                            <div class="mt-1 d-flex gap-2 flex-wrap">
+                              <div class="text-no-wrap">
+                                Тариф магазина: {{ shop.tariffName }}
+                                <span
+                                  class="text-caption text-link"
+                                  @click="
+                                    selectEntity(
+                                      shop.id,
+                                      'shopPlanModal',
+                                      shop.queueTariffId,
+                                      shop.tariffId,
+                                    )
+                                  "
+                                >
+                                  ({{ $t('pages.words.exchange') }})</span
+                                >
+                              </div>
+                            </div>
+                            <div class="mt-1 d-flex gap-2 flex-wrap">
+                              <div
+                                class="text-no-wrap text-link"
+                                @click="
+                                  selectShopQuantiy(
+                                    shop.id,
+                                    'shopQuantityModal',
+                                    shop.apiToken,
+                                    shop.isKaspiReviewsOn,
+                                    shop.isOrdersFunctionOn,
+                                  )
+                                "
+                              >
+                                <!-- НУЖНО СДЕЛАТЬ МОДАЛКУ И АПИШКУ -->
+                                Контроль остатков/Отзывы KASPI
                               </div>
                             </div>
                             <div class="mt-1 d-flex gap-2">
@@ -1079,6 +1241,46 @@ const changeShopBigXml = async (shopId: number, isBigXml: boolean) => {
       :id="selectedId"
       @close="isShopDiscountDialogOpen = false"
       @update="updateDiscount"
+    />
+
+    <ShopPlanModal
+      v-if="isShopPlanDialogOpen"
+      :id="selectedId"
+      :tariff-id="tariffId"
+      type="manager"
+      @close="isShopPlanDialogOpen = false"
+      @update="fetchRows"
+    />
+    <ShopSpeedModal
+      v-if="isShopSpeedDialogOpen"
+      :id="selectedId"
+      :queueTariffId="queueTariffId"
+      type="manager"
+      @close="isShopSpeedDialogOpen = false"
+      @update="fetchRows"
+    />
+    <ConfirmationDialogWithLoader
+      v-model:isDialogVisible="isConfirmRestartBot"
+      confirmation-msg="Вы уверены что хотите перезапустить бота?"
+      additional-msg="Не пользуйтесь этой функцией слишком часто"
+      additional-color="warning"
+      ref="dialogConfirmationWithPreloader"
+      @confirm="confirmRestartBot"
+    />
+    <ChangePartnerPaymentModal
+      v-if="isChangePaymentDialogOpen"
+      v-model:id="selectedId"
+      @close="isChangePaymentDialogOpen = false"
+      @update-rows="fetchRows"
+    />
+    <ShopQuantityModal
+      v-if="isShopQunatityDialogOpen"
+      :is-kaspi-reviews-on="isKaspiReviewsOn"
+      :is-orders-function-on="isOrdersFunctionOn"
+      :shop-id="selectedId"
+      :api-token="apiToken"
+      @close="isShopQunatityDialogOpen = false"
+      @update="fetchRows"
     />
   </section>
 </template>

@@ -11,3 +11,5 @@ export const DOMAIN_URL = import.meta.env.VITE_DOMAIN_URL || 'https://demetra.sy
 export const API_URL = import.meta.env.VITE_API_URL || 'https://demetra.systems/api'
 
 export const API_URL_OMARKET = import.meta.env.VITE_API_URL_OMARKET || 'https://omarket.demetra.systems'
+
+export const LEADERS_REVIEWS_URL = import.meta.env.VITE_LEADERS_URL || 'https://leaders.kz'

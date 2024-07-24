@@ -28,8 +28,11 @@
     "icon": "success"
   },
 
-
-
+  "SUCCESS_SHOP_PRODUCT_BOT_RELOAD": {
+    "toast": true,
+    "title": "Бот успешно перезапущен",
+    "icon": "success"
+  },
 
   "UPDATED": {
     "toast": true,
@@ -181,6 +184,11 @@
   "SUCCESS_PRODUCT_ADDED": {
     "title": "Товар успешно добавлен",
     "text": "Он скоро появится на KASPI",
+    "icon": "success"
+  },
+  "SHOP_TOKEN_ADDED_SUCCESSFULLY": {
+    "title": "Интеграционный ключ успешно добавлен",
+    "text": "Ключ верифицирован",
     "icon": "success"
   }
 }

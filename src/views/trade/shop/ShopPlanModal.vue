@@ -4,6 +4,7 @@ import type { RequestResult } from '@/shared/request'
 import senderRequest from '@/shared/request'
 import formatUtils from '@/shared/format.utils'
 import ConfirmationDialog from '@/views/components/ConfirmationDialog.vue'
+import InfoDialog from '@/views/components/InfoDialog.vue'
 
 const props = defineProps<Props>()
 const emit = defineEmits<Emit>()
@@ -11,6 +12,7 @@ const { formatNumber } = formatUtils()
 interface Props {
   id: number
   tariffId: number
+  type: string
 }
 
 const isConfirmChangeTariffDialogOpen = ref(false)
@@ -59,7 +61,10 @@ const confirmChangeTariff = async (confirm: boolean) => {
     })
   )
 
-  if (requestStatus) emit('update')
+  if (requestStatus) {
+    emit('update')
+    close()
+  }
 }
 </script>
 
@@ -77,10 +82,18 @@ const confirmChangeTariff = async (confirm: boolean) => {
           <VRow>
             <VCol class="text-sm">
               <ul>
-                <li class="text-info">- При оплате на 3 месяца предоставляется скидка 10%.</li>
-                <li class="text-info">- При оплате на 6 месяцев скидка составляет 15%.</li>
-                <li class="text-info">- При оплате на 12 месяцев  скидка составляет 20%.</li>
-                <li>Скидка действует на все тарифы, кроме тарифа "до 20 товаров". </li>
+                <li class="text-info">
+                  - При оплате на 3 месяца предоставляется скидка 10%.
+                </li>
+                <li class="text-info">
+                  - При оплате на 6 месяцев скидка составляет 15%.
+                </li>
+                <li class="text-info">
+                  - При оплате на 12 месяцев скидка составляет 20%.
+                </li>
+                <li>
+                  Скидка действует на все тарифы, кроме тарифа "до 20 товаров".
+                </li>
               </ul>
             </VCol>
             <VCol cols="12" md="12">
@@ -90,7 +103,9 @@ const confirmChangeTariff = async (confirm: boolean) => {
               >
                 <VRow>
                   <VCol
-                    v-for="(tariff, index) in tariffList.sort((a, b) => a.price - b.price)"
+                    v-for="(tariff, index) in tariffList.sort(
+                      (a, b) => a.price - b.price,
+                    )"
                     :key="index"
                     cols="12"
                     md="4"
@@ -144,11 +159,18 @@ const confirmChangeTariff = async (confirm: boolean) => {
       </VCard>
     </VDialog>
     <ConfirmationDialog
+      v-if="props.type === 'manager'"
       v-model:isDialogVisible="isConfirmChangeTariffDialogOpen"
       confirmation-msg="Вы уверены?"
       additional-msg="Вы меняете тариф магазина"
       additional-color="warning"
       @confirm="confirmChangeTariff"
+    />
+    <InfoDialog
+      v-else
+      v-model:isDialogVisible="isConfirmChangeTariffDialogOpen"
+      confirmation-msg="Чтобы сменить тариф магазина, нужно обратиться к менеджеру"
+      additional-color="warning"
     />
   </div>
 </template>
