@@ -1,4 +1,5 @@
 <script setup lang="ts">
+
 import { ref, computed} from 'vue'
 // const toggles = ref([ true, false])
 const isTurboOn = computed(() => mode.value === 'turbo');
@@ -38,6 +39,7 @@ const prices = ref<Record<string, Array<string>>>({
   ],
   turboPlus: [
   '20 000 ₸',
+
     '60 000 ₸',
     '70 000 ₸',
     '100 000 ₸',
@@ -91,7 +93,9 @@ const currentPrice = computed(() => {
                 <p>{{ toggles[0] ? 'ON' : 'OFF' }}</p>
               </div>
             </VCardText>
+
           </VCol> -->
+
           <VCol cols="3">
             <VCardText class="d-flex flex-column align-center gap-4">
               <div class="text-h6">TURBO</div>
@@ -214,6 +218,7 @@ const currentPrice = computed(() => {
           <VCardText class="d-flex flex-column align-center gap-4">
             <div class="text-h6">Доступна скидка до 40%</div>
             <div class="text-secondary">{{ currentPrice[7] }}</div>
+
             <VBtn :to="{ name: 'register' }" class="pulse-btn-info mt-2">
               Подключить
             </VBtn>
