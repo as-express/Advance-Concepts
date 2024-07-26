@@ -26,6 +26,7 @@ import {
   getTableParams,
   saveTableParams,
 } from '@/shared/table/service'
+import RefuseReason from '@/views/components/editable/RefuseReason.vue'
 
 const { formatNumber, formatDate, formatPhone } = formatUtils()
 
@@ -88,6 +89,7 @@ const dialogConfirmationWithPreloader = ref<InstanceType<
   typeof ConfirmationDialogWithLoader
 > | null>(null)
 const isShopQunatityDialogOpen = ref(false)
+const isShowRefuseDialog = ref(false)
 
 const { sendGet, sendPost } = senderRequest()
 
@@ -150,6 +152,11 @@ const clearSearch = () => {
   tableParams.pagination.currentPage = 1
   tableParams.search = ''
   fetchRows()
+}
+
+const openRefuse = (partnerId: number) => {
+  selectedId.value = partnerId
+  isShowRefuseDialog.value = true
 }
 
 const selectEntity = (
@@ -363,6 +370,18 @@ const changeShopBigXml = async (shopId: number, isBigXml: boolean) => {
   )
   if (requestStatus) fetchRows()
 }
+
+const cancelRefuse = async (partnerId: number, rowIndex: number) => {
+  const { requestStatus, data } = <RequestResult>(
+    await sendPost('control/partner/change-isrefused', {
+      id: partnerId,
+      value: false,
+      refuseReason: 'activated',
+    })
+  )
+
+  if (requestStatus) rows.value[rowIndex].isRefused = false
+}
 </script>
 
 <template>
@@ -411,7 +430,7 @@ const changeShopBigXml = async (shopId: number, isBigXml: boolean) => {
       </VCol>
       <VCol v-if="!isPreloader" cols="12">
         <VRow>
-          <VCol v-for="row in rows" :key="row.id" cols="12" md="12">
+          <VCol v-for="(row, index) in rows" :key="row.id" cols="12" md="12">
             <VCard>
               <VCardText class="border-b">
                 <div
@@ -811,16 +830,18 @@ const changeShopBigXml = async (shopId: number, isBigXml: boolean) => {
                             class="d-flex justify-space-between text-subtitle-2"
                           >
                             <span class="font-weight-regular"> Отказ </span>
-                            <SwitchEditable
-                              v-model:value="row.isRefused"
-                              api="control/partner/change-isrefused"
-                              field="value"
-                              :payload="{ id: row.id }"
-                              enabled-text="Да"
-                              disabled-text="Нет"
-                              disabled-color="success"
-                              enabled-color="error"
-                            />
+                            <span
+                              v-if="row.isRefused"
+                              class="text-error cursor"
+                              @click="cancelRefuse(row.id, index)"
+                              >Да</span
+                            >
+                            <span
+                              v-else
+                              class="text-success cursor"
+                              @click="openRefuse(row.id)"
+                              >Нет</span
+                            >
                           </div>
                         </VTimelineItem>
                       </VTimeline>
@@ -1282,6 +1303,19 @@ const changeShopBigXml = async (shopId: number, isBigXml: boolean) => {
       @close="isShopQunatityDialogOpen = false"
       @update="fetchRows"
     />
+    <RefuseReason
+      v-if="isShowRefuseDialog"
+      field="value"
+      :value="true"
+      enabled-text="Да"
+      disabled-text="Нет"
+      disabled-color="success"
+      enabled-color="error"
+      :payload="{}"
+      :id="selectedId"
+      @close="isShowRefuseDialog = false"
+      @update="fetchRows"
+    />
   </section>
 </template>
 
@@ -1295,6 +1329,11 @@ const changeShopBigXml = async (shopId: number, isBigXml: boolean) => {
 
 .shopConfig {
   flex: 1 1 300px;
+}
+
+.cursor:hover {
+  transition: 0.4s;
+  cursor: pointer;
 }
 </style>
 
