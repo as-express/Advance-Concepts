@@ -2,56 +2,43 @@
 import type { RequestResult } from '@/shared/request'
 import senderRequest from '@/shared/request'
 import PreloaderCircular from '@/views/components/ui/PreloaderCircular.vue'
-import { useSocketIO } from '@/shared/socket.io'
-import { SOCKET_EVENTS } from '@/shared/consts'
 
-const { socket } = useSocketIO()
+const { sendGet } = senderRequest()
 
-const {
-  sendGet,
-} = senderRequest()
-
-const isPreloader = ref(true)
+const isPreloader = ref(false)
 
 const state = ref({
-  queueProductQuantity: '0',
-  queueProductSmallQuantity: '0',
-  productFinishCounter: '0',
-  success: '0',
-  error: '0',
+  averageHigh: 0,
+  averageMedium: 0,
+  averageLow: 0,
+  averageVeryLow: 0,
+  averageNone: 0,
 })
 
 const fetch = async () => {
   isPreloader.value = true
 
-  const { requestStatus, data } = <RequestResult> await sendGet('shop-kaspi-bot/get-state', {})
-  if (requestStatus)
-    state.value = data.state
+  const { requestStatus, data } = <RequestResult>(
+    await sendGet('control/stats/get-detour', {})
+  )
+  if (requestStatus) state.value = data
 
   isPreloader.value = false
 }
 
-// fetch()
-
-socket.on(SOCKET_EVENTS.UPDATE_KASPI_BOT_STATE, () => {
-  fetch()
-})
+fetch()
 </script>
 
 <template>
   <VCard>
     <VRow no-gutters>
-      <VCol
-        cols="12"
-        md="12"
-      >
+      <VCol cols="12" md="12">
         <VCardText>
-          <h6 class="text-lg text-no-wrap font-weight-semibold d-flex align-center gap-3">
-            <VIcon
-              icon="tabler-run"
-              color="success"
-            />
-            Показатели KASPI БОТ
+          <h6
+            class="text-lg text-no-wrap font-weight-semibold d-flex align-center gap-3"
+          >
+            <VIcon icon="tabler-run" color="success" />
+            Скорость среднего обхода
           </h6>
           <div v-if="!isPreloader && state">
             <VTimeline
@@ -61,150 +48,115 @@ socket.on(SOCKET_EVENTS.UPDATE_KASPI_BOT_STATE, () => {
               truncate-line="both"
               density="compact"
             >
-              <VTimelineItem
-                size="x-small"
-                fill-dot
-              >
+              <VTimelineItem size="x-small" fill-dot>
                 <template #icon>
                   <div class="v-timeline-avatar-wrapper rounded-circle">
                     <VAvatar size="x-small">
-                      <VIcon
-                        size="16"
-                        icon="tabler-brand-speedtest"
-                      />
+                      <VIcon size="16" icon="tabler-brand-speedtest" />
                     </VAvatar>
                   </div>
                 </template>
 
                 <div class="d-flex justify-space-between text-subtitle-2">
-                  <span class="font-weight-regular">
-                    Скорость в секунду
-                  </span>
-                  <span class="font-weight-semibold">{{ state.success }} / сек.</span>
+                  <span class="font-weight-regular"> Жесткий демпинг</span>
+                  <span class="font-weight-semibold"
+                    >{{
+                      state.averageHigh
+                        ? (state.averageHigh / 60).toFixed(1)
+                        : '?'
+                    }}
+                    минут</span
+                  >
                 </div>
               </VTimelineItem>
-              <VTimelineItem
-                size="x-small"
-                fill-dot
-              >
+              <VTimelineItem size="x-small" fill-dot>
                 <template #icon>
                   <div class="v-timeline-avatar-wrapper rounded-circle">
                     <VAvatar size="x-small">
-                      <VIcon
-                        size="16"
-                        icon="tabler-brand-speedtest"
-                      />
+                      <VIcon size="16" icon="tabler-brand-speedtest" />
                     </VAvatar>
                   </div>
                 </template>
 
                 <div class="d-flex justify-space-between text-subtitle-2">
-                  <span class="font-weight-regular">
-                    Скорость в минуту
-                  </span>
-                  <span class="font-weight-semibold">{{ state.successMin }} / мин.</span>
+                  <span class="font-weight-regular"> Средний демпинг </span>
+                  <span class="font-weight-semibold"
+                    >{{
+                      state.averageMedium
+                        ? (state.averageMedium / 60).toFixed(1)
+                        : '?'
+                    }}
+                    минут</span
+                  >
                 </div>
               </VTimelineItem>
-              <VTimelineItem
-                size="x-small"
-                fill-dot
-              >
+              <VTimelineItem size="x-small" fill-dot>
                 <template #icon>
                   <div class="v-timeline-avatar-wrapper rounded-circle">
                     <VAvatar size="x-small">
-                      <VIcon
-                        size="16"
-                        icon="tabler-box-seam"
-                      />
+                      <VIcon size="16" icon="tabler-brand-speedtest" />
                     </VAvatar>
                   </div>
                 </template>
 
                 <div class="d-flex justify-space-between text-subtitle-2">
-                  <span class="font-weight-regular">
-                    Из кэша
-                  </span>
-                  <span class="font-weight-semibold">{{ state.fromCache }} / сек.</span>
+                  <span class="font-weight-regular"> Редкий демпинг </span>
+                  <span class="font-weight-semibold"
+                    >{{
+                      state.averageLow
+                        ? (state.averageLow / 60).toFixed(1)
+                        : '?'
+                    }}
+                    минут</span
+                  >
                 </div>
               </VTimelineItem>
-              <VTimelineItem
-                size="x-small"
-                fill-dot
-              >
+              <VTimelineItem size="x-small" fill-dot>
                 <template #icon>
                   <div class="v-timeline-avatar-wrapper rounded-circle">
                     <VAvatar size="x-small">
-                      <VIcon
-                        size="16"
-                        icon="tabler-exclamation-circle"
-                      />
+                      <VIcon size="16" icon="tabler-brand-speedtest" />
                     </VAvatar>
                   </div>
                 </template>
                 <div class="d-flex justify-space-between text-subtitle-2">
-                  <span class="font-weight-regular">
-                    Ошибки
-                  </span>
-                  <span class="font-weight-semibold">{{ state.errors }} / сек.</span>
+                  <span class="font-weight-regular"> Демпинга почти нет </span>
+                  <span class="font-weight-semibold"
+                    >{{
+                      state.averageVeryLow
+                        ? (state.averageVeryLow / 60).toFixed(1)
+                        : '?'
+                    }}
+                    минут</span
+                  >
                 </div>
               </VTimelineItem>
-              <VTimelineItem
-                size="x-small"
-                fill-dot
-              >
+              <VTimelineItem size="x-small" fill-dot>
                 <template #icon>
                   <div class="v-timeline-avatar-wrapper rounded-circle">
                     <VAvatar size="x-small">
-                      <VIcon
-                        size="16"
-                        icon="tabler-percentage"
-                      />
+                      <VIcon size="16" icon="tabler-brand-speedtest" />
                     </VAvatar>
                   </div>
                 </template>
                 <div class="d-flex justify-space-between text-subtitle-2">
-                  <span class="font-weight-regular">
-                    Процент ошибок
-                  </span>
-                  <span class="font-weight-semibold">{{ state.percentError }}%</span>
-                </div>
-              </VTimelineItem>
-              <VTimelineItem
-                size="x-small"
-                fill-dot
-              >
-                <template #icon>
-                  <div class="v-timeline-avatar-wrapper rounded-circle">
-                    <VAvatar size="x-small">
-                      <VIcon
-                        size="16"
-                        icon="tabler-git-pull-request"
-                      />
-                    </VAvatar>
-                  </div>
-                </template>
-
-                <div class="d-flex justify-space-between text-subtitle-2">
-                  <span class="font-weight-regular">
-                    Всего запросов
-                  </span>
-                  <span class="font-weight-semibold">{{ state.sendRequests }} / мин.</span>
+                  <span class="font-weight-regular"> Демпинг отсутствует </span>
+                  <span class="font-weight-semibold"
+                    >{{
+                      state.averageNone
+                        ? (state.averageNone / 60).toFixed(1)
+                        : '?'
+                    }}
+                    минут</span
+                  >
                 </div>
               </VTimelineItem>
             </VTimeline>
           </div>
-          <div
-            v-else-if="isPreloader"
-            class="pa-6"
-          >
+          <div v-else-if="isPreloader" class="pa-6">
             <PreloaderCircular />
           </div>
-          <div
-            v-else
-            class="mt-4 text-secondary"
-          >
-            Данных ещё нет, ожидайте
-          </div>
+          <div v-else class="mt-4 text-secondary">Данных ещё нет, ожидайте</div>
         </VCardText>
       </VCol>
     </VRow>
