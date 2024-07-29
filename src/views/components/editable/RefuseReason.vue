@@ -16,17 +16,6 @@ interface Props {
 }
 const props = defineProps<Props>()
 const emit = defineEmits<Emit>()
-const valueResolve = () => {
-  if (props.value)
-    return {
-      text: props.enabledText ? props.enabledText : 'Вкл',
-      color: props.enabledColor ? props.enabledColor : 'success',
-    }
-  return {
-    text: props.disabledText ? props.disabledText : 'Выкл',
-    color: props.disabledColor ? props.disabledColor : 'disabled',
-  }
-}
 
 const { sendPost } = senderRequest()
 
@@ -47,13 +36,6 @@ interface Emit {
   (e: 'update:value', value: boolean, data?: any): void
   (e: 'update'): void
   (e: 'close'): void
-}
-const change = async () => {
-  if (!newValue.value) {
-    showDialog.value = true
-  } else {
-    await sendData()
-  }
 }
 const checkStringIsNotNull = (str: string): boolean => {
   return str?.length > 0 || false
@@ -79,12 +61,13 @@ const sendData = async () => {
   } else {
     newValue.value = oldValue.value
   }
+
   oldValue.value = newValue.value
   emit('update:value', newValue.value, data?.data)
   isPreloader.value = false
+  emit('close')
 }
 const submitData = async () => {
-  emit('close')
   showTextArea.value = false
   await sendData()
   refuseReasonVal.value = ''
