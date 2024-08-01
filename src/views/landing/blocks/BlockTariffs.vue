@@ -34,7 +34,7 @@ const prices = ref<Record<string, Array<string>>>({
     '50 000 ₸',
     '80 000 ₸',
     '100 000 ₸',
-    '12 000 ₸',
+    '20 000 ₸',
     '50 000 ₸',
   ],
   turboPlus: [
@@ -45,7 +45,7 @@ const prices = ref<Record<string, Array<string>>>({
     '100 000 ₸',
     '160 000 ₸',
     '200 000 ₸',
-    '12 000 ₸',
+    '20 000 ₸',
     '50 000 ₸',
 
     // '30 000 ₸',
