@@ -86,6 +86,12 @@ const radioChangeListen = (event: CustomEvent) => {
     reasonComment.value = ''
   }
 }
+
+watch(reasonComment, (newVal) => {
+  if (newVal.length > 300) {
+    reasonComment.value = newVal.slice(0, 300)
+  }
+})
 </script>
 
 <template>
@@ -103,6 +109,7 @@ const radioChangeListen = (event: CustomEvent) => {
         <VTextarea
           style="padding-top: 1em"
           v-model="reasonComment"
+          counter="300"
           :disabled="!showTextArea"
           label="Комментарий"
         />

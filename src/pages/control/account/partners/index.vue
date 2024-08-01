@@ -844,6 +844,37 @@ const cancelRefuse = async (partnerId: number, rowIndex: number) => {
                             >
                           </div>
                         </VTimelineItem>
+                        <VTimelineItem v-if="row.isRefused" size="x-small" fill-dot>
+                          <template #icon>
+                            <div
+                              class="v-timeline-avatar-wrapper rounded-circle"
+                            >
+                              <VAvatar size="x-small">
+                                <VIcon
+                                  size="16"
+                                  icon="tabler-notification"
+                                  color="secondary"
+                                />
+                              </VAvatar>
+                            </div>
+                          </template>
+
+                          <div
+                            class="d-flex justify-space-between text-subtitle-2"
+                          >
+                            <span class="font-weight-regular"> Причина отказа </span>
+                            <span
+                              v-if="row.refuseReason"
+                              class="text-error cursor"
+                              >{{ row.refuseReason }}</span
+                            >
+                            <span
+                              v-else
+                              class="text-error cursor"
+                              >Не указана</span
+                            >
+                          </div>
+                        </VTimelineItem>
                       </VTimeline>
                     </VCardText>
                   </div>
