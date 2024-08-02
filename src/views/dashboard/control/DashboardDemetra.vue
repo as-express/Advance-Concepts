@@ -23,6 +23,7 @@ interface STATS_TYPE {
   lowTariffQuantity: number
   highTariffQuantity: number
   testQuantity: number
+  frozenQuantity: number
   freeQuantity: number
   overdueQuantity: number
   overdueTestQuantity: number
@@ -111,6 +112,29 @@ fetch()
                     Оплачиваемые
                   </span>
                   <span class="font-weight-semibold text-success">{{ stats?.paidQuantity }} ({{ stats?.lowTariffQuantity }},{{ stats?.highTariffQuantity }})</span>
+                </div>
+              </VTimelineItem>
+              <VTimelineItem
+                size="x-small"
+                fill-dot
+              >
+                <template #icon>
+                  <div class="v-timeline-avatar-wrapper rounded-circle">
+                    <VAvatar size="x-small">
+                      <VIcon
+                        size="16"
+                        icon="tabler-snowflake"
+                        color="info"
+                      />
+                    </VAvatar>
+                  </div>
+                </template>
+                
+                <div class="d-flex justify-space-between text-subtitle-2">
+                  <span class="font-weight-regular">
+                    Замороженные
+                  </span>
+                  <span class="font-weight-semibold text-info">{{ stats?.frozenQuantity }}</span>
                 </div>
               </VTimelineItem>
               <VTimelineItem
