@@ -48,11 +48,6 @@ const tariffConstant = [
     name: 'Turbo',
     speed: 5,
   },
-  {
-    id: 3,
-    name: 'Standard',
-    speed: 10,
-  },
 ]
 
 const currentTariffId = ref(props.queueTariffId)
