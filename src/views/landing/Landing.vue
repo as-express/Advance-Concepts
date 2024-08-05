@@ -10,9 +10,6 @@ import BlockAlso from '@/views/landing/blocks/BlockAlso.vue'
 import BlockBeginners from '@/views/landing/blocks/BlockBeginners.vue'
 import BlockTariffs from '@/views/landing/blocks/BlockTariffs.vue'
 import BlockReview from '@/views/landing/blocks/BlockReview.vue'
-import BlockLineChart from '@/views/landing/blocks/BlockLineChart.vue'
-import BlockAnalytics from '@/views/landing/blocks/BlockAnalytics.vue'
-import Test from '@/views/landing/blocks/Test.vue'
 </script>
 
 <template>

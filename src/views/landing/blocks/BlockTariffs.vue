@@ -1,4 +1,5 @@
 <script setup lang="ts">
+
 import { ref, computed} from 'vue'
 // const toggles = ref([ true, false])
 const isTurboOn = computed(() => mode.value === 'turbo');
@@ -7,13 +8,10 @@ const isTurboPlusOn = computed(() => mode.value === 'turboPlus');
 
 const mode = ref('turbo')
 const handleToggleChange = (newMode: string) => {
-  console.log(mode.value, newMode, mode.value === newMode)
   if (mode.value === newMode) {
-    console.log(mode.value)
     // Если текущий режим уже активен, не делаем ничего
     return
-  }
-  console.log(mode.value, newMode)
+  } 
   mode.value = newMode
 }
 
@@ -36,17 +34,18 @@ const prices = ref<Record<string, Array<string>>>({
     '50 000 ₸',
     '80 000 ₸',
     '100 000 ₸',
-    '12000 ₸',
+    '12 000 ₸',
     '50 000 ₸',
   ],
   turboPlus: [
   '20 000 ₸',
+
     '60 000 ₸',
     '70 000 ₸',
     '100 000 ₸',
     '160 000 ₸',
     '200 000 ₸',
-    '12000 ₸',
+    '12 000 ₸',
     '50 000 ₸',
 
     // '30 000 ₸',
@@ -94,7 +93,9 @@ const currentPrice = computed(() => {
                 <p>{{ toggles[0] ? 'ON' : 'OFF' }}</p>
               </div>
             </VCardText>
+
           </VCol> -->
+
           <VCol cols="3">
             <VCardText class="d-flex flex-column align-center gap-4">
               <div class="text-xl">TURBO</div>
@@ -217,6 +218,7 @@ const currentPrice = computed(() => {
           <VCardText class="d-flex flex-column align-center gap-4">
             <div class="text-xl">Доступна скидка до 40%</div>
             <div class="text-secondary">{{ currentPrice[7] }}</div>
+
             <VBtn :to="{ name: 'register' }" class="pulse-btn-info mt-2">
               Подключить
             </VBtn>
