@@ -239,7 +239,8 @@ const headers = ref([
     height: 100%;
   }
   .scroll_container {
-    overflow-x: scroll;
+    overflow-x: auto;
+    overflow-y: hidden;
   }
   .title {
     font-size: small;
