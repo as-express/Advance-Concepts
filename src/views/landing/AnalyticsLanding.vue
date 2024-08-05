@@ -3,7 +3,7 @@ import LandingHeader from '@/views/landing/components/LandingHeader.vue'
 import LandingFooter from '@/views/landing/components/LandingFooter.vue'
 import LaptopScreen from '@/views/landing/components/analytics/LaptopScreen.vue'
 import About from '@/views/landing/components/analytics/About.vue'
-
+import BlockAnalytics from './blocks/BlockAnalytics.vue'
 </script>
 
 <template>
@@ -11,14 +11,14 @@ import About from '@/views/landing/components/analytics/About.vue'
     class="layout-wrapper layout-nav-type-horizontal layout-content-width-boxed"
   >
     <LandingHeader />
-    <LaptopScreen />
-    <About />
-
-    <div
-      class="layout-page-content"
-    >
+    <div class="layout-page-content">
+      <LaptopScreen />
+      <VDivider class="mt-16" />
+      <About />
+      <VDivider class="mt-16" />
+      <BlockAnalytics />
     </div>
-    <LandingFooter />
+    <LandingFooter class="mt-20" />
   </div>
 </template>
 

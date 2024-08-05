@@ -4,7 +4,7 @@ import LaptopScreen from '@/assets/images/landing/analytics/laptop.png'
 </script>
 
 <template>
-  <section class="auth-wrapper">
+  <section class="auth-wrapper pb-32">
     <div class="layout-page-content pb-0 pt-0">
       <div
         class="rounded-lg pa-important w-100 mb-100 ms-0 d-flex align-center justify-center flex-column"
