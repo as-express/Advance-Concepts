@@ -59,7 +59,7 @@ defineComponent({
   <h2 class="text-center m-10 0">АНАЛИТИКА</h2>
   <div id="lineChart" class="flex m-auto text-center ">
     <Chart
-      :size="{ width: 1400, height: 400 }"
+      :size="{ width: 700, height: 400 }"
       :data="data"
       :margin="margin"
       :direction="direction"

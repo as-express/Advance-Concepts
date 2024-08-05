@@ -97,7 +97,7 @@ const currentPrice = computed(() => {
           </VCol> -->
           <VCol cols="3">
             <VCardText class="d-flex flex-column align-center gap-4">
-              <div class="text-h6">TURBO</div>
+              <div class="text-xl">TURBO</div>
               <div>
                 <label class="switch">
                   <input
@@ -114,7 +114,7 @@ const currentPrice = computed(() => {
           </VCol>
           <VCol cols="3">
             <VCardText class="d-flex flex-column align-center gap-4">
-              <div class="text-h6">TURBO+</div>
+              <div class="text-xl">TURBO+</div>
               <div>
                 <label class="switch">
                   <input
@@ -137,7 +137,7 @@ const currentPrice = computed(() => {
       <VCol cols="12" md="4">
         <VCard title="Для начинающих">
           <VCardText class="d-flex flex-column align-center gap-4">
-            <div class="text-h6">До 20 товаров</div>
+            <div class="text-xl">До 20 товаров</div>
             <div class="text-secondary">{{ currentPrice[0] }}</div>
             <VBtn :to="{ name: 'register' }" class="pulse-btn-info mt-2">
               Подключить
@@ -148,7 +148,7 @@ const currentPrice = computed(() => {
       <VCol cols="12" md="4">
         <VCard title="START">
           <VCardText class="d-flex flex-column align-center gap-4">
-            <div class="text-h6">До 50 товаров</div>
+            <div class="text-xl">До 50 товаров</div>
             <div class="text-secondary">{{ currentPrice[1] }}</div>
             <VBtn :to="{ name: 'register' }" class="pulse-btn-info mt-2">
               Подключить
@@ -159,7 +159,7 @@ const currentPrice = computed(() => {
       <VCol cols="12" md="4">
         <VCard title="LIGHT">
           <VCardText class="d-flex flex-column align-center gap-4">
-            <div class="text-h6">До 100 товаров</div>
+            <div class="text-xl">До 100 товаров</div>
             <div class="text-secondary">{{ currentPrice[2] }}</div>
             <VBtn :to="{ name: 'register' }" class="pulse-btn-info mt-2">
               Подключить
@@ -170,7 +170,7 @@ const currentPrice = computed(() => {
       <VCol cols="12" md="4">
         <VCard title="MEDIUM">
           <VCardText class="d-flex flex-column align-center gap-4">
-            <div class="text-h6">До 500 товаров</div>
+            <div class="text-xl">До 500 товаров</div>
             <div class="text-secondary">{{ currentPrice[3] }}</div>
             <VBtn :to="{ name: 'register' }" class="pulse-btn-info mt-2">
               Подключить
@@ -181,7 +181,7 @@ const currentPrice = computed(() => {
       <VCol cols="12" md="4">
         <VCard title="BUSINESS">
           <VCardText class="d-flex flex-column align-center gap-4">
-            <div class="text-h6">До 1000 товаров</div>
+            <div class="text-xl">До 1000 товаров</div>
             <div class="text-secondary">{{ currentPrice[4] }}</div>
             <VBtn :to="{ name: 'register' }" class="pulse-btn-info mt-2">
               Подключить
@@ -192,7 +192,7 @@ const currentPrice = computed(() => {
       <VCol cols="12" md="4">
         <VCard title="PRO">
           <VCardText class="d-flex flex-column align-center gap-4">
-            <div class="text-h6">Свыше 1000 товаров</div>
+            <div class="text-xl">Свыше 1000 товаров</div>
             <div class="text-secondary">{{ currentPrice[5] }}</div>
             <VBtn :to="{ name: 'register' }" class="pulse-btn-info mt-2">
               Подключить
@@ -203,7 +203,7 @@ const currentPrice = computed(() => {
       <VCol cols="12" md="4">
         <VCard title="Отзывы в KASPI">
           <VCardText class="d-flex flex-column align-center gap-4">
-            <div class="text-h6">Улучшим ваш рейтинг</div>
+            <div class="text-xl">Улучшим ваш рейтинг</div>
             <div class="text-secondary">{{ currentPrice[6] }}</div>
             <VBtn :to="{ name: 'register' }" class="pulse-btn-info mt-2">
               Подключить
@@ -215,7 +215,7 @@ const currentPrice = computed(() => {
       <VCol cols="12" md="4">
         <VCard title="АНАЛИТИКА">
           <VCardText class="d-flex flex-column align-center gap-4">
-            <div class="text-h6">Доступна скидка до 40%</div>
+            <div class="text-xl">Доступна скидка до 40%</div>
             <div class="text-secondary">{{ currentPrice[7] }}</div>
             <VBtn :to="{ name: 'register' }" class="pulse-btn-info mt-2">
               Подключить

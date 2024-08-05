@@ -32,11 +32,11 @@ import Test from '@/views/landing/blocks/Test.vue'
       <BlockReview />
       <VDivider class="mt-16" />
       <BlockTariffs />
-      <!-- <VDivider class="mt-16" />
+      <VDivider class="mt-16" />
       <BlockAnalytics />
       <VDivider class="mt-16" />
-      <BlockLineChart /> -->
-      <VDivider class="mt-16" />
+      <!-- <BlockLineChart /> -->
+      <!-- <VDivider class="mt-16" /> -->
       <BlockBeginners />
       <VDivider class="mt-16" />
       <BlockTeam />
