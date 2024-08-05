@@ -106,12 +106,15 @@ const headers = ref([
             single-line
           ></v-text-field>
         </v-card-title> -->
-        <div>
-          <v-img class="absolute w-full  h-auto" :src="imageBgAnalitic"></v-img> 
-        </div>
+      <div>
+        <v-img
+          class="img_bg_analytic absolute w-full h-auto"
+          :src="imageBgAnalitic"
+        ></v-img>
+      </div>
 
       <VCardText
-        ><h2 class="text-center font-medium text-2xl mt-10">
+        ><h2 class="header_h2 text-center font-medium text-2xl mt-10">
           Аналитика товаров
         </h2>
       </VCardText>
@@ -119,71 +122,77 @@ const headers = ref([
       <VCardText
         class="header_card p-10 d-flex justify-center items-center gap-10 mb-2"
       >
-        <div class="w-36 h-80">
-          <v-img class="header_img w-full h-full " :src="imageAnalitic" cover> </v-img>
+        <div class="img-girl-container w-36 h-80">
+          <v-img class="header_img w-full h-full" :src="imageAnalitic" cover>
+          </v-img>
         </div>
         <p class="header_text p-10 text-base w-1/2">
-        <span class="text-lg font-medium pb-5 inline-block">
-          Наша аналитика благодаря мощному фильтру позволяет находить товары по
-          различным параметрам.
-        </span>
-          <br /> Например, Вы можете найти товары где: <br>🔸Мало продавцов и много продаж <br />🔸Высокий рейтинг и много
-          продаж <br />🔸Пустые карточки без продавцов <br />🔸Высокий рейтинг и
-          нет продавцов <br />🔸Самые популярные товары в определенной категории
+          <span class="text-lg font-medium pb-5 inline-block">
+            Наша аналитика благодаря мощному фильтру позволяет находить товары
+            по различным параметрам.
+          </span>
+          <br />
+          Например, Вы можете найти товары где: <br />🔸Мало продавцов и много
+          продаж <br />🔸Высокий рейтинг и много продаж <br />🔸Пустые карточки
+          без продавцов <br />🔸Высокий рейтинг и нет продавцов <br />🔸Самые
+          популярные товары в определенной категории
         </p>
       </VCardText>
 
       <v-divider></v-divider>
-      <VRow>
-        <VCol
-          v-for="item in headers"
-          class="items_header d-flex items-center justify-start p-10"
-        >
-          <VCardText>
-            {{ item.text }}
-          </VCardText>
-        </VCol>
-      </VRow>
+      <div class="scroll_container">
+        <VRow class="row_header">
+          <VCol
+            v-for="item in headers"
+            class="items_header d-flex items-center justify-start p-10"
+          >
+            <VCardText>
+              {{ item.text }}
+            </VCardText>
+          </VCol>
+        </VRow>
       <v-divider></v-divider>
-      <VRow v-for="item in filteredItems" :key="item.name">
-        <VCol class="items_name d-flex items-center justify-start p-10">
-          <VCardText>
-            {{ item.name }}
-          </VCardText>
-        </VCol>
-        <VCol class="items_image justify-start p-10">
-          <v-card elevation="2" rounded class="max-w-20">
-            <v-img
-              class="items_image max-h-24 max-w-20"
-              :src="item.image"
-              cover
-            ></v-img>
-          </v-card>
-        </VCol>
-        <VCol class="items_price d-flex justify-start items-center p-10">
-          <VCardText>
-            {{ item.price }}
-          </VCardText>
-        </VCol>
-        <VCol class="p-10 m-auto">
-          <div class="items-center justify-start">
-            <VRating
-              class="item_rating d-flex items-center justify-start"
-              :model-value="item.rating"
-              color="orange darken-2"
-              dense
-              size="xx-small"
-              readonly
-            ></VRating>
-          </div>
-        </VCol>
-        <VCol
-          class="items_blur text-uppercase blur d-flex items-center justify-start p-10"
-          ><VCardText>
-            {{ item.text }}
-          </VCardText>
-        </VCol>
-      </VRow>
+
+        <VRow class="row-body" v-for="item in filteredItems" :key="item.name">
+          <VCol class="items_name d-flex items-center justify-start p-10">
+            <VCardText>
+              {{ item.name }}
+            </VCardText>
+          </VCol>
+          <VCol class="items_image justify-start p-10">
+            <v-card elevation="2" rounded class="min-w-20 max-w-20">
+              <v-img
+                class="items_image max-h-24 max-w-20"
+                :src="item.image"
+                cover
+              ></v-img>
+            </v-card>
+          </VCol>
+          <VCol class="items_price d-flex justify-start items-center p-10">
+            <VCardText>
+              {{ item.price }}
+            </VCardText>
+          </VCol>
+          <VCol class="item_rating p-10 m-auto">
+            <div class="items-center justify-start">
+              <VRating
+                class="d-flex items-center justify-start"
+                :model-value="item.rating"
+                color="orange darken-2"
+                dense
+                size="xx-small"
+                readonly
+              ></VRating>
+            </div>
+          </VCol>
+          <VCol
+            class="items_blur text-uppercase blur d-flex items-center justify-start p-10"
+            ><VCardText>
+              {{ item.text }}
+            </VCardText>
+          </VCol>
+        </VRow>
+      </div>
     </v-card>
   </div>
 </template>
@@ -204,49 +213,68 @@ const headers = ref([
   }
   .header_card {
     display: flex;
-    flex-direction: column;
+    padding: 10px;
+    gap: 0;
+    /* flex-direction: column; */
+  }
+  .header_h2 {
+    margin-bottom: 30px;
   }
   .header_text {
     font-size: small;
     text-align: left;
     width: 100%;
-    padding: 0.5rem;
+    padding: 1.5rem;
   }
-  .header_img {
+  /* .img_bg_analytic{
+    height: 100px;
+    width: 100px;
+  } */
+  .header_iAmg {
     width: 250px;
     margin: 0 auto;
+  }
+  .img-girl-container {
+    width: 35%;
+    height: 100%;
+  }
+  .scroll_container {
+    overflow-x: scroll;
   }
   .title {
     font-size: small;
   }
+  .row_header {
+    flex-wrap: nowrap !important;
+  }
+  .row-body {
+    flex-wrap: nowrap !important;
+  }
   .items_header {
-    padding: 15px;
-    display: flex !important;
-    justify-content: center !important;
-    flex-wrap: nowrap;
-    font-size: xx-small;
+    min-width: 50%;
   }
   .items_name {
-    padding: 15px;
-    display: flex !important;
-    justify-content: center !important;
-    flex-wrap: nowrap;
-    font-size: xx-small;
+    min-width: 50%;
   }
   .items_image {
-    /* max-height: 6vh !important; */
+    min-width: 50%;
     margin: auto;
     align-items: center;
     justify-content: center;
   }
-  .item_rating {
-    font-size: 6px;
-  }
   .items_price {
-    font-size: xx-small;
+    min-width: 50%;
+  }
+  .item_rating {
+    min-width: 50%;
+
+    font-size: 10px;
+  }
+  .item_rating {
+    width: 128px;
   }
   .items_blur {
-    font-size: xx-small;
+    min-width: 50%;
   }
 }
 </style>
