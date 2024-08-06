@@ -79,8 +79,8 @@ const pushToAnalytics = () => {
                   <MenuItem v-slot="{ active }">
                     <div
                       :class="[
-                        active ? 'bg-gray-100 text-gray-900' : 'text-white ',
-                        'block px-4 py-2 text-sm',
+                        active ? 'bg-gray-100 text-gray-900' : '',
+                        'block px-4 py-2 text-sm cursor-pointer',
                       ]"
                       @click="pushToAnalytics()"
                     >
@@ -90,8 +90,8 @@ const pushToAnalytics = () => {
                   <MenuItem v-slot="{ active }">
                     <div
                       :class="[
-                        active ? 'bg-gray-100 text-gray-900' : 'text-white ',
-                        'block px-4 py-2 text-sm',
+                        active ? 'bg-gray-100 text-gray-900' : '',
+                        'block px-4 py-2 text-sm cursor-pointer',
                       ]"
                       @click="scrollTo('kaspiReviews')"
                     >
