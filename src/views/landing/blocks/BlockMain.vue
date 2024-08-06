@@ -12,7 +12,13 @@ import formatUtils from '@/shared/format.utils'
 
 const { formatNumber } = formatUtils()
 
-const authThemeImg = useGenerateImageVariant(authV2LoginIllustrationLight, authV2LoginIllustrationDark, authV2LoginIllustrationBorderedLight, authV2LoginIllustrationBorderedDark, true)
+const authThemeImg = useGenerateImageVariant(
+  authV2LoginIllustrationLight,
+  authV2LoginIllustrationDark,
+  authV2LoginIllustrationBorderedLight,
+  authV2LoginIllustrationBorderedDark,
+  true,
+)
 const authThemeMask = useGenerateImageVariant(authV2MaskLight, authV2MaskDark)
 
 interface Seller {
@@ -51,7 +57,6 @@ const defaultSellers = [
     reviews: 9,
     price: 10500,
     smiles: [],
-
   },
   {
     name: 'Saleplus',
@@ -98,8 +103,8 @@ setInterval(() => {
   adaptiveStepAmount.value = getRandom(1, 9)
 }, 500)
 
-const angrySmiles: string [] = ['😡', '😠', '🤬', '😭', '😰', '🤧']
-const goodSmiles: string [] = ['😁', '🥳', '🤪', '🤩', '😆', '😎']
+const angrySmiles: string[] = ['😡', '😠', '🤬', '😭', '😰', '🤧']
+const goodSmiles: string[] = ['😁', '🥳', '🤪', '🤩', '😆', '😎']
 
 const counterPriceChange = ref(0)
 
@@ -135,16 +140,9 @@ setInterval(() => {
 </script>
 
 <template>
-  <section
-    class="auth-wrapper"
-  >
-    <div
-      class="layout-page-content pb-0 pt-0"
-    >
-      <VRow
-        no-gutters
-        class="auth-wrapper"
-      >
+  <section class="auth-wrapper">
+    <div class="layout-page-content pb-0 pt-0">
+      <VRow no-gutters class="auth-wrapper">
         <VCol
           cols="12"
           md="6"
@@ -154,38 +152,25 @@ setInterval(() => {
             <div
               class="text-h6 text-md-h5 text-lg-h4 font-weight-bold mt-14 mt-md-0"
             >
-              Поставим Ваш магазин на <span class="text-info">1 место</span><br>
+              Поставим Ваш магазин на <span class="text-info">1 место</span
+              ><br />
               и удержим Вас там
             </div>
           </div>
           <div class="d-flex flex-column gap-5">
             <div class="d-flex align-center">
-              <VAvatar
-                size="56"
-                variant="outlined"
-                color="info"
-                class="mr-4"
-              >
-                <VIcon
-                  size="42"
-                  icon="tabler-rocket"
-                  class="text-info"
-                />
+              <VAvatar size="56" variant="outlined" color="info" class="mr-4">
+                <VIcon size="42" icon="tabler-rocket" class="text-info" />
               </VAvatar>
               <div>
-                <div class="font-weight-bold">
-                  Самая высокая скорость
-                </div>
-                <span class="text-secondary text-sm font-weight-semibold">Обход товаров - параллельно каждую минуту</span>
+                <div class="font-weight-bold">Самая высокая скорость</div>
+                <span class="text-secondary text-sm font-weight-semibold"
+                  >Обход товаров - параллельно каждую минуту</span
+                >
               </div>
             </div>
             <div class="d-flex align-center">
-              <VAvatar
-                size="56"
-                variant="outlined"
-                color="info"
-                class="mr-4"
-              >
+              <VAvatar size="56" variant="outlined" color="info" class="mr-4">
                 <VIcon
                   size="42"
                   :icon="`tabler-box-multiple-${adaptiveStepAmount}`"
@@ -193,37 +178,39 @@ setInterval(() => {
                 />
               </VAvatar>
               <div>
-                <div class="font-weight-bold">
-                  Адаптивный шаг
-                </div>
-                <span class="text-secondary text-sm font-weight-semibold">Бот подбирает шаг на основе конкурентов</span>
+                <div class="font-weight-bold">Адаптивный шаг</div>
+                <span class="text-secondary text-sm font-weight-semibold"
+                  >Бот подбирает шаг на основе конкурентов</span
+                >
               </div>
             </div>
             <div class="d-flex align-center">
-              <VAvatar
-                size="56"
-                variant="outlined"
-                color="info"
-                class="mr-4"
-              >
-                <VIcon
-                  size="42"
-                  icon="tabler-flame"
-                  class="text-info"
-                />
+              <VAvatar size="56" variant="outlined" color="info" class="mr-4">
+                <VIcon size="42" icon="tabler-message" class="text-info" />
               </VAvatar>
               <div>
-                <div class="font-weight-bold">
-                  Пробный период 3 дня
-                </div>
-                <span class="text-secondary text-sm font-weight-semibold">Попробуйте все прелести DEMETRA бесплатно</span>
+                <div class="font-weight-bold">KASPI отзывы</div>
+                <span class="text-secondary text-sm font-weight-semibold"
+                  >Автоматизируйте обратную связь с вашим клиентом</span
+                >
+              </div>
+            </div>
+            <div class="d-flex align-center">
+              <VAvatar size="56" variant="outlined" color="info" class="mr-4">
+                <VIcon size="42" icon="tabler-flame" class="text-info" />
+              </VAvatar>
+              <div>
+                <div class="font-weight-bold">Пробный период 3 дня</div>
+                <span class="text-secondary text-sm font-weight-semibold"
+                  >Попробуйте все прелести DEMETRA бесплатно</span
+                >
               </div>
             </div>
           </div>
           <div>
             <div>
               <VBtn
-                style="width:300px"
+                style="width: 300px"
                 class="pulse-btn-success"
                 color="success"
                 size="large"
@@ -235,20 +222,16 @@ setInterval(() => {
             <div class="d-flex flex-column mt-6">
               <div class="d-flex flex-column gap-1">
                 <div class="font-weight-semibold">
-                  <div class="mt-2">
-                    Пользуетесь другой системой? 🤯
+                  <div class="mt-2">Пользуетесь другой системой? 🤯</div>
+                  <div>
+                    Перенесём и активируем тариф на оплаченный срок - бесплатно!
                   </div>
-                  <div>Перенесём и активируем тариф на оплаченный срок - бесплатно!</div>
                 </div>
               </div>
             </div>
           </div>
         </VCol>
-        <VCol
-          md="6"
-          cols="12"
-          class="d-flex"
-        >
+        <VCol md="6" cols="12" class="d-flex">
           <div
             class="position-relative auth-bg rounded-lg w-100 mb-8 ms-0 d-flex align-center justify-center"
           >
@@ -258,7 +241,7 @@ setInterval(() => {
                   <div class="phone-container-inner">
                     <div
                       class="pl-3 mb-3 mt-8 text-uppercase"
-                      style="color:black;"
+                      style="color: black"
                     >
                       Продавцы KASPI
                     </div>
@@ -274,7 +257,8 @@ setInterval(() => {
                               class="seller-title d-flex gap-1 text-no-wrap align-center"
                               :class="item.myShop ? 'font-weight-bold' : ''"
                             >
-                              {{ item.name }} <div
+                              {{ item.name }}
+                              <div
                                 v-for="(smile, indexSmile) in item.smiles"
                                 :key="indexSmile"
                                 class="smile-shaking"
@@ -290,35 +274,41 @@ setInterval(() => {
                                   color="error"
                                 />
                                 <VIcon
-                                  :icon="`tabler-star${item.rating >= 2 ? '-filled' : ''}`"
+                                  :icon="`tabler-star${
+                                    item.rating >= 2 ? '-filled' : ''
+                                  }`"
                                   size="10"
                                   color="error"
                                 />
                                 <VIcon
-                                  :icon="`tabler-star${item.rating >= 3 ? '-filled' : ''}`"
+                                  :icon="`tabler-star${
+                                    item.rating >= 3 ? '-filled' : ''
+                                  }`"
                                   size="10"
                                   color="error"
                                 />
                                 <VIcon
-                                  :icon="`tabler-star${item.rating >= 4 ? '-filled' : ''}`"
+                                  :icon="`tabler-star${
+                                    item.rating >= 4 ? '-filled' : ''
+                                  }`"
                                   size="10"
                                   color="error"
                                 />
                                 <VIcon
-                                  :icon="`tabler-star${item.rating === 5 ? '-filled' : ''}`"
+                                  :icon="`tabler-star${
+                                    item.rating === 5 ? '-filled' : ''
+                                  }`"
                                   size="10"
                                   color="error"
                                 />
                               </div>
                               <span
                                 class="text-no-wrap ml-1 text-minimal"
-                                style="margin-top:1px;"
-                              >({{ item.reviews }} отзыва)</span>
+                                style="margin-top: 1px"
+                                >({{ item.reviews }} отзыва)</span
+                              >
                             </div>
-                            <Transition
-                              name="fade"
-                              mode="out-in"
-                            >
+                            <Transition name="fade" mode="out-in">
                               <div
                                 :key="item.price"
                                 class="d-inline-block font-weight-semibold text-caption mt-1"
@@ -335,16 +325,14 @@ setInterval(() => {
                           </div>
                           <div>
                             <div class="text-right">
-                              <VBtn
-                                size="x-small"
-                                rounded="0"
-                              >
-                                Выбрать
-                              </VBtn>
+                              <VBtn size="x-small" rounded="0"> Выбрать </VBtn>
                             </div>
                             <div class="delivery-info text-right mt-2">
                               <div v-if="item.delivery">
-                                Доставка <span class="font-weight-bold">{{ item.deliveryText }}</span>
+                                Доставка
+                                <span class="font-weight-bold">{{
+                                  item.deliveryText
+                                }}</span>
                               </div>
                               <div v-if="item.pickup">
                                 Самовывоз {{ item.pickupText }}
@@ -356,7 +344,7 @@ setInterval(() => {
                     </div>
                     <div class="phone-footer">
                       <div
-                        style="left:0; bottom:0; background: white;"
+                        style="left: 0; bottom: 0; background: white"
                         class="position-absolute d-flex gap-2 justify-center w-100 pb-4 pt-4 border-t"
                       >
                         <VBtn
@@ -364,18 +352,26 @@ setInterval(() => {
                           color="success"
                           class="pa-0 px-2 py-3"
                           :to="{ name: 'register' }"
-                          style="height: unset; background: #afda6b!important; text-transform: inherit;"
+                          style="
+                            height: unset;
+                            background: #afda6b !important;
+                            text-transform: inherit;
+                          "
                         >
-                          <span class="text-caption font-weight-semibold">Оформить сейчас</span>
+                          <span class="text-caption font-weight-semibold"
+                            >Оформить сейчас</span
+                          >
                         </VBtn>
                         <VBtn
                           rounded="0"
                           color="info"
                           class="pa-0 px-2 py-3"
                           :to="{ name: 'register' }"
-                          style="height: unset; text-transform: inherit;"
+                          style="height: unset; text-transform: inherit"
                         >
-                          <span class="text-caption font-weight-semibold">Добавить в корзину</span>
+                          <span class="text-caption font-weight-semibold"
+                            >Добавить в корзину</span
+                          >
                         </VBtn>
                       </div>
                     </div>
@@ -384,10 +380,7 @@ setInterval(() => {
               </div>
             </div>
 
-            <VImg
-              :src="authThemeMask"
-              class="auth-footer-mask"
-            />
+            <VImg :src="authThemeMask" class="auth-footer-mask" />
           </div>
         </VCol>
       </VRow>
@@ -397,17 +390,17 @@ setInterval(() => {
 
 <style lang="scss" scoped>
 .main-block {
-  min-block-size:100vh;
+  min-block-size: 100vh;
 }
 .sellers {
-  width:320px;
+  width: 320px;
   overflow: hidden;
 }
 .seller-list {
-  width:310px;
+  width: 310px;
   position: absolute;
   overflow: hidden;
-  top:0;
+  top: 0;
 }
 .seller-item {
   background: white;
@@ -416,47 +409,58 @@ setInterval(() => {
 }
 
 .seller-item button {
-  background: #0089d0!important;
-  box-shadow: none!important;
-  border-radius:2px;
+  background: #0089d0 !important;
+  box-shadow: none !important;
+  border-radius: 2px;
 }
 
 .delivery-info {
-  font-size:65%;
+  font-size: 65%;
 }
 
 .seller-title {
-  font-size:90%;
-  opacity:1;
+  font-size: 90%;
+  opacity: 1;
   color: black;
 }
 .promo-price {
-  background:#f8d347;
+  background: #f8d347;
 }
 .text-minimal {
-  font-size:0.65rem!important;
+  font-size: 0.65rem !important;
 }
 
-.fade-enter-active, .fade-leave-active {
-  background-color:#e5ff61;
+.fade-enter-active,
+.fade-leave-active {
+  background-color: #e5ff61;
   -webkit-transition: background-color 300ms linear;
   -ms-transition: background-color 300ms linear;
   transition: background-color 300ms linear;
 }
 .smile-shaking {
-  font-size:1.2rem;
-  animation: vertical-shaking 0.70s infinite;
+  font-size: 1.2rem;
+  animation: vertical-shaking 0.7s infinite;
 }
 @keyframes vertical-shaking {
-  0% { transform: translateY(0) }
-  25% { transform: translateY(2px) }
-  50% { transform: translateY(-2px) }
-  75% { transform: translateY(2px) }
-  100% { transform: translateY(0) }
+  0% {
+    transform: translateY(0);
+  }
+  25% {
+    transform: translateY(2px);
+  }
+  50% {
+    transform: translateY(-2px);
+  }
+  75% {
+    transform: translateY(2px);
+  }
+  100% {
+    transform: translateY(0);
+  }
 }
 
 body {
-  background-repeat:repeat;
+  background-repeat: repeat;
 }
 
 .phone-graphic {
@@ -464,7 +468,8 @@ body {
   width: 330px;
 }
 .phone-case {
-  box-shadow: inset 3px 3px 8px #82dcff, inset 0 0 3px #082049, inset -3px -3px 8px 0px #002094, 6px 10px 15px #0000006b;
+  box-shadow: inset 3px 3px 8px #82dcff, inset 0 0 3px #082049,
+    inset -3px -3px 8px 0px #002094, 6px 10px 15px #0000006b;
   border-radius: 50px;
   background: #138ac9;
   width: 330px;
@@ -492,48 +497,55 @@ body {
   top: 150px;
   border-top-right-radius: 5px;
   border-bottom-right-radius: 5px;
-  box-shadow: inset 1px 0 4px #052152, inset -2px 3px 5px #2c9fdc, 10px 10px 15px #0000006b;
+  box-shadow: inset 1px 0 4px #052152, inset -2px 3px 5px #2c9fdc,
+    10px 10px 15px #0000006b;
 }
 .phone-container-outer {
-  position:relative;
-  border:1px solid #8f8f8f;
-  border-radius:40px;
-  box-shadow: inset 1px 1px 10px #ddd, inset 1px 1px 3px #8f8f8f, 0 0 6px #1059a5;
-  background-color:#000;
+  position: relative;
+  border: 1px solid #8f8f8f;
+  border-radius: 40px;
+  box-shadow: inset 1px 1px 10px #ddd, inset 1px 1px 3px #8f8f8f,
+    0 0 6px #1059a5;
+  background-color: #000;
 }
 .phone-container-inner {
-  position:relative;
-  background:#fff;
-  margin:13px;
-  border-radius:30px;
-  overflow:hidden;
+  position: relative;
+  background: #fff;
+  margin: 13px;
+  border-radius: 30px;
+  overflow: hidden;
   height: 573px;
 }
 .phone-container-outer:after {
-  content:'';
-  position:absolute;
-  top:0;
-  left:0;
-  width:300px;
-  height:450px;
-  background:linear-gradient(130deg, rgba(255,255,255,0.35) 0%, rgba(255,255,255,0.2) 25%, rgba(255,255,255,0) 25%);
-  z-index:5;
-  border-radius:40px;
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 300px;
+  height: 450px;
+  background: linear-gradient(
+    130deg,
+    rgba(255, 255, 255, 0.35) 0%,
+    rgba(255, 255, 255, 0.2) 25%,
+    rgba(255, 255, 255, 0) 25%
+  );
+  z-index: 5;
+  border-radius: 40px;
 }
 .phone-container-inner:before {
-  content:'';
-  position:absolute;
-  top:0;
-  background-color:#000;
-  width:110px;
-  height:17px;
-  left:calc(50% - 55px);
-  border-radius:0 0 20px 20px;
-  z-index:2;
+  content: '';
+  position: absolute;
+  top: 0;
+  background-color: #000;
+  width: 110px;
+  height: 17px;
+  left: calc(50% - 55px);
+  border-radius: 0 0 20px 20px;
+  z-index: 2;
 }
 
 .phone-sellers {
-  height:520px;
+  height: 520px;
 }
 
 @media (min-width: 960px) {
@@ -548,7 +560,7 @@ body {
   }
   .phone-graphic {
     padding-top: 30px;
-    padding-bottom:30px;
+    padding-bottom: 30px;
   }
   .auth-footer-mask {
     display: none;
@@ -557,5 +569,5 @@ body {
 </style>
 
 <style lang="scss">
-@use "@core/scss/template/pages/page-auth.scss";
+@use '@core/scss/template/pages/page-auth.scss';
 </style>
