@@ -84,12 +84,30 @@ const headers = ref([
   { text: 'Рейтинг', value: 'rating' },
   { text: 'Оборот-месяц', value: 'stock' },
 ])
+
+const width = ref(window.innerWidth)
+const isMobile = ref(width.value <= 992)
+
+watchEffect(() => {
+  const handleResize = () => {
+    width.value = window.innerWidth
+    isMobile.value = width.value <= 992
+  }
+
+  window.addEventListener('resize', handleResize)
+
+  // Очистка при размонтировании компонента
+  return () => {
+    window.removeEventListener('resize', handleResize)
+  }
+})
 </script>
 
 <template>
-  <div class="container ml-auto max-w-full mt-20">
-    <v-card flat>
-      <!-- <v-card-title class="title d-flex align-center pe-2">
+  <div v-if="!isMobile">
+    <div class="container ml-auto max-w-full mt-20">
+      <VCard flat>
+        <!-- <v-card-title class="title d-flex align-center pe-2">
           <v-icon v-icon icon="mdi-video-input-component"></v-icon> &nbsp; Find
           a Graphics Card
 
@@ -106,176 +124,178 @@ const headers = ref([
             single-line
           ></v-text-field>
         </v-card-title> -->
-      <div>
-        <v-img
-          class="img_bg_analytic absolute w-full h-auto"
-          :src="imageBgAnalitic"
-        ></v-img>
-      </div>
 
-      <VCardText
-        ><h2 class="header_h2 text-center font-medium text-2xl mt-10">
-          Аналитика товаров
-        </h2>
-      </VCardText>
+        <div class="cont_bg">
+          <VCardText
+            ><h2 class="header_h2 text-center font-medium text-2xl mt-10">
+              Аналитика товаров 
+            </h2>
+          </VCardText>
 
-      <VCardText
-        class="header_card p-10 d-flex justify-center items-center gap-10 mb-2"
-      >
-        <div class="img-girl-container w-36 h-80">
-          <v-img class="header_img w-full h-full" :src="imageAnalitic" cover>
-          </v-img>
-        </div>
-        <p class="header_text p-10 text-base w-1/2">
-          <span class="text-lg font-medium pb-5 inline-block">
-            Наша аналитика благодаря мощному фильтру позволяет находить товары
-            по различным параметрам.
-          </span>
-          <br />
-          Например, Вы можете найти товары где: <br />🔸Мало продавцов и много
-          продаж <br />🔸Высокий рейтинг и много продаж <br />🔸Пустые карточки
-          без продавцов <br />🔸Высокий рейтинг и нет продавцов <br />🔸Самые
-          популярные товары в определенной категории
-        </p>
-      </VCardText>
-
-      <v-divider></v-divider>
-      <div class="scroll_container">
-        <VRow class="row_header">
-          <VCol
-            v-for="item in headers"
-            class="items_header d-flex items-center justify-start p-10"
+          <VCardText
+            class="header_card p-10 d-flex justify-center items-center gap-10 mb-2"
           >
-            <VCardText>
-              {{ item.text }}
-            </VCardText>
-          </VCol>
-        </VRow>
-      <v-divider></v-divider>
-
-        <VRow class="row-body" v-for="item in filteredItems" :key="item.name">
-          <VCol class="items_name d-flex items-center justify-start p-10">
-            <VCardText>
-              {{ item.name }}
-            </VCardText>
-          </VCol>
-          <VCol class="items_image justify-start p-10">
-            <v-card elevation="2" rounded class="min-w-20 max-w-20">
-              <v-img
-                class="items_image max-h-24 max-w-20"
-                :src="item.image"
-                cover
-              ></v-img>
-            </v-card>
-          </VCol>
-          <VCol class="items_price d-flex justify-start items-center p-10">
-            <VCardText>
-              {{ item.price }}
-            </VCardText>
-          </VCol>
-          <VCol class="item_rating p-10 m-auto">
-            <div class="items-center justify-start">
-              <VRating
-                class="d-flex items-center justify-start"
-                :model-value="item.rating"
-                color="orange darken-2"
-                dense
-                size="xx-small"
-                readonly
-              ></VRating>
+            <div class="img-girl-container w-36 h-80">
+              <VImg class="header_img w-full h-full" :src="imageAnalitic" cover>
+              </VImg>
             </div>
-          </VCol>
-          <VCol
-            class="items_blur text-uppercase blur d-flex items-center justify-start p-10"
-            ><VCardText>
-              {{ item.text }}
-            </VCardText>
-          </VCol>
-        </VRow>
-      </div>
-    </v-card>
+            <p class="header_text p-10 text-base w-1/2">
+              <span class="text-lg font-medium pb-5 inline-block">
+                Наша аналитика благодаря мощному фильтру позволяет находить
+                товары по различным параметрам.
+              </span>
+              <br />
+              Например, Вы можете найти товары где: <br />🔸Мало продавцов и
+              много продаж <br />🔸Высокий рейтинг и много продаж <br />🔸Пустые
+              карточки без продавцов <br />🔸Высокий рейтинг и нет продавцов
+              <br />🔸Самые популярные товары в определенной категории
+            </p>
+          </VCardText>
+        </div>
+
+        <VDivider />
+        <div class="scroll_container">
+          <VRow class="row_header">
+            <VCol
+              v-for="item in headers"
+              class="items_header d-flex items-center justify-start p-10"
+            >
+              <VCardText>
+                {{ item.text }}
+              </VCardText>
+            </VCol>
+          </VRow>
+          <VDivider />
+
+          <VRow class="row-body" v-for="item in filteredItems" :key="item.name">
+            <VCol class="items_name d-flex items-center justify-start p-10">
+              <VCardText>
+                {{ item.name }}
+              </VCardText>
+            </VCol>
+            <VCol class="items_image justify-start p-10">
+              <VCard elevation="2" rounded class="min-w-20 max-w-20">
+                <VImg
+                  class="items_image max-h-24 max-w-20"
+                  :src="item.image"
+                  cover
+                ></VImg>
+              </VCard>
+            </VCol>
+            <VCol class="items_price d-flex justify-start items-center p-10">
+              <VCardText>
+                {{ item.price }}
+              </VCardText>
+            </VCol>
+            <VCol class="item_rating p-10 m-auto">
+              <div class="items-center justify-start">
+                <VRating
+                  class="d-flex items-center justify-start"
+                  :model-value="item.rating"
+                  color="orange darken-2"
+                  dense
+                  size="xx-small"
+                  readonly
+                ></VRating>
+              </div>
+            </VCol>
+            <VCol
+              class="items_blur text-uppercase blur d-flex items-center justify-start p-10"
+              ><VCardText>
+                {{ item.text }}
+              </VCardText>
+            </VCol>
+          </VRow>
+        </div>
+      </VCard>
+    </div>
+  </div>
+  <div v-else>
+    <div class="container ml-auto max-w-full mt-20">
+      <VCard flat class="pb-20">
+        <div class="cont_bg">
+          <VCardText
+            ><h2 class="header_h2 text-center font-medium text-2xl mt-10">
+              Аналитика товаров 
+            </h2>
+          </VCardText>
+
+          <VCardText class="d-flex justify-center items-center mb-2">
+            <p class="header_text p-10">
+              <span class="text-lg font-medium pb-5 inline-block">
+                Наша аналитика благодаря мощному фильтру позволяет находить
+                товары по различным параметрам.
+              </span>
+              <br />
+              Например, Вы можете найти товары где: <br />🔸Мало продавцов и
+              много продаж <br />🔸Высокий рейтинг и много продаж <br />🔸Пустые
+              карточки без продавцов <br />🔸Высокий рейтинг и нет продавцов
+              <br />🔸Самые популярные товары в определенной категории
+            </p>
+          </VCardText>
+        </div>
+
+        <VDivider />
+        <div class="d-flex justify-center flex-column align-center gap-20">
+          <div
+            v-for="item in filteredItems"
+            class="w-full max-w-sm bg-white border border-gray-200 rounded-lg shadow dark:bg-gray-800 dark:border-gray-700"
+          >
+            <a href="#">
+              <img
+                class="p-8 rounded-t-lg"
+                :src="item.image"
+                alt="product image"
+              />
+            </a>
+            <div class="px-5 pb-5">
+              <a href="#">
+                <h5 class="header_h2 font-medium text-2xl">
+                  {{ item.name }}
+                </h5>
+              </a>
+              <div class="flex items-center mt-2.5 mb-5">
+                <VRating
+                  class="d-flex items-center justify-start"
+                  :model-value="item.rating"
+                  dense
+                  size="xx-small"
+                  readonly
+                ></VRating>
+                <span
+                  class="bg-blue-100 text-blue-800 text-xs font-semibold px-2.5 py-0.5 rounded dark:bg-blue-200 dark:text-blue-800 ms-3"
+                  >{{ item.rating }}.0</span
+                >
+              </div>
+              <div class="flex items-center justify-between">
+                <span class="header_h2 text-2xl font-bold">{{
+                  item.price
+                }}</span>
+              </div>
+              <div
+                class="flex items-center justify-between text-lg font-medium pb-5 inline-block"
+              >
+                Оборот:
+                <div class="items_blur text-uppercase d-flex items-center">
+                  <VCardText class="blur"> {{ item.text }} </VCardText>₸
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </VCard>
+    </div>
   </div>
 </template>
 
 <style scoped>
-@media (max-width: 1200px) {
+.cont_bg {
+  background-image: url('@/assets/images/pages/app-search-header-bg.png');
+  background-size: cover; /* Ensures the image covers the entire container */
 }
 
-@media (max-width: 992px) {
-}
-
-@media (max-width: 768px) {
-}
-
-@media (max-width: 576px) {
-  .container {
-    max-width: 100%;
-  }
-  .header_card {
-    display: flex;
-    padding: 10px;
-    gap: 0;
-    /* flex-direction: column; */
-  }
-  .header_h2 {
-    margin-bottom: 30px;
-  }
-  .header_text {
-    font-size: small;
-    text-align: left;
-    width: 100%;
-    padding: 1.5rem;
-  }
-  /* .img_bg_analytic{
-    height: 100px;
-    width: 100px;
-  } */
-  .header_iAmg {
-    width: 250px;
-    margin: 0 auto;
-  }
-  .img-girl-container {
-    width: 35%;
-    height: 100%;
-  }
-  .scroll_container {
-    overflow-x: auto;
-    overflow-y: hidden;
-  }
-  .title {
-    font-size: small;
-  }
-  .row_header {
-    flex-wrap: nowrap !important;
-  }
-  .row-body {
-    flex-wrap: nowrap !important;
-  }
-  .items_header {
-    min-width: 50%;
-  }
-  .items_name {
-    min-width: 50%;
-  }
-  .items_image {
-    min-width: 50%;
-    margin: auto;
-    align-items: center;
-    justify-content: center;
-  }
-  .items_price {
-    min-width: 50%;
-  }
-  .item_rating {
-    min-width: 50%;
-
-    font-size: 10px;
-  }
-  .item_rating {
-    width: 128px;
-  }
-  .items_blur {
-    min-width: 50%;
-  }
-}
+/* .img_bg_analytic {
+  height: 100% !important;
+  width: 100% !important;
+} */
 </style>

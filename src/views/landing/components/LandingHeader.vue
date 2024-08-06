@@ -2,37 +2,57 @@
 import { VNodeRenderer } from '@layouts/components/VNodeRenderer'
 import { themeConfig } from '@themeConfig'
 import NavbarThemeSwitcher from '@/layouts/components/NavbarThemeSwitcher.vue'
-import NavBarI18n from '@/layouts/components/NavBarI18n.vue'
-import { getUserData } from '@/app/router/utils'
+import { onMounted } from 'vue'
 
 const currentTheme = themeConfig.app.theme
 
 const isOpenMenu = ref(false)
 
-const scrollTo = (id: string) => {
-  const el = document.getElementById(id)
+const router = useRouter()
+const route = useRoute()
 
+const scrollTo = async (id: string) => {
+  await nextTick()
+  const el = document.getElementById(id)
   if (el) {
-    el.scrollIntoView({ behavior: 'smooth' })
-    isOpenMenu.value = false
+    setTimeout(() => { // Добавляем задержку для большей уверенности
+      el.scrollIntoView({ behavior: 'smooth' })
+      isOpenMenu.value = false
+    }, 100)
   }
+}
+
+onMounted(async () => {
+  if (route.query.scrollTo) {
+    scrollTo(route.query.scrollTo as string)
+  }
+})
+
+
+const pushToAnalytics = () => {
+  router.push('/analytics')
 }
 </script>
 
 <template>
   <div
-    class=" position-fixed w-100"
-    style="z-index:1001; background-color: rgb(var(--v-theme-surface), 0.9); backdrop-filter: blur(6px);"
+    class="position-fixed w-100"
+    style="
+      z-index: 1001;
+      background-color: rgb(var(--v-theme-surface), 0.9);
+      backdrop-filter: blur(6px);
+    "
   >
-    <div
-      class="layout-navbar"
-      style="block-size:76px;"
-    >
+    <div class="layout-navbar" style="block-size: 76px">
       <div class="navbar-content-container">
-        <div
-          class="app-logo d-flex align-center pt-3 pb-3"
-        >
-          <VNodeRenderer :nodes="currentTheme === 'dark' ? themeConfig.app.logo : themeConfig.app.logoLight" />
+        <div class="app-logo d-flex align-center pt-3 pb-3">
+          <VNodeRenderer
+            :nodes="
+              currentTheme === 'dark'
+                ? themeConfig.app.logo
+                : themeConfig.app.logoLight
+            "
+          />
         </div>
         <div class="ml-12 gap-8 d-none d-lg-flex">
           <div
@@ -46,6 +66,12 @@ const scrollTo = (id: string) => {
             @click="scrollTo('Work')"
           >
             Как начать
+          </div>
+          <div
+            class="text-standart-theme cursor-pointer"
+            @click="pushToAnalytics()"
+          >
+            Аналитика
           </div>
           <div
             class="text-standart-theme cursor-pointer"
@@ -69,18 +95,10 @@ const scrollTo = (id: string) => {
         <VSpacer />
         <NavbarThemeSwitcher />
         <div class="d-none d-sm-block">
-          <VBtn
-            variant="text"
-            class="mr-2"
-            :to="{ name: 'login' }"
-          >
+          <VBtn variant="text" class="mr-2" :to="{ name: 'login' }">
             Вход
           </VBtn>
-          <VBtn
-            variant="outlined"
-            color="success"
-            :to="{ name: 'register' }"
-          >
+          <VBtn variant="outlined" color="success" :to="{ name: 'register' }">
             Попробовать <span class="ml-1 d-none d-md-block">бесплатно</span>
           </VBtn>
         </div>
@@ -95,10 +113,7 @@ const scrollTo = (id: string) => {
         </div>
       </div>
     </div>
-    <div
-      v-show="isOpenMenu"
-      class="pt-4 pb-4 border-b d-lg-none"
-    >
+    <div v-show="isOpenMenu" class="pt-4 pb-4 border-b d-lg-none">
       <div class="d-flex flex-column align-center gap-4">
         <div
           class="text-standart-theme cursor-pointer"
@@ -112,6 +127,12 @@ const scrollTo = (id: string) => {
         >
           Как начать
         </div>
+        <div
+            class="text-standart-theme cursor-pointer"
+            @click="pushToAnalytics()"
+          >
+            Аналитика
+          </div>
         <div
           class="text-standart-theme cursor-pointer"
           @click="scrollTo('Reviews')"
@@ -131,21 +152,9 @@ const scrollTo = (id: string) => {
           Контакты
         </div>
       </div>
-      <div
-        class="d-sm-none d-flex justify-center mt-4 mb-1"
-      >
-        <VBtn
-          variant="text"
-          class="mr-2"
-          :to="{ name: 'login' }"
-        >
-          Вход
-        </VBtn>
-        <VBtn
-          variant="outlined"
-          color="success"
-          :to="{ name: 'register' }"
-        >
+      <div class="d-sm-none d-flex justify-center mt-4 mb-1">
+        <VBtn variant="text" class="mr-2" :to="{ name: 'login' }"> Вход </VBtn>
+        <VBtn variant="outlined" color="success" :to="{ name: 'register' }">
           Попробовать <span class="ml-1 d-none d-md-block">бесплатно</span>
         </VBtn>
       </div>
@@ -153,7 +162,4 @@ const scrollTo = (id: string) => {
   </div>
 </template>
 
-<style lang="scss">
-
-</style>
-
+<style lang="scss"></style>

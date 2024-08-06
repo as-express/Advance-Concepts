@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import LandingHeader from '@/views/landing/components/LandingHeader.vue'
+import Analyticsheader from '@/views/landing/components/AnalyticsHeader.vue'
 import LandingFooter from '@/views/landing/components/LandingFooter.vue'
 import LaptopScreen from '@/views/landing/components/analytics/LaptopScreen.vue'
 import About from '@/views/landing/components/analytics/About.vue'
@@ -10,7 +10,7 @@ import BlockAnalytics from './blocks/BlockAnalytics.vue'
   <div
     class="layout-wrapper layout-nav-type-horizontal layout-content-width-boxed"
   >
-    <LandingHeader />
+    <Analyticsheader />
     <div class="layout-page-content">
       <LaptopScreen />
       <VDivider class="mt-16" />
