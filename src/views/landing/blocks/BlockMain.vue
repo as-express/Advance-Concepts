@@ -1,6 +1,4 @@
 <script lang="ts" setup>
-import phoneDark from '@/assets/images/landing/phone.png'
-import { themeConfig } from '@themeConfig'
 import { useGenerateImageVariant } from '@core/composable/useGenerateImageVariant'
 import authV2LoginIllustrationLight from '@/assets/images/pages/auth-v2-login-illustration-light.png'
 import authV2LoginIllustrationDark from '@/assets/images/pages/auth-v2-login-illustration-dark.png'

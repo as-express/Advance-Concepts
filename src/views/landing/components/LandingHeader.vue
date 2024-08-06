@@ -3,6 +3,7 @@ import { VNodeRenderer } from '@layouts/components/VNodeRenderer'
 import { themeConfig } from '@themeConfig'
 import NavbarThemeSwitcher from '@/layouts/components/NavbarThemeSwitcher.vue'
 import { onMounted } from 'vue'
+import { Menu, MenuButton, MenuItem, MenuItems } from '@headlessui/vue'
 
 const currentTheme = themeConfig.app.theme
 
@@ -15,7 +16,8 @@ const scrollTo = async (id: string) => {
   await nextTick()
   const el = document.getElementById(id)
   if (el) {
-    setTimeout(() => { // Добавляем задержку для большей уверенности
+    setTimeout(() => {
+      // Добавляем задержку для большей уверенности
       el.scrollIntoView({ behavior: 'smooth' })
       isOpenMenu.value = false
     }, 100)
@@ -27,7 +29,6 @@ onMounted(async () => {
     scrollTo(route.query.scrollTo as string)
   }
 })
-
 
 const pushToAnalytics = () => {
   router.push('/analytics')
@@ -55,6 +56,52 @@ const pushToAnalytics = () => {
           />
         </div>
         <div class="ml-12 gap-8 d-none d-lg-flex">
+          <Menu as="div" class="relative inline-block text-left">
+            <div>
+              <MenuButton class="text-standart-theme cursor-pointer">
+                Сервисы
+                <VIcon icon="tabler-chevron-down" />
+              </MenuButton>
+            </div>
+
+            <transition
+              enter-active-class="transition ease-out duration-100"
+              enter-from-class="transform opacity-0 scale-95"
+              enter-to-class="transform opacity-100 scale-100"
+              leave-active-class="transition ease-in duration-75"
+              leave-from-class="transform opacity-100 scale-100"
+              leave-to-class="transform opacity-0 scale-95"
+            >
+              <MenuItems
+                class="absolute right-0 z-10 mt-2 w-56 auth-bg origin-top-right rounded-md shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none"
+              >
+                <div class="py-1">
+                  <MenuItem v-slot="{ active }">
+                    <div
+                      :class="[
+                        active ? 'bg-gray-100 text-gray-900' : 'text-white ',
+                        'block px-4 py-2 text-sm',
+                      ]"
+                      @click="pushToAnalytics()"
+                    >
+                      Аналитика
+                    </div>
+                  </MenuItem>
+                  <MenuItem v-slot="{ active }">
+                    <div
+                      :class="[
+                        active ? 'bg-gray-100 text-gray-900' : 'text-white ',
+                        'block px-4 py-2 text-sm',
+                      ]"
+                      @click="scrollTo('kaspiReviews')"
+                    >
+                      KASPI отзывы
+                    </div>
+                  </MenuItem>
+                </div>
+              </MenuItems>
+            </transition>
+          </Menu>
           <div
             class="text-standart-theme cursor-pointer"
             @click="scrollTo('WhyWe')"
@@ -66,12 +113,6 @@ const pushToAnalytics = () => {
             @click="scrollTo('Work')"
           >
             Как начать
-          </div>
-          <div
-            class="text-standart-theme cursor-pointer"
-            @click="pushToAnalytics()"
-          >
-            Аналитика
           </div>
           <div
             class="text-standart-theme cursor-pointer"
@@ -128,11 +169,17 @@ const pushToAnalytics = () => {
           Как начать
         </div>
         <div
-            class="text-standart-theme cursor-pointer"
-            @click="pushToAnalytics()"
-          >
-            Аналитика
-          </div>
+          class="text-standart-theme cursor-pointer"
+          @click="pushToAnalytics()"
+        >
+          Аналитика
+        </div>
+        <div
+          class="text-standart-theme cursor-pointer"
+          @click="scrollTo('KaspiReviews')"
+        >
+          KASPI отзывы
+        </div>
         <div
           class="text-standart-theme cursor-pointer"
           @click="scrollTo('Reviews')"

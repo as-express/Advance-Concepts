@@ -2,6 +2,7 @@
 import { VNodeRenderer } from '@layouts/components/VNodeRenderer'
 import { themeConfig } from '@themeConfig'
 import NavbarThemeSwitcher from '@/layouts/components/NavbarThemeSwitcher.vue'
+import { Menu, MenuButton, MenuItem, MenuItems } from '@headlessui/vue'
 
 const currentTheme = themeConfig.app.theme
 
@@ -48,6 +49,52 @@ const pushTo = (page: string, elementId?: string) => {
           />
         </div>
         <div class="ml-12 gap-8 d-none d-lg-flex">
+          <Menu as="div" class="relative inline-block text-left">
+            <div>
+              <MenuButton class="text-standart-theme cursor-pointer">
+                Сервисы
+                <VIcon icon="tabler-chevron-down" />
+              </MenuButton>
+            </div>
+
+            <transition
+              enter-active-class="transition ease-out duration-100"
+              enter-from-class="transform opacity-0 scale-95"
+              enter-to-class="transform opacity-100 scale-100"
+              leave-active-class="transition ease-in duration-75"
+              leave-from-class="transform opacity-100 scale-100"
+              leave-to-class="transform opacity-0 scale-95"
+            >
+              <MenuItems
+                class="absolute right-0 z-10 mt-2 w-56 auth-bg origin-top-right rounded-md shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none"
+              >
+                <div class="py-1">
+                  <MenuItem v-slot="{ active }">
+                    <div
+                      :class="[
+                        active ? 'bg-gray-100 text-gray-900' : 'text-white ',
+                        'block px-4 py-2 text-sm',
+                      ]"
+                      @click="pushTo('/analytics')"
+                    >
+                      Аналитика
+                    </div>
+                  </MenuItem>
+                  <MenuItem v-slot="{ active }">
+                    <div
+                      :class="[
+                        active ? 'bg-gray-100 text-gray-900' : 'text-white ',
+                        'block px-4 py-2 text-sm',
+                      ]"
+                      @click="pushTo('/', 'KaspiReviews')"
+                    >
+                      KASPI отзывы
+                    </div>
+                  </MenuItem>
+                </div>
+              </MenuItems>
+            </transition>
+          </Menu>
           <div
             class="text-standart-theme cursor-pointer"
             @click="pushTo('/', 'WhyWe')"
@@ -59,12 +106,6 @@ const pushTo = (page: string, elementId?: string) => {
             @click="pushTo('/', 'Work')"
           >
             Как начать
-          </div>
-          <div
-            class="text-standart-theme cursor-pointer"
-            @click="pushTo('/analytics')"
-          >
-            Аналитика
           </div>
           <div
             class="text-standart-theme cursor-pointer"
@@ -125,6 +166,12 @@ const pushTo = (page: string, elementId?: string) => {
           @click="pushTo('/analytics')"
         >
           Аналитика
+        </div>
+        <div
+          class="text-standart-theme cursor-pointer"
+          @click="pushTo('/', 'KaspiReviews')"
+        >
+          KASPI отзывы
         </div>
         <div
           class="text-standart-theme cursor-pointer"

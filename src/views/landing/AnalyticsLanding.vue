@@ -11,8 +11,8 @@ import BlockAnalytics from './blocks/BlockAnalytics.vue'
     class="layout-wrapper layout-nav-type-horizontal layout-content-width-boxed"
   >
     <Analyticsheader />
+    <LaptopScreen />
     <div class="layout-page-content">
-      <LaptopScreen />
       <VDivider class="mt-16" />
       <About />
       <VDivider class="mt-16" />
