@@ -14,15 +14,15 @@
         <div class="direction-r">
           <div class="flag-wrapper">
             <span class="hexa auth-wrapper-bg"></span>
-            <span class="flag auth-wrapper-bg cursor-pointer"
+            <span class="flag auth-wrapper-bg cursor-pointer rounded"
               >Обратная связь</span
             >
             <span class="time-wrapper"
-              ><span class="time font-weight-semibold"> ШАГ 1</span></span
+              ><span class="time font-weight-semibold rounded"> ШАГ 1</span></span
             >
           </div>
           <div
-            class="mt-2 text-md auth-wrapper-bg font-weight-semibold pa-4 text-start"
+            class="mt-2 rounded text-md auth-wrapper-bg font-weight-semibold pa-4 text-start rounded"
           >
             Наше решение предоставляет вам эффективные инструменты для
             автоматизации обратной связи, чтобы охватить каждый возможный момент
@@ -38,15 +38,15 @@
         <div class="direction-l">
           <div class="flag-wrapper">
             <span class="hexa"></span>
-            <span class="flag auth-wrapper-bg cursor-pointer"
+            <span class="flag auth-wrapper-bg cursor-pointer rounded"
               >Фиксирование конверсии</span
             >
             <span class="time-wrapper"
-              ><span class="time font-weight-semibold">ШАГ 2</span></span
+              ><span class="time font-weight-semibold rounded">ШАГ 2</span></span
             >
           </div>
           <div
-            class="mt-2 auth-wrapper-bg font-weight-semibold pa-4 text-start"
+            class="mt-2 auth-wrapper-bg font-weight-semibold pa-4 text-start rounded"
           >
             Обеспечиваем точное отслеживание и запись конверсий от наших
             автоматических рассылок, позволяя вам анализировать эффективность
@@ -60,15 +60,15 @@
         <div class="direction-r">
           <div class="flag-wrapper">
             <span class="hexa"></span>
-            <span class="flag auth-wrapper-bg cursor-pointer"
+            <span class="flag auth-wrapper-bg cursor-pointer rounded"
               >Дарим время для главного</span
             >
             <span class="time-wrapper"
-              ><span class="time font-weight-semibold">ШАГ 3</span></span
+              ><span class="time font-weight-semibold rounded">ШАГ 3</span></span
             >
           </div>
           <div
-            class="mt-2 auth-wrapper-bg font-weight-semibold pa-4 text-start"
+            class="mt-2 auth-wrapper-bg font-weight-semibold pa-4 text-start rounded"
           >
             Мы берем на себя рутинные задачи, чтобы вы могли сосредоточиться на
             том, что действительно важно. С нашим решением вы освобождаете время
