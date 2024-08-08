@@ -13,14 +13,16 @@
       <li>
         <div class="direction-r">
           <div class="flag-wrapper">
-            <span class="hexa"></span>
-            <span class="flag cursor-pointer">Обратная связь</span>
+            <span class="hexa auth-wrapper-bg"></span>
+            <span class="flag auth-wrapper-bg cursor-pointer"
+              >Обратная связь</span
+            >
             <span class="time-wrapper"
               ><span class="time font-weight-semibold"> ШАГ 1</span></span
             >
           </div>
           <div
-            class="mt-2 bg-white text-secondary font-weight-semibold pa-4 text-start"
+            class="mt-2 text-md auth-wrapper-bg font-weight-semibold pa-4 text-start"
           >
             Наше решение предоставляет вам эффективные инструменты для
             автоматизации обратной связи, чтобы охватить каждый возможный момент
@@ -36,13 +38,15 @@
         <div class="direction-l">
           <div class="flag-wrapper">
             <span class="hexa"></span>
-            <span class="flag cursor-pointer">Фиксирование конверсии</span>
+            <span class="flag auth-wrapper-bg cursor-pointer"
+              >Фиксирование конверсии</span
+            >
             <span class="time-wrapper"
               ><span class="time font-weight-semibold">ШАГ 2</span></span
             >
           </div>
           <div
-            class="mt-2 bg-white text-secondary font-weight-semibold pa-4 text-start"
+            class="mt-2 auth-wrapper-bg font-weight-semibold pa-4 text-start"
           >
             Обеспечиваем точное отслеживание и запись конверсий от наших
             автоматических рассылок, позволяя вам анализировать эффективность
@@ -56,13 +60,15 @@
         <div class="direction-r">
           <div class="flag-wrapper">
             <span class="hexa"></span>
-            <span class="flag cursor-pointer">Дарим время для главного</span>
+            <span class="flag auth-wrapper-bg cursor-pointer"
+              >Дарим время для главного</span
+            >
             <span class="time-wrapper"
               ><span class="time font-weight-semibold">ШАГ 3</span></span
             >
           </div>
           <div
-            class="mt-2 bg-white text-secondary font-weight-semibold pa-4 text-start"
+            class="mt-2 auth-wrapper-bg font-weight-semibold pa-4 text-start"
           >
             Мы берем на себя рутинные задачи, чтобы вы могли сосредоточиться на
             том, что действительно важно. С нашим решением вы освобождаете время
@@ -96,7 +102,6 @@ header p {
   height: 35px;
   width: 60px;
   font-size: 22px;
-  background: #f0f0f0;
   color: #3c3c3c;
   position: relative;
   margin-top: 15px;
@@ -108,7 +113,7 @@ header p {
   left: 0;
   width: 0;
   height: 0;
-  border-bottom: 15px solid #f0f0f0;
+  border-bottom: 15px solid rgb(var(--v-theme-surface));
   border-left: 30px solid transparent;
   border-right: 30px solid transparent;
   top: -15px;
@@ -186,7 +191,7 @@ header p {
     rgb(213, 213, 213) 92%,
     rgba(213, 213, 213, 0) 100%
   );
-  z-index: 5;
+  z-index: 1;
 }
 
 .timeline li {
@@ -236,7 +241,6 @@ header p {
 .flag {
   position: relative;
   display: inline;
-  background: rgb(255, 255, 255);
   font-weight: 600;
   z-index: 15;
   padding: 6px 10px;
@@ -254,7 +258,7 @@ header p {
   width: 0;
   margin-left: -8px;
   border: solid transparent;
-  border-bottom-color: rgb(255, 255, 255);
+  border-bottom-color: rgb(var(--v-theme-surface));
   border-width: 8px;
   pointer-events: none;
 }
@@ -302,7 +306,7 @@ header p {
   position: relative;
   margin: 1em 0 0 0;
   padding: 1em;
-  background: rgb(254, 254, 254);
+  background: rgb(var(--v-theme-background));
   -webkit-box-shadow: 0 0 1px rgba(0, 0, 0, 0.2);
   -moz-box-shadow: 0 0 1px rgba(0, 0, 0, 0.2);
   box-shadow: 0 0 1px rgba(0, 0, 0, 0.2);
@@ -371,7 +375,7 @@ header p {
     top: 50%;
     margin-top: -8px;
     border: solid transparent;
-    border-left-color: rgb(254, 254, 254);
+    border-left-color: rgb(var(--v-theme-surface));
     border-width: 8px;
   }
 
@@ -379,7 +383,7 @@ header p {
     top: 50%;
     margin-top: -8px;
     border: solid transparent;
-    border-right-color: rgb(254, 254, 254);
+    border-right-color: rgb(var(--v-theme-surface));
     border-width: 8px;
     left: -8px;
   }
