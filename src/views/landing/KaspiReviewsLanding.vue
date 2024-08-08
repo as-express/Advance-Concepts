@@ -2,6 +2,7 @@
 import KaspiReviewsHeader from '@/views/landing/components/kaspi-reviews/KaspiReviewsHeader.vue'
 import KaspiReviews from '@/views/landing/components/kaspi-reviews/KaspiReviews.vue'
 import About from '@/views/landing/components/kaspi-reviews/About.vue'
+import LandingFooter from '@/views/landing/components/LandingFooter.vue'
 </script>
 
 <template>
@@ -13,6 +14,7 @@ import About from '@/views/landing/components/kaspi-reviews/About.vue'
     <div class="layout-page-content">
       <About />
     </div>
+    <LandingFooter />
   </div>
 </template>
 

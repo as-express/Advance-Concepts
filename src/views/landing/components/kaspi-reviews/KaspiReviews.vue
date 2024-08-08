@@ -33,7 +33,7 @@ const theme = computed({
             :class="
               theme === 'light'
                 ? 'w-[148px] zz h-[18px] bg-gray-800 top-0 rounded-b-[1rem] left-1/2 -translate-x-1/2 absolute'
-                : 'w-[148px] h-[18px] bg-black top-0 rounded-b-[1rem] left-1/2 -translate-x-1/2 absolute'
+                : 'w-[148px] zz h-[18px] bg-black top-0 rounded-b-[1rem] left-1/2 -translate-x-1/2 absolute'
             "
           ></div>
           <div
