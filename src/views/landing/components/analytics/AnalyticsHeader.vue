@@ -86,7 +86,7 @@ const pushTo = (page: string, elementId?: string) => {
                         active ? 'bg-gray-100 text-gray-900' : '',
                         'block px-4 py-2 text-sm cursor-pointer',
                       ]"
-                      @click="pushTo('/', 'KaspiReviews')"
+                      @click="pushTo('/kaspireviews')"
                     >
                       KASPI отзывы
                     </div>
@@ -169,7 +169,7 @@ const pushTo = (page: string, elementId?: string) => {
         </div>
         <div
           class="text-standart-theme cursor-pointer"
-          @click="pushTo('/', 'KaspiReviews')"
+          @click="pushTo('/kaspireviews')"
         >
           KASPI отзывы
         </div>

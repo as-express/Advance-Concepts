@@ -2,6 +2,7 @@ import { setupLayouts } from 'virtual:generated-layouts'
 import { createRouter, createWebHistory } from 'vue-router'
 import Landing from '@/views/landing/Landing.vue'
 import AnalyticsLanding from '@/views/landing/AnalyticsLanding.vue'
+import KaspiReviewsLanding from '@/views/landing/KaspiReviewsLanding.vue'
 import { isUserLoggedIn } from './utils'
 import routes from '~pages'
 import { canNavigate } from '@layouts/plugins/casl'
@@ -17,6 +18,10 @@ const router = createRouter({
       path: '/analytics',
       component: AnalyticsLanding,
     },
+    {
+      path: '/kaspireviews',
+      component: KaspiReviewsLanding,
+    },
     ...setupLayouts(routes),
   ],
   scrollBehavior() {
@@ -30,6 +35,7 @@ const toSkip = [
   '/policy',
   '/',
   '/analytics',
+  '/kaspireviews',
 ]
 
 router.beforeEach((to, _, next) => {

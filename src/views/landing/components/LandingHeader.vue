@@ -30,8 +30,8 @@ onMounted(async () => {
   }
 })
 
-const pushToAnalytics = () => {
-  router.push('/analytics')
+const pushTo = (page: string) => {
+  router.push(page)
 }
 </script>
 
@@ -82,7 +82,7 @@ const pushToAnalytics = () => {
                         active ? 'bg-gray-100 text-gray-900' : '',
                         'block px-4 py-2 text-sm cursor-pointer',
                       ]"
-                      @click="pushToAnalytics()"
+                      @click="pushTo('/analytics')"
                     >
                       Аналитика
                     </div>
@@ -93,7 +93,7 @@ const pushToAnalytics = () => {
                         active ? 'bg-gray-100 text-gray-900' : '',
                         'block px-4 py-2 text-sm cursor-pointer',
                       ]"
-                      @click="scrollTo('kaspiReviews')"
+                      @click="pushTo('/kaspireviews')"
                     >
                       KASPI отзывы
                     </div>
@@ -170,13 +170,13 @@ const pushToAnalytics = () => {
         </div>
         <div
           class="text-standart-theme cursor-pointer"
-          @click="pushToAnalytics()"
+          @click="pushTo('/analytics')"
         >
           Аналитика
         </div>
         <div
           class="text-standart-theme cursor-pointer"
-          @click="scrollTo('KaspiReviews')"
+          @click="pushTo('/kaspireviews')"
         >
           KASPI отзывы
         </div>
