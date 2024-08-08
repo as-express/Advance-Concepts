@@ -10,6 +10,7 @@ import BlockBeginners from '@/views/landing/blocks/BlockBeginners.vue'
 import BlockTariffs from '@/views/landing/blocks/BlockTariffs.vue'
 import BlockReview from '@/views/landing/blocks/BlockReview.vue'
 import KaspiReviews from '@/views/landing/components/KaspiReviews.vue'
+import BeforeAfterReviews from './components/Before&AfterReviews.vue'
 </script>
 
 <template>
@@ -27,6 +28,8 @@ import KaspiReviews from '@/views/landing/components/KaspiReviews.vue'
       <BlockReview />
       <VDivider class="mt-16" />
       <KaspiReviews />
+      <VDivider class="mt-16" />
+      <BeforeAfterReviews />
       <VDivider class="mt-16" />
       <BlockTariffs />
       <VDivider class="mt-16" />
