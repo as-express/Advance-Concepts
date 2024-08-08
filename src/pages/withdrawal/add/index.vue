@@ -5,6 +5,7 @@ import senderRequest from '@/shared/request'
 import { betweenValidator, requiredValidator } from '@validators'
 import SubmitBtn from '@/views/components/ui/buttons/SubmitBtn.vue'
 import BackFormBtn from '@/views/components/ui/buttons/BackFormBtn.vue'
+import { getUserData } from '@/app/router/utils'
 
 const {
   sendGet,
@@ -17,6 +18,7 @@ const formData = ref({
   requisites: '',
 })
 
+const userData = getUserData()
 const currentRouter = useRouter()
 
 const isFormValid = ref(false)
@@ -28,7 +30,7 @@ const isSendForm = ref(false)
 const sendForm = async () => {
   isSendForm.value = true
 
-  const { requestStatus } = <RequestResult> await sendPost('withdrawal/form', formData.value)
+  const { requestStatus } = <RequestResult> await sendPost('general/user/withdrawal/form', {...formData.value, userData})
   if (requestStatus)
     await currentRouter.push('/withdrawal/')
 

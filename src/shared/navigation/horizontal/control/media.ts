@@ -16,6 +16,8 @@ export default [
         to: 'control-media-reviews',
         subject: 'Review',
         action: 'ReviewRead',
+        // subject: 'SystemReview',
+        // action: 'SystemReviewRead',
       },
       {
         title: 'Отзывы о менеджерах',

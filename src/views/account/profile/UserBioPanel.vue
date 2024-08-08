@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import formatUtils from '@/shared/format.utils'
 import senderRequest from '@/shared/request'
+import type { RequestResult } from '@/plugins/request'
 import UserAvatar from '@/views/account/profile/UserAvatar.vue'
 import DateFormat from '@/views/components/resolvers/DateFormat.vue'
 
@@ -22,13 +23,24 @@ interface Props {
 }
 
 const isUserInfoEditDialogVisible = ref(false)
-
 const preloaderBalance = ref(false)
 
 const currentRoutrer = useRouter()
 
+const userBalance = ref((props.userData?.balance) || null)
 const goWithdrawal = () => {
   return currentRoutrer.push('/withdrawal/')
+}
+
+const fetchBalance = async () => {
+  preloaderBalance.value = true
+
+  const res = <RequestResult> await sendGet('general/user/profile/get-user-balance', {})
+  if (res.requestStatus) {
+    console.log(res.data);
+    userBalance.value = res.data
+  }
+  preloaderBalance.value = false
 }
 </script>
 
@@ -148,7 +160,7 @@ const goWithdrawal = () => {
                     </template>
                   </VHover>
 
-                  <span class="font-weight-semibold">{{ formatNumber(0) }} ₸</span>
+                  <span class="font-weight-semibold">{{ userBalance }} ₸</span>
                 </div>
                 <div v-else>
                   Загрузка

@@ -10,6 +10,7 @@ import DateFormat from '@/views/components/resolvers/DateFormat.vue'
 import formatUtils from '@/shared/format.utils'
 import { getUserData } from '@/app/router/utils'
 import { TABLE_MODULE } from '@/shared/table/consts'
+import { table } from 'console'
 
 const { formatNumber } = formatUtils()
 
@@ -42,10 +43,9 @@ const fetchRows = async () => {
 
   isPreloader.value = true
 
-  const { requestStatus, data } = <RequestResult> await sendGet('withdrawal/get-list-with-permission', tableParams)
+  const { requestStatus, data } = <RequestResult> await sendGet('general/user/withdrawal/get-list-with-permission', {...tableParams, userData})
   if (requestStatus) {
     const { list, total, pages } = data
-
     rows.value = list
     totalPages.value = pages !== 0 ? pages : 1
     totalRows.value = total

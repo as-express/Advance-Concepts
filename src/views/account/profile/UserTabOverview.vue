@@ -74,19 +74,20 @@ const isPreloaderReferal = ref(false)
 const referalList = ref([])
 const referalTotal = ref(0)
 
-// const fetchReferals = async () => {
-//   isPreloaderReferal.value = true
+const fetchReferals = async () => {
+  isPreloaderReferal.value = true
 
-//   const { requestStatus, data } = <RequestResult>await sendGet('user-referal/get-user-referals', {})
+  const { requestStatus, data } = <RequestResult>await sendGet('general/user/profile/get-user-referals', {})
+  console.log(requestStatus, data);
+  if (requestStatus) {
+    referalList.value = data
+    referalTotal.value = referalList.value.length
+    console.log(referalList.value)
+  }
+  isPreloaderReferal.value = false
+}
 
-//   if (requestStatus) {
-//     referalList.value = data.list
-//     referalTotal.value = referalList.value.length
-//   }
-//   isPreloaderReferal.value = false
-// }
-
-// fetchReferals()
+fetchReferals()
 </script>
 
 <template>
@@ -215,13 +216,13 @@ const referalTotal = ref(0)
               <template v-for="(row, index) in referalList" :key="index">
                 <VListItem>
                   <template #prepend>
-                    <TableAvatar :img="row.user.avatar" />
+                    <TableAvatar :img="row.rootUser.avatar" />
                   </template>
                   <VListItemTitle>
-                    {{ row.company }}
+                    {{ row.companyName }}
                   </VListItemTitle>
                   <VListItemSubtitle class="mt-1">
-                    <span>{{ row.user.name }}</span>
+                    <span>{{ row.rootUser.name }}</span>
                   </VListItemSubtitle>
 
                   <template #append>
