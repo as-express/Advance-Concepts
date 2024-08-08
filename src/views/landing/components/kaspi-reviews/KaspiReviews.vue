@@ -14,7 +14,7 @@ const theme = computed({
 </script>
 
 <template>
-  <section class="auth-wrapper auth-bg mt-20" id="KaspiReviews">
+  <section class="auth-wrapper mt-20">
     <div class="layout-page-content media pb-0 pt-0 pa-important">
       <div class="text-center mb-16">
         <div class="text-md-h4 text-h5 font-weight-bold">KASPI отзывы</div>
@@ -32,7 +32,7 @@ const theme = computed({
           <div
             :class="
               theme === 'light'
-                ? 'w-[148px] h-[18px] bg-gray-800 top-0 rounded-b-[1rem] left-1/2 -translate-x-1/2 absolute'
+                ? 'w-[148px] zz h-[18px] bg-gray-800 top-0 rounded-b-[1rem] left-1/2 -translate-x-1/2 absolute'
                 : 'w-[148px] h-[18px] bg-black top-0 rounded-b-[1rem] left-1/2 -translate-x-1/2 absolute'
             "
           ></div>
@@ -87,6 +87,14 @@ const theme = computed({
 <style lang="scss" scoped>
 .main-block {
   min-block-size: 100vh;
+}
+
+.pa-important {
+  padding-top: 5rem !important;
+}
+
+.zz {
+  z-index: 10;
 }
 
 @media (max-width: 992px) {

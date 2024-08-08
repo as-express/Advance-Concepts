@@ -9,7 +9,6 @@ import LandingFooter from '@/views/landing/components/LandingFooter.vue'
 import BlockBeginners from '@/views/landing/blocks/BlockBeginners.vue'
 import BlockTariffs from '@/views/landing/blocks/BlockTariffs.vue'
 import BlockReview from '@/views/landing/blocks/BlockReview.vue'
-import KaspiReviews from '@/views/landing/components/KaspiReviews.vue'
 </script>
 
 <template>
@@ -25,8 +24,6 @@ import KaspiReviews from '@/views/landing/components/KaspiReviews.vue'
       <BlockWork />
       <VDivider class="mt-16" />
       <BlockReview />
-      <VDivider class="mt-16" />
-      <KaspiReviews />
       <VDivider class="mt-16" />
       <BlockTariffs />
       <VDivider class="mt-16" />

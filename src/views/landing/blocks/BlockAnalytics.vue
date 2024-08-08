@@ -192,7 +192,6 @@ watchEffect(() => {
                 <VRating
                   class="d-flex items-center justify-start"
                   :model-value="item.rating"
-                  color="orange darken-2"
                   dense
                   size="xx-small"
                   readonly
