@@ -3,6 +3,7 @@ import KaspiReviewsHeader from '@/views/landing/components/kaspi-reviews/KaspiRe
 import KaspiReviews from '@/views/landing/components/kaspi-reviews/KaspiReviews.vue'
 import About from '@/views/landing/components/kaspi-reviews/About.vue'
 import LandingFooter from '@/views/landing/components/LandingFooter.vue'
+import BeforeAfterReviews from './components/kaspi-reviews/Before&AfterReviews.vue'
 </script>
 
 <template>
@@ -13,6 +14,9 @@ import LandingFooter from '@/views/landing/components/LandingFooter.vue'
     <KaspiReviews />
     <div class="layout-page-content">
       <About />
+      <VDivider class="mt-16" />
+      <BeforeAfterReviews />
+      <VDivider class="mt-16" />
     </div>
     <LandingFooter />
   </div>
@@ -20,5 +24,5 @@ import LandingFooter from '@/views/landing/components/LandingFooter.vue'
 
 <route lang="yaml">
 meta:
-  layout: analytics
+  layout: kaspireviews
 </route>
