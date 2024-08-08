@@ -317,7 +317,7 @@ const handleOpenDetourInfo = () => {
   </div>
   <div v-if="store.shopById(product.shopId).isOrdersFunctionOn" class="shopProduct__city__item">
     <div class="shopProduct__mobLabel text-disabled">
-      {{ $t('pages.product.shop-point') }}
+      {{ $t('pages.product.quantity') }}
     </div>
     <InputEditable
       :value="props.productCity.quantity"
