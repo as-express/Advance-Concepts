@@ -16,12 +16,14 @@ const moduleName = TABLE_MODULE.SYSTEM_REVIEW
 
 const isPreloader = ref(true)
 const isDeleteEntityId = ref(0)
+const isEditEntityId = ref(0)
 const totalRows = ref(0)
 const totalPages = ref(1)
 const rows = ref([])
 const selectedId = ref(0)
 
 const isConfirmDeleteDialogOpen = ref(false)
+const isConfirmEditDialogOpen = ref(false)
 
 const {
   sendGet,
@@ -62,6 +64,35 @@ watchEffect(() => {
 const paginationData = computed(() => {
   return getPaginationData(rows.value.length, tableParams.pagination.currentPage, tableParams.pagination.perPage, totalRows.value)
 })
+
+const editEntity = (id: number) => {
+  selectedId.value = id
+  isConfirmEditDialogOpen.value = true
+}
+
+const editConfirm = async (confirm: boolean) => {
+  if (!confirm) {
+    selectedId.value = 0
+    return
+  }
+
+  isEditEntityId.value = selectedId.value
+
+  const { requestStatus } = <RequestResult> await sendPost('/control/media/review/edit', {
+    id: selectedId.value,
+  })
+
+  if (requestStatus) {
+    //const index = rows.value.findIndex((item: any) => item.id === selectedId.value)
+    fetchRows()
+    // if (index !== -1) {
+    //   rows.value.splice(index, 1)
+    //   totalRows.value -= 1
+    // }
+  }
+
+  isEditEntityId.value = 0
+}
 
 const deleteEntity = (id: number) => {
   selectedId.value = id
@@ -262,7 +293,7 @@ const sorted = (sortBy: string, isSortDesc: boolean) => {
                   </td>
                   <td>
                     <StatusBoolean
-                      :status="row.status"
+                      :status="row.isPublished"
                     />
                   </td>
                   <td
@@ -278,6 +309,7 @@ const sorted = (sortBy: string, isSortDesc: boolean) => {
                       <VIcon
                         size="20"
                         icon="tabler-edit"
+                        @click="editEntity(row.id)"
                       />
                     </VBtn>
 
@@ -331,6 +363,11 @@ const sorted = (sortBy: string, isSortDesc: boolean) => {
       </VCol>
     </VRow>
     <ConfirmationDialog
+      v-model:isDialogVisible="isConfirmEditDialogOpen"
+      confirmation-msg="Выложить отзыв?"
+      @confirm="editConfirm"
+    />
+    <ConfirmationDialog
       v-model:isDialogVisible="isConfirmDeleteDialogOpen"
       confirmation-msg="Удалить отзыв?"
       @confirm="deleteConfirm"
@@ -340,6 +377,6 @@ const sorted = (sortBy: string, isSortDesc: boolean) => {
 
 <route lang="yaml">
 meta:
-  action: ReviewRead
-  subject: Review
+  action: SystemReviewRead
+  subject: SystemReview
 </route>
