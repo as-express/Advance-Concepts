@@ -24,6 +24,10 @@
   z-index: 1 !important;
 }
 
+.auth-default {
+  background-color: rgb(var(--v-theme-surface));
+}
+
 .auth-illustration {
   z-index: 1;
 }

@@ -66,5 +66,24 @@ const getTransportColor = (color: MessageTransport) => {
         В очереди
       </VChip>
     </div>
+    <div v-if="message?.reviews?.length > 0" class="auth-bg mt-2 pa-4">
+      <div v-if="message.reviews.length>1" class="font-weight-bold">Отзывы на данный заказ</div>
+      <div v-else class="font-weight-bold">Отзыв на данный заказ</div>
+      <div
+        v-for="review in message.reviews"
+        class="d-flex flex-column auth-default pa-4 rounded mt-2"
+      >
+        <div class="d-flex justify-start align-center gap-10 mb-2">
+          <VRating v-model="review.rating" size="x-small" />
+          <a :href="review.productLink" target="_blank">Ссылка на товар</a>
+        </div>
+        <div v-if="review.text" class="font-weight-medium">
+          {{ review.text }}
+        </div>
+        <div v-else class="font-weight-medium text-info">
+          Оценка оставлена без комментария
+        </div>
+      </div>
+    </div>
   </div>
 </template>
