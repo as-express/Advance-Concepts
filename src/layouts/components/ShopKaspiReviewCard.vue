@@ -65,6 +65,10 @@ const confirm = async (isConfirmed: boolean) => {
   isConfirmationDialogVisible.value = false
 }
 
+watch(props, () => {
+  fetchShopStats()
+})
+
 onMounted(() => {
   fetchShopStats()
 })
