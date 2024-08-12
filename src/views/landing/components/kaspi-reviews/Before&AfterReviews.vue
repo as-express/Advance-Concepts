@@ -9,7 +9,7 @@ import PerekatiPole from '@/assets/images/testImg/perekati_pole-removebg-preview
   </div>
   <div class="d-flex justify-center gap-10 media">
     <VCard class="pa-4 media3" style="height: 100%; width: 50%">
-        <div class="font-weight-bold text-lg">🎯 Отзывы до нас</div>
+        <div class="font-weight-bold text-lg">😥 Отзывы до нас</div>
       <VDivider />
 
       <VCardText class="text-medium-emphasis pa-6">

@@ -175,15 +175,11 @@ setInterval(() => {
             вам все инструменты для эффективного поиска. Откройте <br />
             для себя идеальные товары быстро и удобно!
           </div>
-          <VBtn
-                style="width: 300px"
-                class="pulse-btn-success"
-                color="success"
-                size="large"
-                :to="{ name: 'register' }"
-              >
-                Попробовать бесплатно
-              </VBtn>
+          <div class="text-center mt-5">
+    <VBtn :to="{ name: 'register' }" class="pulse-btn-info mt-2">
+              Подключить
+    </VBtn>
+  </div>
         </div>
       </div>
     </div>

@@ -78,17 +78,11 @@
         </div>
       </li>
     </ul>
-    <div class="d-flex mt-10">
-    <VBtn
-                style="width: 300px"
-                class="pulse-btn-success m-auto"
-                color="success"
-                size="large"
-                :to="{ name: 'register' }"
-              >
-                Попробовать бесплатно
-              </VBtn>
-            </div>
+    <div class="text-center mt-5">
+    <VBtn :to="{ name: 'register' }" class="pulse-btn-info mt-2">
+              Подключить
+    </VBtn>
+  </div>
   </section>
 </template>
 

@@ -17,15 +17,16 @@ import LaptopScreen from '@/assets/images/landing/analytics/laptop.png'
             Наше решение предоставляет вам мощные инструменты для глубокого анализа рынка, <br>
             позволяя выявлять наиболее выгодные предложения и максимизировать ваш доход.  <br>
         </div>
-        <VBtn
-                style="width: 300px"
-                class="pulse-btn-success"
-                color="success"
-                size="large"
-                :to="{ name: 'register' }"
-              >
-                Попробовать бесплатно
-              </VBtn>
+        <div class="text-center mt-4">
+      <VBtn
+        class="mt-6 pulse-btn-info"
+        color="info"
+        size="large"
+        :to="{ name: 'register' }"
+      >
+        Начать бесплатно
+      </VBtn>
+    </div>
         </div>
         <div class="laptop">
           <img :src="LaptopScreen" alt="" />

@@ -78,15 +78,16 @@ const theme = computed({
             проинформированы о доставке и рекомендовали вас <br />
             друзьям и знакомым.
           </div>
-            <VBtn
-                style="width: 300px"
-                class="pulse-btn-success m-auto"
-                color="success"
-                size="large"
-                :to="{ name: 'register' }"
-              >
-                Попробовать бесплатно
-              </VBtn>
+          <div class="text-center mt-4">
+      <VBtn
+        class="mt-6 pulse-btn-info"
+        color="info"
+        size="large"
+        :to="{ name: 'register' }"
+      >
+        Начать бесплатно
+      </VBtn>
+    </div>
         </div>
       </div>
     </div>
