@@ -4,7 +4,7 @@ import PerekatiPole from '@/assets/images/testImg/perekati_pole-removebg-preview
 </script>
 
 <template>
-  <div class="text-center mb-16">
+  <div class="text-center mb-16 mt-16">
     <div class="text-md-h4 text-h5 font-weight-bold">Статистика</div>
   </div>
   <div class="d-flex justify-center gap-10 media">
@@ -129,7 +129,8 @@ import PerekatiPole from '@/assets/images/testImg/perekati_pole-removebg-preview
 }
 
 .media3 {
-  margin: auto
+  margin: auto;
+  width: 100% !important;
 }
 }
 </style>
