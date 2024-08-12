@@ -10,7 +10,7 @@ const { sendGet, sendPost } = senderRequest()
 
 const isStatsPreloader = ref(true)
 const showTemplateAttachModal = ref(false)
-const stats = ref()
+const stats = ref<IShopStats>()
 const isCreateKaspiReviewVisible = ref(false)
 const isConfirmationDialogVisible = ref(false)
 
@@ -31,8 +31,9 @@ interface IShop {
 }
 
 interface IShopStats {
-  sentMessages: number
-  waitingMessages: number
+  totalSent: number
+  totalWaiting: number
+  totalReviews: number
 }
 
 const props = defineProps<{
@@ -64,6 +65,10 @@ const confirm = async (isConfirmed: boolean) => {
   isConfirmationDialogVisible.value = false
 }
 
+watch(props, () => {
+  fetchShopStats()
+})
+
 onMounted(() => {
   fetchShopStats()
 })
@@ -78,7 +83,10 @@ onMounted(() => {
       <div class="w-100 mt-4 text-sm">
         <div class="d-flex justify-space-between border-b pb-2 mb-2 px-4">
           <span>Добавлен</span>
-          <BaseFormatDate class="font-weight-medium" :date="props.shop.createdDate" />
+          <BaseFormatDate
+            class="font-weight-medium"
+            :date="props.shop.createdDate"
+          />
         </div>
         <div class="d-flex justify-space-between border-b pb-2 mb-2 px-4">
           <span>Статус</span>
@@ -93,7 +101,10 @@ onMounted(() => {
               class="font-weight-medium"
               :date="props.shop.endTestPeriodKaspiReviewDate"
           /></span>
-          <span v-else-if="props.shop.isKaspiReviewsOn === true" class="text-success">
+          <span
+            v-else-if="props.shop.isKaspiReviewsOn === true"
+            class="text-success"
+          >
             Активен
           </span>
           <span v-else class="text-error"> Неактивен </span>
@@ -103,13 +114,19 @@ onMounted(() => {
           <div class="d-flex justify-space-between mb-1 px-4">
             <span>Отправлено</span>
             <span class="font-weight-medium"
-              >{{ stats.sentMessages ? stats.sentMessages : 0 }} шт</span
+              >{{ stats?.totalSent ? stats.totalSent : 0 }} шт</span
+            >
+          </div>
+          <div class="d-flex justify-space-between mb-1 px-4">
+            <span>Оставлено отзывов</span>
+            <span class="font-weight-medium"
+              >{{ stats.totalReviews ? stats.totalReviews : 0 }} шт</span
             >
           </div>
           <div class="d-flex justify-space-between mb-1 px-4">
             <span>В очереди</span>
             <span class="font-weight-medium"
-              >{{ stats.waitingMessages ? stats.waitingMessages : 0 }} шт</span
+              >{{ stats.totalWaiting ? stats.totalWaiting : 0 }} шт</span
             >
           </div>
         </div>
@@ -133,7 +150,12 @@ onMounted(() => {
                 Добавить шаблон
               </VBtn>
             </div>
-            <div v-if="!props.shop.isUsedTestPeriodKaspiReview && !props.shop.isKaspiReviewsOn">
+            <div
+              v-if="
+                !props.shop.isUsedTestPeriodKaspiReview &&
+                !props.shop.isKaspiReviewsOn
+              "
+            >
               <VBtn
                 size="small"
                 color="primary"

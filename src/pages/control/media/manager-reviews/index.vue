@@ -329,6 +329,6 @@ const resolveType = (type: string) => {
 
 <route lang="yaml">
 meta:
-  action: ReviewRead
-  subject: Review
+  action: SystemReviewRead
+  subject: SystemReview
 </route>

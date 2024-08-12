@@ -47,8 +47,7 @@ const tariffConstant = [
     id: 2,
     name: 'Turbo',
     speed: 5,
-  },
-]
+  },]
 
 const currentTariffId = ref(props.queueTariffId)
 const queueMultiplier = ref(2)

@@ -310,5 +310,13 @@
   "ERR_NO_SHOP_WITH_API_TOKEN": {
     "title": "У вас нет магазина с сохраненным API ключом",
     "icon": "error"
+  },
+  "ERR_WITHDRAW_NOT_FOUND": {
+    "title": "Не найдено заявок на вывод",
+    "icon": "error"
+  },
+  "ERR_WITHDRAW_NOT_ENOUGH_BALANCE": {
+    "title": "Не достаточно средств на балансе",
+    "icon": "error"
   }
 }
