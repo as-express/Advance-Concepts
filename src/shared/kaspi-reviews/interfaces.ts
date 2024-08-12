@@ -14,6 +14,12 @@ export interface IKaspiReviewOrder {
   customerCellPhone: string
   transport: MessageTransport
   reviewUrl: string
+  reviews: {
+    text: string | null
+    rating: number
+    sentDate: Date
+    productLink: string
+  }[]
 }
 
 export enum MessageTransport {
