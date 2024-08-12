@@ -73,11 +73,20 @@ const theme = computed({
             Наши системы автоматических рассылок помогут вам <br />
             поддерживать связь с клиентами.
           </div>
-          <div class="mt-6 text-secondary font-weight-semibold text-start">
+          <div class="mt-6 mb-10 text-secondary font-weight-semibold text-start">
             Информируйте их о статусе их заказа, чтобы они были <br />
             проинформированы о доставке и рекомендовали вас <br />
             друзьям и знакомым.
           </div>
+            <VBtn
+                style="width: 300px"
+                class="pulse-btn-success m-auto"
+                color="success"
+                size="large"
+                :to="{ name: 'register' }"
+              >
+                Попробовать бесплатно
+              </VBtn>
         </div>
       </div>
     </div>

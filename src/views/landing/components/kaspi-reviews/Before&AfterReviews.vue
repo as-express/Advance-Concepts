@@ -52,7 +52,7 @@ import PerekatiPole from '@/assets/images/testImg/perekati_pole-removebg-preview
       </VCard>
     </div>
     <div>
-      <VCard id="works" class="relative bg-surface py-10 sm:py-16 lg:py-24 rounded">
+      <VCard id="works" class="relative bg-surface py-5 sm:py-16 lg:py-24 rounded">
       <div class="px-4 mx-auto max-w-7xl sm:px-6 lg:px-8">
         <div class="max-w-2xl mx-auto text-center">
             <div class="text-4xl font-extrabold mx-auto md:text-6xl lg:text-5xl">Что мы сделали?</div>
@@ -81,6 +81,7 @@ import PerekatiPole from '@/assets/images/testImg/perekati_pole-removebg-preview
                     <p class="mt-4">
                         Как результат, получаем больше отзывов на завершенные заказы
                     </p>
+                    
                 </div>
                 <div>
                     <div
@@ -91,8 +92,21 @@ import PerekatiPole from '@/assets/images/testImg/perekati_pole-removebg-preview
                     <p class="mt-4">
                         Ваш покупатель оставляет отзыв всего в один клик
                     </p>
+                    
                 </div>
+                
             </div>
+            <div  class="d-flex my-5">
+            <VBtn 
+              style="width: 300px"
+              class="pulse-btn-success m-auto"
+              color="success"
+              size="large"
+              :to="{ name: 'register' }"
+            >
+              Попробовать бесплатно
+            </VBtn>
+          </div>
         </div>
     </div>
     <div class="absolute inset-0 m-auto max-w-xs h-[357px] blur-[118px] sm:max-w-md md:max-w-lg"
@@ -102,6 +116,7 @@ import PerekatiPole from '@/assets/images/testImg/perekati_pole-removebg-preview
       </div>
   </div>
   </div>
+  
 </template>
 
 <style scoped lang="scss">

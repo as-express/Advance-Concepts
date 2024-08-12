@@ -170,11 +170,20 @@ setInterval(() => {
             легко находить товары, которые cоответствуют именно <br />
             вашим требованиям.
           </div>
-          <div class="mt-6 text-secondary font-weight-semibold text-start">
+          <div class="mt-6 mb-10 text-secondary font-weight-semibold text-start">
             Будь то цена, категория или популярность, мы предоставим <br />
             вам все инструменты для эффективного поиска. Откройте <br />
             для себя идеальные товары быстро и удобно!
           </div>
+          <VBtn
+                style="width: 300px"
+                class="pulse-btn-success"
+                color="success"
+                size="large"
+                :to="{ name: 'register' }"
+              >
+                Попробовать бесплатно
+              </VBtn>
         </div>
       </div>
     </div>

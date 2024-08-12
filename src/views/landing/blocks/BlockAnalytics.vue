@@ -128,12 +128,12 @@ watchEffect(() => {
         <div class="cont_bg">
           <VCardText
             ><h2 class="header_h2 text-center font-medium text-2xl mt-10">
-              Аналитика товаров 
+              Аналитика товаров
             </h2>
           </VCardText>
 
           <VCardText
-            class="header_card p-10 d-flex justify-center items-center gap-10 mb-2"
+            class="header_card d-flex justify-center items-center gap-10"
           >
             <div class="img-girl-container w-36 h-80">
               <VImg class="header_img w-full h-full" :src="imageAnalitic" cover>
@@ -151,6 +151,17 @@ watchEffect(() => {
               <br />🔸Самые популярные товары в определенной категории
             </p>
           </VCardText>
+          <div  class="d-flex pb-10 -mt-10 ">
+            <VBtn v-if="!isMobile"
+              style="width: 300px"
+              class="pulse-btn-success m-auto"
+              color="success"
+              size="large"
+              :to="{ name: 'register' }"
+            >
+              Попробовать бесплатно
+            </VBtn>
+          </div>
         </div>
 
         <VDivider />
@@ -215,7 +226,7 @@ watchEffect(() => {
         <div class="cont_bg">
           <VCardText
             ><h2 class="header_h2 text-center font-medium text-2xl mt-10">
-              Аналитика товаров 
+              Аналитика товаров
             </h2>
           </VCardText>
 
@@ -232,6 +243,17 @@ watchEffect(() => {
               <br />🔸Самые популярные товары в определенной категории
             </p>
           </VCardText>
+          <div  class="d-flex pb-10 -mt-10 ">
+            <VBtn 
+              style="width: 300px"
+              class="pulse-btn-success m-auto"
+              color="success"
+              size="large"
+              :to="{ name: 'register' }"
+            >
+              Попробовать бесплатно
+            </VBtn>
+          </div>
         </div>
 
         <VDivider />

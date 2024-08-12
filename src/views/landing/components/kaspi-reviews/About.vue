@@ -1,7 +1,7 @@
 <script lang="ts" setup></script>
 
 <template>
-  <section class="auth-wrapper auth-bg pb-32">
+  <section class="auth-wrapper auth-bg ">
     <div class="text-center mb-16">
       <div class="text-md-h4 text-h5 font-weight-bold mt-20">
         Наша помощь - ваша уверенность
@@ -74,9 +74,21 @@
             том, что действительно важно. С нашим решением вы освобождаете время
             для ключевых аспектов вашего бизнеса
           </div>
+          
         </div>
       </li>
     </ul>
+    <div class="d-flex mt-10">
+    <VBtn
+                style="width: 300px"
+                class="pulse-btn-success m-auto"
+                color="success"
+                size="large"
+                :to="{ name: 'register' }"
+              >
+                Попробовать бесплатно
+              </VBtn>
+            </div>
   </section>
 </template>
 

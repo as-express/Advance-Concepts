@@ -13,10 +13,19 @@ import LaptopScreen from '@/assets/images/landing/analytics/laptop.png'
         <div class="text-md-h4 text-h5 font-weight-bold">
             Откройте новые горизонты с высокомаржинальными товарами! 🚀
         </div>
-        <div class="mt-2 text-secondary font-weight-semibold">
+        <div class="mt-2 mb-10 text-secondary font-weight-semibold">
             Наше решение предоставляет вам мощные инструменты для глубокого анализа рынка, <br>
             позволяя выявлять наиболее выгодные предложения и максимизировать ваш доход.  <br>
         </div>
+        <VBtn
+                style="width: 300px"
+                class="pulse-btn-success"
+                color="success"
+                size="large"
+                :to="{ name: 'register' }"
+              >
+                Попробовать бесплатно
+              </VBtn>
         </div>
         <div class="laptop">
           <img :src="LaptopScreen" alt="" />
@@ -28,6 +37,11 @@ import LaptopScreen from '@/assets/images/landing/analytics/laptop.png'
 </template>
 
 <style lang="scss" scoped>
+section{
+  justify-content: center;
+  display: flex;
+  align-items: center;
+}
 .main-block {
   min-block-size: 100vh;
 }
