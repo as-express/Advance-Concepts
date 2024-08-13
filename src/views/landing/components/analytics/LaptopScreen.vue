@@ -8,10 +8,17 @@ const isZoomed = ref(false);
 function toggleZoom() {
   isZoomed.value = !isZoomed.value;
 }
+
+function handleClick(event: MouseEvent) {
+  const target = event.target as HTMLElement;
+  if (target.tagName.toLowerCase() !== 'img') {
+    isZoomed.value = false;
+  }
+}
 </script>
 
 <template>
-  <section class="auth-wrapper pb-32">
+  <section class="auth-wrapper pb-32" @click="handleClick">
     <div class="layout-page-content pb-0 pt-0">
       <div
         class="rounded-lg pa-important w-100 mb-100 ms-0 d-flex align-center justify-center flex-column"
@@ -35,10 +42,10 @@ function toggleZoom() {
             </VBtn>
           </div>
         </div>
-        <div class="laptop">
+        <div class="laptop" >
           <img :src="LaptopScreen" alt="" />
           <div>
-            <img :src="AnalitycsScreen" alt="" @click="toggleZoom" :class="{ zoomed: isZoomed }" />
+            <img :src="AnalitycsScreen" alt="" @click.stop="toggleZoom" :class="{ zoomed: isZoomed }" />
           </div>
         </div>
       </div>
