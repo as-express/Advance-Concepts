@@ -80,7 +80,6 @@ body {
   height: 100%;
   object-fit: cover;
   object-position: 1% 100%;
-
 }
 </style>
 
