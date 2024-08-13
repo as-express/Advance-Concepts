@@ -6,6 +6,7 @@ import KaspiReviewsLanding from '@/views/landing/KaspiReviewsLanding.vue'
 import { isUserLoggedIn } from './utils'
 import routes from '~pages'
 import { canNavigate } from '@layouts/plugins/casl'
+import AnalyticsNewLanding from '@/views/landing/AnalyticsNewLanding.vue'
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
@@ -22,6 +23,10 @@ const router = createRouter({
       path: '/kaspireviews',
       component: KaspiReviewsLanding,
     },
+    {
+      path: '/analytics-new',
+      component: AnalyticsNewLanding,
+    },
     ...setupLayouts(routes),
   ],
   scrollBehavior() {
@@ -36,6 +41,7 @@ const toSkip = [
   '/',
   '/analytics',
   '/kaspireviews',
+  '/analytics-new',
 ]
 
 router.beforeEach((to, _, next) => {

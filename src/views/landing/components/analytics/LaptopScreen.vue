@@ -1,6 +1,13 @@
 <script lang="ts" setup>
+import { ref } from 'vue';
 import AnalitycsScreen from '@/assets/images/landing/analytics/analytics-screeen.png'
 import LaptopScreen from '@/assets/images/landing/analytics/laptop.png'
+
+const isZoomed = ref(false);
+
+function toggleZoom() {
+  isZoomed.value = !isZoomed.value;
+}
 </script>
 
 <template>
@@ -10,27 +17,29 @@ import LaptopScreen from '@/assets/images/landing/analytics/laptop.png'
         class="rounded-lg pa-important w-100 mb-100 ms-0 d-flex align-center justify-center flex-column"
       >
         <div class="text-center mb-16">
-        <div class="text-md-h4 text-h5 font-weight-bold">
+          <div class="text-md-h4 text-h5 font-weight-bold">
             Откройте новые горизонты с высокомаржинальными товарами! 🚀
-        </div>
-        <div class="mt-2 mb-10 text-secondary font-weight-semibold">
+          </div>
+          <div class="mt-2 mb-10 text-secondary font-weight-semibold">
             Наше решение предоставляет вам мощные инструменты для глубокого анализа рынка, <br>
             позволяя выявлять наиболее выгодные предложения и максимизировать ваш доход.  <br>
-        </div>
-        <div class="text-center mt-4">
-      <VBtn
-        class="mt-6 pulse-btn-info"
-        color="info"
-        size="large"
-        :to="{ name: 'register' }"
-      >
-        Начать бесплатно
-      </VBtn>
-    </div>
+          </div>
+          <div class="text-center mt-4">
+            <VBtn
+              class="mt-6 pulse-btn-info"
+              color="info"
+              size="large"
+              :to="{ name: 'register' }"
+            >
+              Начать бесплатно
+            </VBtn>
+          </div>
         </div>
         <div class="laptop">
           <img :src="LaptopScreen" alt="" />
-          <div><img :src="AnalitycsScreen" alt="" ></img></div>
+          <div>
+            <img :src="AnalitycsScreen" alt="" @click="toggleZoom" :class="{ zoomed: isZoomed }" />
+          </div>
         </div>
       </div>
     </div>
@@ -38,11 +47,12 @@ import LaptopScreen from '@/assets/images/landing/analytics/laptop.png'
 </template>
 
 <style lang="scss" scoped>
-section{
+section {
   justify-content: center;
   display: flex;
   align-items: center;
 }
+
 .main-block {
   min-block-size: 100vh;
 }
@@ -53,13 +63,13 @@ body {
 
 .laptop {
   width: 100%;
-  max-width: 100rem;
+  max-width: 60rem;
   height: auto;
   position: relative;
 }
 
 .pa-important {
-    padding-top: 12rem !important
+  padding-top: 12rem !important;
 }
 
 .laptop img {
@@ -68,11 +78,11 @@ body {
 
 .laptop div {
   position: absolute;
-  width: 67.7%;
+  width: 69.7%;
   height: 82.3%;
   background: #000;
   top: 7%;
-  left: 17.6%;
+  left: 16.6%;
 }
 
 .laptop div img {
@@ -80,7 +90,12 @@ body {
   height: 100%;
   object-fit: cover;
   object-position: 1% 100%;
+  cursor: pointer;
+  transition: transform 0.3s ease;
+}
 
+.laptop div img.zoomed {
+  transform: scale(2); /* Увеличение изображения в 2 раза */
 }
 </style>
 
