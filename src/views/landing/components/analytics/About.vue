@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import Filters from '@/assets/images/landing/analytics/filters2.png'
+import Filters from '@/assets/images/landing/analytics/filters3.png'
 
 import { useGenerateImageVariant } from '@core/composable/useGenerateImageVariant'
 import authV2LoginIllustrationLight from '@/assets/images/pages/auth-v2-login-illustration-light.png'

@@ -82,7 +82,7 @@ const headers = ref([
   { text: 'Товар', sortable: false },
   { text: 'Цена', value: 'price' },
   { text: 'Рейтинг', value: 'rating' },
-  { text: 'Оборот-месяц', value: 'stock' },
+  { text: 'Оборот за 14 дней', value: 'stock' },
 ])
 
 const width = ref(window.innerWidth)

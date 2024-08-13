@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import AnalitycsScreen from '@/assets/images/landing/analytics/analytics-screen.png'
+import AnalitycsScreen from '@/assets/images/landing/analytics/analytics-screeen.png'
 import LaptopScreen from '@/assets/images/landing/analytics/laptop.png'
 </script>
 
@@ -53,7 +53,8 @@ body {
 
 .laptop {
   width: 100%;
-  max-width: 80rem;
+  max-width: 100rem;
+  height: auto;
   position: relative;
 }
 
@@ -68,17 +69,17 @@ body {
 .laptop div {
   position: absolute;
   width: 67.7%;
-  height: 81.3%;
+  height: 82.3%;
   background: #000;
-  top: 7.1%;
-  left: 17.5%;
+  top: 7%;
+  left: 17.6%;
 }
 
 .laptop div img {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: 45% 100%;
+  object-position: 1% 100%;
 
 }
 </style>
