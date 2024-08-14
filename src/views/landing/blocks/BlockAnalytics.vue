@@ -12,12 +12,25 @@ const filteredItems = computed(() => {
 const search = ref('')
 const items = ref([
   {
-    name: 'Смартфон Apple iPhone 13 Pro 512Gb зеленый',
+    name: 'Шведская стенка ЮНЫЙ АТЛЕТ Пристенный Лайт белый-желтый',
 
     image:
-      'https://resources.cdn-kaspi.kz/img/m/p/ha4/h7c/64385856700446.jpg?format=gallery-small',
+      'https://resources.cdn-kaspi.kz/img/m/p/h89/hc8/63760700440606.jpg?format=gallery-small',
 
-    price: `${557_247}₸`,
+    price: 53900,
+
+    rating: 43,
+
+    text: '123456789',
+  },
+
+  {
+    name: 'Коляска прогулочная Teknum 198С, черный',
+
+    image:
+      'https://resources.cdn-kaspi.kz/img/m/p/h41/h7e/85882928529438.jpg?format=gallery-small',
+
+    price: 31637,
 
     rating: 5,
 
@@ -25,53 +38,38 @@ const items = ref([
   },
 
   {
-    name: 'Смартфон Apple iPhone 12 mini 128Gb синий',
+    name: 'Детокс комплекс A Brand Complex Coffee LK 280 г',
 
     image:
-      'https://resources.cdn-kaspi.kz/img/m/p/hb5/hc2/64084263043102.jpg?format=gallery-small',
+      'https://resources.cdn-kaspi.kz/img/m/p/hbe/h5f/86007342596126.jpg?format=gallery-small',
 
-    price: `${339_000}₸`,
+    price: 17999,
 
-    rating: 4,
+    rating: 4.33,
 
     text: '123456789',
   },
 
   {
-    name: 'Планшет Apple iPad 2022 Wi-Fi + Cellular 10.9 дюйм 4 Гб/64 Гб серебристый',
-
+    name: 'Очиститель воздуха Xiaomi Smartmi Air Purifier P2 серебристый',
     image:
-      'https://resources.cdn-kaspi.kz/img/m/p/hba/hfb/64867161243678.jpg?format=gallery-small',
+      'https://resources.cdn-kaspi.kz/img/m/p/hdd/he6/84875581849630.jpg?format=gallery-small',
 
-    price: `${260_000}₸`,
+    price: 89990,
 
-    rating: 3,
+    rating: 4.86,
 
     text: '123456789',
   },
 
   {
-    name: 'Смартфон Apple iPhone 11 Pro 256Gb зеленый',
-
+    name: 'Смарт-часы Xiaomi Watch S1 графитовый-черный',
     image:
-      'https://resources.cdn-kaspi.kz/img/m/p/h86/h01/63842143141918.jpg?format=gallery-small',
+      'https://resources.cdn-kaspi.kz/img/m/p/h59/h57/64483908517918.jpg?format=gallery-small',
 
-    price: `${399_999}₸`,
+    price: 60088,
 
-    rating: 4,
-
-    text: '123456789',
-  },
-
-  {
-    name: 'Смартфон Apple iPhone 15 128Gb желтый',
-
-    image:
-      'https://resources.cdn-kaspi.kz/img/m/p/h7a/h3f/86303338397726.jpg?format=gallery-small',
-
-    price: `${397_871}₸`,
-
-    rating: 4,
+    rating: 4.95,
 
     text: '123456789',
   },
@@ -151,8 +149,9 @@ watchEffect(() => {
               <br />🔸Самые популярные товары в определенной категории
             </p>
           </VCardText>
-          <div  class="d-flex pb-10 -mt-10 ">
-            <VBtn v-if="!isMobile"
+          <div class="d-flex pb-10 -mt-10">
+            <VBtn
+              v-if="!isMobile"
               style="width: 300px"
               class="pulse-btn-success m-auto"
               color="success"
@@ -243,8 +242,8 @@ watchEffect(() => {
               <br />🔸Самые популярные товары в определенной категории
             </p>
           </VCardText>
-          <div  class="d-flex pb-10 -mt-10 ">
-            <VBtn 
+          <div class="d-flex pb-10 -mt-10">
+            <VBtn
               style="width: 300px"
               class="pulse-btn-success m-auto"
               color="success"

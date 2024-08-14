@@ -2,6 +2,7 @@
 import { ref } from 'vue';
 import AnalitycsScreen from '@/assets/images/landing/analytics/analytics-screeen.png'
 import LaptopScreen from '@/assets/images/landing/analytics/laptop.png'
+import ZoomImg from '@/assets/images/landing/analytics/zoom-removebg-preview.png'
 
 const isZoomed = ref(false);
 
