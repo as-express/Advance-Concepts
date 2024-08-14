@@ -12,14 +12,14 @@ const filteredItems = computed(() => {
 const search = ref('')
 const items = ref([
   {
-    name: 'Шведская стенка ЮНЫЙ АТЛЕТ Пристенный Лайт белый-желтый',
+    name: "Bioderma Sensibio H2O Make-Up Removing Micelle Solution мицеллярный раствор 500 мл",
 
     image:
-      'https://resources.cdn-kaspi.kz/img/m/p/h89/hc8/63760700440606.jpg?format=gallery-small',
+      "https://resources.cdn-kaspi.kz/img/m/p/h00/h9a/85395766345758.png?format=gallery-small",
 
-    price: 53900,
+    price: 14999,
 
-    rating: 43,
+    rating: 4.95,
 
     text: '123456789',
   },
@@ -51,13 +51,13 @@ const items = ref([
   },
 
   {
-    name: 'Очиститель воздуха Xiaomi Smartmi Air Purifier P2 серебристый',
+    name: "Трёхколёсный велосипед Wingoffly TR8 красный",
     image:
-      'https://resources.cdn-kaspi.kz/img/m/p/hdd/he6/84875581849630.jpg?format=gallery-small',
+      "https://resources.cdn-kaspi.kz/img/m/p/hf4/h2c/85899228315678.png?format=gallery-small",
 
-    price: 89990,
+    price:  26900,
 
-    rating: 4.86,
+    rating:  5,
 
     text: '123456789',
   },
@@ -263,7 +263,7 @@ watchEffect(() => {
           >
             <a href="#">
               <img
-                class="p-8 rounded-t-lg"
+                class="p-8 rounded-t-lg w-45 bg-cover m-auto"
                 :src="item.image"
                 alt="product image"
               />
