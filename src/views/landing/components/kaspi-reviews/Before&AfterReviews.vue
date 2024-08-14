@@ -15,11 +15,11 @@ import PerekatiPole from '@/assets/images/testImg/perekati_pole-removebg-preview
           <VCardText>
             <div class="d-flex align-center gap-5">
               <div
-                class="text-h4 font-weight-black bg-light-success pa-2 rounded text-success"
+                class="text-4xl font-weight-black bg-light-success pa-6 media-padding rounded text-success"
               >
                 70%
               </div>
-              <div class="text-h4 text-center">
+              <div class="text-3xl text-center media-text">
                 покупателей оставляют положительные отзывы после нашей рассылки
               </div>
             </div>
@@ -116,16 +116,17 @@ import PerekatiPole from '@/assets/images/testImg/perekati_pole-removebg-preview
                     покупателям
                   </p>
                 </div>
-              </div>
-              <div class="text-center cursor-pointer my-5">
-                <VBtn
-                  class="mt-6 pulse-btn-info"
-                  color="info"
-                  size="large"
-                  :to="{ name: 'register' }"
-                >
-                  Попробовать бесплатно
-                </VBtn>
+                <div></div>
+                <div class="mb-10">
+                  <VBtn
+                    class="mt-6 pulse-btn-info"
+                    color="info"
+                    size="large"
+                    :to="{ name: 'register' }"
+                  >
+                    Попробовать бесплатно
+                  </VBtn>
+                </div>
               </div>
             </div>
           </div>
@@ -165,14 +166,27 @@ import PerekatiPole from '@/assets/images/testImg/perekati_pole-removebg-preview
   max-width: 65% !important;
 }
 
-@media (max-width: 1300px) {
+@media (max-width: 992px) {
   .media {
     flex-direction: column;
     gap: 20px;
   }
 
+  .www {
+    max-width: 100% !important;
+  }
+
   .media2 {
     gap: 20px;
+  }
+
+  .media-text{
+    font-size: 14px;
+  }
+
+  .media-padding {
+    padding: 9px !important;
+    font-size: 30px;
   }
 
   .media3 {

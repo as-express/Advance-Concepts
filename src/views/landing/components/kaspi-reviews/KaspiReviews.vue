@@ -18,7 +18,7 @@ const theme = computed({
 
 const shop = {
   name: 'Ваш магазин',
-  createdDate: "13 августа 2024, 15:40",
+  createdDate: "10 августа 2024, 15:40",
 }
 
 const showAr = ref(false)
@@ -137,12 +137,12 @@ watch(currentTab, () => {
           <div class="d-flex flex-column gap-5">
             <div class="d-flex align-center">
               <VAvatar size="56" variant="outlined" color="info" class="mr-4">
-                <VIcon size="42" icon="tabler-crown" class="text-info" />
+                <VIcon size="42" icon="tabler-stars" class="text-info" />
               </VAvatar>
               <div>
-                <div class="font-weight-bold">Делегирование</div>
+                <div class="font-weight-bold">Увеличение отзывов и рейтинга</div>
                 <span class="text-secondary text-sm font-weight-semibold"
-                  >Оставьте рутинную работу на нас</span
+                  >Больше отзывов - больше продаж</span
                 >
               </div>
             </div>
@@ -192,16 +192,6 @@ watch(currentTab, () => {
                 Попробовать бесплатно
               </VBtn>
             </div>
-            <div class="d-flex flex-column mt-6">
-              <div class="d-flex flex-column gap-1">
-                <div class="font-weight-semibold">
-                  <div class="mt-2">Пользуетесь другой системой? 🤯</div>
-                  <div>
-                    Перенесём и активируем тариф на оплаченный срок - бесплатно!
-                  </div>
-                </div>
-              </div>
-            </div>
           </div>
         </VCol>
         <VCol md="6" cols="12" class="d-flex auth-bg">
@@ -250,8 +240,8 @@ watch(currentTab, () => {
                     : 'rounded-[2rem] overflow-hidden w-[272px] h-[572px] bg-white dark:bg-black'
                 "
               >
-                <div class="pa-3 pt-5 auth-wrapper">
-                  <VCard class="d-flex align-center h-5">
+                <div class="pa-3 pt-5">
+                  <VCard class="d-flex bg-white text-black align-center h-5">
                     <VSelect
                       :v-model="'Ваш магазин'"
                       class="font-weight-medium"
@@ -262,7 +252,7 @@ watch(currentTab, () => {
                       variant="text"
                     />
                   </VCard>
-                  <VCard class="mt-6">
+                  <VCard class="mt-6 bg-white text-black ">
                     <div class="d-flex flex-column align-center">
                       <div class="d-flex align-center pa-4">
                         {{ shop.name }}
@@ -272,7 +262,7 @@ watch(currentTab, () => {
                           class="d-flex justify-space-between border-b pb-1 px-4"
                         >
                           <span>Добавлен</span>
-                          <span class="text-sm"> 13 августа 2024, 15:40</span>
+                          <span class="text-sm"> 10 августа 2024, 15:40</span>
                         </div>
                         <div
                           class="d-flex justify-space-between border-b pb-1 mt-1 px-4"
@@ -288,7 +278,7 @@ watch(currentTab, () => {
                             >
                           </div>
                           <div class="d-flex justify-space-between mb-1 px-4">
-                            <span>Отправлено</span>
+                            <span>Оставлено отзывов</span>
                             <span class="font-weight-medium"
                               >{{ stats.commented }} шт</span
                             >
@@ -308,7 +298,7 @@ watch(currentTab, () => {
                       </div>
                     </div>
                   </VCard>
-                  <VCard class="mt-2">
+                  <VCard class="mt-2 bg-white text-black">
                     <VTabs v-model="currentTab" :showArrows="showAr">
                       <VTab
                         :color="
@@ -346,7 +336,7 @@ watch(currentTab, () => {
                               variant="outlined"
                               :color="
                                 message.status !== MessageStatus.SENT
-                                  ? 'secondary'
+                                  ? 'black'
                                   : 'primary'
                               "
                             >
@@ -360,7 +350,7 @@ watch(currentTab, () => {
                               </div>
                               <BaseFormatDate
                                 v-if="message?.sentDate"
-                                class="text-sm text-secondary"
+                                class="text-sm text-black"
                                 :date="message.sentDate"
                               />
                             </div>
