@@ -6,6 +6,7 @@ import About from '@/views/landing/components/analytics/About.vue'
 import BlockAnalytics from './blocks/BlockAnalytics.vue'
 import BlockTeam from '@/views/landing/blocks/BlockTeam.vue'
 import Contacts from '@/views/landing/components/kaspi-reviews/Contacts.vue'
+import Tariff from '@/views/landing/components/analytics/Tariff.vue'
 </script>
 
 <template>
@@ -19,6 +20,8 @@ import Contacts from '@/views/landing/components/kaspi-reviews/Contacts.vue'
       <About />
       <VDivider class="mt-16" />
       <BlockAnalytics />
+      <VDivider class="mt-16" />
+      <Tariff />
       <VDivider class="mt-16" />
       <BlockTeam />
       <VDivider class="mt-16" />

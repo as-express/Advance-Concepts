@@ -256,10 +256,10 @@ watchEffect(() => {
         </div>
 
         <VDivider />
-        <div class="d-flex justify-center flex-column align-center gap-20">
+        <div class="d-flex justify-center flex-column align-center gap-20 mt-10">
           <div
             v-for="item in filteredItems"
-            class="auth-bg w-full max-w-sm border border-gray-200 rounded-lg shadow dark:bg-gray-800 dark:border-gray-700"
+            class="auth-bg w-full max-w-sm border border-gray-200 rounded-lg shadow"
           >
             <a href="#">
               <img

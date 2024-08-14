@@ -2,7 +2,6 @@
 import Filters from '@/assets/images/landing/analytics/filters3.png'
 import { PerfectScrollbar } from 'vue3-perfect-scrollbar'
 import formatUtils from '@/shared/format.utils'
-import { VForm } from 'vuetify/components'
 import SubmitBtn from '@/views/components/ui/buttons/SubmitBtn.vue'
 
 const { formatNumber } = formatUtils()
