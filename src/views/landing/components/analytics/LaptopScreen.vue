@@ -1,19 +1,19 @@
 <script lang="ts" setup>
-import { ref } from 'vue';
+import { ref } from 'vue'
 import AnalitycsScreen from '@/assets/images/landing/analytics/analytics-screeen.png'
 import LaptopScreen from '@/assets/images/landing/analytics/laptop.png'
 import ZoomImg from '@/assets/images/landing/analytics/zoom-removebg-preview.png'
 
-const isZoomed = ref(false);
+const isZoomed = ref(false)
 
 function toggleZoom() {
-  isZoomed.value = !isZoomed.value;
+  isZoomed.value = !isZoomed.value
 }
 
 function handleClick(event: MouseEvent) {
-  const target = event.target as HTMLElement;
+  const target = event.target as HTMLElement
   if (target.tagName.toLowerCase() !== 'img') {
-    isZoomed.value = false;
+    isZoomed.value = false
   }
 }
 </script>
@@ -29,8 +29,10 @@ function handleClick(event: MouseEvent) {
             Откройте новые горизонты с высокомаржинальными товарами! 🚀
           </div>
           <div class="mt-2 mb-10 text-secondary font-weight-semibold">
-            Наше решение предоставляет вам мощные инструменты для глубокого анализа рынка, <br>
-            позволяя выявлять наиболее выгодные предложения и максимизировать ваш доход.  <br>
+            Наша аналитика предоставляет вам мощные инструменты для глубокого
+            анализа рынка, <br />
+            позволяя выявлять наиболее выгодные предложения и максимизировать
+            ваш доход. <br />
           </div>
           <div class="text-center mt-4">
             <VBtn
@@ -43,10 +45,16 @@ function handleClick(event: MouseEvent) {
             </VBtn>
           </div>
         </div>
-        <div class="laptop" >
+        <div class="laptop cursor-lupa">
           <img :src="LaptopScreen" alt="" />
           <div>
-            <img :src="AnalitycsScreen" alt="" @click.stop="toggleZoom" :class="{ zoomed: isZoomed }" />
+            <img
+              :src="AnalitycsScreen"
+              alt=""
+              @click.stop="toggleZoom"
+              class="cursor-lupa"
+              :class="{ zoomed: isZoomed }"
+            />
           </div>
         </div>
       </div>
@@ -103,7 +111,11 @@ body {
 }
 
 .laptop div img.zoomed {
-  transform: scale(2); /* Увеличение изображения в 2 раза */
+  transform: scale(1.5); /* Увеличение изображения в 2 раза */
+}
+
+.cursor-lupa:hover {
+  cursor: zoom-in !important;
 }
 </style>
 

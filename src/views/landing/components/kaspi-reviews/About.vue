@@ -40,7 +40,7 @@
             <VCardText>
               <div>Вы можете отслеживать все</div>
               <div>отправленные сообщения и видеть</div>
-              <div>какой покупатель отсавил отзыв по</div>
+              <div>какой покупатель оставил отзыв по</div>
               <div>рассылке</div>
             </VCardText>
           </VCard>
@@ -81,102 +81,28 @@
         </div>
       </div>
     </div>
-
-    <VRow v-if="1 === 2">
-      <VCol cols="12" md="4">
-        <VCard class="text-standart-theme">
-          <template #prepend>
-            <div class="d-flex align-center">
-              <VAvatar variant="elevated" color="warning" class="mr-4">
-                <VIcon class="text-white" icon="tabler-heart" />
-              </VAvatar>
-              <div class="font-weight-bold">С любовью для продавцов</div>
-            </div>
-          </template>
-          <VDivider />
-          <VCardText>
-            <div>Мы сами занимались продажей товаров</div>
-            <div>Идеальная смесь - продавцы и IT профессионалы</div>
+    <div class="d-flex justify-center">
+      <div class="www">
+        <VCard class="mt-5 text-center" title="Отзывы в KASPI">
+          <VCardText class="d-flex flex-column align-center gap-4">
+            <div class="text-xl">Улучшим ваш рейтинг</div>
+            <div class="">20 000 ₸</div>
+            <VBtn :to="{ name: 'register' }" class="pulse-btn-info mt-2">
+              Подключить
+            </VBtn>
           </VCardText>
         </VCard>
-      </VCol>
-      <VCol cols="12" md="4" offset-md="2">
-        <VCard class="text-standart-theme">
-          <template #prepend>
-            <div class="d-flex align-center">
-              <VAvatar variant="elevated" color="warning" class="mr-4">
-                <VIcon class="text-white" icon="tabler-user-heart" />
-              </VAvatar>
-              <div class="font-weight-bold">Личный менеджер</div>
-            </div>
-          </template>
-          <VDivider />
-          <VCardText>
-            <div>С Вами на связи Ваш личный менеджер</div>
-            <div>Отзывчив в решение любого вопроса 🥰</div>
-          </VCardText>
-        </VCard>
-      </VCol>
-      <VCol cols="12" md="4">
-        <VCard class="text-standart-theme">
-          <template #prepend>
-            <div class="d-flex align-center">
-              <VAvatar variant="elevated" color="warning" class="mr-4">
-                <VIcon class="text-white" icon="tabler-filter" />
-              </VAvatar>
-              <div class="font-weight-bold">Умные фильтра</div>
-            </div>
-          </template>
-          <VDivider />
-          <VCardText>
-            <div>Фильтруйте товары по всем параметрам</div>
-            <div>По магазинам, городам, предзаказу, мин. цене и т.д</div>
-          </VCardText>
-        </VCard>
-      </VCol>
-      <VCol cols="12" md="4" offset-md="2">
-        <VCard class="text-standart-theme">
-          <template #prepend>
-            <div class="d-flex align-center">
-              <VAvatar variant="elevated" color="warning" class="mr-4">
-                <VIcon class="text-white" icon="tabler-circle-number-2" />
-              </VAvatar>
-              <div class="font-weight-bold">3 года на рынке</div>
-            </div>
-          </template>
-          <VDivider />
-          <VCardText>
-            <div>
-              <span class="font-weight-bold">DEMETRA</span> - самые первые на
-              рынке
-            </div>
-            <div>Мы пережили любые трудности 💪</div>
-          </VCardText>
-        </VCard>
-      </VCol>
-      <VCol cols="12" md="4">
-        <VCard class="text-standart-theme">
-          <template #prepend>
-            <div class="d-flex align-center">
-              <VAvatar variant="elevated" color="warning" class="mr-4">
-                <VIcon class="text-white" icon="tabler-mood-smile-beam" />
-              </VAvatar>
-              <div class="font-weight-bold">Самый широкий функционал</div>
-            </div>
-          </template>
-          <VDivider />
-          <VCardText>
-            <div>Удобное управление товарами</div>
-            <div>Контролируйте, выставляйте, снимайте и т.д</div>
-          </VCardText>
-        </VCard>
-      </VCol>
-    </VRow>
+      </div>
+    </div>
   </section>
 </template>
 
-<style lang="css">
+<style lang="css" scoped>
 .adv {
   flex: 1 1 450px;
+}
+
+.www {
+  width: 480px;
 }
 </style>

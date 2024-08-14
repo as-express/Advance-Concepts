@@ -4,6 +4,8 @@ import KaspiReviews from '@/views/landing/components/kaspi-reviews/KaspiReviews.
 import About from '@/views/landing/components/kaspi-reviews/About.vue'
 import LandingFooter from '@/views/landing/components/LandingFooter.vue'
 import BeforeAfterReviews from './components/kaspi-reviews/Before&AfterReviews.vue'
+import BlockTeam from '@/views/landing/blocks/BlockTeam.vue'
+import Contacts from '@/views/landing/components/kaspi-reviews/Contacts.vue'
 </script>
 
 <template>
@@ -17,6 +19,9 @@ import BeforeAfterReviews from './components/kaspi-reviews/Before&AfterReviews.v
       <VDivider class="mt-16" />
       <BeforeAfterReviews />
       <VDivider class="mt-16" />
+      <BlockTeam />
+      <VDivider class="mt-16" />
+      <Contacts />
     </div>
     <LandingFooter />
   </div>
