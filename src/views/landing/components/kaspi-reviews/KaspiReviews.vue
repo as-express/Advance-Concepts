@@ -173,7 +173,7 @@ watch(currentTab, () => {
                 <VIcon size="42" icon="tabler-flame" class="text-info" />
               </VAvatar>
               <div>
-                <div class="font-weight-bold">Пробный период 3 дня</div>
+                <div class="font-weight-bold">Пробный период 1 день</div>
                 <span class="text-secondary text-sm font-weight-semibold"
                   >Попробуйте все прелести наших функций бесплатно</span
                 >
