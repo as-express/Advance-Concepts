@@ -1,8 +1,6 @@
 <script lang="ts" setup>
 import BaseFormatDate from '@/views/components/ui/BaseFormatDate.vue'
-import {
-  MessageStatus,
-} from '@/shared/kaspi-reviews/interfaces'
+import { MessageStatus } from '@/shared/kaspi-reviews/interfaces'
 
 import { themeConfig } from '@themeConfig'
 
@@ -18,11 +16,10 @@ const theme = computed({
 
 const shop = {
   name: 'Ваш магазин',
-  createdDate: "10 августа 2024, 15:40",
+  createdDate: '10 августа 2024, 15:40',
 }
 
 const showAr = ref(false)
-
 
 const stats = {
   sentMessages: 200,
@@ -140,7 +137,9 @@ watch(currentTab, () => {
                 <VIcon size="42" icon="tabler-stars" class="text-info" />
               </VAvatar>
               <div>
-                <div class="font-weight-bold">Увеличение отзывов и рейтинга</div>
+                <div class="font-weight-bold">
+                  Увеличение отзывов и рейтинга
+                </div>
                 <span class="text-secondary text-sm font-weight-semibold"
                   >Больше отзывов - больше продаж</span
                 >
@@ -181,7 +180,7 @@ watch(currentTab, () => {
             </div>
           </div>
           <div>
-            <div>
+            <div class="media-but">
               <VBtn
                 style="width: 300px"
                 class="pulse-btn-success"
@@ -201,8 +200,8 @@ watch(currentTab, () => {
             <div
               :class="
                 theme === 'light'
-                  ? 'relative border-gray-800 dark:border-gray-800 bg-gray-800 border-[14px] rounded-[2.5rem] h-[600px] w-[300px] shadow-xl'
-                  : 'relative border-black dark:border-black bg-black border-[14px] rounded-[2.5rem] h-[600px] w-[300px] shadow-xl'
+                  ? 'relative border-gray-800 bg-gray-800 border-[14px] rounded-[2.5rem] h-[600px] w-[300px] shadow-xl'
+                  : 'relative border-black bg-black border-[14px] rounded-[2.5rem] h-[600px] w-[300px] shadow-xl'
               "
             >
               <div
@@ -236,8 +235,8 @@ watch(currentTab, () => {
               <div
                 :class="
                   theme === 'light'
-                    ? 'rounded-[2rem] overflow-hidden w-[272px] h-[572px] bg-white dark:bg-gray-800'
-                    : 'rounded-[2rem] overflow-hidden w-[272px] h-[572px] bg-white dark:bg-black'
+                    ? 'rounded-[2rem] overflow-hidden w-[272px] h-[572px] bg-white'
+                    : 'rounded-[2rem] overflow-hidden w-[272px] h-[572px] bg-white' 
                 "
               >
                 <div class="pa-3 pt-5">
@@ -252,7 +251,7 @@ watch(currentTab, () => {
                       variant="text"
                     />
                   </VCard>
-                  <VCard class="mt-6 bg-white text-black ">
+                  <VCard class="mt-6 bg-white text-black">
                     <div class="d-flex flex-column align-center">
                       <div class="d-flex align-center pa-4">
                         {{ shop.name }}
@@ -441,6 +440,11 @@ watch(currentTab, () => {
   .auth-bg {
     margin-top: 20px;
     background-color: transparent;
+  }
+
+  .media-but {
+    display: flex;
+    justify-content: center;
   }
 }
 </style>
