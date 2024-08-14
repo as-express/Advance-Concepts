@@ -22,7 +22,6 @@ import Contacts from '@/views/landing/components/kaspi-reviews/Contacts.vue'
       <BlockTeam />
       <VDivider class="mt-16" />
       <Contacts />
-      <VDivider class="mt-16" />
     </div>
     <LandingFooter />
   </div>

@@ -27,7 +27,7 @@ const showAr = ref(false)
 const stats = {
   sentMessages: 200,
   waitingMessages: 2,
-  commented: 109,
+  commented: 140,
 }
 
 const type = ref(MessageStatus.SENT)
@@ -162,7 +162,7 @@ watch(currentTab, () => {
                 <VIcon size="42" icon="tabler-recycle" class="text-info" />
               </VAvatar>
               <div>
-                <div class="font-weight-bold">Отслеживайте конверсию</div>
+                <div class="font-weight-bold">Отслеживайте результат</div>
                 <span class="text-secondary text-sm font-weight-semibold"
                   >Мы ведем отчет отзывов, оставленных по нашей ссылке</span
                 >

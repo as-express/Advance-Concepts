@@ -86,7 +86,7 @@
         <VCard class="mt-5 text-center" title="Отзывы в KASPI">
           <VCardText class="d-flex flex-column align-center gap-4">
             <div class="text-xl">Улучшим ваш рейтинг</div>
-            <div class="">20000 ₸</div>
+            <div class="">20 000 ₸</div>
             <VBtn :to="{ name: 'register' }" class="pulse-btn-info mt-2">
               Подключить
             </VBtn>

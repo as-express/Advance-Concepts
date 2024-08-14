@@ -48,7 +48,7 @@ const contactUs = [
 const getPhone = () => {
   const rand = Math.round(Math.random())
 
-  return rand === 1 ? '+7 778 859 4643' : '+7 778 840 7178'
+  return rand === 1 ? '+7 778 840 7178' : '+7 778 840 7178'
 }
 </script>
 
