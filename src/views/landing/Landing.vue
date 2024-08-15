@@ -6,10 +6,10 @@ import BlockWork from '@/views/landing/blocks/BlockWork.vue'
 import BlockFaq from '@/views/landing/blocks/BlockFaq.vue'
 import BlockWhyWe from '@/views/landing/blocks/BlockWhyWe.vue'
 import LandingFooter from '@/views/landing/components/LandingFooter.vue'
-import BlockAlso from '@/views/landing/blocks/BlockAlso.vue'
 import BlockBeginners from '@/views/landing/blocks/BlockBeginners.vue'
 import BlockTariffs from '@/views/landing/blocks/BlockTariffs.vue'
 import BlockReview from '@/views/landing/blocks/BlockReview.vue'
+
 </script>
 
 <template>
@@ -19,9 +19,7 @@ import BlockReview from '@/views/landing/blocks/BlockReview.vue'
     <LandingHeader />
 
     <BlockMain />
-    <div
-      class="layout-page-content"
-    >
+    <div class="layout-page-content">
       <BlockWhyWe />
       <VDivider class="mt-16" />
       <BlockWork />

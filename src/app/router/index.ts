@@ -1,9 +1,12 @@
 import { setupLayouts } from 'virtual:generated-layouts'
 import { createRouter, createWebHistory } from 'vue-router'
 import Landing from '@/views/landing/Landing.vue'
+import AnalyticsLanding from '@/views/landing/AnalyticsLanding.vue'
+import KaspiReviewsLanding from '@/views/landing/KaspiReviewsLanding.vue'
 import { isUserLoggedIn } from './utils'
 import routes from '~pages'
 import { canNavigate } from '@layouts/plugins/casl'
+import AnalyticsNewLanding from '@/views/landing/AnalyticsNewLanding.vue'
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
@@ -12,6 +15,18 @@ const router = createRouter({
       path: '/',
       component: Landing,
     },
+    {
+      path: '/analytics',
+      component: AnalyticsLanding,
+    },
+    {
+      path: '/kaspireviews',
+      component: KaspiReviewsLanding,
+    },
+    {
+      path: '/analytics-new',
+      component: AnalyticsNewLanding,
+    },
     ...setupLayouts(routes),
   ],
   scrollBehavior() {
@@ -19,22 +34,41 @@ const router = createRouter({
   },
 })
 
-const toSkip = ['/privacy-policy', '/payment-policy', '/policy', '/']
+const toSkip = [
+  '/privacy-policy',
+  '/payment-policy',
+  '/policy',
+  '/',
+  '/analytics',
+  '/kaspireviews',
+  '/analytics-new',
+]
 
 router.beforeEach((to, _, next) => {
   if (toSkip.includes(to.path)) return next()
 
   const isLoggedIn = isUserLoggedIn()
-  if (!isLoggedIn && !to.meta.notRequireAuth) return next({ name: 'login', query: { to: to.name !== 'index' ? to.fullPath : undefined } })
+  if (!isLoggedIn && !to.meta.notRequireAuth)
+    return next({
+      name: 'login',
+      query: { to: to.name !== 'index' ? to.fullPath : undefined },
+    })
 
-  if (!canNavigate(to) && !to.meta.notRequireAuth && !to.meta.notRequirePermission) {
-    if (!isLoggedIn) return next({ name: 'login', query: { to: to.name !== 'index' ? to.fullPath : undefined } })
+  if (
+    !canNavigate(to) &&
+    !to.meta.notRequireAuth &&
+    !to.meta.notRequirePermission
+  ) {
+    if (!isLoggedIn)
+      return next({
+        name: 'login',
+        query: { to: to.name !== 'index' ? to.fullPath : undefined },
+      })
 
     return next({ name: 'not-access' })
   }
 
-  if (to.meta.redirectIfLoggedIn && isLoggedIn)
-    next('/dashboard')
+  if (to.meta.redirectIfLoggedIn && isLoggedIn) next('/dashboard')
 
   return next()
 })
