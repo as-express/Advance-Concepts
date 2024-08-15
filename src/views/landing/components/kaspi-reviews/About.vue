@@ -1,7 +1,7 @@
 <script lang="ts" setup></script>
 
 <template>
-  <section id="WhyWe" class="mb-12 pt-16">
+  <section id="WhyWeR" class="mb-12 pt-16">
     <div class="text-center mb-16">
       <div class="text-md-h4 text-h5 font-weight-bold">
         Преимущества работы с нами

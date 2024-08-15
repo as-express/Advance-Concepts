@@ -22,7 +22,7 @@ const getPhone = () => {
 </script>
 
 <template>
-  <section class="mb-12 pt-8">
+  <section id="Contacts" class="mb-12 pt-8">
     <div id="Contacts" class="text-center pt-15">
       <div class="text-md-h4 text-h5 font-weight-bold">Остались вопросы?</div>
       <p class="mt-2 font-weight-semibold text-secondary">

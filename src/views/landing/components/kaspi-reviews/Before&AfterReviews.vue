@@ -3,6 +3,7 @@ import PerekatiPole from '@/assets/images/testImg/perekati_pole-removebg-preview
 </script>
 
 <template>
+  <section id = 'HowToStartR'>
   <div class="text-center mb-16 mt-32">
     <div class="text-md-h4 text-h5 font-weight-bold">
       Растет рейтинг - растет доход
@@ -146,6 +147,7 @@ import PerekatiPole from '@/assets/images/testImg/perekati_pole-removebg-preview
       </div>
     </div>
   </div>
+</section>
 </template>
 
 <style scoped lang="scss">

@@ -160,7 +160,7 @@ const handleClick = () => {}
 </script>
 
 <template>
-  <section class="auth-wrapper auth-bg">
+  <section id="Uniqueness" class="auth-wrapper auth-bg">
     <div class="layout-page-content pb-0 pt-0 pa-important">
       <div class="text-center mb-16">
         <div class="text-md-h4 text-h5 font-weight-bold">

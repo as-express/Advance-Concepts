@@ -102,6 +102,7 @@ watchEffect(() => {
 </script>
 
 <template>
+  <section id = 'Analytics'>
   <div v-if="!isMobile">
     <div class="container ml-auto max-w-full mt-20">
       <VCard flat>
@@ -306,6 +307,7 @@ watchEffect(() => {
       </VCard>
     </div>
   </div>
+</section>
 </template>
 
 <style scoped>
