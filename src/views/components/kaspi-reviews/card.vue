@@ -54,20 +54,23 @@ const getTransportColor = (color: MessageTransport) => {
       </VTooltip>
     </p>
     <div class="mt-2 d-flex gap-2">
-      <VChip
-        size="small"
-        rounded="0"
-        v-if="message?.transport"
-        :color="getTransportColor(message.transport)"
-      >
-        {{ message.transport }}
-      </VChip>
-      <VChip size="small" rounded="0" v-if="!message?.sentDate" color="info">
+      <VChip size="small" rounded v-if="!message?.sentDate" color="info">
         В очереди
       </VChip>
+      <VChip
+        size="small"
+        rounded
+        v-if="message.orderStatus === 'COMPLETED'"
+        color="success"
+      >
+        Выдан покупателю
+      </VChip>
+      <VChip size="small" rounded v-else color="secondary"> Отменен </VChip>
     </div>
     <div v-if="message?.reviews?.length > 0" class="auth-bg mt-2 pa-4">
-      <div v-if="message.reviews.length>1" class="font-weight-bold">Отзывы на данный заказ</div>
+      <div v-if="message.reviews.length > 1" class="font-weight-bold">
+        Отзывы на данный заказ
+      </div>
       <div v-else class="font-weight-bold">Отзыв на данный заказ</div>
       <div
         v-for="review in message.reviews"

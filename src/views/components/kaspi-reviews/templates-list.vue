@@ -43,7 +43,7 @@ const fetchTemplates = async () => {
   isTemplatesPreloader.value = true
 
   const { requestStatus, data } = <RequestResult>(
-    await sendGet('/shop/get-templates-list', { id: props.shop.id })
+    await sendGet('/shop/get-templates-list', { id: props.shop.id, type: type.value })
   )
 
   if (requestStatus) {
@@ -75,6 +75,23 @@ const confirm = async (confirm: boolean) => {
   isConfirmationDialogVisible.value = false
   fetchTemplates()
 }
+
+const statuses = [
+  {
+    value: 'COMPLETED',
+    label: 'Для выданных',
+  },
+  {
+    value: 'CANCELLED',
+    label: 'Для отмененных',
+  },
+]
+
+const type = ref('COMPLETED')
+
+watch(type, () => {
+  fetchTemplates()
+})
 </script>
 
 <template>
@@ -83,10 +100,18 @@ const confirm = async (confirm: boolean) => {
     <DialogCloseBtn @click="close" />
     <!-- Dialog Content -->
     <VCard class="px-3 py-5">
-      <VCardItem class="pb-5">
-        <VCardTitle>Список шаблонов сообщений</VCardTitle>
-      </VCardItem>
-      <VList lines="one" class="d-flex flex-column gap-3">
+      <VCardTitle>Список шаблонов сообщений</VCardTitle>
+      <div class="px-3">
+        <VRadioGroup v-model="type" inline>
+          <VRadio
+            v-for="status in statuses"
+            :key="status.value"
+            :label="status.label"
+            :value="status.value"
+          />
+        </VRadioGroup>
+      </div>
+      <VList lines="one" class="d-flex flex-column gap-3 pl-3">
         <VListItem
           v-for="(template, index) in templates"
           :key="index"
@@ -98,14 +123,24 @@ const confirm = async (confirm: boolean) => {
               >mdi-delete</VIcon
             >
           </div>
-          <InputEditable
+          <!-- <InputEditable
             field="text"
             :payload="{ text: template.text, id: template.id }"
             format="text"
             api="/shop/edit-template-message"
             :value="template.text"
             @update:value="fetchTemplates"
-          />
+          /> -->
+          <!-- <VTextarea
+            v-model="template.text"
+            :readOnly="true"
+            auto-grow
+            :rows="1"
+            class="fixed-size-textarea"
+          /> -->
+          <div>
+            {{template.text}}
+          </div>
         </VListItem>
       </VList>
     </VCard>
@@ -123,5 +158,10 @@ const confirm = async (confirm: boolean) => {
 .pointer:hover {
   transition: 0.4s;
   cursor: pointer;
+}
+
+.fixed-size-textarea {
+  resize: none; /* Запрещает изменение размера */
+  overflow: hidden; /* Скрывает скроллбары */
 }
 </style>

@@ -1,9 +1,9 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { ref, watch, computed } from 'vue'
 import senderRequest, { RequestResult } from '@/shared/request'
 import SubmitBtn from '@/views/components/ui/buttons/SubmitBtn.vue'
 
-const { sendGet, sendPost } = senderRequest()
+const { sendPost } = senderRequest()
 
 interface IShop {
   id: number
@@ -14,7 +14,7 @@ interface IShop {
 
 const isOpen = ref(true)
 const isPreloader = ref(false)
-const text = ref()
+const text = ref('')
 
 interface Emit {
   (e: 'close'): void
@@ -36,6 +36,7 @@ const saveTemplate = async () => {
     await sendPost('/shop/create-template-message', {
       shopId: props.shop.id,
       text: text.value,
+      type: type.value,
     })
   )
 
@@ -43,16 +44,84 @@ const saveTemplate = async () => {
 
   close()
 }
+
+const placeholders = [
+  {
+    placeholder: '{{ firstname }}',
+    title: 'Имя покупателя',
+    dummy: 'Андрей',
+  },
+]
+
+const statuses = [
+  {
+    value: 'COMPLETED',
+    label: 'Для выданных',
+  },
+  {
+    value: 'CANCELLED',
+    label: 'Для отмененных',
+  },
+]
+
+const example = ref('')
+const type = ref('COMPLETED')
+
+watch(text, (newText) => {
+  let updatedText = newText
+  placeholders.forEach((placeHolder) => {
+    updatedText = updatedText.replaceAll(
+      placeHolder.placeholder,
+      placeHolder.dummy,
+    )
+  })
+  if (text.value.length > 0) {
+    example.value = updatedText + '. Ссылка на отзыв: "здесь будет ссылка"'
+  } else {
+    example.value = ''
+  }
+})
 </script>
 
 <template>
   <VDialog v-model="isOpen" persistent width="600">
     <DialogCloseBtn @click="close" />
     <VCard class="px-3 py-5">
-      <VCardItem class="pb-5">
-        <VCardTitle>Создание шаблона</VCardTitle>
-      </VCardItem>
-      <VTextField v-model="text" label="Введите шаблон сообщения" />
+      <VCardTitle>Создание шаблона</VCardTitle>
+      <div class="px-3">
+        <VRadioGroup v-model="type" inline>
+          <VRadio
+            v-for="status in statuses"
+            :key="status.value"
+            :label="status.label"
+            :value="status.value"
+          />
+        </VRadioGroup>
+      </div>
+      <VCol cols="12" md="12">
+        <div class="app-textarea flex-grow-1" :class="$attrs.class">
+          <VLabel class="mb-1 text-body-2 text-high-emphasis" text="Шаблон" />
+          <div>
+            <VChip
+              size="small"
+              rounded="0"
+              class="mb-1 bg-light-success"
+              v-for="placeholder of placeholders"
+              @click="text += placeholder.placeholder"
+            >
+              {{ placeholder.title }}
+            </VChip>
+          </div>
+          <VTextarea variant="outlined" v-model="text" />
+          <div class="mt-4">
+            <VLabel
+              class="mb-1 text-body-2 text-high-emphasis"
+              text="Предварительный просмотр"
+            />
+            <VTextarea variant="outlined" v-model="example" :readOnly="true" />
+          </div>
+        </div>
+      </VCol>
       <SubmitBtn
         class="mt-6"
         :preloader="isPreloader"
