@@ -11,11 +11,14 @@ const isOpenMenu = ref(false)
 const router = useRouter()
 
 const scrollTo = async (id: string) => {
-  const el = document.getElementById(id)
+  const el = document.getElementById(id);
 
   if (el) {
-    el.scrollTo({ behavior: 'smooth' })
-    isOpenMenu.value = false
+    const yOffset = -100;
+    const y = el.getBoundingClientRect().top + window.pageYOffset + yOffset;
+
+    window.scrollTo({ top: y, behavior: 'smooth' });
+    isOpenMenu.value = false;
   }
 }
 
@@ -97,31 +100,19 @@ const pushTo = (page: string, elementId?: string) => {
           </Menu>
           <div
             class="text-standart-theme cursor-pointer"
-            @click="pushTo('/', 'WhyWe')"
+            @click="scrollTo('WhyWeR')"
           >
-            Почему мы
+            Преимущества
           </div>
           <div
             class="text-standart-theme cursor-pointer"
-            @click="pushTo('/', 'Work')"
+            @click="scrollTo('HowToStartR')"
           >
             Как начать
           </div>
           <div
             class="text-standart-theme cursor-pointer"
-            @click="pushTo('/', 'Reviews')"
-          >
-            Отзывы
-          </div>
-          <div
-            class="text-standart-theme cursor-pointer"
-            @click="pushTo('/', 'Tariffs')"
-          >
-            Тарифы
-          </div>
-          <div
-            class="text-standart-theme cursor-pointer"
-            @click="pushTo('/', 'Contacts')"
+            @click="scrollTo('Contacts')"
           >
             Контакты
           </div>
@@ -150,47 +141,23 @@ const pushTo = (page: string, elementId?: string) => {
     <div v-show="isOpenMenu" class="pt-4 pb-4 border-b d-lg-none">
       <div class="d-flex flex-column align-center gap-4">
         <div
-          class="text-standart-theme cursor-pointer"
-          @click="pushTo('/', 'WhyWe')"
-        >
-          Почему мы
-        </div>
-        <div
-          class="text-standart-theme cursor-pointer"
-          @click="pushTo('/', 'Work')"
-        >
-          Как начать
-        </div>
-        <div
-          class="text-standart-theme cursor-pointer"
-          @click="pushTo('/analytics')"
-        >
-          Аналитика
-        </div>
-        <div
-          class="text-standart-theme cursor-pointer"
-          @click="pushTo('/kaspireviews')"
+            class="text-standart-theme cursor-pointer"
+            @click="scrollTo('WhyWeR')"
           >
-          KASPI отзывы
-        </div>
-        <div
-          class="text-standart-theme cursor-pointer"
-          @click="pushTo('/', 'Reviews')"
-        >
-          Отзывы
-        </div>
-        <div
-          class="text-standart-theme cursor-pointer"
-          @click="pushTo('/', 'Tariffs')"
-        >
-          Тарифы
-        </div>
-        <div
-          class="text-standart-theme cursor-pointer"
-          @click="pushTo('/', 'Contacts')"
-        >
-          Контакты
-        </div>
+            Преимущества
+          </div>
+          <div
+            class="text-standart-theme cursor-pointer"
+            @click="scrollTo('HowToStartR')"
+          >
+            Как начать
+          </div>
+          <div
+            class="text-standart-theme cursor-pointer"
+            @click="scrollTo('Contacts')"
+          >
+            Контакты
+          </div>
       </div>
       <div class="d-sm-none d-flex justify-center mt-4 mb-1">
         <VBtn variant="text" class="mr-2" :to="{ name: 'login' }"> Вход </VBtn>

@@ -3,7 +3,7 @@ import congoImg from '@/assets/images/illustrations/girl-presents.png'
 </script>
 
 <template>
-  <section class="mb-12">
+  <section id='price' class="mb-12">
     <div class="text-center mt-16 mb-16">
       <div class="text-md-h4 text-h5 font-weight-bold">
         Стоимость сервиса
