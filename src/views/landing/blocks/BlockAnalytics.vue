@@ -17,7 +17,7 @@ const items = ref([
     image:
       "https://resources.cdn-kaspi.kz/img/m/p/h00/h9a/85395766345758.png?format=gallery-small",
 
-    price: 14999,
+    price: 7300,
 
     rating: 4.95,
 
