@@ -17,10 +17,10 @@ import ShopFreezing from '@/views/trade/shop/ShopFreezing.vue'
 import ShopBlocked from '@/views/trade/shop/ShopBlocked.vue'
 import ShopIgnoreModal from '@/views/trade/shop/ShopIgnoreModal.vue'
 
-
 const isConfirmDeleteDialogOpen = ref(false)
 const isConfirmEnableXmlDialogOpen = ref(false)
 const isShopIgnoreDialogOpen = ref(false)
+const isTurboPlusTestDialogOpen = ref(false)
 
 const preloader = ref(true)
 const rows: Ref<any[]> = ref([])
@@ -123,6 +123,21 @@ const updateShopStatus = () => {
 const updateState = async () => {
   await fetchRows()
 }
+
+const openDialogTestPeriodTurboPlus = (shopId: number) => {
+  selectedId.value = shopId
+  isTurboPlusTestDialogOpen.value = true
+}
+
+const activateTestPeriodTurboPlus = async () => {
+  const { requestStatus } = <RequestResult>(
+    await sendPost('shop/activate-test-period-turbo-plus', {
+      shopId: selectedId.value,
+    })
+  )
+
+  if (requestStatus) await fetchRows()
+}
 </script>
 
 <template>
@@ -190,7 +205,6 @@ const updateState = async () => {
                       {{ row.name }}
                     </a>
                   </div>
-
                   <div class="d-flex gap-2 mt-1 text-sm">
                     <div>ID: {{ row.id }}</div>
                     <span v-if="row.isUseXml">/</span>
@@ -231,8 +245,18 @@ const updateState = async () => {
               </div>
             </div>
           </VCardText>
-
           <div class="position-relative">
+            <div v-if="!row.isUsedTestPeriodTurboPlus" class="pl-5 pt-2">
+              <VBtn
+                style="width: 200px"
+                class="pulse-btn-success"
+                color="success"
+                size="small"
+                @click="openDialogTestPeriodTurboPlus(row.id)"
+              >
+                Активировать TurboPlus
+              </VBtn>
+            </div>
             <ShopFreezing
               v-if="row.planFreezing"
               :id="row.id"
@@ -455,11 +479,6 @@ const updateState = async () => {
                         <DateFormat disabled-time-ago :date="row.created" />
                       </div>
                     </VTimelineItem>
-                    <ConfirmationDialog
-                      v-model:isDialogVisible="isConfirmEnableXmlDialogOpen"
-                      confirmation-msg="Вы уверены, что хотите изменить настройку XML?"
-                      @confirm="isUseXmlConfirm"
-                    />
                     <VTimelineItem size="x-small" fill-dot>
                       <template #icon>
                         <div class="v-timeline-avatar-wrapper rounded-circle">
@@ -576,6 +595,36 @@ const updateState = async () => {
                           :payload="{ id: row.id }"
                           type="switch"
                           @update="updateShopStatus"
+                        />
+                      </div>
+                    </VTimelineItem>
+                    <VTimelineItem
+                      v-if="
+                        row.endTestPeriodTurboPlus ??
+                        row.endTestPeriodTurboPlus > new Date()
+                      "
+                      size="x-small"
+                      fill-dot
+                    >
+                      <template #icon>
+                        <div class="v-timeline-avatar-wrapper rounded-circle">
+                          <VAvatar size="x-small">
+                            <VIcon
+                              size="16"
+                              icon="tabler-calendar"
+                              color="secondary"
+                            />
+                          </VAvatar>
+                        </div>
+                      </template>
+
+                      <div class="d-flex justify-space-between text-subtitle-2">
+                        <span class="font-weight-regular">
+                          {{ $t('pages.shop.turbo-plus-test-end') }}
+                        </span>
+                        <DateFormat
+                          disabled-time-ago
+                          :date="row.endTestPeriodTurboPlus"
                         />
                       </div>
                     </VTimelineItem>
@@ -794,7 +843,6 @@ const updateState = async () => {
                           </VTooltip>
                         </div>
                       </template>
-
                       <div class="d-flex justify-space-between text-subtitle-2">
                         <span class="font-weight-regular">
                           {{ $t('pages.shop.intercity-delivery') }}
@@ -878,6 +926,17 @@ const updateState = async () => {
       :additional-msg="$t('pages.shop.delete-shop-confirmation-body')"
       additional-color="error"
       @confirm="deleteConfirm"
+    />
+    <ConfirmationDialog
+      v-model:isDialogVisible="isTurboPlusTestDialogOpen"
+      :confirmation-msg="'Вы активируете тестовый период TurboPlus на один день'"
+      additional-color="info"
+      @confirm="activateTestPeriodTurboPlus"
+    />
+    <ConfirmationDialog
+      v-model:isDialogVisible="isConfirmEnableXmlDialogOpen"
+      confirmation-msg="Вы уверены, что хотите изменить настройку XML?"
+      @confirm="isUseXmlConfirm"
     />
     <ShopIgnoreModal
       v-if="isShopIgnoreDialogOpen"
