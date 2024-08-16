@@ -3,6 +3,11 @@ export enum MessageStatus {
   SENT = 'SENT',
 }
 
+enum ShopOrderStatus {
+  COMPLETED='COMPLETED',
+  CANCELLED='CANCELLED'
+}
+
 export interface IKaspiReviewOrder {
   id: number
   text: string
@@ -13,6 +18,7 @@ export interface IKaspiReviewOrder {
   customerLastName: string
   customerCellPhone: string
   transport: MessageTransport
+  orderStatus: ShopOrderStatus,
   reviewUrl: string
   reviews: {
     text: string | null
