@@ -435,6 +435,50 @@ const updateState = async () => {
                         />
                       </div>
                     </VTimelineItem>
+                    <VTimelineItem v-if="row.isExternalParseOn" size="x-small" fill-dot>
+                      <template #icon>
+                        <div class="v-timeline-avatar-wrapper rounded-circle">
+                          <VAvatar size="x-small">
+                            <VIcon
+                              size="16"
+                              icon="tabler-plus"
+                              color="secondary"
+                            />
+                          </VAvatar>
+                          <VTooltip
+                            location="top"
+                            transition="scale-transition"
+                            activator="parent"
+                          >
+                            {{
+                              $t(
+                                'pages.shop.key-partner-commission-discount-tooltip',
+                              )
+                            }}
+                            <br />
+                            {{
+                              $t(
+                                'pages.shop.key-partner-commission-discount-tooltip-2',
+                              )
+                            }}
+                          </VTooltip>
+                        </div>
+                      </template>
+                      <div class="d-flex justify-space-between text-subtitle-2">
+                        <span class="font-weight-regular">
+                          Надбавка над закуп. ценой
+                        </span>
+                        <InputEditable
+                          v-model:value="row.margin"
+                          append=" %"
+                          format="number"
+                          field="margin"
+                          api="shop/update-field"
+                          :payload="{ id: row.id }"
+                          not-visible-append-null
+                        />
+                      </div>
+                    </VTimelineItem>
                     <VTimelineItem size="x-small" fill-dot>
                       <template #icon>
                         <div class="v-timeline-avatar-wrapper rounded-circle">
@@ -579,6 +623,7 @@ const updateState = async () => {
                         />
                       </div>
                     </VTimelineItem>
+
                   </VTimeline>
                 </VCardText>
               </div>
