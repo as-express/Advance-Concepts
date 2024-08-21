@@ -30,7 +30,7 @@ const fetchRows = async () => {
 
   isPreloader.value = true
 
-  const { requestStatus, data } = <RequestResult> await sendGet('category-commission/get-list', tableParams)
+  const { requestStatus, data } = <RequestResult> await sendGet('category-comission/get-list', tableParams)
   if (requestStatus) {
     const { list, total, pages } = data
 
@@ -202,9 +202,9 @@ const filterItems = [
                     <InputEditable
                       v-model:value="row.commission"
                       append=" %"
-                      format="number"
+                      format="float"
                       field="commission"
-                      api="category-commission/form"
+                      api="category-comission/form"
                       :payload="{ shopTypeId: 'kaspi', categoryId: row.id }"
                       not-visible-append-null
                     />
@@ -213,9 +213,9 @@ const filterItems = [
                     <InputEditable
                       v-model:value="row.commissionPromo"
                       append=" %"
-                      format="number"
+                      format="float"
                       field="commissionPromo"
-                      api="category-commission/form"
+                      api="category-comission/form"
                       :payload="{ shopTypeId: 'kaspi', categoryId: row.id }"
                       not-visible-append-null
                     />
@@ -226,7 +226,7 @@ const filterItems = [
                       append=" ₸"
                       format="number"
                       field="deliveryPrice"
-                      api="category-commission/form"
+                      api="category-comission/form"
                       :payload="{ shopTypeId: 'kaspi', categoryId: row.id }"
                       not-visible-append-null
                     />
