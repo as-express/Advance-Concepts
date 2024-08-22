@@ -1,90 +1,65 @@
-<script lang="ts" setup>
+<script setup lang="ts">
 import type { RequestResult } from '@/shared/request'
+import { CDN_URL } from '@/shared/consts'
+import DateFormat from '@/views/components/resolvers/DateFormat.vue'
 import senderRequest from '@/shared/request'
-import formatUtils from '@/shared/format.utils'
-import congoImg from '@/assets/images/illustrations/congo-illustration.png'
 
+import { ref } from 'vue'
 const {
   sendGet,
 } = senderRequest()
 
-const { formatNumber } = formatUtils()
-
-const preloader = ref(true)
-const partnerBalance = ref(null)
-const userData = JSON.parse(localStorage.getItem('userData') || 'null')
+const preloader = ref(false)
+const replenishments = ref([])
 
 const fetch = async () => {
   preloader.value = true
 
-  const res = <RequestResult> await sendGet('partner/get-balance', {})
+  const res = <RequestResult>await sendGet('payment-default/get-list', { page: 1, limit: 2 })
   if (res.requestStatus) {
-    const { balance } = res.data
-
-    partnerBalance.value = balance
+    const {data} = res.data
+    replenishments.value = data;
+    console.log(res.data);
   }
   preloader.value = false
 }
 
-// fetch()
+fetch()
 </script>
 
 <template>
   <VCard>
     <VRow no-gutters>
-      <VCol
-        cols="12"
-      >
+      <VCol cols="12">
         <VCardText>
           <h6 class="text-lg text-no-wrap font-weight-semibold">
-            Пополнения баланса (<span class="text-link">смотреть все</span>)
+            Недавние пополнения баланса
           </h6>
           <div>
-            <div class="d-flex align-center mt-4">
-              <VAvatar
-                size="36"
-                color="success"
-                variant="tonal"
-              >
-                <VImg src="https://storage.yandexcloud.net/cdn.demetra.work/avatars/default/6.svg" />
+            <div
+              v-for="(replenishment, index) in replenishments"
+              :key="index"
+              class="d-flex align-center mt-4"
+            >
+              <VAvatar size="36" variant="tonal">
+                <VImg :src="`${CDN_URL}${replenishment.manager.avatar}`" />
               </VAvatar>
               <div class="ml-3 d-flex justify-space-between w-100 align-center">
                 <div class="text-sm">
                   <div class="font-weight-semibold">
-                    Шым все для всех
+                    {{ replenishment.company_name }}
                   </div>
                   <div class="text-secondary">
-                    Аманат - 27/01/2023 15:01
+                    {{ replenishment.manager.name }}
                   </div>
+                  <DateFormat :date="replenishment.date" />
                 </div>
                 <div class="font-weight-semibold">
-                  50 000 ₸
+                  {{ replenishment.sum.toLocaleString() }} ₸
                 </div>
               </div>
             </div>
-            <VDivider class="mt-3 mb-3" />
-            <div class="d-flex align-center mt-4">
-              <VAvatar
-                size="36"
-                color="success"
-                variant="tonal"
-              >
-                <VImg src="https://storage.yandexcloud.net/cdn.demetra.work/avatars/default/6.svg" />
-              </VAvatar>
-              <div class="ml-3 d-flex justify-space-between w-100 align-center">
-                <div class="text-sm">
-                  <div class="font-weight-semibold">
-                    Шым все для всех
-                  </div>
-                  <div class="text-secondary">
-                    Аманат - 27/01/2023 15:01
-                  </div>
-                </div>
-                <div class="font-weight-semibold">
-                  50 000 ₸
-                </div>
-              </div>
-            </div>
+            <VDivider v-if="index < replenishments.length - 1" class="mt-3 mb-3" />
           </div>
         </VCardText>
       </VCol>
