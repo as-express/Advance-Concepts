@@ -11,15 +11,6 @@ const props = defineProps<{
 }>()
 
 const message = props.message
-
-const getTransportColor = (color: MessageTransport) => {
-  switch (color) {
-    case MessageTransport.WHATSAPP:
-      return '#25D366'
-    default:
-      return 'info'
-  }
-}
 </script>
 
 <template>
@@ -37,6 +28,7 @@ const getTransportColor = (color: MessageTransport) => {
         <div class="font-weight-bold">
           {{ message.customerName }} {{ message.customerLastName }}
         </div>
+      
         <BaseFormatDate
           v-if="message?.sentDate"
           class="text-sm text-secondary"
@@ -44,12 +36,13 @@ const getTransportColor = (color: MessageTransport) => {
         />
       </div>
     </div>
-    <p class="mb-0 mt-2 font-weight-medium">
-      {{ message.text }}
-      <VTooltip location="top" transition="scale-transition" activator="parent">
-        Ссылка открывается только с приложения Kaspi
-      </VTooltip>
-    </p>
+    <p
+      class="mb-0 mt-2 font-weight-medium"
+      v-html="message.text.replace(/\n\n/g, '<br>')"
+    ></p>
+    <VTooltip location="top" transition="scale-transition" activator="parent">
+      Ссылка открывается только с приложения Kaspi
+    </VTooltip>
     <div class="mt-2 d-flex gap-2">
       <VChip size="small" rounded v-if="!message?.sentDate" color="info">
         В очереди
