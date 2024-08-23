@@ -686,6 +686,29 @@ const cancelRefuse = async (partnerId: number, rowIndex: number) => {
                           </div>
                         </VTimelineItem>
                         <VTimelineItem
+                          v-if="row.suggestionPrice"
+                          size="x-small"
+                          fill-dot
+                        >
+                          <template #icon>
+                            <div class="v-timeline-avatar-wrapper rounded-circle">
+                              <VAvatar size="x-small">
+                                <VIcon size="16" icon="tabler-tag" color="secondary" />
+                              </VAvatar>
+                            </div>
+                          </template>
+
+                          <div class="d-flex justify-space-between text-subtitle-2">
+                            <span class="font-weight-regular">Рекомендуется:</span>
+                            <div
+                              class="d-flex justify-space-between text-subtitle-2 gap-1"
+                              :class="{ 'text-error': row.pricePerMonth !== row.suggestionPrice }"
+                            >
+                              {{ formatNumber(row.suggestionPrice) }} ₸ / мес.
+                            </div>
+                          </div>
+                        </VTimelineItem>
+                        <VTimelineItem
                           v-if="!row.test && !row.free"
                           size="x-small"
                           fill-dot
