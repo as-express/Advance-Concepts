@@ -76,7 +76,7 @@ watch(text, (newText) => {
     )
   })
   if (text.value.length > 0) {
-    example.value = updatedText + '. Ссылка на отзыв: "здесь будет ссылка"'
+    example.value = updatedText + '. Не могли бы вы оставить отзыв по ссылке?'
   } else {
     example.value = ''
   }
