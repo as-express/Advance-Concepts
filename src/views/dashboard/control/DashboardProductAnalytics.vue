@@ -11,22 +11,20 @@ const {
 const { formatNumber } = formatUtils()
 
 const preloader = ref(true)
-const partnerBalance = ref(null)
+const count = ref(0)
 const userData = JSON.parse(localStorage.getItem('userData') || 'null')
 
 const fetch = async () => {
   preloader.value = true
 
-  const res = <RequestResult> await sendGet('partner/get-balance', {})
+  const res = <RequestResult> await sendGet('/product-analytics/get-count', {})
   if (res.requestStatus) {
-    const { balance } = res.data
-
-    partnerBalance.value = balance
+    count.value = res.data
   }
   preloader.value = false
 }
 
-// fetch()
+fetch()
 </script>
 
 <template>
@@ -72,7 +70,7 @@ const fetch = async () => {
                   <span class="font-weight-regular">
                     Всего товаров
                   </span>
-                  <span class="font-weight-semibold">3 568 000</span>
+                  <span class="font-weight-semibold">{{ formatNumber(count) }}</span>
                 </div>
               </VTimelineItem>
               <VTimelineItem

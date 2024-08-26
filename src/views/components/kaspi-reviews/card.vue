@@ -45,13 +45,7 @@ const getTransportColor = (color: MessageTransport) => {
       </div>
     </div>
     <p class="mb-0 mt-2 font-weight-medium">
-      {{ message.text }}.
-      <span v-if="message.orderStatus === 'COMPLETED'"
-        >Ссылка на отзыв
-        <a :href="message.reviewUrl" target="_blank" rel="noopener noreferrer">
-          {{ message.reviewUrl }}
-        </a></span
-      >
+      {{ message.text }}
       <VTooltip location="top" transition="scale-transition" activator="parent">
         Ссылка открывается только с приложения Kaspi
       </VTooltip>
