@@ -133,7 +133,8 @@
       "kaspi-orders": "Контроль остатков",
       "kaspi-reviews": "KASPI отзывы",
       "kaspi-orders-tooltip": "Контроль остатков для вашего магазина",
-      "kaspi-reviews-tooltip": "KASPI отзывы - автоматизируют вашу обратную связь с клиентом"
+      "kaspi-reviews-tooltip": "KASPI отзывы - автоматизируют вашу обратную связь с клиентом",
+      "turbo-plus-test-end": "Дата окончания TurboPlus теста"
     },
     "product": {
       "massive-changes": "Массовые изменения ",
