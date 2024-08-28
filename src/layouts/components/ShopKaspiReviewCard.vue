@@ -13,6 +13,9 @@ const showTemplateAttachModal = ref(false)
 const stats = ref<IShopStats>()
 const isCreateKaspiReviewVisible = ref(false)
 const isConfirmationDialogVisible = ref(false)
+const isPreloader = ref<boolean | string>(false)
+let timerId: ReturnType<typeof setTimeout> | null = null
+const imageUrl = ref<null | string>(null)
 
 interface Emit {
   (e: 'update'): void
@@ -63,6 +66,26 @@ const confirm = async (isConfirmed: boolean) => {
   emit('update')
 
   isConfirmationDialogVisible.value = false
+}
+
+const getQR = async () => {
+  isPreloader.value = 'white'
+
+  const { requestStatus, data } = <RequestResult>(
+    await sendGet('shop/get-qr-code-whatsapp-channel', {
+      shopId: props.shop.id,
+    })
+  )
+
+  if (requestStatus) {
+    imageUrl.value = data
+    timerId = null
+    timerId = setTimeout(() => {
+      imageUrl.value = ''
+      timerId = null
+    }, 60000)
+  }
+  isPreloader.value = false
 }
 
 watch(props, () => {
@@ -163,6 +186,17 @@ onMounted(() => {
               >
                 Активировать Тестовый период
               </VBtn>
+            </div>
+            <div>
+              <VBtn
+                @click="getQR"
+                size="small"
+                color="primary"
+                :loading="isPreloader"
+              >
+                Добавить свой номер
+              </VBtn>
+              <VImg v-if="imageUrl" :src="imageUrl" alt="QR" />
             </div>
           </div>
         </div>
