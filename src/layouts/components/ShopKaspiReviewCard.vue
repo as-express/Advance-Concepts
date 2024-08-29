@@ -4,6 +4,7 @@ import BaseFormatDate from '@/views/components/ui/BaseFormatDate.vue'
 import PreloaderCircular from '@/views/components/ui/PreloaderCircular.vue'
 import KaspiReviewTemplates from '@/views/components/kaspi-reviews/templates-list.vue'
 import KaspiReviewCreateModal from '@/views/components/kaspi-reviews/form.vue'
+import ShopNumberModal from '@/views/components/kaspi-reviews/shop-numbers.vue'
 import ConfirmationDialog from '@/views/components/ConfirmationDialog.vue'
 
 const { sendGet, sendPost } = senderRequest()
@@ -16,6 +17,7 @@ const isConfirmationDialogVisible = ref(false)
 const isPreloader = ref<boolean | string>(false)
 let timerId: ReturnType<typeof setTimeout> | null = null
 const imageUrl = ref<null | string>(null)
+const isShowShopNumbers = ref(false)
 
 interface Emit {
   (e: 'update'): void
@@ -188,14 +190,23 @@ onMounted(() => {
               </VBtn>
             </div>
             <div>
-              <VBtn
-                @click="getQR"
-                size="small"
-                color="primary"
-                :loading="isPreloader"
-              >
-                Добавить свой номер
-              </VBtn>
+              <div class="d-flex gap-2">
+                <VBtn
+                  @click="getQR"
+                  size="small"
+                  color="primary"
+                  :loading="isPreloader"
+                >
+                  Добавить номер
+                </VBtn>
+                <VBtn
+                  size="small"
+                  color="success"
+                  @click="isShowShopNumbers = true"
+                >
+                  Номера магазина
+                </VBtn>
+              </div>
               <VImg v-if="imageUrl" :src="imageUrl" alt="QR" />
             </div>
           </div>
@@ -219,5 +230,10 @@ onMounted(() => {
     @cancel="isConfirmationDialogVisible = false"
     @confirm="confirm"
     :persistent-prop="true"
+  />
+  <ShopNumberModal
+    v-if="isShowShopNumbers"
+    :shop="props.shop"
+    @close="isShowShopNumbers = false"
   />
 </template>

@@ -1,0 +1,139 @@
+<script setup lang="ts">
+import senderRequest, { RequestResult } from '@/shared/request'
+import ShopKaspiReviewCard from '@/layouts/components/ShopKaspiReviewCard.vue'
+import KaspiListReview from '@/views/components/kaspi-reviews/list.vue'
+import { MessageStatus } from '@/shared/kaspi-reviews/interfaces'
+
+const { sendGet } = senderRequest()
+
+const shopList = ref([])
+const selectedShop = ref()
+const isPreloader = ref(true)
+
+const getShops = async () => {
+  const { requestStatus, data } = <RequestResult>(
+    await sendGet('shop/get-list-shops-kaspi-reviews', {})
+  )
+
+  if (requestStatus) {
+    shopList.value = data.list
+    if (shopList && shopList.value.length) {
+      selectedShop.value = shopList.value[0]
+    }
+  }
+
+  isPreloader.value = false
+}
+
+watch(shopList, async (shopList) => {
+  if (shopList && shopList.length && !selectedShop.value) {
+    selectedShop.value = shopList[0]
+  }
+})
+
+getShops()
+</script>
+
+<template>
+  <section>
+    <VRow>
+      <VCol>
+        <VCard>
+          <div
+            class="d-flex justify-space-between flex-wrap gap-4 pa-3 align-center"
+          >
+            <div class="v-card-title wr">
+              Отзывы KASPI - автоматизируют процесс обратной связи с вашим
+              клиентом
+            </div>
+          </div>
+        </VCard>
+      </VCol>
+    </VRow>
+    <div v-if="isPreloader" class="text-center pa-10">
+      <VProgressCircular indeterminate color="primary" />
+    </div>
+    <VRow v-else>
+      <VCol>
+        <div class="layout-main">
+          <div class="layout-main__left">
+            <VCard class="d-flex align-center">
+              <VSelect
+                v-model="selectedShop"
+                class="font-weight-medium"
+                :items="shopList"
+                item-title="name"
+                :item-value="(item) => item"
+                placeholder="Выберите магазина"
+                variant="text"
+              />
+            </VCard>
+
+            <ShopKaspiReviewCard
+              :shop="selectedShop"
+              class="mt-6"
+              @update="getShops"
+            />
+          </div>
+          <div class="layout-main__right pl-6">
+            <KaspiListReview
+              :shopId="selectedShop.id"
+              :messageStatus="MessageStatus.SENT"
+            />
+          </div>
+        </div>
+      </VCol>
+    </VRow>
+  </section>
+</template>
+
+<route lang="yaml">
+meta:
+  action: KaspiReviews
+  subject: Reviews
+</route>
+
+<style scoped lang="scss">
+.layout-main {
+  display: flex;
+  width: 100%;
+  max-block-size: 100%;
+}
+
+.layout-main__left {
+  width: 350px;
+}
+
+.layout-main__right {
+  width: calc(100% - 350px);
+}
+
+.layout-main__header {
+  min-block-size: 64px;
+}
+
+.scroll {
+  overflow: auto;
+}
+
+.wr {
+  flex: auto;
+  white-space: normal !important;
+}
+
+@media (max-width: 800px) {
+  .layout-main {
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  .layout-main__left {
+    width: 100%;
+  }
+
+  .layout-main__right {
+    width: 100%;
+    padding: 0 !important;
+  }
+}
+</style>
