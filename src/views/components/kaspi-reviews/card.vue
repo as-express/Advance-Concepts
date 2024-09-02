@@ -38,7 +38,7 @@ const message = props.message
     </div>
     <p
       class="mb-0 mt-2 font-weight-medium"
-      v-html="message.text.replace(/\n\n/g, '<br>')"
+      v-html="message.text.replace(/%0A/g, '<br>')"
     ></p>
     <VTooltip location="top" transition="scale-transition" activator="parent">
       Ссылка открывается только с приложения Kaspi
