@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import debounce from 'lodash.debounce'
 
-// import TableAvatar from '@/views/components/table/TableAvatar.vue'
+import TableAvatar from '@/views/components/table/TableAvatar.vue'
 import DateFormat from '@/views/components/resolvers/DateFormat.vue'
 import ConfirmationDialog from '@/views/components/ConfirmationDialog.vue'
 import ConfirmationDialogWithLoader from '@/views/components/ConfirmationDialogWithLoader.vue'
@@ -90,7 +90,7 @@ const dialogConfirmationWithPreloader = ref<InstanceType<
 > | null>(null)
 const isShopQunatityDialogOpen = ref(false)
 const isShowRefuseDialog = ref(false)
-
+const isTurboPlusTestDialogOpen = ref(false)
 const { sendGet, sendPost } = senderRequest()
 
 const filters = {
@@ -360,6 +360,20 @@ const changeShopSyncStatus = async (shopId: number, isSyncOn: boolean) => {
   if (requestStatus) fetchRows()
 }
 
+const openDialogTestPeriodTurboPlus = (shopId: number) => {
+  selectedId.value = shopId
+  isTurboPlusTestDialogOpen.value = true
+}
+
+const activateTestPeriodTurboPlus = async () => {
+  const { requestStatus } = <RequestResult>(
+    await sendPost('shop/activate-test-period-turbo-plus', {
+      shopId: selectedId.value,
+    })
+  )
+  if (requestStatus) await fetchRows()
+}
+
 const changeShopBigXml = async (shopId: number, isBigXml: boolean) => {
   const { requestStatus } = <RequestResult>(
     await sendPost('shop/update-option', {
@@ -439,6 +453,7 @@ const cancelRefuse = async (partnerId: number, rowIndex: number) => {
                   <div class="d-flex align-center">
                     <TableAvatar
                       :img="row.user.avatar"
+                      rounded="true"
                       class="d-none d-sm-block"
                     />
                     <div class="d-flex flex-column">
@@ -987,6 +1002,13 @@ const cancelRefuse = async (partnerId: number, rowIndex: number) => {
                                 >Синхронизировать товар</a
                               >
                             </div>
+                            <div v-if="!shop.isUsedTestPeriodTurboPlus" class="mt-1 d-flex gap-2 flex-wrap" >
+                              <a
+                                class="text-link"
+                                @click="openDialogTestPeriodTurboPlus(shop.id)"
+                                >Активировать TurboPlus test</a
+                              >
+                            </div>
                             <div class="mt-1 d-flex gap-2 flex-wrap">
                               <a
                                 class="text-link"
@@ -1341,6 +1363,12 @@ const cancelRefuse = async (partnerId: number, rowIndex: number) => {
       additional-color="warning"
       ref="dialogConfirmationWithPreloader"
       @confirm="confirmRestartBot"
+    />
+    <ConfirmationDialog
+      v-model:isDialogVisible="isTurboPlusTestDialogOpen"
+      :confirmation-msg="'Вы активируете тестовый период TurboPlus на один день'"
+      additional-color="info"
+      @confirm="activateTestPeriodTurboPlus"
     />
     <ChangePartnerPaymentModal
       v-if="isChangePaymentDialogOpen"
