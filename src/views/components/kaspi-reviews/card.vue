@@ -10,6 +10,22 @@ const props = defineProps<{
   message: IKaspiReviewOrder
 }>()
 
+const resolveStatus = (status: string) => {
+  if (status === 'COMPLETED')
+    return { text: 'Выдан', color: 'success' }
+
+  if (status === 'CANCELLED')
+    return { text: 'Отменен', color: 'secondary' }
+
+  if (status === 'ACCEPTED_BY_MERCHANT')
+    return { text: 'Принят', color: 'info' }
+
+  if (status === 'APPROVED_BY_BANK')
+    return { text: 'В обработке', color: 'warning' }
+
+  return { text: status, color: 'info' }
+}
+
 const message = props.message
 </script>
 
@@ -50,12 +66,12 @@ const message = props.message
       <VChip
         size="small"
         rounded
-        v-if="message.orderStatus === 'COMPLETED'"
-        color="success"
+        :text="resolveStatus(message.orderStatus).text"
+        :color="resolveStatus(message.orderStatus).color"
       >
-        Выдан покупателю
+        
       </VChip>
-      <VChip size="small" rounded v-else color="secondary"> Отменен </VChip>
+
     </div>
     <div v-if="message?.reviews?.length > 0" class="auth-bg mt-2 pa-4">
       <div v-if="message.reviews.length > 1" class="font-weight-bold">
