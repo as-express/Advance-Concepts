@@ -33,6 +33,8 @@ const rangeList = ref()
 const filter = {
   category: [],
   brand: [],
+  categoryType: [],
+
 
   // rating: [],
 }
