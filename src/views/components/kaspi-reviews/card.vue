@@ -11,11 +11,9 @@ const props = defineProps<{
 }>()
 
 const resolveStatus = (status: string) => {
-  if (status === 'COMPLETED')
-    return { text: 'Выдан', color: 'success' }
+  if (status === 'COMPLETED') return { text: 'Выдан', color: 'success' }
 
-  if (status === 'CANCELLED')
-    return { text: 'Отменен', color: 'secondary' }
+  if (status === 'CANCELLED') return { text: 'Отменен', color: 'secondary' }
 
   if (status === 'ACCEPTED_BY_MERCHANT')
     return { text: 'Принят', color: 'info' }
@@ -44,7 +42,7 @@ const message = props.message
         <div class="font-weight-bold">
           {{ message.customerName }} {{ message.customerLastName }}
         </div>
-      
+
         <BaseFormatDate
           v-if="message?.sentDate"
           class="text-sm text-secondary"
@@ -56,9 +54,6 @@ const message = props.message
       class="mb-0 mt-2 font-weight-medium"
       v-html="message.text.replace(/%0A/g, '<br>')"
     ></p>
-    <VTooltip location="top" transition="scale-transition" activator="parent">
-      Ссылка открывается только с приложения Kaspi
-    </VTooltip>
     <div class="mt-2 d-flex gap-2">
       <VChip size="small" rounded v-if="!message?.sentDate" color="info">
         В очереди
@@ -69,9 +64,35 @@ const message = props.message
         :text="resolveStatus(message.orderStatus).text"
         :color="resolveStatus(message.orderStatus).color"
       >
-        
       </VChip>
-
+    </div>
+    <div
+      v-if="message.messages?.length > 1"
+      class="mt-4 text-info cursor-pointer-text"
+    >
+      <div v-if="!message.isShow" @click="message.isShow = true">
+        Показать больше
+      </div>
+      <div v-else @click="message.isShow = false">Свернуть</div>
+    </div>
+    <div v-if="message.isShow">
+      <div v-for="item in message.messages" class="box">
+        <div
+          :class="item.status === MessageStatus.SENT ? 'person-b' : 'person-a'"
+        >
+          <div
+            class="message mt-2"
+            :class="item.status === MessageStatus.SENT ? 'auth-bg' : 'auth-bg'"
+          >
+            {{ item.text }}
+            <BaseFormatDate
+              v-if="item.sentDate"
+              class="text-sm text-secondary"
+              :date="item.sentDate"
+            />
+          </div>
+        </div>
+      </div>
     </div>
     <div v-if="message?.reviews?.length > 0" class="auth-bg mt-2 pa-4">
       <div v-if="message.reviews.length > 1" class="font-weight-bold">
@@ -96,3 +117,35 @@ const message = props.message
     </div>
   </div>
 </template>
+
+<style lang="scss" scoped>
+.cursor-pointer-text:hover {
+  transition: 0.4s;
+  cursor: pointer;
+}
+.box {
+  width: 80%;
+  max-width: 400px;
+}
+.message {
+  width: calc(100% - 100px);
+  border-radius: 15px;
+  padding: 1em;
+}
+
+.person-a {
+  display: flex;
+  align-items: flex-end;
+}
+.person-b .message {
+  margin-left: 100px;
+  text-align: right;
+}
+.message svg {
+  height: 26px;
+  vertical-align: middle;
+}
+.last {
+  width: auto;
+}
+</style>
