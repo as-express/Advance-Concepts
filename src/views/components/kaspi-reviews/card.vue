@@ -84,7 +84,7 @@ const message = props.message
             class="message mt-2"
             :class="item.status === MessageStatus.SENT ? 'auth-bg' : 'auth-bg'"
           >
-            {{ item.text }}
+            {{ item.text.replace(/%0A/g, '\n') }}
             <BaseFormatDate
               v-if="item.sentDate"
               class="text-sm text-secondary"
