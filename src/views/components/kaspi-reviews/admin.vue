@@ -38,6 +38,13 @@ const getPhones = async () => {
   isPreloader.value = false
 }
 
+watchEffect(() => {
+  if (tableParams.pagination.currentPage > totalPages.value)
+    tableParams.pagination.currentPage = totalPages.value
+})
+
+watchEffect(getPhones)
+
 const paginationData = computed(() => {
   return getPaginationData(
     phones.value.length,
