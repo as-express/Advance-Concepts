@@ -23,6 +23,7 @@ import ProductFilterDrawer from '@/views/trade/product/components/trade/filter/P
 import ProductsSearchBar from '@/views/components/trade/product/ProductsSearchBar.vue'
 import ProductCard from '@/views/components/trade/product/ProductCard.vue'
 import { useTradeProductStore } from '@/shared//TradeProduct/TradeProductStore'
+import PaginationWithInput from '@/@core/components/PaginationWithInput.vue'
 
 const moduleName = TABLE_MODULE.SHOP_PRODUCT
 const store = useTradeProductStore()
@@ -406,11 +407,10 @@ const gridClass = () => {
                   {{ paginationData }}
                 </span>
 
-                <VPagination
-                  v-model="tableParams.pagination.currentPage"
-                  size="small"
+                <PaginationWithInput
+                  v-model:currentPage="tableParams.pagination.currentPage"
+                  :total-pages="totalPages"
                   :total-visible="5"
-                  :length="totalPages"
                 />
               </div>
               <div class="shopProduct__header py-2 px-3">
@@ -455,11 +455,10 @@ const gridClass = () => {
                   {{ paginationData }}
                 </span>
 
-                <VPagination
-                  v-model="tableParams.pagination.currentPage"
-                  size="small"
+                <PaginationWithInput
+                  v-model:currentPage="tableParams.pagination.currentPage"
+                  :total-pages="totalPages"
                   :total-visible="5"
-                  :length="totalPages"
                 />
               </div>
             </div>
