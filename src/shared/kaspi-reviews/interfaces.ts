@@ -4,9 +4,11 @@ export enum MessageStatus {
   INBOUND = 'INBOUND',
 }
 
-enum ShopOrderStatus {
+export enum ShopOrderStatus {
   COMPLETED = 'COMPLETED',
   CANCELLED = 'CANCELLED',
+  APPROVED_BY_BANK = 'APPROVED_BY_BANK',
+  ACCEPTED_BY_MERCHANT = 'ACCEPTED_BY_MERCHANT',
 }
 
 export interface IKaspiReviewOrder {

@@ -11,6 +11,7 @@ import KaspiReviewCard from '@/views/components/kaspi-reviews/card.vue'
 import {
   IKaspiReviewOrder,
   MessageStatus,
+  ShopOrderStatus,
 } from '@/shared/kaspi-reviews/interfaces'
 
 const { sendGet } = senderRequest()
@@ -19,6 +20,7 @@ const props = defineProps<{
   shopId: number
   messageStatus: MessageStatus
 }>()
+const orderStatus = ref('all')
 
 const moduleName = TABLE_MODULE.KASPI_REVIEW
 
@@ -71,7 +73,7 @@ const paginationData = computed(() => {
     rows?.value?.length!,
     tableParams.pagination.currentPage,
     tableParams.pagination.perPage,
-    totalRows.value,
+    totalRows.value || 0,
   )
 })
 
@@ -80,6 +82,16 @@ const type = ref(MessageStatus.SENT)
 const currentTab = computed(() => {
   return !type.value || type.value === MessageStatus.SENT ? 0 : 1
 })
+
+const filterItems = [
+  {
+    name: 'С отзывами',
+    value: 'withReviews',
+  },
+]
+const clickFilter = (value: string) => {
+  tableParams.filter[value] = !tableParams.filter[value]
+}
 
 const filterMessagesType = (typeVar: MessageStatus) => {
   type.value = typeVar
@@ -106,7 +118,7 @@ const filterMessagesType = (typeVar: MessageStatus) => {
     <div class="d-flex flex-column">
       <VCardText class="d-flex flex-wrap px-4">
         <div class="d-flex align-center gap-4">
-          <div class="ml-2 d-none d-lg-block" style="width: 80px">
+          <div class="ml-2 d-flex gap-5" style="">
             <VSelect
               variant="outlined"
               density="compact"
@@ -114,12 +126,48 @@ const filterMessagesType = (typeVar: MessageStatus) => {
               :value="tableParams.pagination.perPage"
               v-model="tableParams.pagination.perPage"
             />
+            <VSelect
+              variant="outlined"
+              density="compact"
+              :items="[
+                { value: 'all', title: 'Все' },
+                { value: ShopOrderStatus.COMPLETED, title: 'Выдан' },
+                { value: ShopOrderStatus.CANCELLED, title: 'Отменен' },
+                {
+                  value: ShopOrderStatus.ACCEPTED_BY_MERCHANT,
+                  title: 'Принят',
+                },
+                {
+                  value: ShopOrderStatus.APPROVED_BY_BANK,
+                  title: 'В обработке',
+                },
+              ]"
+              :value="orderStatus"
+              v-model="orderStatus"
+              @update:model-value="
+                (value) => {
+                  tableParams.filter.orderStatus =
+                    value === 'all' ? undefined : value
+                  orderStatus = value
+                }
+              "
+            />
+          </div>
+          <div class="d-flex align-center gap-2 flex-wrap">
+            <VSwitch
+              v-for="(item, index) in filterItems"
+              :key="index"
+              v-model="tableParams.filter[item.value]"
+              color="primary"
+              :label="item.name"
+              @click="clickFilter(item.value)"
+            />
           </div>
         </div>
       </VCardText>
       <VDivider class="opacity" />
       <div v-if="isPreloader" class="d-flex justify-center align-center p-6">
-      <VProgressCircular indeterminate color="primary" />
+        <VProgressCircular indeterminate color="primary" />
       </div>
       <div v-else-if="!rows?.length" class="pa-8 text-center text-secondary">
         Сообщения не найдены
