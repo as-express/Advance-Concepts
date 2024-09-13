@@ -3,7 +3,11 @@ import debounce from 'lodash.debounce'
 import type { RequestResult } from '@/shared/request'
 import senderRequest from '@/shared/request'
 import ConfirmationDialog from '@/views/components/ConfirmationDialog.vue'
-import { getPaginationData, getTableParams, saveTableParams } from '@/shared/table/service'
+import {
+  getPaginationData,
+  getTableParams,
+  saveTableParams,
+} from '@/shared/table/service'
 import formatUtils from '@/shared/format.utils'
 import PartnerCommentsModal from '@/views/account/partner/PartnerCommentsModal.vue'
 import FormPartnerCommentDrawer from '@/views/account/partner/FormPartnerCommentDrawer.vue'
@@ -15,10 +19,11 @@ import StatusBoolean from '@/views/components/resolvers/StatusBoolean.vue'
 import { TABLE_MODULE } from '@/shared/table/consts'
 import DateFormat from '@/views/components/resolvers/DateFormat.vue'
 import SwitchEditable from '@/views/components/editable/SwitchEditable.vue'
+import { useTradeProductStore } from '@/shared/TradeProduct/TradeProductStore'
 
 const { formatNumber, formatDate, formatPhone } = formatUtils()
 
-const moduleName = TABLE_MODULE.PARTNER
+const moduleName = TABLE_MODULE.KASPI_ORDERS
 
 interface PartnerRow {
   id: number
@@ -59,24 +64,45 @@ const isFormCommentDrawerOpen = ref(false)
 const isConfirmSignInDialogOpen = ref(false)
 const isPartnerBalanceDialogOpen = ref(false)
 const isPartnerChangeManagerDialogOpen = ref(false)
+const shops = ref([])
+const selectedShopId = ref<number | null>(null)
 
-const {
-  sendGet,
-  sendPost,
-} = senderRequest()
+const { sendGet, sendPost } = senderRequest()
 
-const filters = {
-
-}
+const filters = {}
 
 const tableParams = reactive(getTableParams(moduleName, filters))
+
+const getShops = async () => {
+  const { requestStatus, data } = <RequestResult>(
+    await sendGet('shop/get-list-compact', tableParams)
+  )
+
+  if (requestStatus) {
+    if (data.list.length > 0) {
+      shops.value = data.list
+      return true
+    }
+  }
+
+  return false
+}
 
 const fetchRows = async () => {
   saveTableParams(moduleName, tableParams)
 
+  if (shops.value.length === 0) {
+    const isSuccess = await getShops()
+    if (!isSuccess || shops.value.length === 0) return
+    tableParams.shopId = shops.value[0]?.id
+    selectedShopId.value = shops.value[0]?.id
+  }
+
   isPreloader.value = true
 
-  const { requestStatus, data } = <RequestResult> await sendGet('order/get-list', tableParams)
+  const { requestStatus, data } = <RequestResult>(
+    await sendGet('order/get-list', tableParams)
+  )
   if (requestStatus) {
     const { list, total, pages } = data
 
@@ -87,15 +113,34 @@ const fetchRows = async () => {
   isPreloader.value = false
 }
 
-watchEffect(fetchRows)
+fetchRows()
+
+watch(
+  () => tableParams,
+  async () => {
+    await fetchRows()
+  },
+  { deep: true }, // Set deep: true to track nested changes in tableParams
+)
 
 const paginationData = computed(() => {
-  return getPaginationData(rows.value.length, tableParams.pagination.currentPage, tableParams.pagination.perPage, totalRows.value)
+  return getPaginationData(
+    rows.value.length,
+    tableParams.pagination.currentPage,
+    tableParams.pagination.perPage,
+    totalRows.value,
+  )
 })
+
+const selectShop = (shopId: number) => {
+  tableParams.pagination.currentPage = 1
+  tableParams.shopId = shopId
+  selectedShopId.value = shopId
+}
 
 const searchQuery = ref(tableParams.search)
 
-const onSearch = debounce(e => {
+const onSearch = debounce((e) => {
   tableParams.pagination.currentPage = 1
   tableParams.search = e.target.value
 }, 500)
@@ -113,50 +158,36 @@ const sorted = (sortBy: string, isSortDesc: boolean) => {
 
 const selectEntity = (id: number, type: string) => {
   selectedId.value = id
-  if (type === 'delete')
-    isConfirmDeleteDialogOpen.value = true
-  else if (type === 'openComments')
-    isPartnerCommentDialogOpen.value = true
-  else if (type === 'addComment')
-    isFormCommentDrawerOpen.value = true
-  else if (type === 'signInPartner')
-    isConfirmSignInDialogOpen.value = true
-  else if (type === 'balance')
-    isPartnerBalanceDialogOpen.value = true
+  if (type === 'delete') isConfirmDeleteDialogOpen.value = true
+  else if (type === 'openComments') isPartnerCommentDialogOpen.value = true
+  else if (type === 'addComment') isFormCommentDrawerOpen.value = true
+  else if (type === 'signInPartner') isConfirmSignInDialogOpen.value = true
+  else if (type === 'balance') isPartnerBalanceDialogOpen.value = true
   else if (type === 'changeManager')
     isPartnerChangeManagerDialogOpen.value = true
-  else
-    isConfirmAcceptDialogOpen.value = true
+  else isConfirmAcceptDialogOpen.value = true
 }
 
 const filterItems = [
+  // {
+  //   name: 'Новые',
+  //   value: 'new',
+  // },
   {
-    name: 'Мои',
-    value: 'my',
+    name: 'В обработке',
+    value: 'approvedByBank',
   },
   {
-    name: 'Новые за 3 дня',
-    value: 'new',
+    name: 'Приняты',
+    value: 'acceptedByMerchant',
   },
   {
-    name: 'Свободные',
-    value: 'withoutManager',
+    name: 'Выданы',
+    value: 'completed',
   },
   {
-    name: 'Бесплатные',
-    value: 'free',
-  },
-  {
-    name: 'Низкий баланс',
-    value: 'lowBalance',
-  },
-  {
-    name: 'Просроченные',
-    value: 'overduePayment',
-  },
-  {
-    name: 'Отказ',
-    value: 'disabled',
+    name: 'Отменены',
+    value: 'cancelled',
   },
 ]
 
@@ -165,30 +196,24 @@ const clickFilter = (value: string) => {
 }
 
 const resolveState = (state: string) => {
-  if (state === 'NEW')
-    return { text: 'Новый', color: 'info' }
+  if (state === 'NEW') return { text: 'Новый', color: 'info' }
 
-  if (state === 'DELIVERY')
-    return { text: 'Доставка', color: 'warning' }
+  if (state === 'DELIVERY') return { text: 'Доставка', color: 'warning' }
 
-  if (state === 'DELIVERY_PICKUP')
-    return { text: 'Самовывоз', color: 'info' }
+  if (state === 'DELIVERY_PICKUP') return { text: 'Самовывоз', color: 'info' }
 
   if (state === 'KASPI_DELIVERY')
     return { text: 'Kaspi Доставка', color: 'error' }
 
-  if (state === 'ARCHIVE')
-    return { text: 'Архив', color: 'secondary' }
+  if (state === 'ARCHIVE') return { text: 'Архив', color: 'secondary' }
 
   return { text: state, color: 'info' }
 }
 
 const resolveStatus = (status: string) => {
-  if (status === 'COMPLETED')
-    return { text: 'Выдан', color: 'success' }
+  if (status === 'COMPLETED') return { text: 'Выдан', color: 'success' }
 
-  if (status === 'CANCELLED')
-    return { text: 'Отменен', color: 'error' }
+  if (status === 'CANCELLED') return { text: 'Отменен', color: 'error' }
 
   if (status === 'ACCEPTED_BY_MERCHANT')
     return { text: 'Принят', color: 'info' }
@@ -200,8 +225,7 @@ const resolveStatus = (status: string) => {
 }
 
 const resolvePaymentType = (type: string) => {
-  if (type === 'PAY_WITH_CREDIT')
-    return 'Кредит'
+  if (type === 'PAY_WITH_CREDIT') return 'Кредит'
 
   return 'KASPI GOLD'
 }
@@ -225,14 +249,35 @@ const resolveDeliveryType = (type: string, isIntercityDelivery: boolean) => {
 
 <template>
   <section>
-    <VRow v-if="1===2">
+    <VRow>
       <VCol cols="12">
         <VCard title="Заказы">
+          <VCard>
+            <div class="pa-4">
+              <VBtnToggle
+                v-model="selectedShopId"
+                mandatory
+                divided
+                class="h-max overflow-x-scroll md:overflow-x-hidden"
+                color="primary"
+                variant="outlined"
+              >
+                <VBtn
+                  v-for="(shop, key) in shops"
+                  :key="key"
+                  size="small"
+                  :value="shop.id"
+                  style="height: 30px"
+                  @click="selectShop(shop.id)"
+                >
+                  {{ shop.name }}
+                </VBtn>
+              </VBtnToggle>
+            </div>
+          </VCard>
           <VDivider />
           <VCardText class="d-flex flex-wrap gap-4">
-            <VResponsive
-              min-width="250"
-            >
+            <VResponsive min-width="250">
               <VTextField
                 v-model="searchQuery"
                 prepend-inner-icon="tabler-search"
@@ -242,9 +287,7 @@ const resolveDeliveryType = (type: string, isIntercityDelivery: boolean) => {
               />
             </VResponsive>
           </VCardText>
-          <VCardText
-            class="d-flex flex-wrap gap-2"
-          >
+          <VCardText class="d-flex flex-wrap gap-2">
             <VBtn
               v-for="(item, index) in filterItems"
               :key="index"
@@ -258,15 +301,9 @@ const resolveDeliveryType = (type: string, isIntercityDelivery: boolean) => {
           </VCardText>
         </VCard>
       </VCol>
-      <VCol
-        v-if="!isPreloader"
-        cols="12"
-      >
+      <VCol v-if="!isPreloader" cols="12">
         <VRow>
-          <VCol
-            v-if="rows.length > 3"
-            cols="12"
-          >
+          <VCol v-if="rows.length > 3" cols="12">
             <div class="d-flex align-center justify-space-between px-5">
               <span class="text-sm text-disabled">
                 {{ paginationData }}
@@ -280,36 +317,40 @@ const resolveDeliveryType = (type: string, isIntercityDelivery: boolean) => {
               />
             </div>
           </VCol>
-          <VCol
-            v-for="(order, key) in rows"
-            :key="key"
-            cols="12"
-            md="12"
-          >
+          <VCol v-for="(order, key) in rows" :key="key" cols="12" md="12">
             <VCard>
               <VCardText class="border-b">
-                <div class="d-flex flex-column flex-md-row justify-space-between align-center">
-                  <div
-                    class="d-flex align-center"
-                  >
+                <div
+                  class="d-flex flex-column flex-md-row justify-space-between align-center"
+                >
+                  <div class="d-flex align-center">
                     <div class="d-flex flex-column">
                       <div class="font-weight-semibold">
-                        <span class="text-standart-theme">№ {{ order.code }}</span> / <span :class="`text-${resolveState(order.state).color}`">{{ resolveState(order.state).text }}</span>
+                        <span class="text-standart-theme"
+                          >№ {{ order.code }}</span
+                        >
+                        /
+                        <span
+                          :class="`text-${resolveState(order.state).color}`"
+                          >{{ resolveState(order.state).text }}</span
+                        >
                       </div>
                       <div class="text-sm d-flex gap-2 flex-wrap align-center">
-                        <div class="d-flex align-center">
-                          PANDA SHOP
-                        </div>
+                        <!-- <div class="d-flex align-center">
+                          {{ shops }}
+                        </div> -->
                         <div class="d-flex align-center gap-1">
-                          /
-                          {{ order.customer.firstName }}
+                          <!-- / -->
+                          {{ order.customerFirstName }}
+                          {{ order.customerLastName }}
                         </div>
                         <div class="d-flex align-center gap-1">
                           /
                           <a
                             class="text-link text-no-wrap"
-                            :href="`tel:+7${order.customer.cellPhone}`"
-                          >{{ formatPhone(order.customer.cellPhone) }}</a>
+                            :href="`tel:+7${order.customerCellPhone}`"
+                            >{{ formatPhone(order.customerCellPhone) }}</a
+                          >
                         </div>
                       </div>
                     </div>
@@ -322,22 +363,19 @@ const resolveDeliveryType = (type: string, isIntercityDelivery: boolean) => {
                       color="default"
                       variant="plain"
                     >
-                      <VIcon
-                        size="20"
-                        icon="tabler-check"
-                      />
+                      <VIcon size="20" icon="tabler-check" />
                     </VBtn>
                     <VBtn
-                      v-if="order.state !== 'ARCHIVE' && order.status === 'ACCEPTED_BY_MERCHANT'"
+                      v-if="
+                        order.state !== 'ARCHIVE' &&
+                        order.status === 'ACCEPTED_BY_MERCHANT'
+                      "
                       icon
                       size="x-small"
                       variant="plain"
                       color="default"
                     >
-                      <VIcon
-                        size="22"
-                        icon="tabler-circle-check-filled"
-                      />
+                      <VIcon size="22" icon="tabler-circle-check-filled" />
                     </VBtn>
                     <VBtn
                       v-if="order.state !== 'ARCHIVE'"
@@ -346,26 +384,21 @@ const resolveDeliveryType = (type: string, isIntercityDelivery: boolean) => {
                       variant="plain"
                       color="default"
                     >
-                      <VIcon
-                        size="22"
-                        icon="tabler-x"
-                      />
+                      <VIcon size="22" icon="tabler-x" />
                     </VBtn>
                   </div>
                 </div>
               </VCardText>
 
               <div class="position-relative">
-                <div
-                  class="d-flex flex-wrap"
-                >
+                <div class="d-flex flex-wrap">
                   <div class="shopConfig">
                     <VCardText class="pt-3 pb-5">
                       <div class="font-weight-semibold pb-4 text-sm">
-                        Информация <span
-                          v-if="order.signatureRequired"
-                          class="text-info"
-                        >(Требует подписания)</span>
+                        Информация
+                        <span v-if="order.signatureRequired" class="text-info"
+                          >(Требует подписания)</span
+                        >
                       </div>
                       <VTimeline
                         align="start"
@@ -373,12 +406,11 @@ const resolveDeliveryType = (type: string, isIntercityDelivery: boolean) => {
                         truncate-line="both"
                         density="compact"
                       >
-                        <VTimelineItem
-                          size="x-small"
-                          fill-dot
-                        >
+                        <VTimelineItem size="x-small" fill-dot>
                           <template #icon>
-                            <div class="v-timeline-avatar-wrapper rounded-circle">
+                            <div
+                              class="v-timeline-avatar-wrapper rounded-circle"
+                            >
                               <VAvatar size="x-small">
                                 <VIcon
                                   size="16"
@@ -389,21 +421,24 @@ const resolveDeliveryType = (type: string, isIntercityDelivery: boolean) => {
                             </div>
                           </template>
 
-                          <div class="d-flex justify-space-between text-subtitle-2">
-                            <span class="font-weight-regular">
-                              Статус
-                            </span>
-                            <div :class="`text-${resolveStatus(order.status).color}`">
+                          <div
+                            class="d-flex justify-space-between text-subtitle-2"
+                          >
+                            <span class="font-weight-regular"> Статус </span>
+                            <div
+                              :class="`text-${
+                                resolveStatus(order.status).color
+                              }`"
+                            >
                               {{ resolveStatus(order.status).text }}
                             </div>
                           </div>
                         </VTimelineItem>
-                        <VTimelineItem
-                          size="x-small"
-                          fill-dot
-                        >
+                        <VTimelineItem size="x-small" fill-dot>
                           <template #icon>
-                            <div class="v-timeline-avatar-wrapper rounded-circle">
+                            <div
+                              class="v-timeline-avatar-wrapper rounded-circle"
+                            >
                               <VAvatar size="x-small">
                                 <VIcon
                                   size="16"
@@ -414,19 +449,20 @@ const resolveDeliveryType = (type: string, isIntercityDelivery: boolean) => {
                             </div>
                           </template>
 
-                          <div class="d-flex justify-space-between text-subtitle-2">
+                          <div
+                            class="d-flex justify-space-between text-subtitle-2"
+                          >
                             <span class="font-weight-regular">
                               Дата поступления
                             </span>
                             <div>18/07/2023</div>
                           </div>
                         </VTimelineItem>
-                        <VTimelineItem
-                          size="x-small"
-                          fill-dot
-                        >
+                        <VTimelineItem size="x-small" fill-dot>
                           <template #icon>
-                            <div class="v-timeline-avatar-wrapper rounded-circle">
+                            <div
+                              class="v-timeline-avatar-wrapper rounded-circle"
+                            >
                               <VAvatar size="x-small">
                                 <VIcon
                                   size="16"
@@ -437,19 +473,18 @@ const resolveDeliveryType = (type: string, isIntercityDelivery: boolean) => {
                             </div>
                           </template>
 
-                          <div class="d-flex justify-space-between text-subtitle-2">
-                            <span class="font-weight-regular">
-                              Сумма
-                            </span>
+                          <div
+                            class="d-flex justify-space-between text-subtitle-2"
+                          >
+                            <span class="font-weight-regular"> Сумма </span>
                             <div>{{ formatNumber(order.totalPrice) }} ₸</div>
                           </div>
                         </VTimelineItem>
-                        <VTimelineItem
-                          size="x-small"
-                          fill-dot
-                        >
+                        <VTimelineItem size="x-small" fill-dot>
                           <template #icon>
-                            <div class="v-timeline-avatar-wrapper rounded-circle">
+                            <div
+                              class="v-timeline-avatar-wrapper rounded-circle"
+                            >
                               <VAvatar size="x-small">
                                 <VIcon
                                   size="16"
@@ -460,7 +495,9 @@ const resolveDeliveryType = (type: string, isIntercityDelivery: boolean) => {
                             </div>
                           </template>
 
-                          <div class="d-flex justify-space-between text-subtitle-2">
+                          <div
+                            class="d-flex justify-space-between text-subtitle-2"
+                          >
                             <span class="font-weight-regular">
                               Способ оплаты
                             </span>
@@ -469,12 +506,11 @@ const resolveDeliveryType = (type: string, isIntercityDelivery: boolean) => {
                             </div>
                           </div>
                         </VTimelineItem>
-                        <VTimelineItem
-                          size="x-small"
-                          fill-dot
-                        >
+                        <VTimelineItem size="x-small" fill-dot>
                           <template #icon>
-                            <div class="v-timeline-avatar-wrapper rounded-circle">
+                            <div
+                              class="v-timeline-avatar-wrapper rounded-circle"
+                            >
                               <VAvatar size="x-small">
                                 <VIcon
                                   size="16"
@@ -485,11 +521,25 @@ const resolveDeliveryType = (type: string, isIntercityDelivery: boolean) => {
                             </div>
                           </template>
 
-                          <div class="d-flex justify-space-between text-subtitle-2">
+                          <div
+                            class="d-flex justify-space-between text-subtitle-2"
+                          >
                             <span class="font-weight-regular">
-                              {{ resolveDeliveryType(order.deliveryMode, order.isIntercityDelivery).title }}
+                              {{
+                                resolveDeliveryType(
+                                  order.deliveryMode,
+                                  order.isIntercityDelivery,
+                                ).title
+                              }}
                             </span>
-                            <div>{{ resolveDeliveryType(order.deliveryMode, order.isIntercityDelivery).text }}</div>
+                            <div>
+                              {{
+                                resolveDeliveryType(
+                                  order.deliveryMode,
+                                  order.isIntercityDelivery,
+                                ).text
+                              }}
+                            </div>
                           </div>
                         </VTimelineItem>
                         <VTimelineItem
@@ -498,7 +548,9 @@ const resolveDeliveryType = (type: string, isIntercityDelivery: boolean) => {
                           fill-dot
                         >
                           <template #icon>
-                            <div class="v-timeline-avatar-wrapper rounded-circle">
+                            <div
+                              class="v-timeline-avatar-wrapper rounded-circle"
+                            >
                               <VAvatar size="x-small">
                                 <VIcon
                                   size="16"
@@ -509,20 +561,17 @@ const resolveDeliveryType = (type: string, isIntercityDelivery: boolean) => {
                             </div>
                           </template>
 
-                          <div class="d-flex justify-space-between text-subtitle-2">
-                            <span class="font-weight-regular">
-                              Адрес
-                            </span>
+                          <div
+                            class="d-flex justify-space-between text-subtitle-2"
+                          >
+                            <span class="font-weight-regular"> Адрес </span>
                             <div>{{ order.deliveryAddress }}</div>
                           </div>
                         </VTimelineItem>
                       </VTimeline>
                     </VCardText>
                   </div>
-                  <VDivider
-                    class="d-none d-md-block"
-                    vertical
-                  />
+                  <VDivider class="d-none d-md-block" vertical />
                   <div class="shopConfig">
                     <VCardText class="pt-3 pb-3 pr-0 pl-0">
                       <div class="pr-3 pl-3 font-weight-semibold pb-4 text-sm">
@@ -530,29 +579,29 @@ const resolveDeliveryType = (type: string, isIntercityDelivery: boolean) => {
                       </div>
                       <div>
                         <div
-                          v-for="(nomenclature, index) in order.nomenclature"
+                          v-for="(product, index) in order.nomenclature"
                           :key="index"
                         >
-                          <VDivider
-                            v-if="index !== 0"
-                            class="mt-2 mb-2"
-                          />
+                          <VDivider v-if="index !== 0" class="mt-2 mb-2" />
                           <div class="d-flex align-center pr-3 pl-3">
-                            <TableAvatar
+                            <!-- <TableAvatar
                               :use-cdn="false"
                               :img="nomenclature.product.thumbnailUrl"
                               rounded="sm"
-                            />
+                            /> -->
                             <div class="text-sm">
                               <div class="order-product-name">
                                 <a
                                   class="text-link shop-name"
-                                  :href="`https://kaspi.kz/shop/p/p-${nomenclature.product.id}`"
+                                  :href="`https://kaspi.kz/shop/p/p-${product.id}`"
                                   target="_blank"
-                                >{{ nomenclature.product.name }}</a>
+                                  >{{ product.name }}</a
+                                >
                               </div>
                               <div class="mt-1 text-standart-theme">
-                                298305 / {{ formatNumber(nomenclature.basePrice) }} ₸ / {{ nomenclature.quantity }} шт.
+                                {{ product.id }} /
+                                {{ formatNumber(product.basePrice) }} ₸ /
+                                {{ product.quantity }} шт.
                               </div>
                             </div>
                           </div>
@@ -560,10 +609,7 @@ const resolveDeliveryType = (type: string, isIntercityDelivery: boolean) => {
                       </div>
                     </VCardText>
                   </div>
-                  <VDivider
-                    class="d-none d-md-block"
-                    vertical
-                  />
+                  <VDivider class="d-none d-md-block" vertical />
                   <div class="shopConfig">
                     <VCardText class="pt-3 pb-3">
                       <div class="font-weight-semibold pb-4 text-sm">
@@ -591,21 +637,12 @@ const resolveDeliveryType = (type: string, isIntercityDelivery: boolean) => {
           </VCol>
         </VRow>
       </VCol>
-      <VCol
-        v-else
-        cols="12"
-      >
-        <div
-          class="text-center pa-10"
-        >
-          <VProgressCircular
-            indeterminate
-            color="primary"
-          />
+      <VCol v-else cols="12">
+        <div class="text-center pa-10">
+          <VProgressCircular indeterminate color="primary" />
         </div>
       </VCol>
     </VRow>
-    <div v-else>Заказы вот вот станут доступны 😁</div>
   </section>
 </template>
 
@@ -617,7 +654,7 @@ const resolveDeliveryType = (type: string, isIntercityDelivery: boolean) => {
   grid-row-gap: 10px;
 }
 .v-timeline-item__body {
-  padding-inline-start: 16px!important;
+  padding-inline-start: 16px !important;
 }
 
 .shopConfig {
