@@ -281,7 +281,7 @@ const resolveDeliveryType = (type: string, isIntercityDelivery: boolean) => {
               <VTextField
                 v-model="searchQuery"
                 prepend-inner-icon="tabler-search"
-                placeholder="Поиск"
+                placeholder="Поиск по номеру заказа"
                 clearable
                 @input="onSearch"
               />
@@ -355,7 +355,7 @@ const resolveDeliveryType = (type: string, isIntercityDelivery: boolean) => {
                       </div>
                     </div>
                   </div>
-                  <div class="d-flex mt-2 mt-md-0">
+                  <!-- <div class="d-flex mt-2 mt-md-0">
                     <VBtn
                       v-if="order.state === 'NEW'"
                       icon
@@ -386,7 +386,7 @@ const resolveDeliveryType = (type: string, isIntercityDelivery: boolean) => {
                     >
                       <VIcon size="22" icon="tabler-x" />
                     </VBtn>
-                  </div>
+                  </div> -->
                 </div>
               </VCardText>
 
