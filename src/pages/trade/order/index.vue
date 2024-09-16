@@ -145,6 +145,9 @@ const onSearch = debounce((e) => {
   tableParams.search = e.target.value
 }, 500)
 
+const handlePerPageChange = (value: number) =>
+  (tableParams.pagination.perPage = value)
+
 const clearSearch = () => {
   tableParams.pagination.currentPage = 1
   tableParams.search = ''
@@ -286,6 +289,15 @@ const resolveDeliveryType = (type: string, isIntercityDelivery: boolean) => {
                 @input="onSearch"
               />
             </VResponsive>
+            <div class="ml-2 d-none d-lg-block" style="width: 80px">
+              <VSelect
+                variant="outlined"
+                density="compact"
+                :items="[10, 20, 30, 50, 100]"
+                :value="tableParams.pagination.perPage"
+                @update:model-value="handlePerPageChange"
+              />
+            </div>
           </VCardText>
           <VCardText class="d-flex flex-wrap gap-2">
             <VBtn
