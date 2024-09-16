@@ -83,6 +83,7 @@ const isShopDiscountDialogOpen = ref(false)
 const isShopSpeedDialogOpen = ref(false)
 const isShopPlanDialogOpen = ref(false)
 const isConfirmRestartBot = ref(false)
+const isConfirmRestartSync = ref(false)
 const selectedShopId = ref()
 const isChangePaymentDialogOpen = ref()
 const dialogConfirmationWithPreloader = ref<InstanceType<
@@ -220,6 +221,20 @@ const confirmRestartBot = async (confirm: boolean) => {
   if (requestStatus) emit('update')
 }
 
+const confirmRestartSync = async (confirm: boolean) => {
+  if (!confirm) return
+
+  const { requestStatus, data } = <RequestResult>(
+    await sendPost('control/shop/restart-sync', {
+      shopId: selectedShopId.value,
+    })
+  )
+
+  if (dialogConfirmationWithPreloader.value) {
+    dialogConfirmationWithPreloader.value.triggerFinishConfirm()
+  }
+}
+
 const acceptPartner = async (confirm: boolean) => {
   if (!confirm) return notConfirmed()
 
@@ -316,6 +331,12 @@ const resolveColor = (status: boolean) => {
 
 const triggerRestartBot = (shopId: number) => {
   isConfirmRestartBot.value = true
+
+  selectedShopId.value = shopId
+}
+
+const triggerRestartSync = (shopId: number) => {
+  isConfirmRestartSync.value = true
 
   selectedShopId.value = shopId
 }
@@ -706,18 +727,31 @@ const cancelRefuse = async (partnerId: number, rowIndex: number) => {
                           fill-dot
                         >
                           <template #icon>
-                            <div class="v-timeline-avatar-wrapper rounded-circle">
+                            <div
+                              class="v-timeline-avatar-wrapper rounded-circle"
+                            >
                               <VAvatar size="x-small">
-                                <VIcon size="16" icon="tabler-tag" color="secondary" />
+                                <VIcon
+                                  size="16"
+                                  icon="tabler-tag"
+                                  color="secondary"
+                                />
                               </VAvatar>
                             </div>
                           </template>
 
-                          <div class="d-flex justify-space-between text-subtitle-2">
-                            <span class="font-weight-regular">Рекомендуется:</span>
+                          <div
+                            class="d-flex justify-space-between text-subtitle-2"
+                          >
+                            <span class="font-weight-regular"
+                              >Рекомендуется:</span
+                            >
                             <div
                               class="d-flex justify-space-between text-subtitle-2 gap-1"
-                              :class="{ 'text-error': row.pricePerMonth !== row.suggestionPrice }"
+                              :class="{
+                                'text-error':
+                                  row.pricePerMonth !== row.suggestionPrice,
+                              }"
                             >
                               {{ formatNumber(row.suggestionPrice) }} ₸ / мес.
                             </div>
@@ -882,7 +916,11 @@ const cancelRefuse = async (partnerId: number, rowIndex: number) => {
                             >
                           </div>
                         </VTimelineItem>
-                        <VTimelineItem v-if="row.isRefused" size="x-small" fill-dot>
+                        <VTimelineItem
+                          v-if="row.isRefused"
+                          size="x-small"
+                          fill-dot
+                        >
                           <template #icon>
                             <div
                               class="v-timeline-avatar-wrapper rounded-circle"
@@ -900,15 +938,15 @@ const cancelRefuse = async (partnerId: number, rowIndex: number) => {
                           <div
                             class="d-flex justify-space-between text-subtitle-2"
                           >
-                            <span class="font-weight-regular"> Причина отказа </span>
+                            <span class="font-weight-regular">
+                              Причина отказа
+                            </span>
                             <span
                               v-if="row.refuseReason"
                               class="text-error cursor"
                               >{{ row.refuseReason }}</span
                             >
-                            <span
-                              v-else
-                              class="text-error cursor"
+                            <span v-else class="text-error cursor"
                               >Не указана</span
                             >
                           </div>
@@ -1002,7 +1040,10 @@ const cancelRefuse = async (partnerId: number, rowIndex: number) => {
                                 >Синхронизировать товар</a
                               >
                             </div>
-                            <div v-if="!shop.isUsedTestPeriodTurboPlus" class="mt-1 d-flex gap-2 flex-wrap" >
+                            <div
+                              v-if="!shop.isUsedTestPeriodTurboPlus"
+                              class="mt-1 d-flex gap-2 flex-wrap"
+                            >
                               <a
                                 class="text-link"
                                 @click="openDialogTestPeriodTurboPlus(shop.id)"
@@ -1014,6 +1055,13 @@ const cancelRefuse = async (partnerId: number, rowIndex: number) => {
                                 class="text-link"
                                 @click="triggerRestartBot(shop.id)"
                                 >Перезапустить бота</a
+                              >
+                            </div>
+                            <div class="mt-1 d-flex gap-2 flex-wrap">
+                              <a
+                                class="text-link"
+                                @click="triggerRestartSync(shop.id)"
+                                >Перезапустить синхронизацию</a
                               >
                             </div>
                             <div class="mt-1 d-flex gap-2 flex-wrap">
@@ -1363,6 +1411,14 @@ const cancelRefuse = async (partnerId: number, rowIndex: number) => {
       additional-color="warning"
       ref="dialogConfirmationWithPreloader"
       @confirm="confirmRestartBot"
+    />
+    <ConfirmationDialogWithLoader
+      v-model:isDialogVisible="isConfirmRestartSync"
+      confirmation-msg="Вы уверены что хотите перезапустить синхронизацию?"
+      additional-msg="Синхронизация происходит автоматически каждые полчаса"
+      additional-color="warning"
+      ref="dialogConfirmationWithPreloader"
+      @confirm="confirmRestartSync"
     />
     <ConfirmationDialog
       v-model:isDialogVisible="isTurboPlusTestDialogOpen"

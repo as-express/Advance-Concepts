@@ -190,5 +190,10 @@
     "title": "Интеграционный ключ успешно добавлен",
     "text": "Ключ верифицирован",
     "icon": "success"
+  },
+  "SHOP_SYNC_RESTARTED_SUCCESSFULLY": {
+    "toast": true,
+    "title": "Синхронизация успешно перезапущена",
+    "icon": "success"
   }
 }
