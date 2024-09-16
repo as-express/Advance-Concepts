@@ -346,6 +346,15 @@ const resolveDeliveryType = (type: string, isIntercityDelivery: boolean) => {
                           :class="`text-${resolveState(order.state).color}`"
                           >{{ resolveState(order.state).text }}</span
                         >
+                        /
+                        <span>
+                          <a
+                            :href="`https://kaspi.kz/mc/#/orders/${order.code}`"
+                            target="_blank"
+                          >
+                            Ссылка на заказ</a
+                          >
+                        </span>
                       </div>
                       <div class="text-sm d-flex gap-2 flex-wrap align-center">
                         <!-- <div class="d-flex align-center">
@@ -555,7 +564,7 @@ const resolveDeliveryType = (type: string, isIntercityDelivery: boolean) => {
                           </div>
                         </VTimelineItem>
                         <VTimelineItem
-                          v-if="order.deliveryAddress"
+                          v-if="order.cityName"
                           size="x-small"
                           fill-dot
                         >
@@ -576,8 +585,16 @@ const resolveDeliveryType = (type: string, isIntercityDelivery: boolean) => {
                           <div
                             class="d-flex justify-space-between text-subtitle-2"
                           >
-                            <span class="font-weight-regular"> Адрес </span>
-                            <div>{{ order.deliveryAddress }}</div>
+                            <div>
+                              <span class="font-weight-regular"> Город </span>
+                            </div>
+                            <div>
+                              {{
+                                order.cityName
+                                  ? order.cityName
+                                  : 'Город не указан'
+                              }}
+                            </div>
                           </div>
                         </VTimelineItem>
                       </VTimeline>
@@ -625,7 +642,45 @@ const resolveDeliveryType = (type: string, isIntercityDelivery: boolean) => {
                   <div class="shopConfig">
                     <VCardText class="pt-3 pb-3">
                       <div class="font-weight-semibold pb-4 text-sm">
-                        Комментарий
+                        Доп. информация
+                      </div>
+                      <div class="d-flex flex-column">
+                        <span v-if="order.deliveryAddress"
+                          ><span class="font-weight-bold mr-1">Адрес:</span>
+                          {{ order.deliveryAddress }}</span
+                        >
+                        <span class="mt-3 font-weight-bold"> Остатки: </span>
+                        <v-simple-table class="mt-4">
+                          <thead>
+                            <tr>
+                              <th class="text-left">Код товара</th>
+                              <th class="text-left">Снято</th>
+                              <th class="text-left">Дата снятия</th>
+                              <th class="text-left">Возвращен</th>
+                            </tr>
+                          </thead>
+                          <tbody>
+                            <tr
+                              v-for="(item, index) in order.nomenclature"
+                              :key="index"
+                            >
+                              <td>{{ item.id }}</td>
+                              <td>{{ item.quantity }}</td>
+                              <td>
+                                <span v-if="item.quantityBeforeRemoving">{{
+                                  item.quantityBeforeRemoving
+                                }}</span
+                                ><span v-else class="text-info">Нет</span>
+                              </td>
+                              <td>
+                                <span v-if="item.returnedDate">{{
+                                  item.returnedDate
+                                }}</span
+                                ><span v-else class="text-info">Нет</span>
+                              </td>
+                            </tr>
+                          </tbody>
+                        </v-simple-table>
                       </div>
                     </VCardText>
                   </div>
