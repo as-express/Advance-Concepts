@@ -20,6 +20,7 @@ import { TABLE_MODULE } from '@/shared/table/consts'
 import DateFormat from '@/views/components/resolvers/DateFormat.vue'
 import SwitchEditable from '@/views/components/editable/SwitchEditable.vue'
 import { useTradeProductStore } from '@/shared/TradeProduct/TradeProductStore'
+import others from '@/shared/navigation/vertical/others'
 
 const { formatNumber, formatDate, formatPhone } = formatUtils()
 
@@ -650,7 +651,7 @@ const resolveDeliveryType = (type: string, isIntercityDelivery: boolean) => {
                           {{ order.deliveryAddress }}</span
                         >
                         <span class="mt-3 font-weight-bold"> Остатки: </span>
-                        <v-simple-table class="mt-4">
+                        <VSimpleTable v-if="order.isHandled && order.nomemclature.some(item => item.removedDate)" class="mt-4">
                           <thead>
                             <tr>
                               <th class="text-left">Код товара</th>
@@ -680,7 +681,11 @@ const resolveDeliveryType = (type: string, isIntercityDelivery: boolean) => {
                               </td>
                             </tr>
                           </tbody>
-                        </v-simple-table>
+                        </VSimpleTable>
+                        <div v-else class="text-info">
+                          Функция контроля остатков не использовалась на этом
+                          заказе
+                        </div>
                       </div>
                     </VCardText>
                   </div>
