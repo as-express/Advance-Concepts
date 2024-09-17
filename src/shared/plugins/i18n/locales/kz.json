@@ -139,6 +139,7 @@
     },
     "product": {
       "massive-changes": "Жаппай өзгерістер ",
+      "export-margin":"Маржа экспорты",
       "add-product": "Тауар қосу ",
       "unsale": "Сатылымнан шығару ",
       "enable-bot": "Ботты қосу ",
@@ -166,6 +167,7 @@
       "last-import": "Соңғы импорт ",
       "no-imports": "импорт орындалмады ",
       "product-exports": "Тауарлар экспорты ",
+      "product-margin-exports": "Тауарлар маржасының экспорты",
       "пикп": "Алып кету ",
       "kaspi-delivery": "KASPI Shipping ",
       "delivery": "Жеткізу ",
@@ -280,7 +282,9 @@
       "success": "Сәтті ",
       "download-file": "Файлды жүктеп алу ",
       "close": "жабу ",
-      "export": "Экспорт"
+      "export": "Экспорт",
+      "export-margin": "Маржа экспорты",
+      "product-type": "өнім түрі"
     },
     "ui": {
       "tooltip-title": "Көмек анықтамасын көру үшін белгішенің үстіне апарыңыз"
