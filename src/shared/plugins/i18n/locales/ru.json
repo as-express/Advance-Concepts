@@ -133,8 +133,10 @@
       "use-id-shopcompet": "Вы можете указать ID магазина с которым не хотите конкурировать",
       "kaspi-orders": "Контроль остатков",
       "kaspi-reviews": "KASPI отзывы",
+      "sync-orders": "KASPI заказы",
       "kaspi-orders-tooltip": "Контроль остатков для вашего магазина",
-      "kaspi-reviews-tooltip": "KASPI отзывы - автоматизируют вашу обратную связь с клиентом"
+      "kaspi-reviews-tooltip": "KASPI отзывы - автоматизируют вашу обратную связь с клиентом",
+      "sync-orders-tooltip": "Синхронизация заказов"
     },
     "product": {
       "massive-changes": "Массовые изменения ",

@@ -71,6 +71,7 @@ const tariffId = ref()
 const apiToken = ref('')
 const isKaspiReviewsOn = ref()
 const isOrdersFunctionOn = ref()
+const isSyncOrders = ref()
 
 const isPartnerCommentDialogOpen = ref(false)
 const isSyncOfferDialogOpen = ref(false)
@@ -189,11 +190,13 @@ const selectShopQuantiy = (
   apiTokenVar: string,
   isKaspiReviewsOnVar: boolean,
   isOrdersFunctionOnVar: boolean,
+  isSyncOrdersVar: boolean,
 ) => {
   selectedId.value = shopId
   apiToken.value = apiTokenVar
   isKaspiReviewsOn.value = isKaspiReviewsOnVar
   isOrdersFunctionOn.value = isOrdersFunctionOnVar
+  isSyncOrders.value = isSyncOrdersVar
 
   if (type === 'shopQuantityModal') isShopQunatityDialogOpen.value = true
 }
@@ -706,18 +709,31 @@ const cancelRefuse = async (partnerId: number, rowIndex: number) => {
                           fill-dot
                         >
                           <template #icon>
-                            <div class="v-timeline-avatar-wrapper rounded-circle">
+                            <div
+                              class="v-timeline-avatar-wrapper rounded-circle"
+                            >
                               <VAvatar size="x-small">
-                                <VIcon size="16" icon="tabler-tag" color="secondary" />
+                                <VIcon
+                                  size="16"
+                                  icon="tabler-tag"
+                                  color="secondary"
+                                />
                               </VAvatar>
                             </div>
                           </template>
 
-                          <div class="d-flex justify-space-between text-subtitle-2">
-                            <span class="font-weight-regular">Рекомендуется:</span>
+                          <div
+                            class="d-flex justify-space-between text-subtitle-2"
+                          >
+                            <span class="font-weight-regular"
+                              >Рекомендуется:</span
+                            >
                             <div
                               class="d-flex justify-space-between text-subtitle-2 gap-1"
-                              :class="{ 'text-error': row.pricePerMonth !== row.suggestionPrice }"
+                              :class="{
+                                'text-error':
+                                  row.pricePerMonth !== row.suggestionPrice,
+                              }"
                             >
                               {{ formatNumber(row.suggestionPrice) }} ₸ / мес.
                             </div>
@@ -882,7 +898,11 @@ const cancelRefuse = async (partnerId: number, rowIndex: number) => {
                             >
                           </div>
                         </VTimelineItem>
-                        <VTimelineItem v-if="row.isRefused" size="x-small" fill-dot>
+                        <VTimelineItem
+                          v-if="row.isRefused"
+                          size="x-small"
+                          fill-dot
+                        >
                           <template #icon>
                             <div
                               class="v-timeline-avatar-wrapper rounded-circle"
@@ -900,15 +920,15 @@ const cancelRefuse = async (partnerId: number, rowIndex: number) => {
                           <div
                             class="d-flex justify-space-between text-subtitle-2"
                           >
-                            <span class="font-weight-regular"> Причина отказа </span>
+                            <span class="font-weight-regular">
+                              Причина отказа
+                            </span>
                             <span
                               v-if="row.refuseReason"
                               class="text-error cursor"
                               >{{ row.refuseReason }}</span
                             >
-                            <span
-                              v-else
-                              class="text-error cursor"
+                            <span v-else class="text-error cursor"
                               >Не указана</span
                             >
                           </div>
@@ -1002,7 +1022,10 @@ const cancelRefuse = async (partnerId: number, rowIndex: number) => {
                                 >Синхронизировать товар</a
                               >
                             </div>
-                            <div v-if="!shop.isUsedTestPeriodTurboPlus" class="mt-1 d-flex gap-2 flex-wrap" >
+                            <div
+                              v-if="!shop.isUsedTestPeriodTurboPlus"
+                              class="mt-1 d-flex gap-2 flex-wrap"
+                            >
                               <a
                                 class="text-link"
                                 @click="openDialogTestPeriodTurboPlus(shop.id)"
@@ -1155,6 +1178,7 @@ const cancelRefuse = async (partnerId: number, rowIndex: number) => {
                                     shop.apiToken,
                                     shop.isKaspiReviewsOn,
                                     shop.isOrdersFunctionOn,
+                                    shop.isSyncOrders,
                                   )
                                 "
                               >
@@ -1382,6 +1406,7 @@ const cancelRefuse = async (partnerId: number, rowIndex: number) => {
       :is-orders-function-on="isOrdersFunctionOn"
       :shop-id="selectedId"
       :api-token="apiToken"
+      :is-sync-orders="isSyncOrders"
       @close="isShopQunatityDialogOpen = false"
       @update="fetchRows"
     />

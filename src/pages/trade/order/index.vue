@@ -9,6 +9,7 @@ import {
   saveTableParams,
 } from '@/shared/table/service'
 import formatUtils from '@/shared/format.utils'
+import BaseFormatDate from '@/views/components/ui/BaseFormatDate.vue'
 import PartnerCommentsModal from '@/views/account/partner/PartnerCommentsModal.vue'
 import FormPartnerCommentDrawer from '@/views/account/partner/FormPartnerCommentDrawer.vue'
 import TableAvatar from '@/views/components/table/TableAvatar.vue'
@@ -21,6 +22,8 @@ import DateFormat from '@/views/components/resolvers/DateFormat.vue'
 import SwitchEditable from '@/views/components/editable/SwitchEditable.vue'
 import { useTradeProductStore } from '@/shared/TradeProduct/TradeProductStore'
 import others from '@/shared/navigation/vertical/others'
+import AppDateTimePicker from '@/@core/components/AppDateTimePicker.vue'
+
 
 const { formatNumber, formatDate, formatPhone } = formatUtils()
 
@@ -67,6 +70,10 @@ const isPartnerBalanceDialogOpen = ref(false)
 const isPartnerChangeManagerDialogOpen = ref(false)
 const shops = ref([])
 const selectedShopId = ref<number | null>(null)
+const dateRange = ref()
+
+const dateFrom = ref()
+const dateTo = ref()
 
 const { sendGet, sendPost } = senderRequest()
 
@@ -148,6 +155,28 @@ const onSearch = debounce((e) => {
 
 const handlePerPageChange = (value: number) =>
   (tableParams.pagination.perPage = value)
+
+watch(dateRange, (newRange) => {
+  if (newRange && newRange.includes(' — ')) {
+    const [from, to] = newRange.split(' — ')
+    dateFrom.value = from
+    dateTo.value = to
+
+    tableParams.filter.dateFrom = dateFrom.value
+    tableParams.filter.dateTo = dateTo.value
+
+    fetchRows()
+  } else {
+    dateFrom.value = ''
+    dateTo.value = ''
+  }
+})
+
+const clearDate = () => {
+  dateRange.value = ''
+  delete tableParams.filter.dateTo
+  delete tableParams.filter.dateFrom
+}
 
 const clearSearch = () => {
   tableParams.pagination.currentPage = 1
@@ -298,6 +327,18 @@ const resolveDeliveryType = (type: string, isIntercityDelivery: boolean) => {
                 :value="tableParams.pagination.perPage"
                 @update:model-value="handlePerPageChange"
               />
+            </div>
+          </VCardText>
+          <VCardText>
+            <div class="d-flex gap-5 align-center">
+              <div class="mwidth">
+                <AppDateTimePicker
+                  v-model="dateRange"
+                  label="Выберите период"
+                  :config="{ mode: 'range' }"
+                />
+              </div>
+              <div><VBtn @click="clearDate">Очистить</VBtn></div>
             </div>
           </VCardText>
           <VCardText class="d-flex flex-wrap gap-2">
@@ -477,7 +518,12 @@ const resolveDeliveryType = (type: string, isIntercityDelivery: boolean) => {
                             <span class="font-weight-regular">
                               Дата поступления
                             </span>
-                            <div>18/07/2023</div>
+                            <div>
+                              <BaseFormatDate
+                                class="font-weight-medium"
+                                :date="order.creationDate"
+                              />
+                            </div>
                           </div>
                         </VTimelineItem>
                         <VTimelineItem size="x-small" fill-dot>
@@ -651,7 +697,13 @@ const resolveDeliveryType = (type: string, isIntercityDelivery: boolean) => {
                           {{ order.deliveryAddress }}</span
                         >
                         <span class="mt-3 font-weight-bold"> Остатки: </span>
-                        <VSimpleTable v-if="order.isHandled && order.nomemclature.some(item => item.removedDate)" class="mt-4">
+                        <VSimpleTable
+                          v-if="
+                            order.isHandled &&
+                            order.nomemclature.some((item) => item.removedDate)
+                          "
+                          class="mt-4"
+                        >
                           <thead>
                             <tr>
                               <th class="text-left">Код товара</th>
@@ -731,6 +783,10 @@ const resolveDeliveryType = (type: string, isIntercityDelivery: boolean) => {
 
 .shopConfig {
   flex: 1 1 300px;
+}
+
+.mwidth {
+  min-width: 250px;
 }
 </style>
 
