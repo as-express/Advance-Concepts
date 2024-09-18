@@ -275,7 +275,9 @@ const resolveDiscountType = (type: string) => {
             {{ shop.isOrdersFunctionOn ? 'Вкл' : 'Выкл' }}
             <a
               class="text-link text-caption"
-              @click="selectEntity(props.shop.id, 'shopApiModal', props.shop.name)"
+              @click="
+                selectEntity(props.shop.id, 'shopApiModal', props.shop.name)
+              "
               >({{ $t('pages.common.add-api-key') }})</a
             >
           </span>
@@ -308,7 +310,44 @@ const resolveDiscountType = (type: string) => {
             {{ shop.isKaspiReviewsOn ? 'Вкл' : 'Выкл' }}
             <a
               class="text-link text-caption"
-              @click="selectEntity(props.shop.id, 'shopApiModal', props.shop.name )"
+              @click="
+                selectEntity(props.shop.id, 'shopApiModal', props.shop.name)
+              "
+              >({{ $t('pages.common.add-api-key') }})</a
+            >
+          </span>
+        </div>
+      </VTimelineItem>
+      <VTimelineItem size="x-small" fill-dot>
+        <template #icon>
+          <div class="v-timeline-avatar-wrapper rounded-circle">
+            <VAvatar size="x-small">
+              <VIcon size="16" icon="tabler-presentation-analytics" color="secondary" />
+            </VAvatar>
+            <VTooltip
+              location="top"
+              transition="scale-transition"
+              activator="parent"
+            >
+              {{ $t('pages.shop.sync-orders-tooltip') }}
+            </VTooltip>
+          </div>
+        </template>
+
+        <div class="d-flex justify-space-between text-subtitle-2">
+          <span class="font-weight-regular">
+            {{ $t('pages.shop.sync-orders') }}
+          </span>
+          <span
+            class="pointer"
+            :class="shop.isSyncOrders ? 'text-success' : 'text-error'"
+          >
+            {{ shop.isSyncOrders ? 'Вкл' : 'Выкл' }}
+            <a
+              class="text-link text-caption"
+              @click="
+                selectEntity(props.shop.id, 'shopApiModal', props.shop.name)
+              "
               >({{ $t('pages.common.add-api-key') }})</a
             >
           </span>

@@ -71,6 +71,7 @@ const tariffId = ref()
 const apiToken = ref('')
 const isKaspiReviewsOn = ref()
 const isOrdersFunctionOn = ref()
+const isSyncOrders = ref()
 
 const isPartnerCommentDialogOpen = ref(false)
 const isSyncOfferDialogOpen = ref(false)
@@ -190,11 +191,13 @@ const selectShopQuantiy = (
   apiTokenVar: string,
   isKaspiReviewsOnVar: boolean,
   isOrdersFunctionOnVar: boolean,
+  isSyncOrdersVar: boolean,
 ) => {
   selectedId.value = shopId
   apiToken.value = apiTokenVar
   isKaspiReviewsOn.value = isKaspiReviewsOnVar
   isOrdersFunctionOn.value = isOrdersFunctionOnVar
+  isSyncOrders.value = isSyncOrdersVar
 
   if (type === 'shopQuantityModal') isShopQunatityDialogOpen.value = true
 }
@@ -1203,6 +1206,7 @@ const cancelRefuse = async (partnerId: number, rowIndex: number) => {
                                     shop.apiToken,
                                     shop.isKaspiReviewsOn,
                                     shop.isOrdersFunctionOn,
+                                    shop.isSyncOrders,
                                   )
                                 "
                               >
@@ -1438,6 +1442,7 @@ const cancelRefuse = async (partnerId: number, rowIndex: number) => {
       :is-orders-function-on="isOrdersFunctionOn"
       :shop-id="selectedId"
       :api-token="apiToken"
+      :is-sync-orders="isSyncOrders"
       @close="isShopQunatityDialogOpen = false"
       @update="fetchRows"
     />

@@ -13,18 +13,21 @@ interface Props {
   apiToken: string | null
   isKaspiReviewsOn: boolean
   isOrdersFunctionOn: boolean
+  isSyncOrders: boolean
 }
 
 const isPreloader = ref(false)
 const isDialogVisible = true
 const isKaspiReviewsOn = ref()
 const isOrdersFunctionOn = ref()
+const isSyncOrders = ref()
 const apiToken = ref()
 
 const isSendPreloader = ref(false)
 
 isKaspiReviewsOn.value = props.isKaspiReviewsOn
 isOrdersFunctionOn.value = props.isOrdersFunctionOn
+isSyncOrders.value = props.isSyncOrders
 
 const { sendGet, sendPost } = senderRequest()
 
@@ -60,6 +63,7 @@ const updateFunctions = async () => {
       id: props.shopId,
       isKaspiReviewsOn: isKaspiReviewsOn.value,
       isOrdersFunctionOn: isOrdersFunctionOn.value,
+      isSyncOrders: isSyncOrders.value,
     })
   )
 
@@ -99,15 +103,18 @@ const updateFunctions = async () => {
               Интеграционный ключ сохранен
             </div>
             <VSwitch
-              id="pricing-plan-toggle"
               v-model="isOrdersFunctionOn"
               label="Контроль остатков"
               @change="updateFunctions"
             />
             <VSwitch
-              id="pricing-plan-toggle"
               v-model="isKaspiReviewsOn"
               label="Отзывы KASPI"
+              @change="updateFunctions"
+            />
+            <VSwitch
+              v-model="isSyncOrders"
+              label="Синхронизация заказов"
               @change="updateFunctions"
             />
           </div>
