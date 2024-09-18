@@ -64,7 +64,7 @@ const newAvatar = ref(null)
 const sendAvatar = async () => {
   isPreloader.value = true
 
-  const { requestStatus, data } = <RequestResult> await sendPostFormData('user-profile/upload-avatar', {
+  const { requestStatus, data } = <RequestResult> await sendPostFormData('general/user/profile/upload-avatar', {
     file: finishFile.value,
   })
 
