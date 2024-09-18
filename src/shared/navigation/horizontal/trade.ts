@@ -11,22 +11,9 @@ export default [
     title: 'nav.orders-kaspi',
     label: 'Товары KASPI',
     icon: { icon: 'tabler-package' },
-    children: [
-      {
-        title: 'nav.orders-kaspi',
-        icon: { icon: 'tabler-package' },
-        to: 'trade-product',
-        subject: 'KaspiShop',
-        action: 'KaspiShopProductForm',
-      },
-      {
-        title: 'nav.analytics-orders',
-        icon: { icon: 'tabler-analyze' },
-        to: 'trade-order',
-        subject: 'Order',
-        action: 'OrderRead',
-      },
-    ],
+    to: 'trade-product',
+    subject: 'KaspiShop',
+    action: 'KaspiShopProductForm',
   },
   {
     title: 'nav.analytics',
