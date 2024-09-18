@@ -1,19 +1,12 @@
 <script setup lang="ts">
 import FlatPickr from 'vue-flatpickr-component'
 import { useTheme } from 'vuetify'
-import { Russian } from 'flatpickr/dist/l10n/ru.js'
 
 // @ts-expect-error There won't be declaration file for it
-import {
-  filterFieldProps,
-  makeVFieldProps,
-} from 'vuetify/lib/components/VField/VField'
+import { filterFieldProps, makeVFieldProps } from 'vuetify/lib/components/VField/VField'
 
 // @ts-expect-error There won't be declaration file for it
-import {
-  filterInputProps,
-  makeVInputProps,
-} from 'vuetify/lib/components/VInput/VInput'
+import { filterInputProps, makeVInputProps } from 'vuetify/lib/components/VInput/VInput'
 
 // @ts-expect-error There won't be declaration file for it
 import { filterInputAttrs } from 'vuetify/lib/util/helpers'
@@ -53,13 +46,14 @@ const [fieldProps] = filterFieldProps(props)
 const refFlatPicker = ref()
 const { focused } = useFocus(refFlatPicker)
 const isCalendarOpen = ref(false)
-const isInlinePicker = ref()
+const isInlinePicker = ref(false)
 
 // flat picker prop manipulation
 if (compAttrs.config && compAttrs.config.inline) {
   isInlinePicker.value = compAttrs.config.inline
   Object.assign(compAttrs, { altInputClass: 'inlinePicker' })
 }
+
 // v-field clear prop
 const onClear = (el: MouseEvent) => {
   el.stopPropagation()
@@ -79,14 +73,13 @@ const vuetifyThemesName = Object.keys(vuetifyTheme.themes.value)
 // Themes class added to flat-picker component for light and dark support
 const updateThemeClassInCalendar = (activeTheme: string) => {
   // ℹ️ Flatpickr don't render it's instance in mobile and device simulator
-  if (!refFlatPicker.value.fp.calendarContainer) return
+  if (!refFlatPicker.value.fp.calendarContainer)
+    return
 
-  vuetifyThemesName.forEach((t) => {
+  vuetifyThemesName.forEach(t => {
     refFlatPicker.value.fp.calendarContainer.classList.remove(`v-theme--${t}`)
   })
-  refFlatPicker.value.fp.calendarContainer.classList.add(
-    `v-theme--${activeTheme}`,
-  )
+  refFlatPicker.value.fp.calendarContainer.classList.add(`v-theme--${activeTheme}`)
 }
 
 watch(theme, updateThemeClassInCalendar)
@@ -98,16 +91,10 @@ onMounted(() => {
 const emitModelValue = (val: string) => {
   emit('update:modelValue', val)
 }
-
-const flatpickrConfig = reactive({
-  locale: Russian,
-  mode: 'range',
-})
 </script>
 
 <template>
   <!-- v-input -->
-
   <VInput
     v-bind="{ ...inputProps, ...rootAttrs }"
     :model-value="modelValue"
@@ -134,7 +121,7 @@ const flatpickrConfig = reactive({
               ref="refFlatPicker"
               :model-value="modelValue"
               class="flat-picker-custom-style"
-              :config="flatpickrConfig"
+
               :disabled="isReadonly.value"
               @on-open="isCalendarOpen = true"
               @on-close="isCalendarOpen = false"
@@ -147,7 +134,7 @@ const flatpickrConfig = reactive({
               :value="modelValue"
               class="flat-picker-custom-style"
               type="text"
-            />
+            >
           </div>
         </template>
       </VField>
@@ -168,7 +155,7 @@ const flatpickrConfig = reactive({
 
 <style lang="scss">
 /* stylelint-disable no-descending-specificity */
-@use 'flatpickr/dist/flatpickr.css';
+@use "flatpickr/dist/flatpickr.css";
 
 .flat-picker-custom-style {
   position: absolute;
@@ -180,18 +167,12 @@ const flatpickrConfig = reactive({
   padding-inline: var(--v-field-padding-start);
 }
 
-$heading-color: rgba(
-  var(--v-theme-on-background),
-  var(--v-high-emphasis-opacity)
-);
-$body-color: rgba(
-  var(--v-theme-on-background),
-  var(--v-medium-emphasis-opacity)
-);
+$heading-color: rgba(var(--v-theme-on-background), var(--v-high-emphasis-opacity));
+$body-color: rgba(var(--v-theme-on-background), var(--v-medium-emphasis-opacity));
 $disabled-color: rgba(var(--v-theme-on-background), var(--v-disabled-opacity));
 
 // hide the input when your picker is inline
-input[altinputclass='inlinePicker'] {
+input[altinputclass="inlinePicker"] {
   display: none;
 }
 
@@ -277,16 +258,13 @@ input[altinputclass='inlinePicker'] {
     }
 
     &.flatpickr-disabled,
-    &.prevMonthDay:not(.startRange, .inRange),
-    &.nextMonthDay:not(.endRange, .inRange) {
+    &.prevMonthDay:not(.startRange,.inRange),
+    &.nextMonthDay:not(.endRange,.inRange) {
       opacity: var(--v-disabled-opacity);
     }
 
     &:hover {
-      border-color: rgba(
-        var(--v-theme-surface-variant),
-        var(--v-hover-opacity)
-      );
+      border-color: rgba(var(--v-theme-surface-variant), var(--v-hover-opacity));
       background: rgba(var(--v-theme-surface-variant), var(--v-hover-opacity));
     }
   }
@@ -307,8 +285,7 @@ input[altinputclass='inlinePicker'] {
   }
 
   .flatpickr-months {
-    border-block-end: 1px solid
-      rgba(var(--v-border-color), var(--v-border-opacity));
+    border-block-end: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
 
     .flatpickr-prev-month,
     .flatpickr-next-month {

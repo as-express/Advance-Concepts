@@ -20,8 +20,7 @@
     "employees": "Жұмысшылар ",
     "venues": "Орындар",
     "kaspi": "KASPI",
-    "reviewsKaspi": "Пікірлер KASPI",
-    "analytics-orders": "Тапсырыс аналитикасы"
+    "reviewsKaspi": "Пікірлер KASPI"
   },
   "dashboard": "Бақылау тақтасы ",
   "pages": {
@@ -135,10 +134,8 @@
       "use-id-shopcompet": "Сіз бәсекелес болғыңыз келмейтін дүкеннің ID-ін көрсете аласыз",
       "kaspi-orders": "Қалдықтарды бақылау",
       "kaspi-reviews": "KASPI пікірлері",
-      "sync-orders": "KASPI тапсырыстары",
       "kaspi-orders-tooltip": "Дүкеніңіздегі қалдықтарды бақылау",
-      "kaspi-reviews-tooltip": "Каспи пікір қалдыру - автоматты түрде клиенттеріңізбен кері байланыс орнатады",
-      "sync-orders-tooltip": "Тапсырыстардың синхрондау"
+      "kaspi-reviews-tooltip": "Каспи пікір қалдыру - автоматты түрде клиенттеріңізбен кері байланыс орнатады"
     },
     "product": {
       "massive-changes": "Жаппай өзгерістер ",

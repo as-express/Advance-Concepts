@@ -20,8 +20,7 @@
     "manager-reviews": "Отзывы о менеджерах ",
     "employees": "Сотрудники ",
     "venues": "Площадки",
-    "reviewsKaspi": "Отзывы KASPI",
-    "analytics-orders": "Аналитика заказов"
+    "reviewsKaspi": "Отзывы KASPI"
   },
   "pages": {
     "dashboard": {
@@ -133,10 +132,8 @@
       "use-id-shopcompet": "Вы можете указать ID магазина с которым не хотите конкурировать",
       "kaspi-orders": "Контроль остатков",
       "kaspi-reviews": "KASPI отзывы",
-      "sync-orders": "KASPI заказы",
       "kaspi-orders-tooltip": "Контроль остатков для вашего магазина",
-      "kaspi-reviews-tooltip": "KASPI отзывы - автоматизируют вашу обратную связь с клиентом",
-      "sync-orders-tooltip": "Синхронизация заказов"
+      "kaspi-reviews-tooltip": "KASPI отзывы - автоматизируют вашу обратную связь с клиентом"
     },
     "product": {
       "massive-changes": "Массовые изменения ",
