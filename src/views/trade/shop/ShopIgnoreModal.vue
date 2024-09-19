@@ -138,6 +138,7 @@ const fetchDelete = async (id: number) => {
             style="border-bottom:0;"
           >
             <thead>
+              <th>Название</th>
               <th>ID</th>
               <th>Действие</th>
             </thead>
@@ -146,6 +147,7 @@ const fetchDelete = async (id: number) => {
                 v-for="(shop, key) in list"
                 :key="key"
               >
+                <td>{{ shop.shopName }}</td>
                 <td>{{ shop.merchantId }}</td>
                 <td>
                   <a
