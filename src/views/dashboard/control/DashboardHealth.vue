@@ -2,152 +2,154 @@
 import type { RequestResult } from '@/shared/request'
 import senderRequest from '@/shared/request'
 import PreloaderCircular from '@/views/components/ui/PreloaderCircular.vue'
-import DateFormat from '@/views/components/resolvers/DateFormat.vue'
 
-const {
-  sendGet,
-  sendPost,
-} = senderRequest()
+const { sendGet, sendPost } = senderRequest()
 
 const isPreloader = ref(true)
 const heartColor = ref('success')
 
 const groupList = ref([])
 
+// Определение цвета сердца в зависимости от ошибок
 const findError = (services: any) => {
   const findErrorIndex = services.findIndex((item: any) => item.errorCount > 0)
   if (findErrorIndex !== -1) {
     heartColor.value = 'error'
-
     return true
   }
-
   return false
 }
 
+// Получение данных
 const fetch = async () => {
   isPreloader.value = true
 
-  const { requestStatus, data } = <RequestResult> await sendGet('health/get-list', {})
-  if (requestStatus)
-    groupList.value = data.list
+  const { requestStatus, data } = <RequestResult>(
+    await sendGet('control/stats/get-farm-stats', {})
+  )
+  if (requestStatus) groupList.value = data.list
 
   isPreloader.value = false
 }
 
-// fetch()
-
-const panel = ref(null)
+fetch()
 
 const resolveColor = (errorCount: number) => {
-  if (errorCount > 0)
-    return 'text-error'
-
-  return 'text-success'
+  return errorCount > 0 ? 'text-error' : 'text-success'
 }
 
+// Очистка ошибок для отдельного сервиса
 const clearServiceErrors = async (id: string) => {
-  const { requestStatus } = <RequestResult> await sendPost('health/clear-service-errors', {
-    id,
-  })
-
+  const { requestStatus } = <RequestResult>(
+    await sendPost('health/clear-service-errors', { id })
+  )
   if (requestStatus) {
     heartColor.value = 'success'
     fetch()
   }
 }
 
+// Очистка ошибок для всех сервисов
 const clearServicesErrors = async () => {
-  const { requestStatus } = <RequestResult> await sendPost('health/clear-services-errors', {})
-
+  const { requestStatus } = <RequestResult>(
+    await sendPost('health/clear-services-errors', {})
+  )
   if (requestStatus) {
     heartColor.value = 'success'
     fetch()
   }
+}
+
+// Колонки - имена объектов
+const columns = computed(() => groupList.value.map((item) => item.name))
+
+// Функция для преобразования времени в интервал
+const formatTimeInterval = (date: string) => {
+  const createdDate = new Date(date)
+  const startHour = createdDate.getHours() - 1
+  const endHour = createdDate.getHours()
+  return {
+    interval: `${startHour}:00-${endHour}:00`,
+    timestamp: createdDate.getTime(), // Для сортировки используем timestamp
+  }
+}
+
+// Получение всех уникальных интервалов времени с сортировкой
+const times = computed(() => {
+  const allTimes = groupList.value.flatMap((item) =>
+    item.array.map((el) => formatTimeInterval(el.createdDate)),
+  )
+
+  // Убираем дубликаты по интервалу времени и сортируем по timestamp
+  const uniqueTimes = [
+    ...new Map(allTimes.map((item) => [item.interval, item])).values(),
+  ]
+
+  return uniqueTimes
+    .sort((a, b) => b.timestamp - a.timestamp)
+    .map((item) => item.interval)
+})
+
+// Функция для получения successCount по имени и времени
+const getSuccessCount = (name: any, time: any) => {
+  const item = groupList.value.find((item) => item.name === name)
+  if (item) {
+    const arrayItem = item.array.find(
+      (el) => formatTimeInterval(el.createdDate).interval === time,
+    )
+    return arrayItem ? arrayItem.successCount : null
+  }
+  return null
+}
+
+// Функция для подсчета суммы successCount для времени
+const getTotalSuccessCount = (time: any) => {
+  return columns.value.reduce((sum, name) => {
+    const count = getSuccessCount(name, time)
+    return sum + (count || 0)
+  }, 0)
 }
 </script>
 
 <template>
   <VCard class="pb-2">
     <VCardText class="pb-3">
-      <h6 class="text-lg text-no-wrap font-weight-semibold d-flex align-center gap-3">
-        <VIcon
-          icon="tabler-heart-filled"
-          :color="heartColor"
-        />
+      <h6
+        class="text-lg text-no-wrap font-weight-semibold d-flex align-center gap-3"
+      >
+        <VIcon icon="tabler-heart-filled" :color="heartColor" />
         Здоровье DEMETRA
       </h6>
     </VCardText>
 
     <div v-if="!isPreloader">
-      <VExpansionPanels
-        v-model="panel"
-      >
-        <VExpansionPanel
-          v-for="(group, indexGroup) in groupList"
-          :key="indexGroup"
-        >
-          <VExpansionPanelTitle disable-icon-rotate>
-            <span class="pl-2">{{ group.name }}</span>
-            <template #actions>
-              <div class="pr-2">
-                <VIcon
-                  :icon="`tabler-${findError(group.health) ? 'alert-circle' : 'check'}`"
-                  :color="findError(group.health) ? 'error' : 'success'"
-                />
-              </div>
-            </template>
-          </VExpansionPanelTitle>
-          <VExpansionPanelText>
-            <VTable class="table-border border-b-0">
-              <thead>
-                <tr>
-                  <th>Сервис</th>
-                  <th>Обновлено</th>
-                  <th>Ошибки</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr
-                  v-for="(service, indexService) in group.health"
-                  :key="indexService"
-                >
-                  <td
-                    :class="resolveColor(service.errorCount)"
-                    class="font-weight-semibold"
-                  >
-                    <div class="d-flex align-center justify-space-between">
-                      {{ service.name }}
-                      <VIcon
-                        class="text-link ml-2"
-                        icon="tabler-wash-dryclean-off"
-                        @click="clearServiceErrors(service.id)"
-                      />
-                    </div>
-                  </td>
-                  <td>
-                    <DateFormat :date="service.updated" />
-                  </td>
-                  <td>{{ service.errorCount }} шт</td>
-                </tr>
-              </tbody>
-            </VTable>
-          </VExpansionPanelText>
-        </VExpansionPanel>
-      </VExpansionPanels>
-      <VCardText
-        class="pt-0 pb-2"
-      >
-        <a
-          class="text-link text-sm"
-          @click="clearServicesErrors"
-        >Очистить все</a>
-      </VCardText>
+      <v-simple-table>
+        <thead>
+          <tr>
+            <th>Время</th>
+            <th v-for="name in columns" :key="name">{{ name }}</th>
+            <th>Итого</th>
+            <!-- Новая колонка Итого -->
+          </tr>
+        </thead>
+        <tbody>
+          <tr v-for="(time, index) in times" :key="index">
+            <td>{{ time }}</td>
+            <td v-for="name in columns" :key="name">
+              {{
+                (getSuccessCount(name, time) / 3600).toFixed(0) + '/c' || '-'
+              }}
+              <!-- Выводим значение с постфиксом -->
+            </td>
+            <td>
+              {{ (getTotalSuccessCount(time) / 3600).toFixed(0) + '/c' }}
+              <!-- Вывод суммы с постфиксом "/c" -->
+            </td>
+          </tr>
+        </tbody>
+      </v-simple-table>
     </div>
-    <div
-      v-else
-      class="pa-6"
-    >
+    <div v-else class="pa-6">
       <PreloaderCircular />
     </div>
   </VCard>
@@ -155,6 +157,6 @@ const clearServicesErrors = async () => {
 
 <style lang="css">
 .v-expansion-panel__shadow {
-  box-shadow: unset!important;
+  box-shadow: unset !important;
 }
 </style>

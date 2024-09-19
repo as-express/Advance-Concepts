@@ -15,9 +15,9 @@ import DashboardMyStats from '@/views/dashboard/manager/DashboardMyStats.vue'
         <VCol cols="12" md="12">
           <DashboardDemetra />
         </VCol>
-        <VCol cols="12" md="12">
+        <!-- <VCol cols="12" md="12">
           <DashboardHealth />
-        </VCol>
+        </VCol> -->
       </VRow>
     </VCol>
     <VCol cols="12" md="6">
