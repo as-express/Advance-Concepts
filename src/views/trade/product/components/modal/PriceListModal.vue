@@ -36,7 +36,8 @@ const isPreloaderLastImport = ref(false)
 const fetchLast = async () => {
   isPreloaderLastImport.value = true
 
-  const { requestStatus, data } = <RequestResult> await sendGet('shop/product/get-last-price-list', { shopId: +props.shopId })
+  const shopId = Number(props.shopId)
+  const { requestStatus, data } = <RequestResult> await sendGet('shop/product/get-last-price-list', { shopId })
 
   if (requestStatus) lastImport.value = data
 
@@ -49,7 +50,8 @@ fetchLast()
 const initImport = async () => {
   isPreloader.value = true
 
-  const { requestStatus } = <RequestResult> await sendPostFormData(`/shop/product/upload-price-list?shopId=${props.shopId}`, {
+  const shopId = Number(props.shopId)
+  const { requestStatus } = <RequestResult> await sendPostFormData(`/shop/product/upload-price-list?shopId=${shopId}`, {
     file: file.value,
   })
 
