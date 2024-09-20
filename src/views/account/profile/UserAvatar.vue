@@ -71,12 +71,13 @@ const sendAvatar = async () => {
   if (requestStatus) {
     newAvatar.value = data.avatar
 
+    const avatar = data.data.avatar
+
     const userData = getUserData()
 
-    const el = document.querySelector('.popup-avatar img')
-    el.src = `${CDN_URL}${data.avatar}`
+    const avatarFullUrl = `${CDN_URL}${avatar}`
 
-    userData.avatar = data.avatar
+    userData.avatar = avatarFullUrl
     updateUserData(userData)
     close()
   }
