@@ -195,5 +195,10 @@
     "toast": true,
     "title": "Синхронизация успешно перезапущена",
     "icon": "success"
+  },
+  "SUCCESS_UPLOAD_AVATAR": {
+    "toast": true,
+    "title": "Аватар был успешно загружен",
+    "icon": "success"
   }
 }
