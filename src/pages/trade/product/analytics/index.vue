@@ -38,7 +38,7 @@ const filter = {
   brand: [],
   categoryType: [],
 
-
+  brandType: [],
   // rating: [],
 }
 

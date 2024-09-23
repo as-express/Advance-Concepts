@@ -121,15 +121,33 @@ const deleteBrandFromFilter = (brandId: number) => {
 
 
 const onSubmitBrand = async () => {
-  const { requestStatus, data } = <RequestResult> await sendGet('product-analytics/get-brands', {brandName: formData.value.brandQuery})
+  const { brandQuery } = formData.value;
+  
+  const params = {
+    brandName: brandQuery,  
+    '[brandType]': props.selectedFilters['brandType']
+  };
+  const { requestStatus, data } = <RequestResult> await sendGet('product-analytics/get-brands', params);
+
   if(requestStatus) foundBrands.value = data;
 }
 
+const incrementRangeValue = (field: string, index: number) => {
+  if (range.value[field][index] < props.range[`${field}Max`]) {
+    range.value[field][index]++;
+  }
+};
+
+const decrementRangeValue = (field: string, index: number) => {
+  if (range.value[field][index] > props.range[`${field}Min`]) {
+    range.value[field][index]--;
+  }
+};
 
 </script>
 
 <template>
-  <VNavigationDrawer temporary :width="400" location="end" class="scrollable-content" :model-value="props.isDrawerOpen"
+  <VNavigationDrawer temporary :width="428" location="end" class="scrollable-content" :model-value="props.isDrawerOpen"
     @update:model-value="handleDrawerModelValueUpdate">
     <div class="d-flex align-center pa-6 pb-4">
       <h6 class="text-h6">
@@ -222,8 +240,22 @@ const onSubmitBrand = async () => {
               Продажи от <span class="font-weight-bold">{{ formatNumber(range.orderCount[0]) }}</span> до <span
                 class="font-weight-bold">{{ formatNumber(range.orderCount[1]) }}</span> шт
             </div>
-            <VRangeSlider v-model="range.orderCount" :step="1" :min="props.range.orderCountMin"
-              :max="props.range.orderCountMax" />
+            <div class="d-flex align-center gap-2">
+              <VBtn  icon @click="decrementRangeValue('orderCount', 0)" size="small" density="compact">
+                <VIcon >tabler-minus</VIcon>
+              </VBtn>
+              <VBtn  icon @click="incrementRangeValue('orderCount', 0)" size="small" density="compact">
+                <VIcon>tabler-plus</VIcon>
+              </VBtn>
+              <VRangeSlider v-model="range.orderCount" :step="1" :min="props.range.orderCountMin"
+                :max="props.range.orderCountMax" />
+                <VBtn  icon @click="decrementRangeValue('orderCount', 1)" size="small" density="compact">
+                  <VIcon>tabler-minus</VIcon>
+                </VBtn>
+                <VBtn  icon @click="incrementRangeValue('orderCount', 1)" size="small" density="compact">
+                  <VIcon>tabler-plus</VIcon>
+                </VBtn>
+            </div>
           </div>
           <div>
             <VDivider class="mt-3 mb-3" />
@@ -231,8 +263,22 @@ const onSubmitBrand = async () => {
               Оборот от <span class="font-weight-bold">{{ formatNumber(range.turnover[0]) }}</span> до <span
                 class="font-weight-bold">{{ formatNumber(range.turnover[1]) }}</span> 
             </div>
-            <VRangeSlider v-model="range.turnover" :step="1" :min="props.range.turnoverMin"
-              :max="props.range.turnoverMax" />
+            <div class="d-flex align-center gap-2">
+              <VBtn  icon @click="decrementRangeValue('turnover', 0)" size="small" density="compact">
+                <VIcon>tabler-minus</VIcon>
+              </VBtn>
+              <VBtn icon @click="incrementRangeValue('turnover', 0)" size="small" density="compact">
+                <VIcon>tabler-plus</VIcon>
+              </VBtn>
+              <VRangeSlider v-model="range.turnover" :step="1" :min="props.range.turnoverMin"
+                :max="props.range.turnoverMax" />
+              <VBtn  icon @click="decrementRangeValue('turnover', 1)" size="small" density="compact">
+                <VIcon>tabler-minus</VIcon>
+              </VBtn>
+              <VBtn icon @click="incrementRangeValue('turnover', 1)" size="small"density="compact">
+                <VIcon>tabler-plus</VIcon>
+              </VBtn>
+            </div>
           </div>
           <div>
             <VDivider class="mt-3 mb-3" />
@@ -240,7 +286,21 @@ const onSubmitBrand = async () => {
               Продавцы от <span class="font-weight-bold">{{ formatNumber(range.seller[0]) }}</span> до <span
                 class="font-weight-bold">{{ formatNumber(range.seller[1]) }}</span>
             </div>
-            <VRangeSlider v-model="range.seller" :step="1" :min="props.range.sellerMin" :max="props.range.sellerMax" />
+            <div class="d-flex align-center gap-2">
+              <VBtn  icon @click="decrementRangeValue('seller', 0)" size="small" density="compact">
+                <VIcon>tabler-minus</VIcon>
+              </VBtn>
+              <VBtn  icon @click="incrementRangeValue('seller', 0)" size="small" density="compact">
+                <VIcon>tabler-plus</VIcon>
+              </VBtn>
+              <VRangeSlider v-model="range.seller" :step="1" :min="props.range.sellerMin" :max="props.range.sellerMax" />
+              <VBtn  icon @click="decrementRangeValue('seller', 1)" size="small" density="compact">
+                <VIcon>tabler-minus</VIcon>
+              </VBtn>
+              <VBtn  icon @click="incrementRangeValue('seller', 1)" size="small" density="compact">
+                <VIcon>tabler-plus</VIcon>
+              </VBtn>
+            </div>
           </div>
           <div>
             <VDivider class="mt-3 mb-3" />
@@ -248,8 +308,22 @@ const onSubmitBrand = async () => {
               Цена от <span class="font-weight-bold">{{ formatNumber(range.price[0]) }}</span> до <span
                 class="font-weight-bold">{{ formatNumber(range.price[1]) }}</span> ₸
             </div>
-            <VRangeSlider v-model="range.price" thumb-label="never" :step="1" :min="props.range.priceMin"
-              :max="props.range.priceMax" />
+            <div class="d-flex align-center gap-2">
+              <VBtn  icon @click="decrementRangeValue('price', 0)" size="small" density="compact">
+                <VIcon>tabler-minus</VIcon>
+              </VBtn>
+              <VBtn  icon @click="incrementRangeValue('price', 0)" size="small" density="compact">
+                <VIcon>tabler-plus</VIcon>
+              </VBtn>
+              <VRangeSlider v-model="range.price" thumb-label="never" :step="1" :min="props.range.priceMin"
+                :max="props.range.priceMax" />
+              <VBtn  icon @click="decrementRangeValue('price', 1)" size="small" density="compact">
+                <VIcon>tabler-minus</VIcon>
+              </VBtn>
+              <VBtn  icon @click="incrementRangeValue('price', 1)" size="small" density="compact">
+                <VIcon>tabler-plus</VIcon>
+              </VBtn>
+            </div>
           </div>
           <div>
             <VDivider class="mt-3 mb-3" />
@@ -257,7 +331,21 @@ const onSubmitBrand = async () => {
               Отзывы от <span class="font-weight-bold">{{ formatNumber(range.review[0]) }}</span> до <span
                 class="font-weight-bold">{{ formatNumber(range.review[1]) }}</span> шт
             </div>
-            <VRangeSlider v-model="range.review" :step="1" :min="props.range.reviewMin" :max="props.range.reviewMax" />
+            <div class="d-flex align-center gap-2">
+              <VBtn  icon @click="decrementRangeValue('review', 0)" size="small" density="compact">
+                <VIcon>tabler-minus</VIcon>
+              </VBtn>
+              <VBtn  icon @click="incrementRangeValue('review', 0)" size="small" density="compact">
+                <VIcon>tabler-plus</VIcon>
+              </VBtn>
+              <VRangeSlider v-model="range.review" :step="1" :min="props.range.reviewMin" :max="props.range.reviewMax" />
+              <VBtn  icon @click="decrementRangeValue('review', 1)" size="small" density="compact">
+                <VIcon>tabler-minus</VIcon>
+              </VBtn>
+              <VBtn  icon @click="incrementRangeValue('review', 1)" size="small" density="compact">
+                <VIcon>tabler-plus</VIcon>
+              </VBtn>
+            </div>
           </div>
         </VCardText>
       </VCard>
