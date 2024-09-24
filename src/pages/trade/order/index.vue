@@ -10,20 +10,9 @@ import {
 } from '@/shared/table/service'
 import formatUtils from '@/shared/format.utils'
 import BaseFormatDate from '@/views/components/ui/BaseFormatDate.vue'
-import PartnerCommentsModal from '@/views/account/partner/PartnerCommentsModal.vue'
-import FormPartnerCommentDrawer from '@/views/account/partner/FormPartnerCommentDrawer.vue'
-import TableAvatar from '@/views/components/table/TableAvatar.vue'
-import { addMultipleAccount, saveLoginData } from '@/shared/auth/service'
-import PartnerBalanceModal from '@/views/account/partner/PartnerBalanceModal.vue'
-import PartnerChangeManagerModal from '@/views/account/partner/PartnerChangeManagerModal.vue'
-import StatusBoolean from '@/views/components/resolvers/StatusBoolean.vue'
 import { TABLE_MODULE } from '@/shared/table/consts'
-import DateFormat from '@/views/components/resolvers/DateFormat.vue'
-import SwitchEditable from '@/views/components/editable/SwitchEditable.vue'
-import { useTradeProductStore } from '@/shared/TradeProduct/TradeProductStore'
-import others from '@/shared/navigation/vertical/others'
 import AppDateTimePicker from '@/@core/components/AppDateTimePicker.vue'
-
+import OrderAnalytics from '@/layouts/components/OrderAnalytics.vue'
 
 const { formatNumber, formatDate, formatPhone } = formatUtils()
 
@@ -80,6 +69,8 @@ const { sendGet, sendPost } = senderRequest()
 const filters = {}
 
 const tableParams = reactive(getTableParams(moduleName, filters))
+delete tableParams.filter.dateFrom
+delete tableParams.filter.dateTo
 
 const getShops = async () => {
   const { requestStatus, data } = <RequestResult>(
@@ -169,6 +160,8 @@ watch(dateRange, (newRange) => {
   } else {
     dateFrom.value = ''
     dateTo.value = ''
+    delete tableParams.filter.dateFrom
+    delete tableParams.filter.dateTo
   }
 })
 
@@ -307,6 +300,10 @@ const resolveDeliveryType = (type: string, isIntercityDelivery: boolean) => {
                 </VBtn>
               </VBtnToggle>
             </div>
+          </VCard>
+          <VDivider />
+          <VCard class="mt-5">
+            <OrderAnalytics />
           </VCard>
           <VDivider />
           <VCardText class="d-flex flex-wrap gap-4">
