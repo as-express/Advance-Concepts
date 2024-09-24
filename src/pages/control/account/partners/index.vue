@@ -89,6 +89,9 @@ const isChangePaymentDialogOpen = ref()
 const dialogConfirmationWithPreloader = ref<InstanceType<
   typeof ConfirmationDialogWithLoader
 > | null>(null)
+const dialogConfirmationWithPreloader1= ref<InstanceType<
+  typeof ConfirmationDialogWithLoader
+> | null>(null)
 const isShopQunatityDialogOpen = ref(false)
 const isShowRefuseDialog = ref(false)
 const isTurboPlusTestDialogOpen = ref(false)
@@ -215,8 +218,8 @@ const confirmRestartBot = async (confirm: boolean) => {
     })
   )
 
-  if (dialogConfirmationWithPreloader.value) {
-    dialogConfirmationWithPreloader.value.triggerFinishConfirm()
+  if (dialogConfirmationWithPreloader1.value) {
+    dialogConfirmationWithPreloader1.value.triggerFinishConfirm()
   }
   if (requestStatus) emit('update')
 }
@@ -1409,7 +1412,7 @@ const cancelRefuse = async (partnerId: number, rowIndex: number) => {
       confirmation-msg="Вы уверены что хотите перезапустить бота?"
       additional-msg="Не пользуйтесь этой функцией слишком часто"
       additional-color="warning"
-      ref="dialogConfirmationWithPreloader"
+      ref="dialogConfirmationWithPreloader1"
       @confirm="confirmRestartBot"
     />
     <ConfirmationDialogWithLoader
