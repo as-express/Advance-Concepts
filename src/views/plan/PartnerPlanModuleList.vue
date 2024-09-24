@@ -6,6 +6,7 @@ import PreloaderCircular from '@/views/components/ui/PreloaderCircular.vue'
 import notFoundImage from '@/assets/images/illustrations/sitting-man-with-laptop.png'
 import ShopPlanCompact from '@/views/trade/shop/ShopPlanCompact.vue'
 import ShopFreezing from '@/views/trade/shop/ShopFreezing.vue'
+import Swal from 'sweetalert2'
 
 const props = defineProps<Props>()
 
@@ -60,7 +61,15 @@ const freezingModule = async (confirm: boolean) => {
     selectedId.value = 0
     return
   }
-
+  if(kaspiShops.value.length !== 1){
+    Swal.fire({
+      target: '.v-application',
+      title: 'Заморозка',
+      text: 'Для заморозки магазинов, обратитесь к менеджеру',
+      icon: 'warning',
+    });
+    return
+  }
   const res = <RequestResult> await sendPost('shop/freeze', {
     id: selectedId.value,
     isFreezing: true,
