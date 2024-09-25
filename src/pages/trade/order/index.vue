@@ -303,7 +303,7 @@ const resolveDeliveryType = (type: string, isIntercityDelivery: boolean) => {
           </VCard>
           <VDivider />
           <VCard class="mt-5">
-            <OrderAnalytics />
+            <OrderAnalytics :shop-id="selectedShopId" />
           </VCard>
           <VDivider />
           <VCardText class="d-flex flex-wrap gap-4">

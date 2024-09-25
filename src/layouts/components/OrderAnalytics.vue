@@ -1,12 +1,62 @@
 <script setup lang="ts">
+import { RequestResult } from '@/shared/request'
 import apexchart from 'vue3-apexcharts'
+import senderRequest from '@/shared/request'
 
 const selected = ref('today')
+
+const turnover = ref()
+const ordersNumber = ref()
+const deliveringOrders = ref()
+const topCity = ref()
+const cancelledOrders = ref()
+const isPreloaderStats = ref(true)
+
+const props = defineProps<{
+  shopId: number | null
+}>()
+
+const { sendGet, sendPost } = senderRequest()
+
+const getStats = async () => {
+  if (props.shopId !== null) {
+    isPreloaderStats.value = true
+    const { requestStatus, data } = <RequestResult>(
+      await sendGet('order/get-stats', {
+        shopId: props.shopId,
+        period: selected.value,
+      })
+    )
+
+    if (data) {
+      turnover.value = data.turnover || 0
+      ordersNumber.value = data.totalOrders || 0
+      topCity.value = data.topCity || 'Нет'
+      deliveringOrders.value = data.delivering || 0
+      cancelledOrders.value = data.cancelled || 0
+    }
+    isPreloaderStats.value = false
+  }
+}
+
+watch(
+  () => props.shopId,
+  (newShopId) => {
+    if (newShopId !== null) {
+      getStats()
+    }
+  },
+  { immediate: true },
+)
+
+watch(selected, () => {
+  getStats()
+})
 
 const series = ref([
   {
     name: 'Колво проданного товара',
-    data: [1991, 1992, 1993, 1994, 1995, 1996, 1997, 1998], // Replace with series.monthDataSeries1.prices
+    data: [1991, 1992, 1993, 1994, 1995, 1996, 1997], // Replace with series.monthDataSeries1.prices
   },
 ])
 
@@ -20,7 +70,7 @@ const chartOptions = ref({
     id: 'vuechart-example',
   },
   xaxis: {
-    categories: [8107.85, 8128.0, 8122.9, 8165.5, 8340.7, 8423.7],
+    categories: ['Август', 'Сентябрь', 'Октябрь', 'Ноябрь', 'Декабрь'],
   },
   series: [
     {
@@ -49,7 +99,7 @@ const chartOptions = ref({
     </VBtnToggle>
   </div>
   <div class="d-flex pa-6">
-    <VRow>
+    <VRow v-if="isPreloaderStats == false">
       <!-- <VCol cols="12" sm="6" md="4">
         <VCard class="profit-card">
           <VCardTitle>
@@ -76,7 +126,7 @@ const chartOptions = ref({
             <!-- <VIcon>mdi-dots-vertical</VIcon> -->
           </VCardTitle>
           <VCardSubtitle>
-            <div class="text-2xl font-semibold">₸ 124 918 320</div>
+            <div class="text-2xl font-semibold">₸ {{ turnover }}</div>
             <p class="text-xl font-semibold text-success mt-2">↗ 11.4%</p>
           </VCardSubtitle>
         </VCard>
@@ -92,7 +142,7 @@ const chartOptions = ref({
             <!-- <VIcon>mdi-dots-vertical</VIcon> -->
           </VCardTitle>
           <VCardSubtitle>
-            <div class="text-2xl font-semibold">2 345</div>
+            <div class="text-2xl font-semibold">{{ ordersNumber }}</div>
             <p class="text-xl font-semibold text-success mt-2">↗ 1.4%</p>
           </VCardSubtitle>
         </VCard>
@@ -102,13 +152,13 @@ const chartOptions = ref({
         <VCard class="average-day-card">
           <VCardTitle>
             <div class="d-flex align-center gap-2">
-              <VIcon left>mdi-basket-outline</VIcon>Ср. в день
+              <VIcon left>mdi-basket-outline</VIcon>Ожидают доставки
             </div>
             <VSpacer />
             <!-- <VIcon>mdi-dots-vertical</VIcon> -->
           </VCardTitle>
           <VCardSubtitle>
-            <div class="text-2xl font-semibold">84.2</div>
+            <div class="text-2xl font-semibold">{{ deliveringOrders }}</div>
             <p class="text-xl font-semibold text-success mt-2">↗ 3.4%</p>
           </VCardSubtitle>
         </VCard>
@@ -124,7 +174,7 @@ const chartOptions = ref({
             <!-- <VIcon>mdi-dots-vertical</VIcon> -->
           </VCardTitle>
           <VCardSubtitle>
-            <div class="text-2xl font-semibold">Алматы</div>
+            <div class="text-2xl font-semibold">{{ topCity }}</div>
             <p class="text-xl font-semibold text-success mt-2">↗ 0.4%</p>
           </VCardSubtitle>
         </VCard>
@@ -140,12 +190,15 @@ const chartOptions = ref({
             <!-- <VIcon>mdi-dots-vertical</VIcon> -->
           </VCardTitle>
           <VCardSubtitle>
-            <div class="text-2xl font-semibold">₸ 245 456</div>
+            <div class="text-2xl font-semibold">₸ {{ cancelledOrders }}</div>
             <p class="text-xl font-semibold text-error mt-2">↘ 3.4%</p>
           </VCardSubtitle>
         </VCard>
       </VCol>
     </VRow>
+    <div v-else class="d-flex w-100 justify-center">
+      <VProgressCircular indeterminate />
+    </div>
   </div>
   <VCardTitle class="pa-6">Статистика</VCardTitle>
   <div id="chart" class="pa-2">
