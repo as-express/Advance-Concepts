@@ -18,8 +18,9 @@ const {
 } = senderRequest()
 
 const unFreezing = async (id: number) => {
-  const res = <RequestResult> await sendPost('shop/un-freezing', {
+  const res = <RequestResult> await sendPost('shop/freeze', {
     id,
+    isFreezing: false,
   })
 
   if (res.requestStatus)
