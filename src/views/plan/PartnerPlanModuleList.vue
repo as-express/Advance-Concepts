@@ -65,7 +65,7 @@ const freezingModule = async (confirm: boolean) => {
     Swal.fire({
       target: '.v-application',
       title: 'Заморозка',
-      text: 'Для заморозки магазинов, обратитесь к менеджеру',
+      text: 'Для заморозки магазина обратитесь к вашему менеджеру',
       icon: 'warning',
     });
     return
