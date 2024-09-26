@@ -171,6 +171,13 @@ const clearDate = () => {
   delete tableParams.filter.dateFrom
 }
 
+const shouldShowTable = (order: any) => {
+  return (
+    order.isHandledNew &&
+    order.nomenclature?.some((item) => item.removedDate !== null)
+  )
+}
+
 const clearSearch = () => {
   tableParams.pagination.currentPage = 1
   tableParams.search = ''
@@ -695,18 +702,15 @@ const resolveDeliveryType = (type: string, isIntercityDelivery: boolean) => {
                         >
                         <span class="mt-3 font-weight-bold"> Остатки: </span>
                         <VSimpleTable
-                          v-if="
-                            order.isHandled &&
-                            order.nomemclature.some((item) => item.removedDate)
-                          "
+                          v-if="shouldShowTable(order)"
                           class="mt-4"
                         >
                           <thead>
                             <tr>
                               <th class="text-left">Код товара</th>
                               <th class="text-left">Снято</th>
-                              <th class="text-left">Дата снятия</th>
-                              <th class="text-left">Возвращен</th>
+                              <th class="text-left">Снят с продажи</th>
+                              <th class="text-left">Возвращен в остатки</th>
                             </tr>
                           </thead>
                           <tbody>
@@ -717,15 +721,14 @@ const resolveDeliveryType = (type: string, isIntercityDelivery: boolean) => {
                               <td>{{ item.id }}</td>
                               <td>{{ item.quantity }}</td>
                               <td>
-                                <span v-if="item.quantityBeforeRemoving">{{
-                                  item.quantityBeforeRemoving
-                                }}</span
+                                <span v-if="item.isSentToArchive" class="text-success"> Да </span
                                 ><span v-else class="text-info">Нет</span>
                               </td>
                               <td>
-                                <span v-if="item.returnedDate">{{
-                                  item.returnedDate
-                                }}</span
+                                <span v-if="item.returnedDate"
+                                  ><BaseFormatDate
+                                    :date="item.returnedDate"
+                                  /> </span
                                 ><span v-else class="text-info">Нет</span>
                               </td>
                             </tr>
@@ -792,3 +795,5 @@ meta:
   action: OrderRead
   subject: Order
 </route>
+
+

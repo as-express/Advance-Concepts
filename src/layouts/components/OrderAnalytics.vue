@@ -1,10 +1,20 @@
 <script setup lang="ts">
+import { ref, watch } from 'vue'
 import { RequestResult } from '@/shared/request'
 import apexchart from 'vue3-apexcharts'
 import senderRequest from '@/shared/request'
+import {
+  format,
+  isSameDay,
+  startOfDay,
+  eachHourOfInterval,
+  eachDayOfInterval,
+  endOfDay,
+  subDays,
+} from 'date-fns'
+import { ru } from 'date-fns/locale'
 
 const selected = ref('today')
-
 const turnover = ref()
 const ordersNumber = ref()
 const deliveringOrders = ref()
@@ -12,11 +22,150 @@ const topCity = ref()
 const cancelledOrders = ref()
 const isPreloaderStats = ref(true)
 
+const series = ref([
+  {
+    name: 'Количество проданного товара',
+    data: <any>[],
+  },
+])
+
+const chartOptions = ref({
+  chart: {
+    id: 'vuechart-example',
+    type: 'area',
+  },
+  xaxis: {
+    categories: <any>[],
+    labels: {
+      rotate: -45,
+      show: true,
+    },
+  },
+  series: series.value,
+})
+
 const props = defineProps<{
   shopId: number | null
 }>()
 
-const { sendGet, sendPost } = senderRequest()
+const { sendGet } = senderRequest()
+
+const chartRef = ref(null) 
+
+const groupSalesData = (salesData: any) => {
+  const parsedData = salesData.map((date) => new Date(date))
+  const now = new Date()
+  let groupedData = []
+
+  if (selected.value === 'today') {
+    const todayStart = startOfDay(now)
+    const todayEnd = endOfDay(now)
+    const hours = eachHourOfInterval({ start: todayStart, end: todayEnd })
+
+    groupedData = hours.map((hour) => ({
+      hour: format(hour, 'HH:mm'),
+      count: parsedData.filter(
+        (date) => isSameDay(date, hour) && date.getHours() === hour.getHours(),
+      ).length,
+    }))
+  } else if (selected.value === 'yesterday') {
+
+    const yesterdayStart = startOfDay(subDays(now, 1))
+    const yesterdayEnd = endOfDay(subDays(now, 1))
+    const hours = eachHourOfInterval({
+      start: yesterdayStart,
+      end: yesterdayEnd,
+    })
+
+    groupedData = hours.map((hour) => ({
+      hour: format(hour, 'HH:mm'),
+      count: parsedData.filter(
+        (date) => isSameDay(date, hour) && date.getHours() === hour.getHours(),
+      ).length,
+    }))
+  } else if (selected.value === 'week') {
+    const weekStart = startOfDay(subDays(now, 6)) 
+    const weekEnd = endOfDay(now) 
+    const days = eachDayOfInterval({ start: weekStart, end: weekEnd })
+
+    groupedData = days.map((day) => ({
+      day: format(day, 'EEEE', { locale: ru }),
+      count: parsedData.filter((date) => isSameDay(date, day)).length,
+    }))
+  } else if (selected.value === 'month') {
+    const monthStart = startOfDay(subDays(now, 30)) 
+    const monthEnd = endOfDay(now) 
+    const daysInMonth = eachDayOfInterval({ start: monthStart, end: monthEnd })
+
+    groupedData = daysInMonth.map((day) => ({
+      date: format(day, 'd', { locale: ru }), 
+      month: format(day, 'MMMM', { locale: ru }), 
+      count: parsedData.filter((date) => isSameDay(date, day)).length,
+    }))
+
+    const chartCategories = groupedData.map(
+      (item) => `${item.date} ${item.month}`,
+    )
+
+    const xCategories = chartCategories.map((category, index) =>
+      index % 4 === 0 ? category : '',
+    )
+
+    const chartData = groupedData.map((item) => item.count)
+
+    series.value[0].data = chartData
+    chartOptions.value.xaxis.categories = xCategories
+
+    if (chartRef.value) {
+      chartRef.value.updateOptions({
+        xaxis: {
+          categories: xCategories,
+        },
+        series: series.value,
+      })
+    }
+    return
+  }
+
+  const chartCategories = groupedData.map(
+  (item) =>
+    item[
+      selected.value === 'today' || selected.value === 'yesterday'
+        ? 'hour'
+        : selected.value === 'week'
+        ? 'day'
+        : 'date'
+    ],
+);
+
+  const chartData = groupedData.map((item) => item.count)
+
+  series.value[0].data = chartData
+  chartOptions.value.xaxis.categories = chartCategories
+
+  if (chartRef.value) {
+    chartRef.value.updateOptions({
+      xaxis: {
+        categories: chartCategories,
+      },
+      series: series.value,
+    })
+  }
+}
+
+watch(selected, () => {
+  getStats()
+})
+
+watch(
+  () => props.shopId,
+  (newShopId) => {
+    if (newShopId !== null) {
+      getStats()
+    }
+  },
+  { immediate: true },
+)
 
 const getStats = async () => {
   if (props.shopId !== null) {
@@ -34,51 +183,12 @@ const getStats = async () => {
       topCity.value = data.topCity || 'Нет'
       deliveringOrders.value = data.delivering || 0
       cancelledOrders.value = data.cancelled || 0
+
+      groupSalesData(data.salesData)
     }
     isPreloaderStats.value = false
   }
 }
-
-watch(
-  () => props.shopId,
-  (newShopId) => {
-    if (newShopId !== null) {
-      getStats()
-    }
-  },
-  { immediate: true },
-)
-
-watch(selected, () => {
-  getStats()
-})
-
-const series = ref([
-  {
-    name: 'Колво проданного товара',
-    data: [1991, 1992, 1993, 1994, 1995, 1996, 1997], // Replace with series.monthDataSeries1.prices
-  },
-])
-
-const chartOptions = ref({
-  locales: [
-    {
-      name: 'ru',
-    },
-  ],
-  chart: {
-    id: 'vuechart-example',
-  },
-  xaxis: {
-    categories: ['Август', 'Сентябрь', 'Октябрь', 'Ноябрь', 'Декабрь'],
-  },
-  series: [
-    {
-      name: 'series-1',
-      data: [30, 40, 35, 50, 49, 60, 70, 91],
-    },
-  ],
-})
 </script>
 
 <template>
@@ -98,121 +208,97 @@ const chartOptions = ref({
       <VBtn value="month">Месяц</VBtn>
     </VBtnToggle>
   </div>
-  <div class="d-flex pa-6">
+  <div class="d-flex pa-6 flex-column">
     <VRow v-if="isPreloaderStats == false">
-      <!-- <VCol cols="12" sm="6" md="4">
-        <VCard class="profit-card">
-          <VCardTitle>
-            <div class="d-flex align-center gap-2">
-              <VIcon left>mdi-currency-usd</VIcon>Прибыль
-            </div>
-            <VSpacer />
-            <VIcon>mdi-dots-vertical</VIcon>
-          </VCardTitle>
-          <VCardSubtitle>
-            <div class="text-2xl font-semibold">₸ 2 345 678</div>
-            <p class="text-xl font-semibold text-success mt-2">↗ 14.4%</p>
-          </VCardSubtitle>
-        </VCard>
-      </VCol> -->
-
-      <VCol cols="12" sm="6" md="4">
-        <VCard class="turnover-card">
+      <VCol cols="12" sm="6" md="2">
+        <VCard
+          class="turnover-card py-4 px-2 d-flex flex-column justify-space-between"
+        >
           <VCardTitle>
             <div class="d-flex align-center gap-2">
               <VIcon left>mdi-currency-usd</VIcon>Оборот
             </div>
             <VSpacer />
-            <!-- <VIcon>mdi-dots-vertical</VIcon> -->
           </VCardTitle>
-          <VCardSubtitle>
+          <VCardSubtitle class="d-flex justify-center">
             <div class="text-2xl font-semibold">₸ {{ turnover }}</div>
-            <p class="text-xl font-semibold text-success mt-2">↗ 11.4%</p>
           </VCardSubtitle>
         </VCard>
       </VCol>
 
-      <VCol cols="12" sm="6" md="4">
-        <VCard class="sales-card">
+      <VCol cols="12" sm="6" md="2">
+        <VCard
+          class="turnover-card py-4 px-2 d-flex flex-column justify-space-between"
+        >
           <VCardTitle>
             <div class="d-flex align-center gap-2">
               <VIcon left>mdi-cart-outline</VIcon>Продажи
             </div>
             <VSpacer />
-            <!-- <VIcon>mdi-dots-vertical</VIcon> -->
           </VCardTitle>
-          <VCardSubtitle>
+          <VCardSubtitle class="d-flex justify-center">
             <div class="text-2xl font-semibold">{{ ordersNumber }}</div>
-            <p class="text-xl font-semibold text-success mt-2">↗ 1.4%</p>
           </VCardSubtitle>
         </VCard>
       </VCol>
 
-      <VCol cols="12" sm="6" md="4">
-        <VCard class="average-day-card">
+      <VCol cols="12" sm="6" md="2">
+        <VCard
+          class="turnover-card py-4 px-2 d-flex flex-column justify-space-between"
+        >
           <VCardTitle>
             <div class="d-flex align-center gap-2">
-              <VIcon left>mdi-basket-outline</VIcon>Ожидают доставки
+              <VIcon left>mdi-basket-outline</VIcon>Доставка
             </div>
             <VSpacer />
-            <!-- <VIcon>mdi-dots-vertical</VIcon> -->
           </VCardTitle>
-          <VCardSubtitle>
+          <VCardSubtitle class="d-flex justify-center">
             <div class="text-2xl font-semibold">{{ deliveringOrders }}</div>
-            <p class="text-xl font-semibold text-success mt-2">↗ 3.4%</p>
           </VCardSubtitle>
         </VCard>
       </VCol>
 
-      <VCol cols="12" sm="6" md="4">
-        <VCard class="top-city-card">
+      <VCol cols="12" sm="6" md="2">
+        <VCard
+          class="turnover-card py-4 px-2 d-flex flex-column justify-space-between"
+        >
           <VCardTitle>
             <div class="d-flex align-center gap-2">
               <VIcon left>mdi-map-marker-outline</VIcon>Топ город
             </div>
             <VSpacer />
-            <!-- <VIcon>mdi-dots-vertical</VIcon> -->
           </VCardTitle>
-          <VCardSubtitle>
+          <VCardSubtitle class="d-flex justify-center">
             <div class="text-2xl font-semibold">{{ topCity }}</div>
-            <p class="text-xl font-semibold text-success mt-2">↗ 0.4%</p>
           </VCardSubtitle>
         </VCard>
       </VCol>
 
-      <VCol cols="12" sm="6" md="4">
-        <VCard class="return-card">
+      <VCol cols="12" sm="6" md="2">
+        <VCard
+          class="turnover-card py-4 px-2 d-flex flex-column justify-space-between"
+        >
           <VCardTitle>
             <div class="d-flex align-center gap-2">
               <VIcon left>mdi-cart-remove</VIcon>Отменено
             </div>
             <VSpacer />
-            <!-- <VIcon>mdi-dots-vertical</VIcon> -->
           </VCardTitle>
-          <VCardSubtitle>
-            <div class="text-2xl font-semibold">₸ {{ cancelledOrders }}</div>
-            <p class="text-xl font-semibold text-error mt-2">↘ 3.4%</p>
+          <VCardSubtitle class="d-flex justify-center">
+            <div class="text-2xl font-semibold">{{ cancelledOrders }}</div>
           </VCardSubtitle>
         </VCard>
       </VCol>
     </VRow>
-    <div v-else class="d-flex w-100 justify-center">
-      <VProgressCircular indeterminate />
+    <VCardTitle class="pa-6" />
+    <div id="chart">
+      <apexchart
+        ref="chartRef"
+        type="area"
+        height="350"
+        :options="chartOptions"
+        :series="series"
+      />
     </div>
   </div>
-  <VCardTitle class="pa-6">Статистика</VCardTitle>
-  <div id="chart" class="pa-2">
-    <apexchart
-      type="area"
-      height="350"
-      :options="chartOptions"
-      :series="series"
-    ></apexchart>
-  </div>
 </template>
-
-<style scoped lang="scss">
-.borderer {
-  border-radius: 8px !important;
-}
-</style>
