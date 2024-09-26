@@ -285,7 +285,7 @@ const getStats = async () => {
             <VSpacer />
           </VCardTitle>
           <VCardSubtitle class="d-flex justify-center">
-            <div class="text-2xl font-semibold">{{ cancelledOrders }}</div>
+            <div class="text-2xl font-semibold">₸ {{ cancelledOrders }}</div>
           </VCardSubtitle>
         </VCard>
       </VCol>
