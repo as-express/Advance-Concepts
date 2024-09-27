@@ -13,6 +13,7 @@ import { TABLE_MODULE } from '@/shared/table/consts'
 import ProductAnalyticsFilterDrawer from '@/views/trade/product/analytics/ProductAnalyticsFilterDrawer.vue'
 import AuthorizedTable from '@/views/components/table/AuthorizedTable.vue'
 import MockTable from '@/views/components/table/MockTable.vue'
+import { getUserData } from '@/app/router/utils'
 
 const { formatNumber } = formatUtils()
 
@@ -29,6 +30,8 @@ const { sendGet, sendPost } = senderRequest()
 const totalPrice = ref(0)
 const filterList = ref([])
 const rangeList = ref()
+const favoriteProductsList = ref([])
+const showFavoriteProducts = ref(false); 
 
 const filter = {
   category: [],
@@ -40,6 +43,7 @@ const filter = {
 }
 
 const tableParams = reactive(getTableParams(moduleName, filter))
+const userData = reactive(getUserData())
 
 const minimiseRangeBounds = (range: object) => {
   let tempRange = {}
@@ -69,7 +73,38 @@ const fetchRows = async () => {
   isPreloader.value = false
 }
 
+
+
+const fetchRowsForFavoriteProducts = async () => {
+  isPreloader.value = true;
+
+  if (showFavoriteProducts.value) {
+    fetchRows(); 
+    showFavoriteProducts.value = false; 
+  } else {
+    const { requestStatus, data } = <RequestResult> await sendGet('/product-analytics/favorite-product/get-list', { partnerId: userData.partnerId.toString() });
+      if (requestStatus) {
+        rows.value = data.list
+        showFavoriteProducts.value = true; 
+      }
+    }
+  isPreloader.value = false;
+}
+
+const updateFavoriteProducts = async () => {
+  isPreloader.value = true
+  const { requestStatus, data } = <RequestResult> await sendGet('/product-analytics/favorite-product/get-list', {partnerId:  userData.partnerId.toString() });
+  
+  if(requestStatus) {
+    favoriteProductsList.value = data.list
+    if (showFavoriteProducts.value) rows.value = data.list
+  }
+   
+  isPreloader.value = false
+}
+
 watchEffect(fetchRows)
+watchEffect(updateFavoriteProducts)
 
 watchEffect(() => {
   if (tableParams.pagination.currentPage > totalPages.value)
@@ -160,6 +195,9 @@ const clearSearch = () => {
                   @input="onSearch" />
               </VResponsive>
               <VSpacer />
+              <VBtn  :variant="showFavoriteProducts ? 'flat' : 'outlined'" color="primary"  prepend-icon="mdi-star" @click="fetchRowsForFavoriteProducts()">
+                Избранные
+              </VBtn>
               <VBtn variant="outlined" color="primary" prepend-icon="tabler-filter" @click="isFormDrawerVisible = true">
                 Фильтр
               </VBtn>
@@ -169,9 +207,11 @@ const clearSearch = () => {
           <VDivider />
 
           <div class="position-relative">
-            <component :is="isAuthorized? AuthorizedTable : MockTable" 
+            <component :is="!isAuthorized? AuthorizedTable : MockTable" 
             :rows="rows" 
             :tableParams = "tableParams" 
+            :favoriteProductsList="favoriteProductsList"
+            @fetch-favorites="updateFavoriteProducts()"
             @sorted="onSorted"
             @change="(buyAnalytics())" 
             @fetchRows ="fetchRows()"/>
