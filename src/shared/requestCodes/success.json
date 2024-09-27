@@ -200,5 +200,14 @@
     "toast": true,
     "title": "Аватар был успешно загружен",
     "icon": "success"
+  },
+  "SUCCESS_SHOP_PRODUCTS_REMOVE_DOPPELGANGER": {
+    "title": "Повторяющийся товары будут удалены",
+    "icon": "success"
+  },
+  "SUCCESS_SHOP_PRODUCTS_REMOVE_OLD": {
+    "title": "Старые товары будут удалены",
+    "icon": "success"
   }
+
 }
