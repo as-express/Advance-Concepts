@@ -13,6 +13,8 @@ import BaseFormatDate from '@/views/components/ui/BaseFormatDate.vue'
 import { TABLE_MODULE } from '@/shared/table/consts'
 import AppDateTimePicker from '@/@core/components/AppDateTimePicker.vue'
 import OrderAnalytics from '@/layouts/components/OrderAnalytics.vue'
+import sliderBar1 from '@/assets/images/illustrations/sitting-girl-with-laptop.png'
+import ApiKeyModal from '@/views/trade/shop/ApiKeyModal.vue'
 
 const { formatNumber, formatDate, formatPhone } = formatUtils()
 
@@ -58,8 +60,10 @@ const isConfirmSignInDialogOpen = ref(false)
 const isPartnerBalanceDialogOpen = ref(false)
 const isPartnerChangeManagerDialogOpen = ref(false)
 const shops = ref([])
+const selectedShop = ref()
 const selectedShopId = ref<number | null>(null)
 const dateRange = ref()
+const isApikeyDialogVisible = ref(false)
 
 const dateFrom = ref()
 const dateTo = ref()
@@ -95,6 +99,7 @@ const fetchRows = async () => {
     if (!isSuccess || shops.value.length === 0) return
     tableParams.shopId = shops.value[0]?.id
     selectedShopId.value = shops.value[0]?.id
+    selectedShop.value = shops.value[0]
   }
 
   isPreloader.value = true
@@ -135,6 +140,7 @@ const selectShop = (shopId: number) => {
   tableParams.pagination.currentPage = 1
   tableParams.shopId = shopId
   selectedShopId.value = shopId
+  selectedShop.value = shops.value.find((item) => item.id == shopId)
 }
 
 const searchQuery = ref(tableParams.search)
@@ -309,54 +315,60 @@ const resolveDeliveryType = (type: string, isIntercityDelivery: boolean) => {
             </div>
           </VCard>
           <VDivider />
-          <VCard class="mt-5">
-            <OrderAnalytics :shop-id="selectedShopId" />
-          </VCard>
+          <div v-if="selectedShop && selectedShop.apiToken !== null">
+            <VCard class="mt-5">
+              <OrderAnalytics :shop-id="selectedShopId" />
+            </VCard>
+          </div>
           <VDivider />
-          <VCardText class="d-flex flex-wrap gap-4">
-            <VResponsive min-width="250">
-              <VTextField
-                v-model="searchQuery"
-                prepend-inner-icon="tabler-search"
-                placeholder="Поиск по номеру заказа"
-                clearable
-                @input="onSearch"
-              />
-            </VResponsive>
-            <div class="ml-2 d-none d-lg-block" style="width: 80px">
-              <VSelect
-                variant="outlined"
-                density="compact"
-                :items="[10, 20, 30, 50, 100]"
-                :value="tableParams.pagination.perPage"
-                @update:model-value="handlePerPageChange"
-              />
-            </div>
-          </VCardText>
-          <VCardText>
-            <div class="d-flex gap-5 align-center">
-              <div class="mwidth">
-                <AppDateTimePicker
-                  v-model="dateRange"
-                  label="Выберите период"
-                  :config="{ mode: 'range' }"
+          <div v-if="selectedShop && selectedShop.apiToken !== null">
+            <VCardText class="d-flex flex-wrap gap-4">
+              <VResponsive min-width="250">
+                <VTextField
+                  v-model="searchQuery"
+                  prepend-inner-icon="tabler-search"
+                  placeholder="Поиск по номеру заказа"
+                  clearable
+                  @input="onSearch"
+                />
+              </VResponsive>
+              <div class="ml-2 d-none d-lg-block" style="width: 80px">
+                <VSelect
+                  variant="outlined"
+                  density="compact"
+                  :items="[10, 20, 30, 50, 100]"
+                  :value="tableParams.pagination.perPage"
+                  @update:model-value="handlePerPageChange"
                 />
               </div>
-              <div><VBtn @click="clearDate">Очистить</VBtn></div>
-            </div>
-          </VCardText>
-          <VCardText class="d-flex flex-wrap gap-2">
-            <VBtn
-              v-for="(item, index) in filterItems"
-              :key="index"
-              size="x-small"
-              variant="tonal"
-              :color="tableParams.filter[item.value] ? `primary` : `secondary`"
-              @click="clickFilter(item.value)"
-            >
-              {{ item.name }}
-            </VBtn>
-          </VCardText>
+            </VCardText>
+            <VCardText>
+              <div class="d-flex gap-5 align-center">
+                <div class="mwidth">
+                  <AppDateTimePicker
+                    v-model="dateRange"
+                    label="Выберите период"
+                    :config="{ mode: 'range' }"
+                  />
+                </div>
+                <div><VBtn @click="clearDate">Очистить</VBtn></div>
+              </div>
+            </VCardText>
+            <VCardText class="d-flex flex-wrap gap-2">
+              <VBtn
+                v-for="(item, index) in filterItems"
+                :key="index"
+                size="x-small"
+                variant="tonal"
+                :color="
+                  tableParams.filter[item.value] ? `primary` : `secondary`
+                "
+                @click="clickFilter(item.value)"
+              >
+                {{ item.name }}
+              </VBtn>
+            </VCardText>
+          </div>
         </VCard>
       </VCol>
       <VCol v-if="!isPreloader" cols="12">
@@ -721,7 +733,11 @@ const resolveDeliveryType = (type: string, isIntercityDelivery: boolean) => {
                               <td>{{ item.id }}</td>
                               <td>{{ item.quantity }}</td>
                               <td>
-                                <span v-if="item.isSentToArchive" class="text-success"> Да </span
+                                <span
+                                  v-if="item.isSentToArchive"
+                                  class="text-success"
+                                >
+                                  Да </span
                                 ><span v-else class="text-info">Нет</span>
                               </td>
                               <td>
@@ -745,7 +761,7 @@ const resolveDeliveryType = (type: string, isIntercityDelivery: boolean) => {
               </div>
             </VCard>
           </VCol>
-          <VCol cols="12">
+          <VCol v-if="selectedShop && selectedShop.apiToken !== null" cols="12">
             <div class="d-flex align-center justify-space-between px-5">
               <span class="text-sm text-disabled">
                 {{ paginationData }}
@@ -759,6 +775,38 @@ const resolveDeliveryType = (type: string, isIntercityDelivery: boolean) => {
               />
             </div>
           </VCol>
+          <VCol v-else-if="shops.length === 0" class="d-flex justify-center">
+            <div class="text-center mt-8">
+              <img :src="sliderBar1" height="200" />
+              <h2 class="mt-2">Магазины KASPI отсутствуют</h2>
+              <h3>Но это легко исправить 😉</h3>
+              <VBtn
+                prepend-icon="tabler-plus"
+                class="mt-6"
+                variant="tonal"
+                :to="{
+                  name: 'trade-integration-kaspi-shop-form-id',
+                  params: { id: 'new' },
+                }"
+              >
+                Добавить магазин
+              </VBtn>
+            </div>
+          </VCol>
+          <VCol v-else>
+            <div class="text-center mt-8">
+              <h2 class="mt-2">API ключ не добавлен</h2>
+              <h3>Но это легко исправить 😉</h3>
+              <VBtn
+                @click="isApikeyDialogVisible = true"
+                prepend-icon="tabler-plus"
+                class="mt-6"
+                variant="tonal"
+              >
+                Добавить API ключ
+              </VBtn>
+            </div>
+          </VCol>
         </VRow>
       </VCol>
       <VCol v-else cols="12">
@@ -768,6 +816,14 @@ const resolveDeliveryType = (type: string, isIntercityDelivery: boolean) => {
       </VCol>
     </VRow>
   </section>
+  <ApiKeyModal
+    v-if="isApikeyDialogVisible"
+    :shop-name="selectedShop?.name"
+    :shop-id="selectedShop?.shop?.id"
+    :api-token="selectedShop?.apiToken"
+    @close="isApikeyDialogVisible = false"
+    @update="getShops"
+  />
 </template>
 
 <style lang="scss">
@@ -795,5 +851,3 @@ meta:
   action: OrderRead
   subject: Order
 </route>
-
-
