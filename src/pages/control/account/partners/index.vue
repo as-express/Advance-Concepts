@@ -355,12 +355,6 @@ const triggerDeleteOldSku = (shopId: number) => {
   selectedShopId.value = shopId
 }
 
-const triggerDeleteDoppelgangerSku = (shopId: number) => {
-  isDeleteDoppelgangerOpen.value = true
-
-  selectedShopId.value = shopId
-}
-
 const resolveStatus = (
   isPaid: boolean,
   isTestPeriod: boolean,
@@ -439,21 +433,7 @@ const cancelRefuse = async (partnerId: number, rowIndex: number) => {
 }
 
 const deleteOldSku = async () => {
-  const isDoppelganger = false
   const shopId = selectedShopId
-
-  const { requestStatus } = <RequestResult>(
-    await sendPost('control/shop/delete-old-sku', {
-      shopId,
-      isDoppelganger,
-    })
-  )
-}
-
-const deleteDoppelgangerSku = async () => {
-  const shopId = selectedShopId.value
-
-  const isDoppelganger = true
 
   const { requestStatus } = <RequestResult>(
     await sendPost('control/shop/delete-old-sku', {
@@ -1099,13 +1079,6 @@ const deleteDoppelgangerSku = async () => {
                             <div class="mt-1 d-flex gap-2 flex-wrap">
                               <a
                                 class="text-link"
-                                @click="triggerDeleteDoppelgangerSku(shop.id)"
-                              >Удалить повторяющийся товары</a>
-                            </div>
-
-                            <div class="mt-1 d-flex gap-2 flex-wrap">
-                              <a
-                                class="text-link"
                                 @click="triggerRestartSync(shop.id)"
                               >Перезапустить синхронизацию</a>
                             </div>
@@ -1481,11 +1454,6 @@ const deleteDoppelgangerSku = async () => {
       v-model:isDialogVisible="isDeleteOldSkuOpen"
       confirmation-msg="Удалить старые товары?"
       @confirm="deleteOldSku"
-    />
-    <ConfirmationDialog
-      v-model:isDialogVisible="isDeleteDoppelgangerOpen"
-      confirmation-msg="Удалить повторяющийся товары?"
-      @confirm="deleteDoppelgangerSku"
     />
     <ShopQuantityModal
       v-if="isShopQunatityDialogOpen"
