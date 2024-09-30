@@ -325,6 +325,7 @@ const gridClass = () => {
                 </VBtn>
 
                 <VBtn
+                  v-if="store.selectedShop && store.selectedShop.id === 2340"
                   color="secondary"
                   size="small"
                   @click="isPriceListDialogOpen = true"
