@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref, watch } from 'vue'
 import { RequestResult } from '@/shared/request'
-import apexchart from 'vue3-apexcharts'
+import apexchart, { VueApexChartsComponent } from 'vue3-apexcharts'
 import senderRequest from '@/shared/request'
 import {
   format,
@@ -13,6 +13,18 @@ import {
   subDays,
 } from 'date-fns'
 import { ru } from 'date-fns/locale'
+
+import { themeConfig } from '@themeConfig'
+
+const theme = computed({
+  get() {
+    return themeConfig.app.theme.value
+  },
+  set(value: typeof themeConfig.app.theme.value) {
+    themeConfig.app.theme.value = value
+    localStorage.setItem(`${themeConfig.app.title}-theme`, value.toString())
+  },
+})
 
 const selected = ref('today')
 const turnover = ref()
@@ -26,6 +38,7 @@ const series = ref([
   {
     name: 'Количество проданного товара',
     data: <any>[],
+    // color: '#FFF'
   },
 ])
 
@@ -39,7 +52,14 @@ const chartOptions = ref({
     labels: {
       rotate: -45,
       show: true,
+      style: {
+        colors: theme.value === 'dark' ? '#FFF' : '#000',
+      },
     },
+  },
+  tooltip: {
+    enabled: true,
+    theme: theme.value,
   },
   series: series.value,
 })
@@ -52,9 +72,16 @@ const { sendGet } = senderRequest()
 
 const chartRef = ref(null)
 
-const groupSalesData = (salesData: any) => {
-  if (!salesData || salesData.length === 0) return
+watch(theme, (newTheme) => {
+  chartOptions.value.tooltip.theme = newTheme
+  chartOptions.value.xaxis.labels.style.colors =
+    newTheme === 'dark' ? '#FFF' : '#000'
+  if (chartRef.value) {
+    chartRef.value.updateOptions({...chartOptions.value, series: series.value})
+  }
+})
 
+const groupSalesData = (salesData: any) => {
   const parsedData = salesData.map((date) => new Date(date))
   const now = new Date()
   let groupedData = []
@@ -115,6 +142,7 @@ const groupSalesData = (salesData: any) => {
     const chartData = groupedData.map((item) => item.count)
 
     series.value[0].data = chartData
+
     chartOptions.value.xaxis.categories = xCategories
 
     if (chartRef.value) {
@@ -303,3 +331,5 @@ const getStats = async () => {
     </div>
   </div>
 </template>
+
+<style scoped lang="scss"></style>
