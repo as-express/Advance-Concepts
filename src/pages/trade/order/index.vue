@@ -64,6 +64,7 @@ const selectedShop = ref()
 const selectedShopId = ref<number | null>(null)
 const dateRange = ref()
 const isApikeyDialogVisible = ref(false)
+const apiToken = computed(() => selectedShop.value?.apiToken || null)
 
 const dateFrom = ref()
 const dateTo = ref()
@@ -315,13 +316,13 @@ const resolveDeliveryType = (type: string, isIntercityDelivery: boolean) => {
             </div>
           </VCard>
           <VDivider />
-          <div v-if="selectedShop && selectedShop.apiToken !== null">
+          <div v-show="apiToken">
             <VCard class="mt-5">
               <OrderAnalytics :shop-id="selectedShopId" />
             </VCard>
           </div>
           <VDivider />
-          <div v-if="selectedShop && selectedShop.apiToken !== null">
+          <div v-if="apiToken">
             <VCardText class="d-flex flex-wrap gap-4">
               <VResponsive min-width="250">
                 <VTextField
@@ -722,7 +723,7 @@ const resolveDeliveryType = (type: string, isIntercityDelivery: boolean) => {
                               <th class="text-left">Код товара</th>
                               <th class="text-left">Снято</th>
                               <th class="text-left">Снят с продажи</th>
-                              <th class="text-left">Возвращен в остатки</th>
+                              <th class="text-left">Кол-во до снятия</th>
                             </tr>
                           </thead>
                           <tbody>
@@ -741,10 +742,8 @@ const resolveDeliveryType = (type: string, isIntercityDelivery: boolean) => {
                                 ><span v-else class="text-info">Нет</span>
                               </td>
                               <td>
-                                <span v-if="item.returnedDate"
-                                  ><BaseFormatDate
-                                    :date="item.returnedDate"
-                                  /> </span
+                                <span v-if="item.quantityBeforeRemoving"
+                                  >{{ item.quantityBeforeRemoving }} </span
                                 ><span v-else class="text-info">Нет</span>
                               </td>
                             </tr>
@@ -761,7 +760,7 @@ const resolveDeliveryType = (type: string, isIntercityDelivery: boolean) => {
               </div>
             </VCard>
           </VCol>
-          <VCol v-if="selectedShop && selectedShop.apiToken !== null" cols="12">
+          <VCol v-if="apiToken" cols="12">
             <div class="d-flex align-center justify-space-between px-5">
               <span class="text-sm text-disabled">
                 {{ paginationData }}
@@ -815,15 +814,15 @@ const resolveDeliveryType = (type: string, isIntercityDelivery: boolean) => {
         </div>
       </VCol>
     </VRow>
+    <ApiKeyModal
+      v-if="isApikeyDialogVisible"
+      :shop-name="selectedShop?.name"
+      :shop-id="selectedShop?.id"
+      :api-token="selectedShop?.apiToken"
+      @close="isApikeyDialogVisible = false"
+      @update="getShops"
+    />
   </section>
-  <ApiKeyModal
-    v-if="isApikeyDialogVisible"
-    :shop-name="selectedShop?.name"
-    :shop-id="selectedShop?.shop?.id"
-    :api-token="selectedShop?.apiToken"
-    @close="isApikeyDialogVisible = false"
-    @update="getShops"
-  />
 </template>
 
 <style lang="scss">

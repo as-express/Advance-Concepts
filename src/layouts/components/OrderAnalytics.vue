@@ -50,9 +50,11 @@ const props = defineProps<{
 
 const { sendGet } = senderRequest()
 
-const chartRef = ref(null) 
+const chartRef = ref(null)
 
 const groupSalesData = (salesData: any) => {
+  if (!salesData || salesData.length === 0) return
+
   const parsedData = salesData.map((date) => new Date(date))
   const now = new Date()
   let groupedData = []
@@ -69,7 +71,6 @@ const groupSalesData = (salesData: any) => {
       ).length,
     }))
   } else if (selected.value === 'yesterday') {
-
     const yesterdayStart = startOfDay(subDays(now, 1))
     const yesterdayEnd = endOfDay(subDays(now, 1))
     const hours = eachHourOfInterval({
@@ -84,8 +85,8 @@ const groupSalesData = (salesData: any) => {
       ).length,
     }))
   } else if (selected.value === 'week') {
-    const weekStart = startOfDay(subDays(now, 6)) 
-    const weekEnd = endOfDay(now) 
+    const weekStart = startOfDay(subDays(now, 6))
+    const weekEnd = endOfDay(now)
     const days = eachDayOfInterval({ start: weekStart, end: weekEnd })
 
     groupedData = days.map((day) => ({
@@ -93,13 +94,13 @@ const groupSalesData = (salesData: any) => {
       count: parsedData.filter((date) => isSameDay(date, day)).length,
     }))
   } else if (selected.value === 'month') {
-    const monthStart = startOfDay(subDays(now, 30)) 
-    const monthEnd = endOfDay(now) 
+    const monthStart = startOfDay(subDays(now, 30))
+    const monthEnd = endOfDay(now)
     const daysInMonth = eachDayOfInterval({ start: monthStart, end: monthEnd })
 
     groupedData = daysInMonth.map((day) => ({
-      date: format(day, 'd', { locale: ru }), 
-      month: format(day, 'MMMM', { locale: ru }), 
+      date: format(day, 'd', { locale: ru }),
+      month: format(day, 'MMMM', { locale: ru }),
       count: parsedData.filter((date) => isSameDay(date, day)).length,
     }))
 
@@ -128,15 +129,15 @@ const groupSalesData = (salesData: any) => {
   }
 
   const chartCategories = groupedData.map(
-  (item) =>
-    item[
-      selected.value === 'today' || selected.value === 'yesterday'
-        ? 'hour'
-        : selected.value === 'week'
-        ? 'day'
-        : 'date'
-    ],
-);
+    (item) =>
+      item[
+        selected.value === 'today' || selected.value === 'yesterday'
+          ? 'hour'
+          : selected.value === 'week'
+          ? 'day'
+          : 'date'
+      ],
+  )
 
   const chartData = groupedData.map((item) => item.count)
 
