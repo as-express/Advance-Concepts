@@ -28,6 +28,8 @@ import {
 } from '@/shared/table/service'
 import RefuseReason from '@/views/components/editable/RefuseReason.vue'
 
+const emit = defineEmits<Emit>()
+
 const { formatNumber, formatDate, formatPhone } = formatUtils()
 
 const moduleName = TABLE_MODULE.PARTNER
@@ -86,12 +88,17 @@ const isConfirmRestartBot = ref(false)
 const isConfirmRestartSync = ref(false)
 const selectedShopId = ref()
 const isChangePaymentDialogOpen = ref()
+const isDeleteOldSkuOpen = ref(false)
+const isDeleteDoppelgangerOpen = ref(false)
+
 const dialogConfirmationWithPreloader = ref<InstanceType<
   typeof ConfirmationDialogWithLoader
 > | null>(null)
-const dialogConfirmationWithPreloader1= ref<InstanceType<
+
+const dialogConfirmationWithPreloader1 = ref<InstanceType<
   typeof ConfirmationDialogWithLoader
 > | null>(null)
+
 const isShopQunatityDialogOpen = ref(false)
 const isShowRefuseDialog = ref(false)
 const isTurboPlusTestDialogOpen = ref(false)
@@ -109,11 +116,10 @@ const filters = {
   disabled: false,
   analytics: false,
 }
+
 interface Emit {
   (e: 'update'): void
 }
-const emit = defineEmits<Emit>()
-
 const tableParams = reactive(getTableParams(moduleName, filters))
 
 const fetchRows = async () => {
@@ -124,6 +130,7 @@ const fetchRows = async () => {
   const { requestStatus, data } = <RequestResult>(
     await sendGet('control/partner/get-list', tableParams)
   )
+
   if (requestStatus) {
     const { list, total, pages } = data
 
@@ -147,7 +154,7 @@ const paginationData = computed(() => {
 
 const searchQuery = ref(tableParams.search)
 
-const onSearch = debounce((e) => {
+const onSearch = debounce(e => {
   tableParams.pagination.currentPage = 1
   tableParams.search = e.target.value
 }, 500)
@@ -183,7 +190,6 @@ const selectEntity = (
   else if (type === 'syncOffer') isSyncOfferDialogOpen.value = true
   else if (type === 'changePayment') isChangePaymentDialogOpen.value = true
   else if (type === 'shopSpeedModal') isShopSpeedDialogOpen.value = true
-  else if (type === 'shopPlanModal') isShopPlanDialogOpen.value = true
   else isConfirmAcceptDialogOpen.value = true
 }
 
@@ -218,9 +224,9 @@ const confirmRestartBot = async (confirm: boolean) => {
     })
   )
 
-  if (dialogConfirmationWithPreloader1.value) {
+  if (dialogConfirmationWithPreloader1.value)
     dialogConfirmationWithPreloader1.value.triggerFinishConfirm()
-  }
+
   if (requestStatus) emit('update')
 }
 
@@ -233,9 +239,8 @@ const confirmRestartSync = async (confirm: boolean) => {
     })
   )
 
-  if (dialogConfirmationWithPreloader.value) {
+  if (dialogConfirmationWithPreloader.value)
     dialogConfirmationWithPreloader.value.triggerFinishConfirm()
-  }
 }
 
 const acceptPartner = async (confirm: boolean) => {
@@ -344,6 +349,12 @@ const triggerRestartSync = (shopId: number) => {
   selectedShopId.value = shopId
 }
 
+const triggerDeleteOldSku = (shopId: number) => {
+  isDeleteOldSkuOpen.value = true
+
+  selectedShopId.value = shopId
+}
+
 const resolveStatus = (
   isPaid: boolean,
   isTestPeriod: boolean,
@@ -420,6 +431,17 @@ const cancelRefuse = async (partnerId: number, rowIndex: number) => {
 
   if (requestStatus) rows.value[rowIndex].isRefused = false
 }
+
+const deleteOldSku = async () => {
+  const shopId = selectedShopId
+
+  const { requestStatus } = <RequestResult>(
+    await sendPost('control/shop/delete-old-sku', {
+      shopId,
+      isDoppelganger,
+    })
+  )
+}
 </script>
 
 <template>
@@ -482,9 +504,7 @@ const cancelRefuse = async (partnerId: number, rowIndex: number) => {
                     />
                     <div class="d-flex flex-column">
                       <div class="font-weight-semibold">
-                        <span class="text-standart-theme"
-                          >#{{ row.id }} {{ row.companyName }}</span
-                        >
+                        <span class="text-standart-theme">#{{ row.id }} {{ row.companyName }}</span>
                         -
                         <span
                           :class="`text-${
@@ -495,15 +515,14 @@ const cancelRefuse = async (partnerId: number, rowIndex: number) => {
                               row.isSpecial,
                             ).color
                           }`"
-                          >{{
-                            resolveStatus(
-                              row.isPaid,
-                              row.isTestPeriod,
-                              row.shops,
-                              row.isSpecial,
-                            ).text
-                          }}</span
-                        >
+                        >{{
+                          resolveStatus(
+                            row.isPaid,
+                            row.isTestPeriod,
+                            row.shops,
+                            row.isSpecial,
+                          ).text
+                        }}</span>
                       </div>
                       <span class="text-sm text-secondary">{{
                         row.user.name
@@ -512,8 +531,7 @@ const cancelRefuse = async (partnerId: number, rowIndex: number) => {
                         <a
                           class="text-link text-no-wrap"
                           :href="`tel:${row.user.phone}`"
-                          >{{ formatPhone(row.user.phone) }}</a
-                        >
+                        >{{ formatPhone(row.user.phone) }}</a>
                         <span>/</span>
                         <div>{{ row.user.email }}</div>
                       </div>
@@ -550,7 +568,9 @@ const cancelRefuse = async (partnerId: number, rowIndex: number) => {
                 <div class="d-flex flex-wrap">
                   <div class="shopConfig">
                     <VCardText>
-                      <div class="font-weight-semibold pb-4">Информация</div>
+                      <div class="font-weight-semibold pb-4">
+                        Информация
+                      </div>
                       <VTimeline
                         align="start"
                         justify="center"
@@ -636,8 +656,7 @@ const cancelRefuse = async (partnerId: number, rowIndex: number) => {
                                 (<a
                                   class="text-link"
                                   @click="selectEntity(row.id, 'balance')"
-                                  >Пополнить</a
-                                >)
+                                >Пополнить</a>)
                               </div>
                             </div>
                           </div>
@@ -681,7 +700,9 @@ const cancelRefuse = async (partnerId: number, rowIndex: number) => {
                                 Тест завершился
                               </div>
 
-                              <div v-else class="text-error">Нет</div>
+                              <div v-else class="text-error">
+                                Нет
+                              </div>
                             </div>
                           </div>
                         </VTimelineItem>
@@ -718,8 +739,7 @@ const cancelRefuse = async (partnerId: number, rowIndex: number) => {
                                 (<a
                                   class="text-link"
                                   @click="selectEntity(row.id, 'changePayment')"
-                                  >Изменить</a
-                                >)
+                                >Изменить</a>)
                               </div>
                             </div>
                           </div>
@@ -746,9 +766,7 @@ const cancelRefuse = async (partnerId: number, rowIndex: number) => {
                           <div
                             class="d-flex justify-space-between text-subtitle-2"
                           >
-                            <span class="font-weight-regular"
-                              >Рекомендуется:</span
-                            >
+                            <span class="font-weight-regular">Рекомендуется:</span>
                             <div
                               class="d-flex justify-space-between text-subtitle-2 gap-1"
                               :class="{
@@ -857,9 +875,7 @@ const cancelRefuse = async (partnerId: number, rowIndex: number) => {
                               v-if="row.transactions.length"
                               :date="row.transactions[0].date"
                             />
-                            <span v-else class="text-secondary"
-                              >Не производилось</span
-                            >
+                            <span v-else class="text-secondary">Не производилось</span>
                           </div>
                         </VTimelineItem>
                         <VTimelineItem size="x-small" fill-dot>
@@ -909,14 +925,12 @@ const cancelRefuse = async (partnerId: number, rowIndex: number) => {
                               v-if="row.isRefused"
                               class="text-error cursor"
                               @click="cancelRefuse(row.id, index)"
-                              >Да</span
-                            >
+                            >Да</span>
                             <span
                               v-else
                               class="text-success cursor"
                               @click="openRefuse(row.id)"
-                              >Нет</span
-                            >
+                            >Нет</span>
                           </div>
                         </VTimelineItem>
                         <VTimelineItem
@@ -947,11 +961,8 @@ const cancelRefuse = async (partnerId: number, rowIndex: number) => {
                             <span
                               v-if="row.refuseReason"
                               class="text-error cursor"
-                              >{{ row.refuseReason }}</span
-                            >
-                            <span v-else class="text-error cursor"
-                              >Не указана</span
-                            >
+                            >{{ row.refuseReason }}</span>
+                            <span v-else class="text-error cursor">Не указана</span>
                           </div>
                         </VTimelineItem>
                       </VTimeline>
@@ -966,8 +977,7 @@ const cancelRefuse = async (partnerId: number, rowIndex: number) => {
                           :class="`text-${
                             row.shops.length > 0 ? 'secondary' : 'error'
                           }`"
-                          >({{ row.shops.length }})</span
-                        >
+                        >({{ row.shops.length }})</span>
                       </div>
                       <div class="text-sm">
                         <div v-if="row.shops.length">
@@ -1040,8 +1050,7 @@ const cancelRefuse = async (partnerId: number, rowIndex: number) => {
                               <a
                                 class="text-link"
                                 @click="selectEntity(shop.id, 'syncOffer')"
-                                >Синхронизировать товар</a
-                              >
+                              >Синхронизировать товар</a>
                             </div>
                             <div
                               v-if="!shop.isUsedTestPeriodTurboPlus"
@@ -1050,22 +1059,28 @@ const cancelRefuse = async (partnerId: number, rowIndex: number) => {
                               <a
                                 class="text-link"
                                 @click="openDialogTestPeriodTurboPlus(shop.id)"
-                                >Активировать TurboPlus test</a
-                              >
+                              >Активировать TurboPlus test</a>
                             </div>
                             <div class="mt-1 d-flex gap-2 flex-wrap">
                               <a
                                 class="text-link"
                                 @click="triggerRestartBot(shop.id)"
-                                >Перезапустить бота</a
-                              >
+                              >Перезапустить бота</a>
                             </div>
+
+
+                            <div class="mt-1 d-flex gap-2 flex-wrap">
+                              <a
+                                class="text-link"
+                                @click="triggerDeleteOldSku(shop.id)"
+                              >Удалить старые товары</a>
+                            </div>
+
                             <div class="mt-1 d-flex gap-2 flex-wrap">
                               <a
                                 class="text-link"
                                 @click="triggerRestartSync(shop.id)"
-                                >Перезапустить синхронизацию</a
-                              >
+                              >Перезапустить синхронизацию</a>
                             </div>
                             <div class="mt-1 d-flex gap-2 flex-wrap">
                               <div
@@ -1434,6 +1449,11 @@ const cancelRefuse = async (partnerId: number, rowIndex: number) => {
       v-model:id="selectedId"
       @close="isChangePaymentDialogOpen = false"
       @update-rows="fetchRows"
+    />
+    <ConfirmationDialog
+      v-model:isDialogVisible="isDeleteOldSkuOpen"
+      confirmation-msg="Удалить старые товары?"
+      @confirm="deleteOldSku"
     />
     <ShopQuantityModal
       v-if="isShopQunatityDialogOpen"
