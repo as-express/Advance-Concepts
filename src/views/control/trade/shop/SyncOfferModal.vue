@@ -55,8 +55,9 @@ const form = async () => {
 
   if (requestStatus) {
     formData.value.sku = ''
-    // if( data.data.length > 0 )product.value = data.data[0]
-    // else notFoundMessage.value = true;
+    console.log(data)
+    if( data.entity )product.value = data.entity
+    else notFoundMessage.value = true;
   } 
   isPreloader.value = false
 }

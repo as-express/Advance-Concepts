@@ -137,6 +137,7 @@
     },
     "product": {
       "massive-changes": "Массовые изменения ",
+      "export-margin": "Экcпорт маржи",
       "add-product": "Добавить товар ",
       "unsale": "Снять с продажи ",
       "enable-bot": "Включить бота ",
@@ -169,6 +170,7 @@
       "no-imports": "Импорт не производился ",
       "no-price-list": "Выгрузка прайс листа не производился ",
       "product-exports": "Экспорт товаров ",
+      "product-margin-exports": "Экспорт маржи товаров",
       "pickup": "Самовывоз ",
       "kaspi-delivery": "KASPI доставка ",
       "delivery": "Доставка ",
@@ -288,6 +290,8 @@
       "export": "Экспорт",
       "createdDate": "Дата создание",
       "processedDate": "Обработана",
+      "export-margin": "Экспорт маржи",
+      "product-type": "Тип товара"
     },
     "ui": {
       "tooltip-title": "Наведите на иконку, чтобы увидеть подсказку "
