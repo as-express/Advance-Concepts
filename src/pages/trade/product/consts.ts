@@ -1,3 +1,8 @@
+import beauty from '@/assets/images/analytics/beauty.jpeg'
+import phone from '@/assets/images/analytics/phone.jpeg'
+import top from '@/assets/images/analytics/top.jpeg'
+import lock from '@/assets/images/analytics/lock.jpg'
+
 export const PRODUCT_TOGGLE_VALUE = [
   {
     label: 'Остатки',
@@ -31,4 +36,24 @@ export const PRODUCT_TOGGLE_VALUE = [
     label: 'Шаг',
     value: 'step',
   },
+]
+
+
+export const TOP_CATEGORIES = [ 
+  {
+    title: 'Товары месяца',
+    icon:  top   
+  },
+  {
+    title: 'Открытые категории',
+    icon:  lock   
+  },
+  {
+    title: 'Телефоны и гаджеты',
+    icon:  phone  
+  },
+  {
+    title: 'Красота и здоровье',
+    icon:  beauty 
+  }
 ]
