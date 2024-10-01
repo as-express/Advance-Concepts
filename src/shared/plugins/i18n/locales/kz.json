@@ -164,7 +164,13 @@
       "no-shop-kaspi": "KASPI дүкендері жоқ ",
       "to-see-products-add-shop": "Тауардерді көру үшін дүкенді қосыңыз ",
       "import-products": "импорттық Тауарлар ",
+      "price-list": "Прайс лист ",
+      "price-list-not-changed-count": "Бағасы өзгермеген тауарлар саны",
+      "price-list-processed-count": "Өңделген тауарлар саны",
+      "price-list-restricted-count": "Шектеулері бар тауарлар саны",
+      "price-list-pontentially-wrong-price-count": "Бағасы қате болуы мүмкін тауарлар саны",
       "last-import": "Соңғы импорт ",
+      "last-price-list": "Соңғы прайс лист",
       "no-imports": "импорт орындалмады ",
       "product-exports": "Тауарлар экспорты ",
       "product-margin-exports": "Тауарлар маржасының экспорты",
@@ -263,7 +269,8 @@
       "min-befor": "мин. бұрын",
       "search": "Іздеу",
       "back": "Артқа",
-      "add-api-key": "Добавить api-key"
+      "add-api-key": "Добавить api-key",
+      "processing": "Өңделуде"
     },
     "words": {
       "all": "бәрі",
@@ -283,6 +290,8 @@
       "download-file": "Файлды жүктеп алу ",
       "close": "жабу ",
       "export": "Экспорт",
+      "createdDate": "Жасалған күні",
+      "processedDate": "Өңделді"
       "export-margin": "Маржа экспорты",
       "product-type": "өнім түрі"
     },

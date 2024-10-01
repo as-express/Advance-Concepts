@@ -25,6 +25,7 @@ import ProductsSearchBar from '@/views/components/trade/product/ProductsSearchBa
 import ProductCard from '@/views/components/trade/product/ProductCard.vue'
 import { useTradeProductStore } from '@/shared//TradeProduct/TradeProductStore'
 import PaginationWithInput from '@/@core/components/PaginationWithInput.vue'
+import PriceListModal from '@/views/trade/product/components/modal/PriceListModal.vue'
 
 const moduleName = TABLE_MODULE.SHOP_PRODUCT
 const store = useTradeProductStore()
@@ -41,6 +42,7 @@ const isImportDialogOpen = ref(false)
 const isExportDialogOpen = ref(false)
 const isExportMarginDialogOpen = ref(false)
 const isMassiveChangeDialogOpen = ref(false)
+const isPriceListDialogOpen = ref(false)
 
 const isProductFilterDrawerOpen = ref(false)
 const isPreloaderSendBatchUnsale = ref(false)
@@ -331,6 +333,15 @@ const gridClass = () => {
                     {{ $t('pages.product.add-product') }}
                   </RouterLink>
                 </VBtn>
+
+                <VBtn
+                  v-if="store.selectedShop && store.selectedShop.id === 2340"
+                  color="secondary"
+                  size="small"
+                  @click="isPriceListDialogOpen = true"
+                >
+                  <span>Загрузить прайс лист</span>
+                </VBtn>
               </div>
               <div class="d-flex flex-wrap gap-4 px-4 pb-3 align-center">
                 <VBtn
@@ -486,6 +497,11 @@ const gridClass = () => {
       v-if="isImportDialogOpen"
       :shop-id="store.selectedShop?.id"
       @close="isImportDialogOpen = false"
+    />
+    <PriceListModal
+      v-if="isPriceListDialogOpen"
+      :shop-id="store.selectedShop?.id"
+      @close="isPriceListDialogOpen = false"
     />
     <ProductExportModal
       v-if="isExportDialogOpen && store.selectedShop?.id"
