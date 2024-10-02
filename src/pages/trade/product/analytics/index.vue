@@ -207,7 +207,7 @@ const clearSearch = () => {
           <VDivider />
 
           <div class="position-relative">
-            <component :is="!isAuthorized? AuthorizedTable : MockTable" 
+            <component :is="isAuthorized? AuthorizedTable : MockTable" 
             :rows="rows" 
             :tableParams = "tableParams" 
             :favoriteProductsList="favoriteProductsList"
