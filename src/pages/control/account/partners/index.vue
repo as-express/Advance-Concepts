@@ -452,12 +452,11 @@ const cancelRefuse = async (partnerId: number, rowIndex: number) => {
 }
 
 const deleteOldSku = async () => {
-  const shopId = selectedShopId
+  const shopId = selectedShopId.value
 
   const { requestStatus } = <RequestResult>(
     await sendPost('control/shop/delete-old-sku', {
       shopId,
-      isDoppelganger,
     })
   )
 }
@@ -1070,9 +1069,13 @@ const deleteOldSku = async () => {
                             <div class="mt-1 d-flex gap-2 flex-wrap">
                               Полная синхронизация:<button
                                 class="text-info ml-2"
-                                @click="openFullSync(shop.id, !shop.isFullSyncOn)"
+                                @click="
+                                  openFullSync(shop.id, !shop.isFullSyncOn)
+                                "
                               >
-                                {{ shop.isFullSyncOn ? 'Включена' : 'Выключена' }}
+                                {{
+                                  shop.isFullSyncOn ? 'Включена' : 'Выключена'
+                                }}
                               </button>
                             </div>
                             <div class="mt-1 d-flex gap-2 flex-wrap">
