@@ -399,7 +399,7 @@ const changeShopSyncStatus = async (shopId: number, isSyncOn: boolean) => {
 
 const changeFullSync = async () => {
   const { requestStatus } = <RequestResult>(
-    await sendPost('control/shop/change-full-sync', {
+    await sendPost('control/shop/update-option', {
       shopId: selectedId.value,
       isFullSyncOn: isFullSyncOn.value,
     })
@@ -1070,7 +1070,7 @@ const deleteOldSku = async () => {
                             <div class="mt-1 d-flex gap-2 flex-wrap">
                               Полная синхронизация:<button
                                 class="text-info ml-2"
-                                @click="openFullSync(shop.id, !shop.isSyncOn)"
+                                @click="openFullSync(shop.id, !shop.isFullSyncOn)"
                               >
                                 {{ shop.isFullSyncOn ? 'Включена' : 'Выключена' }}
                               </button>
