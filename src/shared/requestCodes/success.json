@@ -202,6 +202,7 @@
     "icon": "success"
   },
   "SUCCESS_SHOP_PRODUCTS_REMOVE_OLD": {
+    "toast": true,
     "title": "Старые товары будут удалены",
     "icon": "success"
   }
