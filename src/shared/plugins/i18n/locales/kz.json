@@ -291,9 +291,9 @@
       "close": "жабу ",
       "export": "Экспорт",
       "createdDate": "Жасалған күні",
-      "processedDate": "Өңделді",
+      "processedDate": "Өңделді"
       "export-margin": "Маржа экспорты",
-      "product-type": "өнім түрі",
+      "product-type": "өнім түрі"
     },
     "ui": {
       "tooltip-title": "Көмек анықтамасын көру үшін белгішенің үстіне апарыңыз"
