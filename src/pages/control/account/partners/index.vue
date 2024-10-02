@@ -28,6 +28,8 @@ import {
 } from '@/shared/table/service'
 import RefuseReason from '@/views/components/editable/RefuseReason.vue'
 
+const emit = defineEmits<Emit>()
+
 const { formatNumber, formatDate, formatPhone } = formatUtils()
 
 const moduleName = TABLE_MODULE.PARTNER
@@ -71,7 +73,6 @@ const tariffId = ref()
 const apiToken = ref('')
 const isKaspiReviewsOn = ref()
 const isOrdersFunctionOn = ref()
-const isSyncOrders = ref()
 
 const isPartnerCommentDialogOpen = ref(false)
 const isSyncOfferDialogOpen = ref(false)
@@ -84,11 +85,22 @@ const isShopDiscountDialogOpen = ref(false)
 const isShopSpeedDialogOpen = ref(false)
 const isShopPlanDialogOpen = ref(false)
 const isConfirmRestartBot = ref(false)
+const isConfirmRestartSync = ref(false)
 const selectedShopId = ref()
 const isChangePaymentDialogOpen = ref()
+const isDeleteOldSkuOpen = ref(false)
+const isDeleteDoppelgangerOpen = ref(false)
+const isFullSyncOn = ref()
+const isFullSyncVisible = ref(false)
+
 const dialogConfirmationWithPreloader = ref<InstanceType<
   typeof ConfirmationDialogWithLoader
 > | null>(null)
+
+const dialogConfirmationWithPreloader1 = ref<InstanceType<
+  typeof ConfirmationDialogWithLoader
+> | null>(null)
+
 const isShopQunatityDialogOpen = ref(false)
 const isShowRefuseDialog = ref(false)
 const isTurboPlusTestDialogOpen = ref(false)
@@ -106,11 +118,10 @@ const filters = {
   disabled: false,
   analytics: false,
 }
+
 interface Emit {
   (e: 'update'): void
 }
-const emit = defineEmits<Emit>()
-
 const tableParams = reactive(getTableParams(moduleName, filters))
 
 const fetchRows = async () => {
@@ -121,6 +132,7 @@ const fetchRows = async () => {
   const { requestStatus, data } = <RequestResult>(
     await sendGet('control/partner/get-list', tableParams)
   )
+
   if (requestStatus) {
     const { list, total, pages } = data
 
@@ -180,7 +192,6 @@ const selectEntity = (
   else if (type === 'syncOffer') isSyncOfferDialogOpen.value = true
   else if (type === 'changePayment') isChangePaymentDialogOpen.value = true
   else if (type === 'shopSpeedModal') isShopSpeedDialogOpen.value = true
-  else if (type === 'shopPlanModal') isShopPlanDialogOpen.value = true
   else isConfirmAcceptDialogOpen.value = true
 }
 
@@ -190,13 +201,11 @@ const selectShopQuantiy = (
   apiTokenVar: string,
   isKaspiReviewsOnVar: boolean,
   isOrdersFunctionOnVar: boolean,
-  isSyncOrdersVar: boolean,
 ) => {
   selectedId.value = shopId
   apiToken.value = apiTokenVar
   isKaspiReviewsOn.value = isKaspiReviewsOnVar
   isOrdersFunctionOn.value = isOrdersFunctionOnVar
-  isSyncOrders.value = isSyncOrdersVar
 
   if (type === 'shopQuantityModal') isShopQunatityDialogOpen.value = true
 }
@@ -217,10 +226,23 @@ const confirmRestartBot = async (confirm: boolean) => {
     })
   )
 
-  if (dialogConfirmationWithPreloader.value) {
-    dialogConfirmationWithPreloader.value.triggerFinishConfirm()
-  }
+  if (dialogConfirmationWithPreloader1.value)
+    dialogConfirmationWithPreloader1.value.triggerFinishConfirm()
+
   if (requestStatus) emit('update')
+}
+
+const confirmRestartSync = async (confirm: boolean) => {
+  if (!confirm) return
+
+  const { requestStatus, data } = <RequestResult>(
+    await sendPost('control/shop/restart-sync', {
+      shopId: selectedShopId.value,
+    })
+  )
+
+  if (dialogConfirmationWithPreloader.value)
+    dialogConfirmationWithPreloader.value.triggerFinishConfirm()
 }
 
 const acceptPartner = async (confirm: boolean) => {
@@ -323,6 +345,18 @@ const triggerRestartBot = (shopId: number) => {
   selectedShopId.value = shopId
 }
 
+const triggerRestartSync = (shopId: number) => {
+  isConfirmRestartSync.value = true
+
+  selectedShopId.value = shopId
+}
+
+const triggerDeleteOldSku = (shopId: number) => {
+  isDeleteOldSkuOpen.value = true
+
+  selectedShopId.value = shopId
+}
+
 const resolveStatus = (
   isPaid: boolean,
   isTestPeriod: boolean,
@@ -363,6 +397,23 @@ const changeShopSyncStatus = async (shopId: number, isSyncOn: boolean) => {
   if (requestStatus) fetchRows()
 }
 
+const changeFullSync = async () => {
+  const { requestStatus } = <RequestResult>(
+    await sendPost('control/shop/update-option', {
+      shopId: selectedId.value,
+      isFullSyncOn: isFullSyncOn.value,
+    })
+  )
+  if (requestStatus) await fetchRows()
+}
+
+const openFullSync = async (shopId: number, value: boolean) => {
+  selectedId.value = shopId
+  isFullSyncOn.value = value
+
+  isFullSyncVisible.value = true
+}
+
 const openDialogTestPeriodTurboPlus = (shopId: number) => {
   selectedId.value = shopId
   isTurboPlusTestDialogOpen.value = true
@@ -398,6 +449,17 @@ const cancelRefuse = async (partnerId: number, rowIndex: number) => {
   )
 
   if (requestStatus) rows.value[rowIndex].isRefused = false
+}
+
+const deleteOldSku = async () => {
+  const shopId = selectedShopId
+
+  const { requestStatus } = <RequestResult>(
+    await sendPost('control/shop/delete-old-sku', {
+      shopId,
+      isDoppelganger,
+    })
+  )
 }
 </script>
 
@@ -1006,6 +1068,14 @@ const cancelRefuse = async (partnerId: number, rowIndex: number) => {
                               </button>
                             </div>
                             <div class="mt-1 d-flex gap-2 flex-wrap">
+                              Полная синхронизация:<button
+                                class="text-info ml-2"
+                                @click="openFullSync(shop.id, !shop.isFullSyncOn)"
+                              >
+                                {{ shop.isFullSyncOn ? 'Включена' : 'Выключена' }}
+                              </button>
+                            </div>
+                            <div class="mt-1 d-flex gap-2 flex-wrap">
                               Большой XML:<button
                                 class="text-info ml-2"
                                 @click="
@@ -1037,6 +1107,22 @@ const cancelRefuse = async (partnerId: number, rowIndex: number) => {
                                 class="text-link"
                                 @click="triggerRestartBot(shop.id)"
                                 >Перезапустить бота</a
+                              >
+                            </div>
+
+                            <div class="mt-1 d-flex gap-2 flex-wrap">
+                              <a
+                                class="text-link"
+                                @click="triggerDeleteOldSku(shop.id)"
+                                >Удалить старые товары</a
+                              >
+                            </div>
+
+                            <div class="mt-1 d-flex gap-2 flex-wrap">
+                              <a
+                                class="text-link"
+                                @click="triggerRestartSync(shop.id)"
+                                >Перезапустить синхронизацию</a
                               >
                             </div>
                             <div class="mt-1 d-flex gap-2 flex-wrap">
@@ -1178,7 +1264,6 @@ const cancelRefuse = async (partnerId: number, rowIndex: number) => {
                                     shop.apiToken,
                                     shop.isKaspiReviewsOn,
                                     shop.isOrdersFunctionOn,
-                                    shop.isSyncOrders,
                                   )
                                 "
                               >
@@ -1324,6 +1409,11 @@ const cancelRefuse = async (partnerId: number, rowIndex: number) => {
       confirmation-msg="Принять партнера?"
       @confirm="acceptPartner"
     />
+    <ConfirmationDialog
+      v-model:isDialogVisible="isFullSyncVisible"
+      confirmation-msg="Вы уверены?"
+      @confirm="changeFullSync"
+    />
     <SyncOfferModal
       v-if="isSyncOfferDialogOpen"
       v-model:id="selectedId"
@@ -1385,8 +1475,16 @@ const cancelRefuse = async (partnerId: number, rowIndex: number) => {
       confirmation-msg="Вы уверены что хотите перезапустить бота?"
       additional-msg="Не пользуйтесь этой функцией слишком часто"
       additional-color="warning"
-      ref="dialogConfirmationWithPreloader"
+      ref="dialogConfirmationWithPreloader1"
       @confirm="confirmRestartBot"
+    />
+    <ConfirmationDialogWithLoader
+      v-model:isDialogVisible="isConfirmRestartSync"
+      confirmation-msg="Вы уверены что хотите перезапустить синхронизацию?"
+      additional-msg="Синхронизация происходит автоматически каждые полчаса"
+      additional-color="warning"
+      ref="dialogConfirmationWithPreloader"
+      @confirm="confirmRestartSync"
     />
     <ConfirmationDialog
       v-model:isDialogVisible="isTurboPlusTestDialogOpen"
@@ -1400,13 +1498,17 @@ const cancelRefuse = async (partnerId: number, rowIndex: number) => {
       @close="isChangePaymentDialogOpen = false"
       @update-rows="fetchRows"
     />
+    <ConfirmationDialog
+      v-model:isDialogVisible="isDeleteOldSkuOpen"
+      confirmation-msg="Удалить старые товары?"
+      @confirm="deleteOldSku"
+    />
     <ShopQuantityModal
       v-if="isShopQunatityDialogOpen"
       :is-kaspi-reviews-on="isKaspiReviewsOn"
       :is-orders-function-on="isOrdersFunctionOn"
       :shop-id="selectedId"
       :api-token="apiToken"
-      :is-sync-orders="isSyncOrders"
       @close="isShopQunatityDialogOpen = false"
       @update="fetchRows"
     />

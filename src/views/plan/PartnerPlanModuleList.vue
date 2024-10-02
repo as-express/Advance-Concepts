@@ -4,8 +4,9 @@ import type { RequestResult } from '@/shared/request'
 import senderRequest from '@/shared/request'
 import PreloaderCircular from '@/views/components/ui/PreloaderCircular.vue'
 import notFoundImage from '@/assets/images/illustrations/sitting-man-with-laptop.png'
-import ShopPlan from '@/views/trade/shop/ShopPlan.vue'
+import ShopPlanCompact from '@/views/trade/shop/ShopPlanCompact.vue'
 import ShopFreezing from '@/views/trade/shop/ShopFreezing.vue'
+import Swal from 'sweetalert2'
 
 const props = defineProps<Props>()
 
@@ -36,15 +37,14 @@ const fetch = async () => {
 
   if (props.partnerId)
     payload.ownerPartnerId = props.partnerId
-  const { requestStatus, data } = <RequestResult> await sendGet('partner-plan/get-partner-plan', payload)
-
+  const { requestStatus, data } = <RequestResult> await sendGet('general/partner-plan-payment/get-partner-plan', payload)
   if (requestStatus)
     kaspiShops.value = data.kaspiShops
 
   isPreloader.value = false
 }
 
-// fetch()
+fetch()
 
 const selectEntity = (id: number, type: string) => {
   selectedId.value = id
@@ -59,12 +59,20 @@ const selectEntity = (id: number, type: string) => {
 const freezingModule = async (confirm: boolean) => {
   if (!confirm) {
     selectedId.value = 0
-
     return
   }
-
-  const res = <RequestResult> await sendPost('shop/freezing', {
+  if(kaspiShops.value.length !== 1){
+    Swal.fire({
+      target: '.v-application',
+      title: 'Заморозка',
+      text: 'Для заморозки магазина обратитесь к вашему менеджеру',
+      icon: 'warning',
+    });
+    return
+  }
+  const res = <RequestResult> await sendPost('shop/freeze', {
     id: selectedId.value,
+    isFreezing: true,
   })
 
   if (res.requestStatus)
@@ -117,7 +125,7 @@ const freezingModule = async (confirm: boolean) => {
               </div>
               <div>
                 <VBtn
-                  v-if="!row.planFreezing"
+                  v-if="!row.isFreezing"
                   size="small"
                   variant="outlined"
                   color="secondary"
@@ -131,7 +139,7 @@ const freezingModule = async (confirm: boolean) => {
           </VCardText>
           <div class="position-relative">
             <ShopFreezing
-              v-if="row.planFreezing"
+              v-if="row.isFreezing"
               :id="row.id"
               @update="fetch"
             />
@@ -139,16 +147,6 @@ const freezingModule = async (confirm: boolean) => {
               class="d-flex flex-wrap"
               :class="{ shopBlur: row.planFreezing }"
             >
-              <div class="shopConfig">
-                <VCardText>
-                  <div class="font-weight-semibold">
-                    Информация
-                  </div>
-                  <p class="mt-2 text-sm">
-                    KASPI магазин - управление товарами, бот автокорректировки цен.
-                  </p>
-                </VCardText>
-              </div>
               <VDivider vertical />
               <div class="shopConfig">
                 <VCardText>
@@ -156,7 +154,7 @@ const freezingModule = async (confirm: boolean) => {
                     Тариф
                   </div>
                   <p class="text-sm pt-1 text-error" />
-                  <ShopPlan :shop="row" />
+                  <ShopPlanCompact :shop="row" />
                 </VCardText>
               </div>
             </div>

@@ -45,11 +45,4 @@ export default [
     subject: 'Reviews',
     action: 'KaspiReviews',
   },
-  {
-    title: 'nav.analytics-orders',
-    icon: { icon: 'tabler-analyze' },
-    to: 'trade-order',
-    subject: 'Order',
-    action: 'OrderRead',
-  },
 ]

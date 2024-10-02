@@ -17,6 +17,7 @@ import { initProductVisibleElements } from '@/views/trade/product/types'
 import { TABLE_MODULE } from '@/shared/table/consts'
 import ProductImportModal from '@/views/trade/product/components/import-export/ProductImportModal.vue'
 import ProductExportModal from '@/views/trade/product/components/import-export/ProductExportModal.vue'
+import ProductMarginExportModal from '@/views/trade/product/components/import-export/ProductMarginExportModal.vue'
 import ProductDetourModal from '@/views/trade/product/components/modal/ProductDetourModal.vue'
 import MassiveChangeModal from '@/views/trade/product/components/modal/MassiveChangeModal.vue'
 import ProductFilterDrawer from '@/views/trade/product/components/trade/filter/ProductFilterDrawer.vue'
@@ -24,6 +25,7 @@ import ProductsSearchBar from '@/views/components/trade/product/ProductsSearchBa
 import ProductCard from '@/views/components/trade/product/ProductCard.vue'
 import { useTradeProductStore } from '@/shared//TradeProduct/TradeProductStore'
 import PaginationWithInput from '@/@core/components/PaginationWithInput.vue'
+import PriceListModal from '@/views/trade/product/components/modal/PriceListModal.vue'
 
 const moduleName = TABLE_MODULE.SHOP_PRODUCT
 const store = useTradeProductStore()
@@ -38,7 +40,9 @@ const isFirstLoadCompleted = ref(false)
 
 const isImportDialogOpen = ref(false)
 const isExportDialogOpen = ref(false)
+const isExportMarginDialogOpen = ref(false)
 const isMassiveChangeDialogOpen = ref(false)
+const isPriceListDialogOpen = ref(false)
 
 const isProductFilterDrawerOpen = ref(false)
 const isPreloaderSendBatchUnsale = ref(false)
@@ -316,11 +320,27 @@ const gridClass = () => {
                   <VIcon icon="tabler-database-export" class="mr-md-1" />
                   <span>Экспорт</span>
                 </VBtn>
-
+                <VBtn
+                  color="secondary"
+                  size="small"
+                  @click="isExportMarginDialogOpen = true"
+                >
+                  <VIcon icon="tabler-database-export" class="mr-md-1" />
+                  <span>{{ $t('pages.product.export-margin') }} </span>
+                </VBtn>
                 <VBtn size="small">
                   <RouterLink to="/trade/product/form/kaspi" class="text-white">
                     {{ $t('pages.product.add-product') }}
                   </RouterLink>
+                </VBtn>
+
+                <VBtn
+                  v-if="store.selectedShop && store.selectedShop.id === 2340"
+                  color="secondary"
+                  size="small"
+                  @click="isPriceListDialogOpen = true"
+                >
+                  <span>Загрузить прайс лист</span>
                 </VBtn>
               </div>
               <div class="d-flex flex-wrap gap-4 px-4 pb-3 align-center">
@@ -478,10 +498,20 @@ const gridClass = () => {
       :shop-id="store.selectedShop?.id"
       @close="isImportDialogOpen = false"
     />
+    <PriceListModal
+      v-if="isPriceListDialogOpen"
+      :shop-id="store.selectedShop?.id"
+      @close="isPriceListDialogOpen = false"
+    />
     <ProductExportModal
       v-if="isExportDialogOpen && store.selectedShop?.id"
       :shop-id="store.selectedShop?.id"
       @close="isExportDialogOpen = false"
+    />
+    <ProductMarginExportModal
+    v-if="isExportMarginDialogOpen && store.selectedShop?.id"
+    :shop-id="store.selectedShop?.id"
+    @close="isExportMarginDialogOpen = false"
     />
     <MassiveChangeModal
       v-if="isMassiveChangeDialogOpen && store.selectedShop?.id"

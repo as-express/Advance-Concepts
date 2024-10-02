@@ -21,7 +21,8 @@
     "employees": "Сотрудники ",
     "venues": "Площадки",
     "reviewsKaspi": "Отзывы KASPI",
-    "analytics-orders": "Аналитика заказов "
+    "analytics-orders": "Аналитика заказов ",
+    "reviewsKaspi": "Отзывы KASPI"
   },
   "pages": {
     "dashboard": {
@@ -133,13 +134,12 @@
       "use-id-shopcompet": "Вы можете указать ID магазина с которым не хотите конкурировать",
       "kaspi-orders": "Контроль остатков",
       "kaspi-reviews": "KASPI отзывы",
-      "sync-orders": "KASPI заказы",
       "kaspi-orders-tooltip": "Контроль остатков для вашего магазина",
-      "kaspi-reviews-tooltip": "KASPI отзывы - автоматизируют вашу обратную связь с клиентом",
-      "sync-orders-tooltip": "Синхронизация заказов"
+      "kaspi-reviews-tooltip": "KASPI отзывы - автоматизируют вашу обратную связь с клиентом"
     },
     "product": {
       "massive-changes": "Массовые изменения ",
+      "export-margin": "Экcпорт маржи",
       "add-product": "Добавить товар ",
       "unsale": "Снять с продажи ",
       "enable-bot": "Включить бота ",
@@ -158,15 +158,21 @@
       "max-price": "Макс.цена ",
       "step": "Шаг ",
       "quantity": "Кол-во ",
-      "shop-point": "Точки продаж ",
-      "settings": "Настройки ",
-      "product-not-found": "Товары не найдены ",
-      "no-shop-kaspi": "Магазины KASPI отсутствуют ",
-      "to-see-products-add-shop": "Чтобы видeть товары добавьте магазин ",
-      "import-products": "Импорт товаров ",
+      "shop-point": "Точки продаж", "settings": "Настройки", "product-not-found": "Товары не найдены",
+      "no-shop-kaspi": "Магазины KASPI отсутствуют",
+      "to-see-products-add-shop": "Чтобы видеть товары, добавьте магазин",
+      "import-products": "Импорт товаров",
+      "price-list": "Выгрузка прайс-листа",
+      "price-list-not-changed-count": "Количество товаров с неизменённой ценой",
+      "price-list-processed-count": "Количество обработанных товаров",
+      "price-list-restricted-count": "Количество товаров с ограничениями",
+      "price-list-pontentially-wrong-price-count": "Количество товаров с потенциально неверной ценой",
       "last-import": "Последний импорт ",
+      "last-price-list": "Последний прайс лист",
       "no-imports": "Импорт не производился ",
+      "no-price-list": "Выгрузка прайс листа не производился ",
       "product-exports": "Экспорт товаров ",
+      "product-margin-exports": "Экспорт маржи товаров",
       "pickup": "Самовывоз ",
       "kaspi-delivery": "KASPI доставка ",
       "delivery": "Доставка ",
@@ -262,7 +268,8 @@
       "min-before": "мин. назад",
       "search": "Поиск",
       "back": "Назад",
-      "add-api-key": "Добавить api-key"
+      "add-api-key": "Добавить api-key",
+      "processing": "Обрабатывается"
     },
     "words": {
       "all": "все",
@@ -277,11 +284,16 @@
       "pre-order": "Предзаказ ",
       "price": "Цена ",
       "import": "Импорт ",
+      "price-list": "Прайс лист ",
       "total": "Всего ",
       "success": "Успешно ",
       "download-file": "Скачать файл ",
       "close": "Закрыть ",
-      "export": "Экспорт"
+      "export": "Экспорт",
+      "createdDate": "Дата создание",
+      "processedDate": "Обработана",
+      "export-margin": "Экспорт маржи",
+      "product-type": "Тип товара"
     },
     "ui": {
       "tooltip-title": "Наведите на иконку, чтобы увидеть подсказку "

@@ -190,5 +190,21 @@
     "title": "Интеграционный ключ успешно добавлен",
     "text": "Ключ верифицирован",
     "icon": "success"
+  },
+  "SHOP_SYNC_RESTARTED_SUCCESSFULLY": {
+    "toast": true,
+    "title": "Синхронизация успешно перезапущена",
+    "icon": "success"
+  },
+  "SUCCESS_UPLOAD_AVATAR": {
+    "toast": true,
+    "title": "Аватар был успешно загружен",
+    "icon": "success"
+  },
+  "SUCCESS_SHOP_PRODUCTS_REMOVE_OLD": {
+    "toast": true,
+    "title": "Старые товары будут удалены",
+    "icon": "success"
   }
+
 }
