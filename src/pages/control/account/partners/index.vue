@@ -90,6 +90,8 @@ const selectedShopId = ref()
 const isChangePaymentDialogOpen = ref()
 const isDeleteOldSkuOpen = ref(false)
 const isDeleteDoppelgangerOpen = ref(false)
+const isFullSyncOn = ref()
+const isFullSyncVisible = ref(false)
 
 const dialogConfirmationWithPreloader = ref<InstanceType<
   typeof ConfirmationDialogWithLoader
@@ -154,7 +156,7 @@ const paginationData = computed(() => {
 
 const searchQuery = ref(tableParams.search)
 
-const onSearch = debounce(e => {
+const onSearch = debounce((e) => {
   tableParams.pagination.currentPage = 1
   tableParams.search = e.target.value
 }, 500)
@@ -395,6 +397,23 @@ const changeShopSyncStatus = async (shopId: number, isSyncOn: boolean) => {
   if (requestStatus) fetchRows()
 }
 
+const changeFullSync = async () => {
+  const { requestStatus } = <RequestResult>(
+    await sendPost('control/shop/update-option', {
+      shopId: selectedId.value,
+      isFullSyncOn: isFullSyncOn.value,
+    })
+  )
+  if (requestStatus) await fetchRows()
+}
+
+const openFullSync = async (shopId: number, value: boolean) => {
+  selectedId.value = shopId
+  isFullSyncOn.value = value
+
+  isFullSyncVisible.value = true
+}
+
 const openDialogTestPeriodTurboPlus = (shopId: number) => {
   selectedId.value = shopId
   isTurboPlusTestDialogOpen.value = true
@@ -504,7 +523,9 @@ const deleteOldSku = async () => {
                     />
                     <div class="d-flex flex-column">
                       <div class="font-weight-semibold">
-                        <span class="text-standart-theme">#{{ row.id }} {{ row.companyName }}</span>
+                        <span class="text-standart-theme"
+                          >#{{ row.id }} {{ row.companyName }}</span
+                        >
                         -
                         <span
                           :class="`text-${
@@ -515,14 +536,15 @@ const deleteOldSku = async () => {
                               row.isSpecial,
                             ).color
                           }`"
-                        >{{
-                          resolveStatus(
-                            row.isPaid,
-                            row.isTestPeriod,
-                            row.shops,
-                            row.isSpecial,
-                          ).text
-                        }}</span>
+                          >{{
+                            resolveStatus(
+                              row.isPaid,
+                              row.isTestPeriod,
+                              row.shops,
+                              row.isSpecial,
+                            ).text
+                          }}</span
+                        >
                       </div>
                       <span class="text-sm text-secondary">{{
                         row.user.name
@@ -531,7 +553,8 @@ const deleteOldSku = async () => {
                         <a
                           class="text-link text-no-wrap"
                           :href="`tel:${row.user.phone}`"
-                        >{{ formatPhone(row.user.phone) }}</a>
+                          >{{ formatPhone(row.user.phone) }}</a
+                        >
                         <span>/</span>
                         <div>{{ row.user.email }}</div>
                       </div>
@@ -568,9 +591,7 @@ const deleteOldSku = async () => {
                 <div class="d-flex flex-wrap">
                   <div class="shopConfig">
                     <VCardText>
-                      <div class="font-weight-semibold pb-4">
-                        Информация
-                      </div>
+                      <div class="font-weight-semibold pb-4">Информация</div>
                       <VTimeline
                         align="start"
                         justify="center"
@@ -656,7 +677,8 @@ const deleteOldSku = async () => {
                                 (<a
                                   class="text-link"
                                   @click="selectEntity(row.id, 'balance')"
-                                >Пополнить</a>)
+                                  >Пополнить</a
+                                >)
                               </div>
                             </div>
                           </div>
@@ -700,9 +722,7 @@ const deleteOldSku = async () => {
                                 Тест завершился
                               </div>
 
-                              <div v-else class="text-error">
-                                Нет
-                              </div>
+                              <div v-else class="text-error">Нет</div>
                             </div>
                           </div>
                         </VTimelineItem>
@@ -739,7 +759,8 @@ const deleteOldSku = async () => {
                                 (<a
                                   class="text-link"
                                   @click="selectEntity(row.id, 'changePayment')"
-                                >Изменить</a>)
+                                  >Изменить</a
+                                >)
                               </div>
                             </div>
                           </div>
@@ -766,7 +787,9 @@ const deleteOldSku = async () => {
                           <div
                             class="d-flex justify-space-between text-subtitle-2"
                           >
-                            <span class="font-weight-regular">Рекомендуется:</span>
+                            <span class="font-weight-regular"
+                              >Рекомендуется:</span
+                            >
                             <div
                               class="d-flex justify-space-between text-subtitle-2 gap-1"
                               :class="{
@@ -875,7 +898,9 @@ const deleteOldSku = async () => {
                               v-if="row.transactions.length"
                               :date="row.transactions[0].date"
                             />
-                            <span v-else class="text-secondary">Не производилось</span>
+                            <span v-else class="text-secondary"
+                              >Не производилось</span
+                            >
                           </div>
                         </VTimelineItem>
                         <VTimelineItem size="x-small" fill-dot>
@@ -925,12 +950,14 @@ const deleteOldSku = async () => {
                               v-if="row.isRefused"
                               class="text-error cursor"
                               @click="cancelRefuse(row.id, index)"
-                            >Да</span>
+                              >Да</span
+                            >
                             <span
                               v-else
                               class="text-success cursor"
                               @click="openRefuse(row.id)"
-                            >Нет</span>
+                              >Нет</span
+                            >
                           </div>
                         </VTimelineItem>
                         <VTimelineItem
@@ -961,8 +988,11 @@ const deleteOldSku = async () => {
                             <span
                               v-if="row.refuseReason"
                               class="text-error cursor"
-                            >{{ row.refuseReason }}</span>
-                            <span v-else class="text-error cursor">Не указана</span>
+                              >{{ row.refuseReason }}</span
+                            >
+                            <span v-else class="text-error cursor"
+                              >Не указана</span
+                            >
                           </div>
                         </VTimelineItem>
                       </VTimeline>
@@ -977,7 +1007,8 @@ const deleteOldSku = async () => {
                           :class="`text-${
                             row.shops.length > 0 ? 'secondary' : 'error'
                           }`"
-                        >({{ row.shops.length }})</span>
+                          >({{ row.shops.length }})</span
+                        >
                       </div>
                       <div class="text-sm">
                         <div v-if="row.shops.length">
@@ -1037,6 +1068,14 @@ const deleteOldSku = async () => {
                               </button>
                             </div>
                             <div class="mt-1 d-flex gap-2 flex-wrap">
+                              Полная синхронизация:<button
+                                class="text-info ml-2"
+                                @click="openFullSync(shop.id, !shop.isFullSyncOn)"
+                              >
+                                {{ shop.isFullSyncOn ? 'Включена' : 'Выключена' }}
+                              </button>
+                            </div>
+                            <div class="mt-1 d-flex gap-2 flex-wrap">
                               Большой XML:<button
                                 class="text-info ml-2"
                                 @click="
@@ -1050,7 +1089,8 @@ const deleteOldSku = async () => {
                               <a
                                 class="text-link"
                                 @click="selectEntity(shop.id, 'syncOffer')"
-                              >Синхронизировать товар</a>
+                                >Синхронизировать товар</a
+                              >
                             </div>
                             <div
                               v-if="!shop.isUsedTestPeriodTurboPlus"
@@ -1059,28 +1099,31 @@ const deleteOldSku = async () => {
                               <a
                                 class="text-link"
                                 @click="openDialogTestPeriodTurboPlus(shop.id)"
-                              >Активировать TurboPlus test</a>
+                                >Активировать TurboPlus test</a
+                              >
                             </div>
                             <div class="mt-1 d-flex gap-2 flex-wrap">
                               <a
                                 class="text-link"
                                 @click="triggerRestartBot(shop.id)"
-                              >Перезапустить бота</a>
+                                >Перезапустить бота</a
+                              >
                             </div>
-
 
                             <div class="mt-1 d-flex gap-2 flex-wrap">
                               <a
                                 class="text-link"
                                 @click="triggerDeleteOldSku(shop.id)"
-                              >Удалить старые товары</a>
+                                >Удалить старые товары</a
+                              >
                             </div>
 
                             <div class="mt-1 d-flex gap-2 flex-wrap">
                               <a
                                 class="text-link"
                                 @click="triggerRestartSync(shop.id)"
-                              >Перезапустить синхронизацию</a>
+                                >Перезапустить синхронизацию</a
+                              >
                             </div>
                             <div class="mt-1 d-flex gap-2 flex-wrap">
                               <div
@@ -1365,6 +1408,11 @@ const deleteOldSku = async () => {
       v-model:isDialogVisible="isConfirmAcceptDialogOpen"
       confirmation-msg="Принять партнера?"
       @confirm="acceptPartner"
+    />
+    <ConfirmationDialog
+      v-model:isDialogVisible="isFullSyncVisible"
+      confirmation-msg="Вы уверены?"
+      @confirm="changeFullSync"
     />
     <SyncOfferModal
       v-if="isSyncOfferDialogOpen"
