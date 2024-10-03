@@ -129,7 +129,7 @@ fetch()
                     </VAvatar>
                   </div>
                 </template>
-                
+
                 <div class="d-flex justify-space-between text-subtitle-2">
                   <span class="font-weight-regular">
                     Замороженные
@@ -227,6 +227,30 @@ fetch()
                     Особенные
                   </span>
                   <span class="font-weight-semibold text-info">{{ stats?.freeQuantity }}</span>
+                </div>
+              </VTimelineItem>
+
+              <VTimelineItem
+                size="x-small"
+                fill-dot
+              >
+                <template #icon>
+                  <div class="v-timeline-avatar-wrapper rounded-circle">
+                    <VAvatar size="x-small">
+                      <VIcon
+                        size="16"
+                        icon="tabler-status-change"
+                        color="info"
+                      />
+                    </VAvatar>
+                  </div>
+                </template>
+
+                <div class="d-flex justify-space-between text-subtitle-2">
+                  <span class="font-weight-regular">
+                    Конверсия тестовых к платным
+                  </span>
+                  <span class="font-weight-semibold text-info">{{ stats?.paidConversion }}</span>
                 </div>
               </VTimelineItem>
               <VTimelineItem

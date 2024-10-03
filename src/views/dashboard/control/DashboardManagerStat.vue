@@ -133,6 +133,15 @@ const resolvePlaceColor = (place: number) => {
                       />
                       {{ manager.stats.freeQuantity }}
                     </div>
+
+                    <div class="d-flex align-center gap-2 text-sm">
+                      <VIcon
+                        size="16"
+                        color="info"
+                        icon="tabler-status-change"
+                      />
+                      {{ manager.stats.paidConversion }}
+                    </div>
                   </div>
                   <div class="d-flex gap-4 mt-2">
                     <div class="d-flex align-center gap-2 text-sm">
