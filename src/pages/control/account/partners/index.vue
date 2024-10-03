@@ -192,6 +192,7 @@ const selectEntity = (
   else if (type === 'syncOffer') isSyncOfferDialogOpen.value = true
   else if (type === 'changePayment') isChangePaymentDialogOpen.value = true
   else if (type === 'shopSpeedModal') isShopSpeedDialogOpen.value = true
+  else if (type === 'shopPlanModal') isShopPlanDialogOpen.value = true
   else isConfirmAcceptDialogOpen.value = true
 }
 
