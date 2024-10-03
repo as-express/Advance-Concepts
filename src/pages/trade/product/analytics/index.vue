@@ -59,8 +59,6 @@ const minimiseRangeBounds = (range: object) => {
 
 const fetchRows = async () => {
   isPreloader.value = true
-  tableParams.sort.sortBy = "id"
-  tableParams.sort.isSortDesc = true
 
   if(topCategories && topCategories.value){
     tableParams.filter = {
@@ -81,7 +79,7 @@ const fetchRows = async () => {
     tableParams.filter.topCategory[0] = topCategories.value
 
     if(topCategories.value ===  'Товары месяца'){
-      tableParams.filter.topCategory = []
+      tableParams.filter.topCategory[0] = ''
     }
   }
   saveTableParams(moduleName, tableParams)
@@ -214,7 +212,7 @@ const selectTopCategory = (topCategory) => {
       <VCol cols="12">
         <VCard title="Аналитика товаров">
           <VDivider />
-          <VCardText class="text-caption p-3 font-weight-bold" align="center">
+          <VCardText class="text-caption p-3 font-weight-bold">
             ТОП 100 ТОВАРОВ
           </VCardText>
           <VSlideGroup
@@ -230,22 +228,22 @@ const selectTopCategory = (topCategory) => {
               <VCard
                 :elevation="isHovering ? 16 : 2"
                 :class="['ma-3 pa-4 d-flex flex-column justify-space-between', { 'bg-primary': topCategories === topCategory.title }, { 'on-hover': isHovering }]"
-                height="260px"
-                width="220px"
+                height="200px"
+                width="200px"
                 @click="selectTopCategory(topCategory)"
                 :disabled="isPreloader"
                 style="border: 0.1px solid  !important;"
                 variant="outlined"
                 justify="space-between"
               >
-                <VCardText class="text-caption font-weight-bold pa-0" align="center">
-                  {{ topCategory.title }}
-                </VCardText>
                 <VImg
                   :src="topCategory.icon"
                   height="153px"
                   width="178px"
                 />
+                <VCardText class="text-caption font-weight-bold pa-0" align="center">
+                  {{ topCategory.title }}
+                </VCardText>
               </VCard>
             </VHover>
           </VSlideGroupItem>
