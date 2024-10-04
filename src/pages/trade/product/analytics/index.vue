@@ -81,6 +81,10 @@ const fetchRows = async () => {
     if(topCategories.value ===  'Товары месяца'){
       tableParams.filter.topCategory[0] = ''
     }
+    if(topCategories.value ===  'Открытые категории'){
+      tableParams.filter.topCategory[0] = ''
+      tableParams.filter.categoryType[0] = topCategories.value
+    }
   }
   saveTableParams(moduleName, tableParams)
 
@@ -212,13 +216,14 @@ const selectTopCategory = (topCategory) => {
       <VCol cols="12">
         <VCard title="Аналитика товаров">
           <VDivider />
-          <VCardText class="text-caption p-3 font-weight-bold">
+          <VCardText class="text-caption px-6 py-2 font-weight-bold">
             ТОП 100 ТОВАРОВ
           </VCardText>
           <VSlideGroup
           v-model="topCategories"
           selected-class="bg-primary"
           show-arrows
+          class="px-3"
         >
           <VSlideGroupItem
             v-for="topCategory in TOP_CATEGORIES"
@@ -227,7 +232,7 @@ const selectTopCategory = (topCategory) => {
             <VHover v-slot:default="{ isHovering, props }" close-delay="200">
               <VCard
                 :elevation="isHovering ? 16 : 2"
-                :class="['ma-3 pa-4 d-flex flex-column justify-space-between', { 'bg-primary': topCategories === topCategory.title }, { 'on-hover': isHovering }]"
+                :class="['ma-3 p-4 d-flex flex-column justify-space-between', { 'bg-primary': topCategories === topCategory.title }, { 'on-hover': isHovering }]"
                 height="200px"
                 width="200px"
                 @click="selectTopCategory(topCategory)"
