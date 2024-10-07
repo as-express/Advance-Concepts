@@ -67,7 +67,7 @@ const statuses = [
 const example = ref('')
 const type = ref('COMPLETED')
 
-watch(text, (newText) => {
+watch([text, type], ([newText, newType]) => {
   let updatedText = newText
   placeholders.forEach((placeHolder) => {
     updatedText = updatedText.replaceAll(
@@ -75,10 +75,10 @@ watch(text, (newText) => {
       placeHolder.dummy,
     )
   })
-  if (text.value.length > 0) {
+  if (newText.length > 0 && newType === 'COMPLETED') {
     example.value = updatedText + '. Не могли бы вы оставить отзыв по ссылке?'
   } else {
-    example.value = ''
+    example.value = updatedText
   }
 })
 </script>
