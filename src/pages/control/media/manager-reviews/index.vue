@@ -16,7 +16,7 @@ const moduleName = TABLE_MODULE.MANAGER_REVIEW
 
 const isPreloader = ref(true)
 const isDeleteEntityId = ref(0)
-const isEditEntityId = ref(0
+const isEditEntityId = ref(0)
 const totalRows = ref(0)
 const totalPages = ref(1)
 const rows = ref([])
@@ -104,7 +104,7 @@ const editConfirm = async (confirm: boolean) => {
 
   isEditEntityId.value = selectedId.value
 
-  const { requestStatus } = <RequestResult> await sendPost('/control/media/manager-review/edit-managers', {
+  const { requestStatus } = <RequestResult> await sendPost('/control/media/manager-review/edit', {
     id: selectedId.value,
   })
 
