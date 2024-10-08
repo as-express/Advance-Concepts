@@ -16,12 +16,14 @@ const moduleName = TABLE_MODULE.MANAGER_REVIEW
 
 const isPreloader = ref(true)
 const isDeleteEntityId = ref(0)
+const isEditEntityId = ref(0
 const totalRows = ref(0)
 const totalPages = ref(1)
 const rows = ref([])
 const selectedId = ref(0)
 
 const isConfirmDeleteDialogOpen = ref(false)
+const isConfirmEditDialogOpen = ref(false)
 
 const {
   sendGet,
@@ -69,7 +71,6 @@ const deleteEntity = (id: number) => {
 const deleteConfirm = async (confirm: boolean) => {
   if (!confirm) {
     selectedId.value = 0
-
     return
   }
 
@@ -88,6 +89,29 @@ const deleteConfirm = async (confirm: boolean) => {
   }
 
   isDeleteEntityId.value = 0
+}
+
+const editEntity = (id: number) => {
+  selectedId.value = id
+  isConfirmEditDialogOpen.value = true
+}
+
+const editConfirm = async (confirm: boolean) => {
+  if (!confirm) {
+    selectedId.value = 0
+    return
+  }
+
+  isEditEntityId.value = selectedId.value
+
+  const { requestStatus } = <RequestResult> await sendPost('/control/media/manager-review/edit-managers', {
+    id: selectedId.value,
+  })
+
+  if (requestStatus)
+    fetchRows()
+
+  isEditEntityId.value = 0
 }
 
 const onSearch = debounce(e => {
@@ -114,9 +138,7 @@ const resolveType = (type: string) => {
         <VCard title="Отзывы о менеджерах">
           <VDivider />
           <VCardText class="d-flex flex-wrap gap-4">
-            <div
-              style="width: 80px;"
-            >
+            <div style="width: 80px;">
               <VSelect
                 v-model="tableParams.pagination.perPage"
                 density="compact"
@@ -124,9 +146,7 @@ const resolveType = (type: string) => {
                 :items="[10, 20, 30, 50]"
               />
             </div>
-            <VResponsive
-              min-width="250"
-            >
+            <VResponsive min-width="250">
               <VTextField
                 prepend-inner-icon="tabler-search"
                 placeholder="Поиск"
@@ -143,9 +163,7 @@ const resolveType = (type: string) => {
             <VTable>
               <thead>
                 <tr>
-                  <th
-                    scope="col"
-                  >
+                  <th scope="col">
                     <SortField
                       label="ID"
                       field="id"
@@ -154,19 +172,13 @@ const resolveType = (type: string) => {
                       @sorted="sorted"
                     />
                   </th>
-                  <th
-                    scope="col"
-                  >
+                  <th scope="col">
                     Автор
                   </th>
-                  <th
-                    scope="col"
-                  >
+                  <th scope="col">
                     Менеджер
                   </th>
-                  <th
-                    scope="col"
-                  >
+                  <th scope="col">
                     <SortField
                       label="Оценка"
                       field="type"
@@ -175,15 +187,10 @@ const resolveType = (type: string) => {
                       @sorted="sorted"
                     />
                   </th>
-                  <th
-                    scope="col"
-                  >
+                  <th scope="col">
                     Комментарий
                   </th>
-                  <th
-                    scope="col"
-                    class="text-no-wrap"
-                  >
+                  <th scope="col" class="text-no-wrap">
                     <SortField
                       label="Создан"
                       field="created"
@@ -192,9 +199,7 @@ const resolveType = (type: string) => {
                       @sorted="sorted"
                     />
                   </th>
-                  <th
-                    scope="col"
-                  >
+                  <th scope="col">
                     <SortField
                       label="Статус"
                       field="status"
@@ -203,25 +208,18 @@ const resolveType = (type: string) => {
                       @sorted="sorted"
                     />
                   </th>
-                  <th
-                    scope="col"
-                  >
+                  <th scope="col">
                     Действия
                   </th>
                 </tr>
               </thead>
               <tbody>
-                <tr
-                  v-for="row in rows"
-                  :key="row.id"
-                >
+                <tr v-for="row in rows" :key="row.id">
                   <td>
                     <span class="font-weight-semibold">{{ row.id }}</span>
                   </td>
                   <td class="text-no-wrap">
-                    <div
-                      class="d-flex align-center text-sm"
-                    >
+                    <div class="d-flex align-center text-sm">
                       <TableAvatar :img="row.user.avatar" />
                       <div>
                         <div>{{ row.user.name }}</div>
@@ -235,9 +233,7 @@ const resolveType = (type: string) => {
                     </div>
                   </td>
                   <td class="text-no-wrap">
-                    <div
-                      class="d-flex align-center text-sm"
-                    >
+                    <div class="d-flex align-center text-sm">
                       <TableAvatar :img="row.manager.avatar" />
                       <div>
                         <div>{{ row.manager.name }}</div>
@@ -254,22 +250,25 @@ const resolveType = (type: string) => {
                   </td>
                   <td class="text-sm">
                     <span v-if="row.comment">{{ row.comment }}</span>
-                    <span
-                      v-else
-                      class="text-disabled"
-                    >Без комментария</span>
+                    <span v-else class="text-disabled">Без комментария</span>
                   </td>
                   <td class="text-sm">
                     <DateFormat :date="row.created" />
                   </td>
                   <td>
-                    <StatusBoolean
-                      :status="row.status"
-                    />
+                    <StatusBoolean :status="row.status" />
                   </td>
-                  <td
-                    class="text-center text-no-wrap"
-                  >
+                  <td class="text-center text-no-wrap">
+                    <VBtn
+                      icon
+                      size="x-small"
+                      color="default"
+                      variant="text"
+                      @click="editEntity(row.id)"
+                    >
+                      <VIcon size="20" icon="tabler-edit" />
+                    </VBtn>
+
                     <VBtn
                       icon
                       size="x-small"
@@ -283,47 +282,42 @@ const resolveType = (type: string) => {
                         size="20"
                         icon="tabler-trash"
                       />
-                      <VProgressCircular
+                      <VIcon
                         v-else
-                        rounded
-                        indeterminate
-                        color="white"
-                        :width="2"
-                        size="x-small"
+                        size="20"
+                        icon="tabler-loader"
                       />
                     </VBtn>
                   </td>
                 </tr>
               </tbody>
-              <TableRowsNotFound
-                v-if="!rows.length"
-                :colspan="8"
-              />
             </VTable>
+            <TableRowsNotFound v-if="rows.length === 0" />
             <TablePreloader v-if="isPreloader" />
           </div>
-          <VCardText class="d-flex align-center flex-wrap justify-space-between gap-4 py-3 px-5">
-            <span
-              class="text-sm text-disabled"
-            >
-              {{ paginationData }}
-            </span>
 
-            <VPagination
-              v-model="tableParams.pagination.currentPage"
-              size="small"
-              :total-visible="5"
-              :length="totalPages"
-            />
-          </VCardText>
+          <VPagination
+            v-if="totalPages > 1"
+            v-model:page="tableParams.pagination.currentPage"
+            :total="totalRows"
+            :items-per-page="tableParams.pagination.perPage"
+            class="mt-4"
+          />
+
+          <ConfirmationDialog
+            v-model:isDialogVisible="isConfirmDeleteDialogOpen"
+            confirmation-msg="Удалить отзыв?"
+            @confirm="deleteConfirm"
+          />
+
+          <ConfirmationDialog
+            v-model:isDialogVisible="isConfirmEditDialogOpen"
+            confirmation-msg="Выложить отзыв?"
+            @confirm="editConfirm"
+          />
         </VCard>
       </VCol>
     </VRow>
-    <ConfirmationDialog
-      v-model:isDialogVisible="isConfirmDeleteDialogOpen"
-      confirmation-msg="Удалить отзыв?"
-      @confirm="deleteConfirm"
-    />
   </section>
 </template>
 
