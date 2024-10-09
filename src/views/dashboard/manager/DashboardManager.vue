@@ -6,6 +6,8 @@ import DashboardKaspiBot from '@/views/dashboard/control/DashboardKaspiBot.vue'
 import DashboardFinance from '@/views/dashboard/control/DashboardFinance.vue'
 import DashboardProductAnalytics from '@/views/dashboard/control/DashboardProductAnalytics.vue'
 import DashboardMyStats from '@/views/dashboard/manager/DashboardMyStats.vue'
+import DashboardRefill from '@/views/dashboard/control/DashboardRefill.vue'
+
 </script>
 
 <template>
