@@ -154,6 +154,19 @@ const resolveType = (type: string) => {
                 @input="onSearch"
               />
             </VResponsive>
+            <VResponsive min-width="250">
+              <VSelect
+                v-model="tableParams.filter.status"
+                density="compact"
+                label="Фильтр по статусу"
+                clearable
+                item-title="label"
+                item-value="value"
+                clear-icon="tabler-x"
+                single-line
+                :items="filterBooleanItems"
+              />
+            </VResponsive>
             <VSpacer />
           </VCardText>
 
@@ -295,14 +308,20 @@ const resolveType = (type: string) => {
             <TableRowsNotFound v-if="rows.length === 0" />
             <TablePreloader v-if="isPreloader" />
           </div>
+          <VCardText class="d-flex align-center flex-wrap justify-space-between gap-4 py-3 px-5">
+            <span
+              class="text-sm text-disabled"
+            >
+              {{ paginationData }}
+            </span>
 
-          <VPagination
-            v-if="totalPages > 1"
-            v-model:page="tableParams.pagination.currentPage"
-            :total="totalRows"
-            :items-per-page="tableParams.pagination.perPage"
-            class="mt-4"
-          />
+            <VPagination
+              v-model="tableParams.pagination.currentPage"
+              size="small"
+              :total-visible="5"
+              :length="totalPages"
+            />
+          </VCardText>
 
           <ConfirmationDialog
             v-model:isDialogVisible="isConfirmDeleteDialogOpen"
