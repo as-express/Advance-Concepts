@@ -269,7 +269,7 @@ const resolveType = (type: string) => {
                     <DateFormat :date="row.created" />
                   </td>
                   <td>
-                    <StatusBoolean :status="row.status" />
+                    <StatusBoolean :status="row.isPublished" />
                   </td>
                   <td class="text-center text-no-wrap">
                     <VBtn
