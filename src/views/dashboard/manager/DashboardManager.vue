@@ -18,6 +18,12 @@ import DashboardMyStats from '@/views/dashboard/manager/DashboardMyStats.vue'
         <VCol cols="12" md="12">
           <DashboardHealth />
         </VCol>
+        <VCol
+          cols="12"
+          md="12"
+        >
+          <DashboardRefill />
+        </VCol>
       </VRow>
     </VCol>
     <VCol cols="12" md="6">
