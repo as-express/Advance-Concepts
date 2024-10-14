@@ -36,6 +36,7 @@ const showFavoriteProducts = ref(false);
 const topCategories = ref()
 
 
+
 const filter = {
   category: [],
   brand: [],
@@ -46,6 +47,17 @@ const filter = {
 }
 
 const tableParams = reactive(getTableParams(moduleName, filter))
+const topCategoryParams = ref({
+    sort: {
+      sortBy: "orderCount",
+      isSortDesc: true,
+    },
+    filter: {
+      topCategory: [] as string[], // Initialize as empty array
+      categoryType: [] as string[], // Initialize as empty array
+    },
+    pagination: {perPage: 10, currentPage: 1},
+  });
 const userData = reactive(getUserData())
 
 const minimiseRangeBounds = (range: object) => {
@@ -59,37 +71,27 @@ const minimiseRangeBounds = (range: object) => {
 
 const fetchRows = async () => {
   isPreloader.value = true
-
+  saveTableParams(moduleName, tableParams)
   if(topCategories && topCategories.value){
-    tableParams.filter = {
-      category: [],
-      brand: [],
-      brandType: [],
-      categoryType: [],
-      topCategory: [],
-      orderCount: [],
-      price: [],
-      review: [],
-      seller: [],
-      turnover: [],
-      // weight: [],
-    }
-    tableParams.sort.sortBy = "orderCount"
-    tableParams.sort.isSortDesc = true
-    tableParams.filter.topCategory[0] = topCategories.value
+    topCategoryParams.value.sort.sortBy = "orderCount"
+    topCategoryParams.value.sort.isSortDesc = true
+    topCategoryParams.value.filter.topCategory[0]
+     = topCategories.value
+    topCategoryParams.value.pagination.currentPage = tableParams.pagination.currentPage
+    topCategoryParams.value.pagination.perPage = tableParams.pagination.perPage
 
     if(topCategories.value ===  'Товары месяца'){
-      tableParams.filter.topCategory[0] = ''
+      topCategoryParams.value.filter.topCategory = []; 
+      topCategoryParams.value.filter.categoryType = []
     }
     if(topCategories.value ===  'Открытые категории'){
-      tableParams.filter.topCategory[0] = ''
-      tableParams.filter.categoryType[0] = topCategories.value
+      topCategoryParams.value.filter.topCategory = []; 
+      topCategoryParams.value.filter.categoryType[0] = topCategories.value
     }
   }
-  saveTableParams(moduleName, tableParams)
-
-
-  const { requestStatus, data } = <RequestResult> await sendGet('product-analytics/get-list', tableParams)
+  console.log(topCategoryParams.value)
+  // console.log(tableParams)
+  const { requestStatus, data } = <RequestResult> await sendGet('product-analytics/get-list', topCategories && topCategories.value ? topCategoryParams.value : tableParams)
   if (requestStatus) {
     const { list, total, pages, filters, range, isUseAnalytics } = data
     isAuthorized = isUseAnalytics;
@@ -233,8 +235,8 @@ const selectTopCategory = (topCategory) => {
               <VCard
                 :elevation="isHovering ? 16 : 2"
                 :class="['ma-3 p-4 d-flex flex-column justify-space-between', { 'bg-primary': topCategories === topCategory.title }, { 'on-hover': isHovering }]"
-                height="200px"
-                width="200px"
+                height="175px"
+                width="175px"
                 @click="selectTopCategory(topCategory)"
                 :disabled="isPreloader"
                 style="border: 0.1px solid  !important;"
@@ -243,8 +245,8 @@ const selectTopCategory = (topCategory) => {
               >
                 <VImg
                   :src="topCategory.icon"
-                  height="153px"
-                  width="178px"
+                  height="130px"
+                  width="130px"
                 />
                 <VCardText class="text-caption font-weight-bold pa-0" align="center">
                   {{ topCategory.title }}
@@ -284,7 +286,7 @@ const selectTopCategory = (topCategory) => {
           <VDivider />
 
           <div class="position-relative">
-            <component :is="!isAuthorized? AuthorizedTable : MockTable" 
+            <component :is="isAuthorized? AuthorizedTable : MockTable" 
             :rows="rows" 
             :tableParams = "tableParams" 
             :favoriteProductsList="favoriteProductsList"
