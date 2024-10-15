@@ -121,14 +121,7 @@ const deleteBrandFromFilter = (brandId: number) => {
 
 
 const onSubmitBrand = async () => {
-  const { brandQuery } = formData.value;
-  
-  const params = {
-    brandName: brandQuery,  
-    '[brandType]': props.selectedFilters['brandType']
-  };
-  const { requestStatus, data } = <RequestResult> await sendGet('product-analytics/get-brands', params);
-
+  const { requestStatus, data } = <RequestResult> await sendGet('product-analytics/get-brands', {brandName: formData.value.brandQuery})
   if(requestStatus) foundBrands.value = data;
 }
 
