@@ -34,7 +34,22 @@ const rangeList = ref()
 const favoriteProductsList = ref([])
 const showFavoriteProducts = ref(false); 
 const topCategories = ref()
-
+const topCategoryParams = ref({
+    sort: {
+      sortBy: "orderCount",
+      isSortDesc: true,
+    },
+    filter: {
+      topCategory: [] as string[], 
+      categoryType: [] as string[], 
+      orderCount: [] as number[],
+      price: [] as number[],
+      seller: [] as number[],
+      review: [] as number[],
+      turnover: [] as number[],
+    },
+    pagination: {perPage: 10, currentPage: 1},
+});
 
 
 const filter = {
@@ -47,17 +62,7 @@ const filter = {
 }
 
 const tableParams = reactive(getTableParams(moduleName, filter))
-const topCategoryParams = ref({
-    sort: {
-      sortBy: "orderCount",
-      isSortDesc: true,
-    },
-    filter: {
-      topCategory: [] as string[], // Initialize as empty array
-      categoryType: [] as string[], // Initialize as empty array
-    },
-    pagination: {perPage: 10, currentPage: 1},
-  });
+ 
 const userData = reactive(getUserData())
 
 const minimiseRangeBounds = (range: object) => {
@@ -72,25 +77,7 @@ const minimiseRangeBounds = (range: object) => {
 const fetchRows = async () => {
   isPreloader.value = true
   saveTableParams(moduleName, tableParams)
-  if(topCategories && topCategories.value){
-    topCategoryParams.value.sort.sortBy = "orderCount"
-    topCategoryParams.value.sort.isSortDesc = true
-    topCategoryParams.value.filter.topCategory[0]
-     = topCategories.value
-    topCategoryParams.value.pagination.currentPage = tableParams.pagination.currentPage
-    topCategoryParams.value.pagination.perPage = tableParams.pagination.perPage
-
-    if(topCategories.value ===  'Товары месяца'){
-      topCategoryParams.value.filter.topCategory = []; 
-      topCategoryParams.value.filter.categoryType = []
-    }
-    if(topCategories.value ===  'Открытые категории'){
-      topCategoryParams.value.filter.topCategory = []; 
-      topCategoryParams.value.filter.categoryType[0] = topCategories.value
-    }
-  }
-  console.log(topCategoryParams.value)
-  // console.log(tableParams)
+   prepareTopCategoryParams()
   const { requestStatus, data } = <RequestResult> await sendGet('product-analytics/get-list', topCategories && topCategories.value ? topCategoryParams.value : tableParams)
   if (requestStatus) {
     const { list, total, pages, filters, range, isUseAnalytics } = data
@@ -104,6 +91,32 @@ const fetchRows = async () => {
   }
   isPreloader.value = false
 }
+
+const prepareTopCategoryParams = () => {
+  if (topCategories && topCategories.value) {
+    topCategoryParams.value.sort.sortBy = "orderCount";
+    topCategoryParams.value.sort.isSortDesc = true;
+    topCategoryParams.value.filter.topCategory[0] = topCategories.value;
+    topCategoryParams.value.filter.orderCount = tableParams.filter.orderCount;
+    topCategoryParams.value.filter.price = tableParams.filter.price;
+    topCategoryParams.value.filter.seller = tableParams.filter.seller;
+    topCategoryParams.value.filter.review = tableParams.filter.review;
+    topCategoryParams.value.filter.turnover = tableParams.filter.turnover;
+
+    topCategoryParams.value.pagination.currentPage = tableParams.pagination.currentPage;
+    topCategoryParams.value.pagination.perPage = tableParams.pagination.perPage;
+
+    if (topCategories.value === 'Товары месяца') {
+      topCategoryParams.value.filter.topCategory[0] = '';
+      topCategoryParams.value.filter.categoryType = [];
+    }
+
+    if (topCategories.value === 'Открытые категории') {
+      topCategoryParams.value.filter.topCategory[0] = '';
+      topCategoryParams.value.filter.categoryType[0] = topCategories.value;
+    }
+  }
+};
 
 
 
