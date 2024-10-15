@@ -147,7 +147,7 @@ const decrementRangeValue = (field: string, index: number) => {
 </script>
 
 <template>
-  <VNavigationDrawer temporary :width="428" location="end" class="scrollable-content" :model-value="props.isDrawerOpen"
+  <VNavigationDrawer touchless temporary :width="428" location="end"  :model-value="props.isDrawerOpen"
     @update:model-value="handleDrawerModelValueUpdate">
     <div class="d-flex align-center pa-6 pb-4">
       <h6 class="text-h6">
@@ -183,7 +183,10 @@ const decrementRangeValue = (field: string, index: number) => {
               >
                 <template #label>
                   <div class="text-sm">
-                    <span class="text-secondary">{{ item.key }}</span> <span class="text-disabled">({{ item.doc_count }})</span>
+                    <span class="text-secondary">{{ item.key }}</span> 
+                    <span v-if="filter.key !== 'categoryType' && filter.key !== 'brandType'" class="text-disabled">
+                      ({{ item.doc_count }})
+                    </span>
                   </div>
                 </template>
               </VCheckbox>
