@@ -123,6 +123,50 @@ const updateShopStatus = () => {
 const updateState = async () => {
   await fetchRows()
 }
+
+const isFocusedMarginTextarea = ref(false)
+
+const onFocusMarginTextarea = () => {
+  isFocusedMarginTextarea.value = true
+}
+
+const onBlurMarginTextarea = () => {
+  isFocusedMarginTextarea.value = false
+}
+
+const editMarginTextarea = async (shopId: number, newMargin: number) => {
+  console.log('editMarginTextarea')
+  isFocusedMarginTextarea.value = false
+
+  await sendPost('shop/margin', { shopId, newMargin })
+  fetchRows()
+}
+
+const cancelMarginTextarea = () => {
+  isFocusedMarginTextarea.value = false
+}
+
+const isFocusedMinMarginTextarea = ref(false)
+
+const onFocusMinMarginTextarea = () => {
+  isFocusedMinMarginTextarea.value = true
+}
+
+const onBlurMinMarginTextare = () => {
+  isFocusedMinMarginTextarea.value = false
+}
+
+const editMinMarginTextarea = async () => {
+  isFocusedMarginTextarea.value = false
+
+  await sendPost('shop/min-margin', { shopId, margin })
+  fetchRows()
+}
+
+const cancelMinMarginTextarea = () => {
+  console.log('Cancel action triggered')
+  isFocusedMinMarginTextarea.value = false
+}
 </script>
 
 <template>
@@ -130,7 +174,7 @@ const updateState = async () => {
     <div v-if="rows.length === 0" class="justify-center h-100 align-center">
       <div class="text-center mt-8">
         <div class="flex justify-center">
-          <img :src="shopNotFoundImage" height="200" />
+          <img :src="shopNotFoundImage" height="200">
         </div>
         <h2 class="mt-2">
           {{ $t('pages.words.shops') }} {{ getTypeTitle() }}
@@ -624,6 +668,129 @@ const updateState = async () => {
                       </div>
                     </VTimelineItem>
 
+                    <VTimelineItem size="x-small" fill-dot>
+                      <template #icon>
+                        <div class="v-timeline-avatar-wrapper rounded-circle">
+                          <VAvatar size="x-small">
+                            <VIcon size="16" icon="tabler-check" color="secondary" />
+                          </VAvatar>
+                          <VTooltip
+                            location="top"
+                            transition="scale-transition"
+                            activator="parent"
+                            class="d-flex justify-space-between text-subtitle-2"
+                          >
+                            <span class="font-weight-regular">
+                              {{ $t('pages.shop.use-timely') }}
+                            </span>
+                          </VTooltip>
+                        </div>
+                      </template>
+
+                      <div class="d-flex justify-space-between text-subtitle-2">
+                        <span class="font-weight-regular">Маржа</span>
+
+                        <div class="textarea-container" :class="{ focused: isFocusedMarginTextarea }">
+                          <textarea
+                            v-model="row.margin"
+                            style="text-align: right; resize: none; height: 20px;"
+                            class="w-10 text-info mr-1"
+                            maxlength="3"
+                            @focus="onFocusMarginTextarea"
+                            @blur="onBlurMarginTextarea"
+                            @keydown.enter="editMarginTextarea(row.id, row.margin)"
+                          />
+
+                          <div v-if="isFocusedMarginTextarea" class="button-group">
+                            <VBtn
+                              icon
+                              color="default"
+                              variant="text"
+                              size="x-small"
+                              @mousedown.stop="editMarginTextarea(row.id, row.margin)"
+                            >
+                              <VIcon color="primary" class="icon">
+                                tabler-check
+                              </VIcon>
+                            </VBtn>
+                            <VBtn
+                              icon
+                              color="default"
+                              variant="text"
+                              size="x-small"
+                              @mousedown.stop="cancelMarginTextarea"
+                            >
+                              <VIcon color="error" class="icon">
+                                tabler-x
+                              </VIcon>
+                            </VBtn>
+                          </div>
+                        </div>
+                      </div>
+                    </VTimelineItem>
+
+                    <VTimelineItem size="x-small" fill-dot>
+                      <template #icon>
+                        <div class="v-timeline-avatar-wrapper rounded-circle">
+                          <VAvatar size="x-small">
+                            <VIcon size="16" icon="tabler-check" color="secondary" />
+                          </VAvatar>
+                          <VTooltip
+                            location="top"
+                            transition="scale-transition"
+                            activator="parent"
+                            class="d-flex justify-space-between text-subtitle-2"
+                          >
+                            <span class="font-weight-regular">
+                              {{ $t('pages.shop.use-timely') }}
+                            </span>
+                          </VTooltip>
+                        </div>
+                      </template>
+
+                      <div class="d-flex justify-space-between text-subtitle-2">
+                        <span class="font-weight-regular">
+                                                      {{$t('pages.shop.min-margin') }}
+                        </span>
+
+                        <div class="textarea-container" :class="{ focused: isFocusedMinMarginTextarea }">
+                          <textarea
+                            v-model="row.minMargin"
+                            style="text-align: right; resize: none; height: 20px;"
+                            class="w-10 text-info mr-1"
+                            maxlength="3"
+                            @focus="onFocusMinMarginTextarea"
+                            @blur="onBlurMinMarginTextare"
+                            @keydown.enter="editMinMarginTextarea(row.id, row.minMargin)"
+                          />
+
+                          <div v-if="isFocusedMinMarginTextarea" class="button-group">
+                            <VBtn
+                              icon
+                              color="default"
+                              variant="text"
+                              size="x-small"
+                              @click="editMinMarginTextarea(row.id, row.minMargin)"
+                            >
+                              <VIcon color="primary" class="icon">
+                                tabler-check
+                              </VIcon>
+                            </VBtn>
+                            <VBtn
+                              icon
+                              color="default"
+                              variant="text"
+                              size="x-small"
+                              @click="cancelMinMarginTextarea"
+                            >
+                              <VIcon color="error" class="icon">
+                                tabler-x
+                              </VIcon>
+                            </VBtn>
+                          </div>
+                        </div>
+                      </div>
+                    </VTimelineItem>
                   </VTimeline>
                 </VCardText>
               </div>
@@ -951,6 +1118,22 @@ const updateState = async () => {
 
 .shopBlur {
   filter: blur(7px);
+}
+
+.textarea-container {
+  display: flex;
+  align-items: center;
+  position: relative;
+  transition: margin-left 0.3s ease;
+}
+
+.textarea-container.focused textarea {
+  margin-left: -80px;
+}
+
+.button-group {
+  display: flex;
+  gap: 5px;
 }
 </style>
 
