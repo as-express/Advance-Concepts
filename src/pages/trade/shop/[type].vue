@@ -17,7 +17,6 @@ import ShopFreezing from '@/views/trade/shop/ShopFreezing.vue'
 import ShopBlocked from '@/views/trade/shop/ShopBlocked.vue'
 import ShopIgnoreModal from '@/views/trade/shop/ShopIgnoreModal.vue'
 
-
 const isConfirmDeleteDialogOpen = ref(false)
 const isConfirmEnableXmlDialogOpen = ref(false)
 const isShopIgnoreDialogOpen = ref(false)
@@ -68,7 +67,7 @@ const deleteConfirm = async (confirm: boolean) => {
     return
   }
 
-  const { requestStatus } = <RequestResult>await sendPost('shop/delete', {
+  const { requestStatus } = <RequestResult> await sendPost('shop/delete', {
     id: selectedId.value,
   })
 
@@ -82,7 +81,7 @@ const isUseXmlConfirm = async (confirm: boolean) => {
     return
   }
 
-  const { requestStatus } = <RequestResult>await sendPost('shop/delete', {
+  const { requestStatus } = <RequestResult> await sendPost('shop/delete', {
     id: selectedId.value,
   })
 
@@ -134,11 +133,12 @@ const onBlurMarginTextarea = () => {
   isFocusedMarginTextarea.value = false
 }
 
-const editMarginTextarea = async (shopId: number, newMargin: number) => {
-  console.log('editMarginTextarea')
+const editMarginTextarea = async (shopId: number, newMargin: string) => {
   isFocusedMarginTextarea.value = false
 
-  await sendPost('shop/margin', { shopId, newMargin })
+  const margin = parseInt(newMinMargin)
+
+  await sendPost('shop/margin', { shopId, margin })
   fetchRows()
 }
 
@@ -156,8 +156,10 @@ const onBlurMinMarginTextare = () => {
   isFocusedMinMarginTextarea.value = false
 }
 
-const editMinMarginTextarea = async () => {
+const editMinMarginTextarea = async (shopId: number, newMinMargin: string) => {
   isFocusedMarginTextarea.value = false
+
+  const margin = parseInt(newMinMargin)
 
   await sendPost('shop/min-margin', { shopId, margin })
   fetchRows()
@@ -198,7 +200,9 @@ const cancelMinMarginTextarea = () => {
         <VCard>
           <!-- 👉 Filters -->
           <div class="d-flex flex-wrap gap-4 pa-3 align-center">
-            <div class="v-card-title">Магазины {{ getTypeTitle() }}</div>
+            <div class="v-card-title">
+              Магазины {{ getTypeTitle() }}
+            </div>
             <VSpacer />
             <VBtn
               v-if="1 == 3"
@@ -245,8 +249,7 @@ const cancelMinMarginTextarea = () => {
                       class="text-primary"
                     >
                       {{ $t('pages.common.link') }}
-                      XML</a
-                    >
+                      XML</a>
                   </div>
                 </div>
               </div>
@@ -343,7 +346,7 @@ const cancelMinMarginTextarea = () => {
                             activator="parent"
                           >
                             {{ $t('pages.shop.key-partner-fixed') }}
-                            <br />
+                            <br>
                             {{ $t('pages.shop.if-key-partner-give-price') }}
                           </VTooltip>
                         </div>
@@ -379,7 +382,7 @@ const cancelMinMarginTextarea = () => {
                             transition="scale-transition"
                             activator="parent"
                           >
-                            {{ $t('pages.shop.margin-percent-tooltip') }}<br />
+                            {{ $t('pages.shop.margin-percent-tooltip') }}<br>
                             {{ $t('pages.shop.margin-percent-tooltip-2') }}
                           </VTooltip>
                         </div>
@@ -415,7 +418,7 @@ const cancelMinMarginTextarea = () => {
                             transition="scale-transition"
                             activator="parent"
                           >
-                            {{ $t('pages.shop.kaspi-delivery-tooltip') }} <br />
+                            {{ $t('pages.shop.kaspi-delivery-tooltip') }} <br>
                             {{ $t('pages.shop.kaspi-delivery-tooltip-2') }}
                           </VTooltip>
                         </div>
@@ -423,7 +426,7 @@ const cancelMinMarginTextarea = () => {
 
                       <div class="d-flex justify-space-between text-subtitle-2">
                         <span class="font-weight-regular">
-                          {{ $t('pages.shop.margin-for-delivery') }}<br />
+                          {{ $t('pages.shop.margin-for-delivery') }}<br>
                         </span>
                         <SwitchEditable
                           v-model:value="row.isUseMarginDelivery"
@@ -454,7 +457,7 @@ const cancelMinMarginTextarea = () => {
                                 'pages.shop.key-partner-commission-discount-tooltip',
                               )
                             }}
-                            <br />
+                            <br>
                             {{
                               $t(
                                 'pages.shop.key-partner-commission-discount-tooltip-2',
@@ -499,7 +502,7 @@ const cancelMinMarginTextarea = () => {
                                 'pages.shop.key-partner-commission-discount-tooltip',
                               )
                             }}
-                            <br />
+                            <br>
                             {{
                               $t(
                                 'pages.shop.key-partner-commission-discount-tooltip-2',
@@ -563,9 +566,9 @@ const cancelMinMarginTextarea = () => {
                             transition="scale-transition"
                             activator="parent"
                           >
-                            {{ $t('pages.shop.preorder-tooltip') }}<br />
-                            {{ $t('pages.shop.preorder-tooltip-1') }}<br />
-                            {{ $t('pages.shop.preorder-tooltip-2') }}<br />
+                            {{ $t('pages.shop.preorder-tooltip') }}<br>
+                            {{ $t('pages.shop.preorder-tooltip-1') }}<br>
+                            {{ $t('pages.shop.preorder-tooltip-2') }}<br>
                             {{ $t('pages.shop.preorder-tooltip-3') }}
                           </VTooltip>
                         </div>
@@ -604,9 +607,9 @@ const cancelMinMarginTextarea = () => {
                             transition="scale-transition"
                             activator="parent"
                           >
-                            {{ $t('pages.shop.preorder-tooltip') }}<br />
-                            {{ $t('pages.shop.preorder-tooltip-1') }}<br />
-                            {{ $t('pages.shop.preorder-tooltip-2') }}<br />
+                            {{ $t('pages.shop.preorder-tooltip') }}<br>
+                            {{ $t('pages.shop.preorder-tooltip-1') }}<br>
+                            {{ $t('pages.shop.preorder-tooltip-2') }}<br>
                             {{ $t('pages.shop.preorder-tooltip-3') }}
                           </VTooltip>
                         </div>
@@ -641,7 +644,7 @@ const cancelMinMarginTextarea = () => {
                             activator="parent"
                             class="d-flex justify-space-between text-subtitle-2"
                           >
-                            <!--TODO Нужно чтобы это предложение переходил на вторую строку,а не длинным как в одной строке-->
+                            <!-- TODO Нужно чтобы это предложение переходил на вторую строку,а не длинным как в одной строке -->
                             <span class="font-weight-regular">
                               {{ $t('pages.shop.use-timely') }}
                             </span>
@@ -750,7 +753,7 @@ const cancelMinMarginTextarea = () => {
 
                       <div class="d-flex justify-space-between text-subtitle-2">
                         <span class="font-weight-regular">
-                                                      {{$t('pages.shop.min-margin') }}
+                          {{ $t('pages.shop.min-margin') }}
                         </span>
 
                         <div class="textarea-container" :class="{ focused: isFocusedMinMarginTextarea }">
@@ -770,7 +773,7 @@ const cancelMinMarginTextarea = () => {
                               color="default"
                               variant="text"
                               size="x-small"
-                              @click="editMinMarginTextarea(row.id, row.minMargin)"
+                              @mousedown.stop="editMinMarginTextarea(row.id, row.minMargin)"
                             >
                               <VIcon color="primary" class="icon">
                                 tabler-check
@@ -828,7 +831,7 @@ const cancelMinMarginTextarea = () => {
                             transition="scale-transition"
                             activator="parent"
                           >
-                            {{ $t('pages.shop.inactive-city-tooltip') }}<br />
+                            {{ $t('pages.shop.inactive-city-tooltip') }}<br>
                             {{ $t('pages.shop.inactive-city-tooltip-1') }}
                           </VTooltip>
                         </div>
@@ -923,8 +926,8 @@ const cancelMinMarginTextarea = () => {
                             transition="scale-transition"
                             activator="parent"
                           >
-                            {{ $t('pages.shop.first-price-tooltip') }}<br />
-                            {{ $t('pages.shop.first-price-tooltip-1') }}<br />
+                            {{ $t('pages.shop.first-price-tooltip') }}<br>
+                            {{ $t('pages.shop.first-price-tooltip-1') }}<br>
                             {{ $t('pages.shop.first-price-tooltip-2') }}
                           </VTooltip>
                         </div>
@@ -963,7 +966,7 @@ const cancelMinMarginTextarea = () => {
                             transition="scale-transition"
                             activator="parent"
                           >
-                            {{ $t('pages.shop.till-min-price-tooltip') }}<br />
+                            {{ $t('pages.shop.till-min-price-tooltip') }}<br>
                             {{ $t('pages.shop.till-min-price-tooltip-1') }}
                           </VTooltip>
                         </div>
@@ -1001,7 +1004,7 @@ const cancelMinMarginTextarea = () => {
                             activator="parent"
                           >
                             {{ $t('pages.shop.intercity-delivery-tooltip')
-                            }}<br />
+                            }}<br>
                             {{ $t('pages.shop.intercity-delivery-tooltip-1') }}
                           </VTooltip>
                         </div>
@@ -1054,8 +1057,7 @@ const cancelMinMarginTextarea = () => {
                           <a
                             class="text-link"
                             @click="selectEntity(row.id, 'shopIgnore')"
-                            >{{ row.ignoreShopCount }} шт</a
-                          >
+                          >{{ row.ignoreShopCount }} шт</a>
                         </div>
                       </div>
                     </VTimelineItem>
