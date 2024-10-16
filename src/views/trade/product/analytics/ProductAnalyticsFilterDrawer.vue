@@ -140,7 +140,7 @@ const decrementRangeValue = (field: string, index: number) => {
 </script>
 
 <template>
-  <VNavigationDrawer touchless temporary :width="428" location="end"  :model-value="props.isDrawerOpen"
+  <VNavigationDrawer touchless temporary :width="428" location="end" class="scrollable-content" :model-value="props.isDrawerOpen" @touchmove.prevent
     @update:model-value="handleDrawerModelValueUpdate">
     <div class="d-flex align-center pa-6 pb-4">
       <h6 class="text-h6">
