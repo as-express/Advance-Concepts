@@ -197,7 +197,7 @@ const cancelCategoryMarginTextarea = () => isFocusedCategoryMarginTextarea.value
 
 <template>
   <section v-if="!preloader">
-    <div v-if="false" class="justify-center h-100 align-center">
+    <div v-if="rows.length === 0" class="justify-center h-100 align-center">
       <div class="text-center mt-8">
         <div class="flex justify-center">
           <img :src="shopNotFoundImage" height="200">
@@ -311,7 +311,7 @@ const cancelCategoryMarginTextarea = () => isFocusedCategoryMarginTextarea.value
             />
             <ShopBlocked v-else-if="row.isBlocked" />
             <ShopExternalAuthStatusError
-              v-else-if="row.isExternalAuthStatus"
+              v-else-if="!row.isExternalAuthStatus"
               :auth-type="row.authType"
               @change="changeExternalAuth(row.id)"
             />
