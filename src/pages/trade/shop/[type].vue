@@ -16,6 +16,7 @@ import { API_URL } from '@/shared/consts'
 import ShopFreezing from '@/views/trade/shop/ShopFreezing.vue'
 import ShopBlocked from '@/views/trade/shop/ShopBlocked.vue'
 import ShopIgnoreModal from '@/views/trade/shop/ShopIgnoreModal.vue'
+import ShopUpdateCategoryMarginAllStyleModal from '@/views/trade/shop/ShopUpdateCategoryMarginModal.vue'
 
 
 const isConfirmDeleteDialogOpen = ref(false)
@@ -101,6 +102,12 @@ const synch = async (id: number) => {
   if (requestStatus) await fetchRows()
 
   isPreloaderSynch.value = false
+}
+const shopForEditCategoryMargin = ref(null)
+const isCategoryMarginDialogOpen = ref(false)
+const openCategoryMarginDialog = (shopId: number) => {
+  shopForEditCategoryMargin.value = shopId
+  isCategoryMarginDialogOpen.value = true
 }
 
 const getTypeTitle = () => {
@@ -1025,6 +1032,16 @@ const updateState = async () => {
       :additional-msg="$t('pages.shop.delete-shop-confirmation-body')"
       additional-color="error"
       @confirm="deleteConfirm"
+    />
+    <ShopUpdateCategoryMarginAllStyleModal
+      v-if="isCategoryMarginDialogOpen"
+      :shop-id="shopForEditCategoryMargin"
+      :on-edit="editCategoryMarginTextarea"
+      :cancel-category-margin-textarea="cancelCategoryMarginTextarea"
+      :on-blur-category-margin-textarea="onBlurCategoryMarginTextarea"
+      :on-focus-category-margin-textarea="onFocusCategoryMarginTextarea"
+      :is-focused-textarea="isFocusedCategoryMarginTextarea"
+      @close="isCategoryMarginDialogOpen = false"
     />
     <ShopIgnoreModal
       v-if="isShopIgnoreDialogOpen"

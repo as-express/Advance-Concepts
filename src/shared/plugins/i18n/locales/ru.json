@@ -135,7 +135,8 @@
       "kaspi-orders": "Контроль остатков",
       "kaspi-reviews": "KASPI отзывы",
       "kaspi-orders-tooltip": "Контроль остатков для вашего магазина",
-      "kaspi-reviews-tooltip": "KASPI отзывы - автоматизируют вашу обратную связь с клиентом"
+      "kaspi-reviews-tooltip": "KASPI отзывы - автоматизируют вашу обратную связь с клиентом",
+      "margin-by-category": "Маржа по категориям"
     },
     "product": {
       "massive-changes": "Массовые изменения ",
@@ -269,7 +270,8 @@
       "search": "Поиск",
       "back": "Назад",
       "add-api-key": "Добавить api-key",
-      "processing": "Обрабатывается"
+      "processing": "Обрабатывается",
+      "edit": "Изменить"
     },
     "words": {
       "all": "все",
