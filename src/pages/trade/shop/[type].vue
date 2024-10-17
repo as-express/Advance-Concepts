@@ -16,6 +16,7 @@ import { API_URL } from '@/shared/consts'
 import ShopFreezing from '@/views/trade/shop/ShopFreezing.vue'
 import ShopBlocked from '@/views/trade/shop/ShopBlocked.vue'
 import ShopIgnoreModal from '@/views/trade/shop/ShopIgnoreModal.vue'
+import ShopUpdateCategoryMarginAllStyleModal from '@/views/trade/shop/ShopUpdateCategoryMarginModal.vue'
 
 const isConfirmDeleteDialogOpen = ref(false)
 const isConfirmEnableXmlDialogOpen = ref(false)
@@ -35,15 +36,21 @@ if (currentRoute.params.id !== 'kaspi') currentRouter.push('/trade/shop/kaspi/')
 const fetchRows = async () => {
   preloader.value = true
 
-  const { requestStatus, data } = <RequestResult>(
-    await sendGet('shop/get-list', { shopTypeId })
-  )
+  // const { requestStatus, data } = <RequestResult>(
+  //   await sendGet('shop/get-list', { shopTypeId })
+  // )
 
-  if (requestStatus) {
-    const { list } = data
-    if (list) rows.value = list
+  const data = [{
+    id: 1,
+    name: "dnksnd",
+    margin: 10,
+    minMargin: 5
+  }]
+  if (true) {
+     rows.value = data
+    preloader.value = false
   }
-  preloader.value = false
+
 }
 
 fetchRows()
@@ -90,17 +97,17 @@ const isUseXmlConfirm = async (confirm: boolean) => {
 
 const isPreloaderSynch = ref(false)
 
-const synch = async (id: number) => {
-  isPreloaderSynch.value = true
-
-  const { requestStatus } = <RequestResult>(
-    await sendPost('shop-kaspi/synch', { id })
-  )
-
-  if (requestStatus) await fetchRows()
-
-  isPreloaderSynch.value = false
-}
+// const synch = async (id: number) => {
+//   isPreloaderSynch.value = true
+//
+//   const { requestStatus } = <RequestResult>(
+//     await sendPost('shop-kaspi/synch', { id })
+//   )
+//
+//   if (requestStatus) await fetchRows()
+//
+//   isPreloaderSynch.value = false
+// }
 
 const getTypeTitle = () => {
   if (currentRoute.params.type === 'jmart') return 'JMart'
@@ -136,7 +143,7 @@ const onBlurMarginTextarea = () => {
 const editMarginTextarea = async (shopId: number, newMargin: string) => {
   isFocusedMarginTextarea.value = false
 
-  const margin = parseInt(newMinMargin)
+  const margin = parseInt(newMargin)
 
   await sendPost('shop/margin', { shopId, margin })
   fetchRows()
@@ -173,7 +180,7 @@ const cancelMinMarginTextarea = () => {
 
 <template>
   <section v-if="!preloader">
-    <div v-if="rows.length === 0" class="justify-center h-100 align-center">
+    <div v-if="false" class="justify-center h-100 align-center">
       <div class="text-center mt-8">
         <div class="flex justify-center">
           <img :src="shopNotFoundImage" height="200">
@@ -287,7 +294,7 @@ const cancelMinMarginTextarea = () => {
             />
             <ShopBlocked v-else-if="row.isBlocked" />
             <ShopExternalAuthStatusError
-              v-else-if="!row.isExternalAuthStatus"
+              v-else-if="row.isExternalAuthStatus"
               :auth-type="row.authType"
               @change="changeExternalAuth(row.id)"
             />
@@ -675,7 +682,7 @@ const cancelMinMarginTextarea = () => {
                       <template #icon>
                         <div class="v-timeline-avatar-wrapper rounded-circle">
                           <VAvatar size="x-small">
-                            <VIcon size="16" icon="tabler-check" color="secondary" />
+                            <VIcon size="16" icon="tabler-arrow-bar-up" color="secondary" />
                           </VAvatar>
                           <VTooltip
                             location="top"
@@ -736,7 +743,7 @@ const cancelMinMarginTextarea = () => {
                       <template #icon>
                         <div class="v-timeline-avatar-wrapper rounded-circle">
                           <VAvatar size="x-small">
-                            <VIcon size="16" icon="tabler-check" color="secondary" />
+                            <VIcon size="16" icon="tabler-arrow-bar-to-down" color="secondary" />
                           </VAvatar>
                           <VTooltip
                             location="top"
@@ -791,6 +798,42 @@ const cancelMinMarginTextarea = () => {
                               </VIcon>
                             </VBtn>
                           </div>
+                        </div>
+                      </div>
+                    </VTimelineItem>
+
+
+
+
+
+
+
+                    <VTimelineItem size="x-small" fill-dot>
+                      <template #icon>
+                        <div class="v-timeline-avatar-wrapper rounded-circle">
+                          <VAvatar size="x-small">
+                            <VIcon size="16" icon="tabler-category" color="secondary" />
+                          </VAvatar>
+                          <VTooltip
+                            location="top"
+                            transition="scale-transition"
+                            activator="parent"
+                            class="d-flex justify-space-between text-subtitle-2"
+                          >
+                            <span class="font-weight-regular">
+                              {{ $t('pages.shop.use-timely') }}
+                            </span>
+                          </VTooltip>
+                        </div>
+                      </template>
+
+                      <div class="d-flex justify-space-between text-subtitle-2">
+                        <span class="font-weight-regular">
+                          Маржа по категориям
+                        </span>
+
+                        <div class="textarea-container">
+                          <span class="text-caption text-link" @click="()=>{console.log('Click')}">{{ $t('pages.common.edit') }}</span>
                         </div>
                       </div>
                     </VTimelineItem>
@@ -1092,6 +1135,11 @@ const cancelMinMarginTextarea = () => {
       :additional-msg="$t('pages.shop.delete-shop-confirmation-body')"
       additional-color="error"
       @confirm="deleteConfirm"
+    />
+    <ShopUpdateCategoryMarginAllStyleModal
+      v-if="true"
+      :id="2"
+      @close="isCitiesDialogOpen = false"
     />
     <ShopIgnoreModal
       v-if="isShopIgnoreDialogOpen"
