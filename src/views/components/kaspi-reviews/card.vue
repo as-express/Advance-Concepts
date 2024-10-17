@@ -52,7 +52,7 @@ const message = props.message
     </div>
     <p
       class="mb-0 mt-2 font-weight-medium"
-      v-html="message.text.replace(/%0A/g, '<br>')"
+      v-html="message.text.replace(/%0A/g, '<br>').replace(/\n/g, '<br>')"
     ></p>
     <div class="mt-2 d-flex gap-2">
       <VChip size="small" rounded v-if="!message?.sentDate" color="info">
