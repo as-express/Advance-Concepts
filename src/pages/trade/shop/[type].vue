@@ -913,7 +913,7 @@ const updateState = async () => {
                           append=" ₸"
                           field="botStep"
                           format="number"
-                          api="shop/"
+                          api="shop/update-option"
                           :payload="{ id: row.id }"
                           not-visible-append-null
                           :disabled="!$can('KaspiShopBot', 'KaspiShop')"
