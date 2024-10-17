@@ -27,6 +27,7 @@ import {
   saveTableParams,
 } from '@/shared/table/service'
 import RefuseReason from '@/views/components/editable/RefuseReason.vue'
+import SetMarginModal from '@/views/components/editable/set-margins/set-margin.vue'
 
 const emit = defineEmits<Emit>()
 
@@ -92,6 +93,8 @@ const isDeleteOldSkuOpen = ref(false)
 const isDeleteDoppelgangerOpen = ref(false)
 const isFullSyncOn = ref()
 const isFullSyncVisible = ref(false)
+const isSetMarginModal = ref(false)
+const selectedPartnerShops = ref(null)
 
 const dialogConfirmationWithPreloader = ref<InstanceType<
   typeof ConfirmationDialogWithLoader
@@ -461,6 +464,11 @@ const deleteOldSku = async () => {
     })
   )
 }
+
+const openSetMargin = async (shops: any[]) => {
+  isSetMarginModal.value = true
+  selectedPartnerShops.value = shops;
+}
 </script>
 
 <template>
@@ -523,9 +531,7 @@ const deleteOldSku = async () => {
                     />
                     <div class="d-flex flex-column">
                       <div class="font-weight-semibold">
-                        <span class="text-standart-theme"
-                          >#{{ row.id }} {{ row.companyName }}</span
-                        >
+                        <span class="text-standart-theme">#{{ row.id }} {{ row.companyName }}</span>
                         -
                         <span
                           :class="`text-${
@@ -536,15 +542,14 @@ const deleteOldSku = async () => {
                               row.isSpecial,
                             ).color
                           }`"
-                          >{{
-                            resolveStatus(
-                              row.isPaid,
-                              row.isTestPeriod,
-                              row.shops,
-                              row.isSpecial,
-                            ).text
-                          }}</span
-                        >
+                        >{{
+                          resolveStatus(
+                            row.isPaid,
+                            row.isTestPeriod,
+                            row.shops,
+                            row.isSpecial,
+                          ).text
+                        }}</span>
                       </div>
                       <span class="text-sm text-secondary">{{
                         row.user.name
@@ -722,7 +727,9 @@ const deleteOldSku = async () => {
                                 Тест завершился
                               </div>
 
-                              <div v-else class="text-error">Нет</div>
+                              <div v-else class="text-error">
+                                Нет
+                              </div>
                             </div>
                           </div>
                         </VTimelineItem>
@@ -898,9 +905,7 @@ const deleteOldSku = async () => {
                               v-if="row.transactions.length"
                               :date="row.transactions[0].date"
                             />
-                            <span v-else class="text-secondary"
-                              >Не производилось</span
-                            >
+                            <span v-else class="text-secondary">Не производилось</span>
                           </div>
                         </VTimelineItem>
                         <VTimelineItem size="x-small" fill-dot>
@@ -988,11 +993,67 @@ const deleteOldSku = async () => {
                             <span
                               v-if="row.refuseReason"
                               class="text-error cursor"
-                              >{{ row.refuseReason }}</span
+                            >{{ row.refuseReason }}</span>
+                            <span v-else class="text-error cursor">Не указана</span>
+                          </div>
+                        </VTimelineItem>
+                        <VTimelineItem size="x-small" fill-dot>
+                          <template #icon>
+                            <div
+                              class="v-timeline-avatar-wrapper rounded-circle"
                             >
-                            <span v-else class="text-error cursor"
-                              >Не указана</span
+                              <VAvatar size="x-small">
+                                <VIcon
+                                  size="16"
+                                  icon="tabler-x"
+                                  color="secondary"
+                                />
+                              </VAvatar>
+                            </div>
+                          </template>
+
+                          <div
+                            class="d-flex justify-space-between text-subtitle-2"
+                          >
+                            <span class="font-weight-regular"> Маржа </span>
+                            <a
+                              class="cursor"
+                              @click="openSetMargin(row.shops)"
+                            >Изменить</a>
+                          </div>
+                        </VTimelineItem>
+                        <VTimelineItem size="x-small" fill-dot>
+                          <template #icon>
+                            <div
+                              class="v-timeline-avatar-wrapper rounded-circle"
                             >
+                              <VAvatar size="x-small">
+                                <VIcon
+                                  size="16"
+                                  icon="tabler-min"
+                                  color="secondary"
+                                />
+                              </VAvatar>
+                            </div>
+                          </template>
+
+                          <div
+                            class="d-flex justify-space-between text-subtitle-2"
+                          >
+                            <span class="font-weight-regular"> Предзаказ (день)</span>
+                            <span
+                              v-if="row.isRefused"
+                              class="text-error cursor"
+                              @click="cancelRefuse(row.id, index)"
+                            >Да</span>
+                            <textarea
+                              v-else
+                              v-model="editableValue"
+                              style="text-align: right; resize: none"
+                              class="w-10 align-right text-info "
+                              rows="1"
+                              @input="sendUpdate(row.id)"
+                            />
                           </div>
                         </VTimelineItem>
                       </VTimeline>
@@ -1007,8 +1068,7 @@ const deleteOldSku = async () => {
                           :class="`text-${
                             row.shops.length > 0 ? 'secondary' : 'error'
                           }`"
-                          >({{ row.shops.length }})</span
-                        >
+                        >({{ row.shops.length }})</span>
                       </div>
                       <div class="text-sm">
                         <div v-if="row.shops.length">
@@ -1093,8 +1153,7 @@ const deleteOldSku = async () => {
                               <a
                                 class="text-link"
                                 @click="selectEntity(shop.id, 'syncOffer')"
-                                >Синхронизировать товар</a
-                              >
+                              >Синхронизировать товар</a>
                             </div>
                             <div
                               v-if="!shop.isUsedTestPeriodTurboPlus"
@@ -1103,31 +1162,27 @@ const deleteOldSku = async () => {
                               <a
                                 class="text-link"
                                 @click="openDialogTestPeriodTurboPlus(shop.id)"
-                                >Активировать TurboPlus test</a
-                              >
+                              >Активировать TurboPlus test</a>
                             </div>
                             <div class="mt-1 d-flex gap-2 flex-wrap">
                               <a
                                 class="text-link"
                                 @click="triggerRestartBot(shop.id)"
-                                >Перезапустить бота</a
-                              >
+                              >Перезапустить бота</a>
                             </div>
 
                             <div class="mt-1 d-flex gap-2 flex-wrap">
                               <a
                                 class="text-link"
                                 @click="triggerDeleteOldSku(shop.id)"
-                                >Удалить старые товары</a
-                              >
+                              >Удалить старые товары</a>
                             </div>
 
                             <div class="mt-1 d-flex gap-2 flex-wrap">
                               <a
                                 class="text-link"
                                 @click="triggerRestartSync(shop.id)"
-                                >Перезапустить синхронизацию</a
-                              >
+                              >Перезапустить синхронизацию</a>
                             </div>
                             <div class="mt-1 d-flex gap-2 flex-wrap">
                               <div
@@ -1142,8 +1197,7 @@ const deleteOldSku = async () => {
                               <a
                                 class="text-link"
                                 @click="selectEntity(shop.id, 'shopDiscount')"
-                                >Настройка скидки</a
-                              >
+                              >Настройка скидки</a>
                             </div>
                             <div class="mt-2 d-flex gap-2 flex-wrap">
                               <div class="text-no-wrap">
@@ -1162,8 +1216,7 @@ const deleteOldSku = async () => {
                                   :class="`text-${
                                     shop.isUseXml ? 'success' : 'secondary'
                                   }`"
-                                  >{{ shop.isUseXml ? 'Вкл' : 'Выкл' }}</span
-                                >
+                                >{{ shop.isUseXml ? 'Вкл' : 'Выкл' }}</span>
                               </div>
                             </div>
                             <div class="mt-1 d-flex flex-wrap gap-2">
@@ -1198,10 +1251,9 @@ const deleteOldSku = async () => {
                                 Добивание:
                                 <span
                                   :class="resolveColor(shop.isPushToMinPrice)"
-                                  >{{
-                                    shop.isPushToMinPrice ? 'Вкл' : 'Выкл'
-                                  }}</span
-                                >
+                                >{{
+                                  shop.isPushToMinPrice ? 'Вкл' : 'Выкл'
+                                }}</span>
                               </div>
                             </div>
                             <div class="mt-1 d-flex gap-2 flex-wrap">
@@ -1215,12 +1267,11 @@ const deleteOldSku = async () => {
                                   :class="
                                     resolveColor(shop.isIgnoreIntercityDelivery)
                                   "
-                                  >{{
-                                    shop.isIgnoreIntercityDelivery
-                                      ? 'Вкл'
-                                      : 'Выкл'
-                                  }}</span
-                                >
+                                >{{
+                                  shop.isIgnoreIntercityDelivery
+                                    ? 'Вкл'
+                                    : 'Выкл'
+                                }}</span>
                               </div>
                             </div>
                             <div class="mt-1 d-flex gap-2 flex-wrap">
@@ -1236,8 +1287,7 @@ const deleteOldSku = async () => {
                                     )
                                   "
                                 >
-                                  ({{ $t('pages.words.exchange') }})</span
-                                >
+                                  ({{ $t('pages.words.exchange') }})</span>
                               </div>
                             </div>
                             <div class="mt-1 d-flex gap-2 flex-wrap">
@@ -1254,8 +1304,7 @@ const deleteOldSku = async () => {
                                     )
                                   "
                                 >
-                                  ({{ $t('pages.words.exchange') }})</span
-                                >
+                                  ({{ $t('pages.words.exchange') }})</span>
                               </div>
                             </div>
                             <div class="mt-1 d-flex gap-2 flex-wrap">
@@ -1288,14 +1337,18 @@ const deleteOldSku = async () => {
                             </div>
                           </div>
                         </div>
-                        <div v-else>Магазины отсутствуют</div>
+                        <div v-else>
+                          Магазины отсутствуют
+                        </div>
                       </div>
                     </VCardText>
                   </div>
                   <VDivider class="d-none d-md-block" vertical />
                   <div class="shopConfig">
                     <VCardText>
-                      <div class="font-weight-semibold">Комментарий</div>
+                      <div class="font-weight-semibold">
+                        Комментарий
+                      </div>
                       <div
                         class="mt-2 d-flex flex-column justify-space-between"
                       >
@@ -1308,9 +1361,7 @@ const deleteOldSku = async () => {
                                 <span class="mr-1 text-sm">{{
                                   row.comment.user.name
                                 }}</span>
-                                <span class="text-disabled text-sm"
-                                  >({{ formatDate(row.comment.created) }})</span
-                                >
+                                <span class="text-disabled text-sm">({{ formatDate(row.comment.created) }})</span>
                               </div>
                               <div
                                 class="font-weight-semibold text-wrap text-sm mt-1"
@@ -1325,14 +1376,12 @@ const deleteOldSku = async () => {
                             v-if="row.comment"
                             class="text-link"
                             @click="selectEntity(row.id, 'openComments')"
-                            >Смотреть все</a
-                          >
+                          >Смотреть все</a>
                           <span v-if="row.comment">/</span>
                           <a
                             class="text-link"
                             @click="selectEntity(row.id, 'addComment')"
-                            >Добавить</a
-                          >
+                          >Добавить</a>
                         </div>
                       </div>
                       <div v-if="!row.free">
@@ -1368,16 +1417,16 @@ const deleteOldSku = async () => {
                               <div class="d-flex align-center gap-2">
                                 <span>{{ item.managerName }}</span>
                                 <span>-</span>
-                                <span class="font-weight-semibold"
-                                  >{{ formatNumber(item.sum) }} ₸</span
-                                >
+                                <span class="font-weight-semibold">{{ formatNumber(item.sum) }} ₸</span>
                               </div>
                               <div v-if="item.comment">
                                 Комментарий: {{ item.comment }}
                               </div>
                             </div>
                           </div>
-                          <div v-else class="text-secondary">Отсутствуют</div>
+                          <div v-else class="text-secondary">
+                            Отсутствуют
+                          </div>
                         </div>
                       </div>
                     </VCardText>
@@ -1469,30 +1518,30 @@ const deleteOldSku = async () => {
     <ShopSpeedModal
       v-if="isShopSpeedDialogOpen"
       :id="selectedId"
-      :queueTariffId="queueTariffId"
+      :queue-tariff-id="queueTariffId"
       type="manager"
       @close="isShopSpeedDialogOpen = false"
       @update="fetchRows"
     />
     <ConfirmationDialogWithLoader
+      ref="dialogConfirmationWithPreloader1"
       v-model:isDialogVisible="isConfirmRestartBot"
       confirmation-msg="Вы уверены что хотите перезапустить бота?"
       additional-msg="Не пользуйтесь этой функцией слишком часто"
       additional-color="warning"
-      ref="dialogConfirmationWithPreloader1"
       @confirm="confirmRestartBot"
     />
     <ConfirmationDialogWithLoader
+      ref="dialogConfirmationWithPreloader"
       v-model:isDialogVisible="isConfirmRestartSync"
       confirmation-msg="Вы уверены что хотите перезапустить синхронизацию?"
       additional-msg="Синхронизация происходит автоматически каждые полчаса"
       additional-color="warning"
-      ref="dialogConfirmationWithPreloader"
       @confirm="confirmRestartSync"
     />
     <ConfirmationDialog
       v-model:isDialogVisible="isTurboPlusTestDialogOpen"
-      :confirmation-msg="'Вы активируете тестовый период TurboPlus на один день'"
+      confirmation-msg="Вы активируете тестовый период TurboPlus на один день"
       additional-color="info"
       @confirm="activateTestPeriodTurboPlus"
     />
@@ -1518,6 +1567,7 @@ const deleteOldSku = async () => {
     />
     <RefuseReason
       v-if="isShowRefuseDialog"
+      :id="selectedId"
       field="value"
       :value="true"
       enabled-text="Да"
@@ -1525,8 +1575,13 @@ const deleteOldSku = async () => {
       disabled-color="success"
       enabled-color="error"
       :payload="{}"
-      :id="selectedId"
       @close="isShowRefuseDialog = false"
+      @update="fetchRows"
+    />
+    <SetMarginModal
+      v-if="isSetMarginModal"
+      :partner-shops="selectedPartnerShops"
+      @close="isSetMarginModal = false"
       @update="fetchRows"
     />
   </section>
@@ -1547,6 +1602,15 @@ const deleteOldSku = async () => {
 .cursor:hover {
   transition: 0.4s;
   cursor: pointer;
+}
+
+.custom-textarea {
+  height: auto;
+  max-height: 100%;
+  overflow-y: auto;
+  resize: none;
+  padding: 0;
+  line-height: 1.5;
 }
 </style>
 

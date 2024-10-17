@@ -21,6 +21,7 @@ import ShopUpdateCategoryMarginAllStyleModal from '@/views/trade/shop/ShopUpdate
 const isConfirmDeleteDialogOpen = ref(false)
 const isConfirmEnableXmlDialogOpen = ref(false)
 const isShopIgnoreDialogOpen = ref(false)
+const isCategoryMarginDialogOpen = ref(false)
 
 const preloader = ref(true)
 const rows: Ref<any[]> = ref([])
@@ -36,21 +37,15 @@ if (currentRoute.params.id !== 'kaspi') currentRouter.push('/trade/shop/kaspi/')
 const fetchRows = async () => {
   preloader.value = true
 
-  // const { requestStatus, data } = <RequestResult>(
-  //   await sendGet('shop/get-list', { shopTypeId })
-  // )
+  const { requestStatus, data } = <RequestResult>(
+    await sendGet('shop/get-list', { shopTypeId })
+  )
 
-  const data = [{
-    id: 1,
-    name: "dnksnd",
-    margin: 10,
-    minMargin: 5
-  }]
-  if (true) {
-     rows.value = data
-    preloader.value = false
+  if (requestStatus) {
+    const { list } = data
+    if (list) rows.value = list
   }
-
+  preloader.value = false
 }
 
 fetchRows()
@@ -97,17 +92,17 @@ const isUseXmlConfirm = async (confirm: boolean) => {
 
 const isPreloaderSynch = ref(false)
 
-// const synch = async (id: number) => {
-//   isPreloaderSynch.value = true
-//
-//   const { requestStatus } = <RequestResult>(
-//     await sendPost('shop-kaspi/synch', { id })
-//   )
-//
-//   if (requestStatus) await fetchRows()
-//
-//   isPreloaderSynch.value = false
-// }
+const synch = async (id: number) => {
+  isPreloaderSynch.value = true
+
+  const { requestStatus } = <RequestResult>(
+    await sendPost('shop-kaspi/synch', { id })
+  )
+
+  if (requestStatus) await fetchRows()
+
+  isPreloaderSynch.value = false
+}
 
 const getTypeTitle = () => {
   if (currentRoute.params.type === 'jmart') return 'JMart'
@@ -173,9 +168,31 @@ const editMinMarginTextarea = async (shopId: number, newMinMargin: string) => {
 }
 
 const cancelMinMarginTextarea = () => {
-  console.log('Cancel action triggered')
   isFocusedMinMarginTextarea.value = false
 }
+
+const isFocusedCategoryMarginTextarea = ref(false)
+const shopForEditCategoryMargin = ref(null)
+
+const openCategoryMarginDialog = (shopId: number) => {
+  shopForEditCategoryMargin.value = shopId
+  isCategoryMarginDialogOpen.value = true
+}
+
+const editCategoryMarginTextarea = async (shopId: number, newMargin: string, categoryId: number) => {
+  console.log('editCategoryMarginTextarea')
+  console.log(shopId, newMargin, categoryId, 'shopId, newMargin, categoryId')
+  isFocusedCategoryMarginTextarea.value = false
+
+  const margin = parseInt(newMargin)
+
+  await sendPost('shop/service-category-margin', { shopId, margin, categoryId, service: 'ALL_STYLE' })
+  fetchRows()
+}
+
+const onFocusCategoryMarginTextarea = () => isFocusedCategoryMarginTextarea.value = true
+const onBlurCategoryMarginTextarea = () => isFocusedCategoryMarginTextarea.value = true
+const cancelCategoryMarginTextarea = () => isFocusedCategoryMarginTextarea.value = false
 </script>
 
 <template>
@@ -678,7 +695,7 @@ const cancelMinMarginTextarea = () => {
                       </div>
                     </VTimelineItem>
 
-                    <VTimelineItem size="x-small" fill-dot>
+                    <VTimelineItem v-if="row.id == 245 || row.id == 246" size="x-small" fill-dot>
                       <template #icon>
                         <div class="v-timeline-avatar-wrapper rounded-circle">
                           <VAvatar size="x-small">
@@ -739,7 +756,7 @@ const cancelMinMarginTextarea = () => {
                       </div>
                     </VTimelineItem>
 
-                    <VTimelineItem size="x-small" fill-dot>
+                    <VTimelineItem v-if="row.id == 245 || row.id == 246" size="x-small" fill-dot>
                       <template #icon>
                         <div class="v-timeline-avatar-wrapper rounded-circle">
                           <VAvatar size="x-small">
@@ -802,13 +819,7 @@ const cancelMinMarginTextarea = () => {
                       </div>
                     </VTimelineItem>
 
-
-
-
-
-
-
-                    <VTimelineItem size="x-small" fill-dot>
+                    <VTimelineItem v-if="row.id == 245 || row.id == 246" size="x-small" fill-dot>
                       <template #icon>
                         <div class="v-timeline-avatar-wrapper rounded-circle">
                           <VAvatar size="x-small">
@@ -829,11 +840,12 @@ const cancelMinMarginTextarea = () => {
 
                       <div class="d-flex justify-space-between text-subtitle-2">
                         <span class="font-weight-regular">
-                          Маржа по категориям
+                           {{ $t('pages.shop.margin-by-category') }}
+
                         </span>
 
                         <div class="textarea-container">
-                          <span class="text-caption text-link" @click="()=>{console.log('Click')}">{{ $t('pages.common.edit') }}</span>
+                          <span class="text-caption text-link" @click="openCategoryMarginDialog(row.id)">{{ $t('pages.common.edit') }}</span>
                         </div>
                       </div>
                     </VTimelineItem>
@@ -1137,9 +1149,14 @@ const cancelMinMarginTextarea = () => {
       @confirm="deleteConfirm"
     />
     <ShopUpdateCategoryMarginAllStyleModal
-      v-if="true"
-      :id="2"
-      @close="isCitiesDialogOpen = false"
+      v-if="isCategoryMarginDialogOpen"
+      :shop-id="shopForEditCategoryMargin"
+      :on-edit="editCategoryMarginTextarea"
+      :cancel-category-margin-textarea="cancelCategoryMarginTextarea"
+      :on-blur-category-margin-textarea="onBlurCategoryMarginTextarea"
+      :on-focus-category-margin-textarea="onFocusCategoryMarginTextarea"
+      :is-focused-textarea="isFocusedCategoryMarginTextarea"
+      @close="isCategoryMarginDialogOpen = false"
     />
     <ShopIgnoreModal
       v-if="isShopIgnoreDialogOpen"

@@ -76,6 +76,7 @@
       "kaspi-delivery-tooltip": "Если у Вас подключена KASPI доставка, Вы можете включить данный ползунок ",
       "kaspi-delivery-tooltip-2": "Тогда маржа будет отображаться с учетом стоимости доставки ",
       "margin-for-delivery": "Маржа с учетом доставки ",
+      "min-margin": "Минимальная маржа",
       "key-partner-commission-discount-tooltip": "У ключевых партнеров KASPI есть скидка на комиссии ",
       "key-partner-commission-discount-tooltip-2": "Если Вы являетесь ключевым партнером, укажите скидку в процентах ",
       "discount-commission": "Скидка на комиссии ",
@@ -136,7 +137,8 @@
       "kaspi-orders": "Контроль остатков",
       "kaspi-reviews": "KASPI отзывы",
       "kaspi-orders-tooltip": "Контроль остатков для вашего магазина",
-      "kaspi-reviews-tooltip": "KASPI отзывы - автоматизируют вашу обратную связь с клиентом"
+      "kaspi-reviews-tooltip": "KASPI отзывы - автоматизируют вашу обратную связь с клиентом",
+      "margin-by-category": "Маржа по категориям",
     },
     "product": {
       "massive-changes": "Массовые изменения ",
