@@ -1011,7 +1011,7 @@ const openSetMargin = async (shops: any[]) => {
                               </VAvatar>
                             </div>
                           </template>
-
+                          
                           <div
                             class="d-flex justify-space-between text-subtitle-2"
                           >

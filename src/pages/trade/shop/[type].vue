@@ -713,47 +713,22 @@ const cancelCategoryMarginTextarea = () => isFocusedCategoryMarginTextarea.value
                           </VTooltip>
                         </div>
                       </template>
-
                       <div class="d-flex justify-space-between text-subtitle-2">
-                        <span class="font-weight-regular">Маржа</span>
-
-                        <div class="textarea-container" :class="{ focused: isFocusedMarginTextarea }">
-                          <textarea
-                            v-model="row.margin"
-                            style="text-align: right; resize: none; height: 20px;"
-                            class="w-10 text-info mr-1"
-                            maxlength="3"
-                            @focus="onFocusMarginTextarea"
-                            @blur="onBlurMarginTextarea"
-                            @keydown.enter="editMarginTextarea(row.id, row.margin)"
-                          />
-
-                          <div v-if="isFocusedMarginTextarea" class="button-group">
-                            <VBtn
-                              icon
-                              color="default"
-                              variant="text"
-                              size="x-small"
-                              @mousedown.stop="editMarginTextarea(row.id, row.margin)"
-                            >
-                              <VIcon color="primary" class="icon">
-                                tabler-check
-                              </VIcon>
-                            </VBtn>
-                            <VBtn
-                              icon
-                              color="default"
-                              variant="text"
-                              size="x-small"
-                              @mousedown.stop="cancelMarginTextarea"
-                            >
-                              <VIcon color="error" class="icon">
-                                tabler-x
-                              </VIcon>
-                            </VBtn>
-                          </div>
-                        </div>
+                        <span class="font-weight-regular">
+                          Маржа
+                        </span>
+                        <InputEditable
+                          v-model:value="row.margin"
+                          append=" %"
+                          field="margin"
+                          format="number"
+                          api="shop/margin"
+                          :payload="{ shopId: row.id }"
+                          not-visible-append-null
+                          :disabled="!$can('KaspiShopBot', 'KaspiShop')"
+                        />
                       </div>
+                      
                     </VTimelineItem>
 
                     <VTimelineItem v-if="row.id == 245 || row.id == 246" size="x-small" fill-dot>
@@ -777,45 +752,18 @@ const cancelCategoryMarginTextarea = () => isFocusedCategoryMarginTextarea.value
 
                       <div class="d-flex justify-space-between text-subtitle-2">
                         <span class="font-weight-regular">
-                          {{ $t('pages.shop.min-margin') }}
+                          Мин маржа
                         </span>
-
-                        <div class="textarea-container" :class="{ focused: isFocusedMinMarginTextarea }">
-                          <textarea
-                            v-model="row.minMargin"
-                            style="text-align: right; resize: none; height: 20px;"
-                            class="w-10 text-info mr-1"
-                            maxlength="3"
-                            @focus="onFocusMinMarginTextarea"
-                            @blur="onBlurMinMarginTextare"
-                            @keydown.enter="editMinMarginTextarea(row.id, row.minMargin)"
-                          />
-
-                          <div v-if="isFocusedMinMarginTextarea" class="button-group">
-                            <VBtn
-                              icon
-                              color="default"
-                              variant="text"
-                              size="x-small"
-                              @mousedown.stop="editMinMarginTextarea(row.id, row.minMargin)"
-                            >
-                              <VIcon color="primary" class="icon">
-                                tabler-check
-                              </VIcon>
-                            </VBtn>
-                            <VBtn
-                              icon
-                              color="default"
-                              variant="text"
-                              size="x-small"
-                              @click="cancelMinMarginTextarea"
-                            >
-                              <VIcon color="error" class="icon">
-                                tabler-x
-                              </VIcon>
-                            </VBtn>
-                          </div>
-                        </div>
+                        <InputEditable
+                          v-model:value="row.minMargin"
+                          append=" %"
+                          field="minMargin"
+                          format="number"
+                          api="shop/min-margin"
+                          :payload="{ shopId: row.id }"
+                          not-visible-append-null
+                          :disabled="!$can('KaspiShopBot', 'KaspiShop')"
+                        />
                       </div>
                     </VTimelineItem>
 
@@ -1036,7 +984,7 @@ const cancelCategoryMarginTextarea = () => isFocusedCategoryMarginTextarea.value
                           append=" ₸"
                           field="botStep"
                           format="number"
-                          api="shop/update-option"
+                          api="shop/"
                           :payload="{ id: row.id }"
                           not-visible-append-null
                           :disabled="!$can('KaspiShopBot', 'KaspiShop')"

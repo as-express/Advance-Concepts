@@ -5,6 +5,7 @@ import PreloaderCircular from '@/views/components/ui/PreloaderCircular.vue'
 import type { RequestResult } from '@/shared/request'
 import senderRequest from '@/shared/request'
 import formatUtils from '@/shared/format.utils'
+import InputEditable from '@/views/components/editable/InputEditable.vue'
 
 
 interface Props {
@@ -41,7 +42,7 @@ const fetchList = async () => {
       shopId: props.shopId,
     })
   )
-  if (requestStatus) categoryList.value = data
+  if (requestStatus) categoryList.value = data.list
 
   isPreloader.value = false
 }
@@ -80,15 +81,7 @@ const cancelCategoryMarginTextarea = () => {
         </VCardItem>
         <VDivider />
         <VCardText style="max-height: 350px" class="pa-0">
-          <VTable v-if="!isPreloader" class="mt-2 border-b-0">
-            <thead>
-              <tr class="tr-shop">
-                <th class="justify-center">
-                  Категория
-                </th>
-                <th>Процент маржы</th>
-              </tr>
-            </thead>
+          <VTable v-if="!isPreloader" class="mt-0 border-b-0">        
             <tbody>
               <tr
                 v-for="(category, indexCategory) in categoryList"
@@ -105,8 +98,8 @@ const cancelCategoryMarginTextarea = () => {
                 </td>
                 <td>
                   <div class="textarea-container" :class="{ focused: props.isFocusedTextarea }">
-                    <div v-if="props.isFocusedTextarea" class="button-group">
-                      <VBtn
+                    <!-- <div v-if="props.isFocusedTextarea" class="button-group"> -->
+                      <!-- <VBtn
                         icon
                         color="default"
                         variant="text"
@@ -137,7 +130,18 @@ const cancelCategoryMarginTextarea = () => {
                       @focus="onFocusCategoryMarginTextarea"
                       @blur="onBlurCategoryMarginTextarea"
                       @keydown.enter="editCategoryMarginTextarea(props.shopId, category.margin, category.id)"
-                    />
+                    /> -->
+                    <InputEditable
+                          v-model:value="category.margin"
+                          append=" %"
+                          field="margin"
+                          format="number"
+                          api="shop/service-category-margin"
+                          :payload="{ shopId: props.shopId, margin: category.margin, categoryId: category.id, service: 'ALL_STYLE' }"
+                          not-visible-append-null
+                          :disabled="!$can('KaspiShopBot', 'KaspiShop')"
+                        />
+                    <!-- </div> -->
                   </div>
                 </td>
               </tr>
