@@ -16,11 +16,12 @@ import { API_URL } from '@/shared/consts'
 import ShopFreezing from '@/views/trade/shop/ShopFreezing.vue'
 import ShopBlocked from '@/views/trade/shop/ShopBlocked.vue'
 import ShopIgnoreModal from '@/views/trade/shop/ShopIgnoreModal.vue'
-
+import ShopUpdateCategoryMarginAllStyleModal from '@/views/trade/shop/ShopUpdateCategoryMarginModal.vue'
 
 const isConfirmDeleteDialogOpen = ref(false)
 const isConfirmEnableXmlDialogOpen = ref(false)
 const isShopIgnoreDialogOpen = ref(false)
+const isCategoryMarginDialogOpen = ref(false)
 
 const preloader = ref(true)
 const rows: Ref<any[]> = ref([])
@@ -68,7 +69,7 @@ const deleteConfirm = async (confirm: boolean) => {
     return
   }
 
-  const { requestStatus } = <RequestResult>await sendPost('shop/delete', {
+  const { requestStatus } = <RequestResult> await sendPost('shop/delete', {
     id: selectedId.value,
   })
 
@@ -82,7 +83,7 @@ const isUseXmlConfirm = async (confirm: boolean) => {
     return
   }
 
-  const { requestStatus } = <RequestResult>await sendPost('shop/delete', {
+  const { requestStatus } = <RequestResult> await sendPost('shop/delete', {
     id: selectedId.value,
   })
 
@@ -123,14 +124,83 @@ const updateShopStatus = () => {
 const updateState = async () => {
   await fetchRows()
 }
+
+const isFocusedMarginTextarea = ref(false)
+
+const onFocusMarginTextarea = () => {
+  isFocusedMarginTextarea.value = true
+}
+
+const onBlurMarginTextarea = () => {
+  isFocusedMarginTextarea.value = false
+}
+
+const editMarginTextarea = async (shopId: number, newMargin: string) => {
+  isFocusedMarginTextarea.value = false
+
+  const margin = parseInt(newMargin)
+
+  await sendPost('shop/margin', { shopId, margin })
+  fetchRows()
+}
+
+const cancelMarginTextarea = () => {
+  isFocusedMarginTextarea.value = false
+}
+
+const isFocusedMinMarginTextarea = ref(false)
+
+const onFocusMinMarginTextarea = () => {
+  isFocusedMinMarginTextarea.value = true
+}
+
+const onBlurMinMarginTextare = () => {
+  isFocusedMinMarginTextarea.value = false
+}
+
+const editMinMarginTextarea = async (shopId: number, newMinMargin: string) => {
+  isFocusedMarginTextarea.value = false
+
+  const margin = parseInt(newMinMargin)
+
+  await sendPost('shop/min-margin', { shopId, margin })
+  fetchRows()
+}
+
+const cancelMinMarginTextarea = () => {
+  isFocusedMinMarginTextarea.value = false
+}
+
+const isFocusedCategoryMarginTextarea = ref(false)
+const shopForEditCategoryMargin = ref(null)
+
+const openCategoryMarginDialog = (shopId: number) => {
+  shopForEditCategoryMargin.value = shopId
+  isCategoryMarginDialogOpen.value = true
+}
+
+const editCategoryMarginTextarea = async (shopId: number, newMargin: string, categoryId: number) => {
+  console.log('editCategoryMarginTextarea')
+  console.log(shopId, newMargin, categoryId, 'shopId, newMargin, categoryId')
+  isFocusedCategoryMarginTextarea.value = false
+
+  const margin = parseInt(newMargin)
+
+  await sendPost('shop/service-category-margin', { shopId, margin, categoryId, service: 'ALL_STYLE' })
+  fetchRows()
+}
+
+const onFocusCategoryMarginTextarea = () => isFocusedCategoryMarginTextarea.value = true
+const onBlurCategoryMarginTextarea = () => isFocusedCategoryMarginTextarea.value = true
+const cancelCategoryMarginTextarea = () => isFocusedCategoryMarginTextarea.value = false
 </script>
 
 <template>
   <section v-if="!preloader">
-    <div v-if="rows.length === 0" class="justify-center h-100 align-center">
+    <div v-if="false" class="justify-center h-100 align-center">
       <div class="text-center mt-8">
         <div class="flex justify-center">
-          <img :src="shopNotFoundImage" height="200" />
+          <img :src="shopNotFoundImage" height="200">
         </div>
         <h2 class="mt-2">
           {{ $t('pages.words.shops') }} {{ getTypeTitle() }}
@@ -154,7 +224,9 @@ const updateState = async () => {
         <VCard>
           <!-- 👉 Filters -->
           <div class="d-flex flex-wrap gap-4 pa-3 align-center">
-            <div class="v-card-title">Магазины {{ getTypeTitle() }}</div>
+            <div class="v-card-title">
+              Магазины {{ getTypeTitle() }}
+            </div>
             <VSpacer />
             <VBtn
               v-if="1 == 3"
@@ -201,8 +273,7 @@ const updateState = async () => {
                       class="text-primary"
                     >
                       {{ $t('pages.common.link') }}
-                      XML</a
-                    >
+                      XML</a>
                   </div>
                 </div>
               </div>
@@ -240,7 +311,7 @@ const updateState = async () => {
             />
             <ShopBlocked v-else-if="row.isBlocked" />
             <ShopExternalAuthStatusError
-              v-else-if="!row.isExternalAuthStatus"
+              v-else-if="row.isExternalAuthStatus"
               :auth-type="row.authType"
               @change="changeExternalAuth(row.id)"
             />
@@ -299,7 +370,7 @@ const updateState = async () => {
                             activator="parent"
                           >
                             {{ $t('pages.shop.key-partner-fixed') }}
-                            <br />
+                            <br>
                             {{ $t('pages.shop.if-key-partner-give-price') }}
                           </VTooltip>
                         </div>
@@ -335,7 +406,7 @@ const updateState = async () => {
                             transition="scale-transition"
                             activator="parent"
                           >
-                            {{ $t('pages.shop.margin-percent-tooltip') }}<br />
+                            {{ $t('pages.shop.margin-percent-tooltip') }}<br>
                             {{ $t('pages.shop.margin-percent-tooltip-2') }}
                           </VTooltip>
                         </div>
@@ -371,7 +442,7 @@ const updateState = async () => {
                             transition="scale-transition"
                             activator="parent"
                           >
-                            {{ $t('pages.shop.kaspi-delivery-tooltip') }} <br />
+                            {{ $t('pages.shop.kaspi-delivery-tooltip') }} <br>
                             {{ $t('pages.shop.kaspi-delivery-tooltip-2') }}
                           </VTooltip>
                         </div>
@@ -379,7 +450,7 @@ const updateState = async () => {
 
                       <div class="d-flex justify-space-between text-subtitle-2">
                         <span class="font-weight-regular">
-                          {{ $t('pages.shop.margin-for-delivery') }}<br />
+                          {{ $t('pages.shop.margin-for-delivery') }}<br>
                         </span>
                         <SwitchEditable
                           v-model:value="row.isUseMarginDelivery"
@@ -410,7 +481,7 @@ const updateState = async () => {
                                 'pages.shop.key-partner-commission-discount-tooltip',
                               )
                             }}
-                            <br />
+                            <br>
                             {{
                               $t(
                                 'pages.shop.key-partner-commission-discount-tooltip-2',
@@ -455,7 +526,7 @@ const updateState = async () => {
                                 'pages.shop.key-partner-commission-discount-tooltip',
                               )
                             }}
-                            <br />
+                            <br>
                             {{
                               $t(
                                 'pages.shop.key-partner-commission-discount-tooltip-2',
@@ -519,9 +590,9 @@ const updateState = async () => {
                             transition="scale-transition"
                             activator="parent"
                           >
-                            {{ $t('pages.shop.preorder-tooltip') }}<br />
-                            {{ $t('pages.shop.preorder-tooltip-1') }}<br />
-                            {{ $t('pages.shop.preorder-tooltip-2') }}<br />
+                            {{ $t('pages.shop.preorder-tooltip') }}<br>
+                            {{ $t('pages.shop.preorder-tooltip-1') }}<br>
+                            {{ $t('pages.shop.preorder-tooltip-2') }}<br>
                             {{ $t('pages.shop.preorder-tooltip-3') }}
                           </VTooltip>
                         </div>
@@ -560,9 +631,9 @@ const updateState = async () => {
                             transition="scale-transition"
                             activator="parent"
                           >
-                            {{ $t('pages.shop.preorder-tooltip') }}<br />
-                            {{ $t('pages.shop.preorder-tooltip-1') }}<br />
-                            {{ $t('pages.shop.preorder-tooltip-2') }}<br />
+                            {{ $t('pages.shop.preorder-tooltip') }}<br>
+                            {{ $t('pages.shop.preorder-tooltip-1') }}<br>
+                            {{ $t('pages.shop.preorder-tooltip-2') }}<br>
                             {{ $t('pages.shop.preorder-tooltip-3') }}
                           </VTooltip>
                         </div>
@@ -597,7 +668,7 @@ const updateState = async () => {
                             activator="parent"
                             class="d-flex justify-space-between text-subtitle-2"
                           >
-                            <!--TODO Нужно чтобы это предложение переходил на вторую строку,а не длинным как в одной строке-->
+                            <!-- TODO Нужно чтобы это предложение переходил на вторую строку,а не длинным как в одной строке -->
                             <span class="font-weight-regular">
                               {{ $t('pages.shop.use-timely') }}
                             </span>
@@ -624,6 +695,160 @@ const updateState = async () => {
                       </div>
                     </VTimelineItem>
 
+                    <VTimelineItem v-if="row.id == 245 || row.id == 246" size="x-small" fill-dot>
+                      <template #icon>
+                        <div class="v-timeline-avatar-wrapper rounded-circle">
+                          <VAvatar size="x-small">
+                            <VIcon size="16" icon="tabler-arrow-bar-up" color="secondary" />
+                          </VAvatar>
+                          <VTooltip
+                            location="top"
+                            transition="scale-transition"
+                            activator="parent"
+                            class="d-flex justify-space-between text-subtitle-2"
+                          >
+                            <span class="font-weight-regular">
+                              {{ $t('pages.shop.use-timely') }}
+                            </span>
+                          </VTooltip>
+                        </div>
+                      </template>
+
+                      <div class="d-flex justify-space-between text-subtitle-2">
+                        <span class="font-weight-regular">Маржа</span>
+
+                        <div class="textarea-container" :class="{ focused: isFocusedMarginTextarea }">
+                          <textarea
+                            v-model="row.margin"
+                            style="text-align: right; resize: none; height: 20px;"
+                            class="w-10 text-info mr-1"
+                            maxlength="3"
+                            @focus="onFocusMarginTextarea"
+                            @blur="onBlurMarginTextarea"
+                            @keydown.enter="editMarginTextarea(row.id, row.margin)"
+                          />
+
+                          <div v-if="isFocusedMarginTextarea" class="button-group">
+                            <VBtn
+                              icon
+                              color="default"
+                              variant="text"
+                              size="x-small"
+                              @mousedown.stop="editMarginTextarea(row.id, row.margin)"
+                            >
+                              <VIcon color="primary" class="icon">
+                                tabler-check
+                              </VIcon>
+                            </VBtn>
+                            <VBtn
+                              icon
+                              color="default"
+                              variant="text"
+                              size="x-small"
+                              @mousedown.stop="cancelMarginTextarea"
+                            >
+                              <VIcon color="error" class="icon">
+                                tabler-x
+                              </VIcon>
+                            </VBtn>
+                          </div>
+                        </div>
+                      </div>
+                    </VTimelineItem>
+
+                    <VTimelineItem v-if="row.id == 245 || row.id == 246" size="x-small" fill-dot>
+                      <template #icon>
+                        <div class="v-timeline-avatar-wrapper rounded-circle">
+                          <VAvatar size="x-small">
+                            <VIcon size="16" icon="tabler-arrow-bar-to-down" color="secondary" />
+                          </VAvatar>
+                          <VTooltip
+                            location="top"
+                            transition="scale-transition"
+                            activator="parent"
+                            class="d-flex justify-space-between text-subtitle-2"
+                          >
+                            <span class="font-weight-regular">
+                              {{ $t('pages.shop.use-timely') }}
+                            </span>
+                          </VTooltip>
+                        </div>
+                      </template>
+
+                      <div class="d-flex justify-space-between text-subtitle-2">
+                        <span class="font-weight-regular">
+                          {{ $t('pages.shop.min-margin') }}
+                        </span>
+
+                        <div class="textarea-container" :class="{ focused: isFocusedMinMarginTextarea }">
+                          <textarea
+                            v-model="row.minMargin"
+                            style="text-align: right; resize: none; height: 20px;"
+                            class="w-10 text-info mr-1"
+                            maxlength="3"
+                            @focus="onFocusMinMarginTextarea"
+                            @blur="onBlurMinMarginTextare"
+                            @keydown.enter="editMinMarginTextarea(row.id, row.minMargin)"
+                          />
+
+                          <div v-if="isFocusedMinMarginTextarea" class="button-group">
+                            <VBtn
+                              icon
+                              color="default"
+                              variant="text"
+                              size="x-small"
+                              @mousedown.stop="editMinMarginTextarea(row.id, row.minMargin)"
+                            >
+                              <VIcon color="primary" class="icon">
+                                tabler-check
+                              </VIcon>
+                            </VBtn>
+                            <VBtn
+                              icon
+                              color="default"
+                              variant="text"
+                              size="x-small"
+                              @click="cancelMinMarginTextarea"
+                            >
+                              <VIcon color="error" class="icon">
+                                tabler-x
+                              </VIcon>
+                            </VBtn>
+                          </div>
+                        </div>
+                      </div>
+                    </VTimelineItem>
+
+                    <VTimelineItem v-if="row.id == 245 || row.id == 246" size="x-small" fill-dot>
+                      <template #icon>
+                        <div class="v-timeline-avatar-wrapper rounded-circle">
+                          <VAvatar size="x-small">
+                            <VIcon size="16" icon="tabler-category" color="secondary" />
+                          </VAvatar>
+                          <VTooltip
+                            location="top"
+                            transition="scale-transition"
+                            activator="parent"
+                            class="d-flex justify-space-between text-subtitle-2"
+                          >
+                            <span class="font-weight-regular">
+                              {{ $t('pages.shop.use-timely') }}
+                            </span>
+                          </VTooltip>
+                        </div>
+                      </template>
+
+                      <div class="d-flex justify-space-between text-subtitle-2">
+                        <span class="font-weight-regular">
+                           {{ $t('pages.shop.margin-by-category') }}
+
+                        </span>
+
+                        <div class="textarea-container">
+                          <span class="text-caption text-link" @click="openCategoryMarginDialog(row.id)">{{ $t('pages.common.edit') }}</span>
+                        </div>
+                      </div>
+                    </VTimelineItem>
                   </VTimeline>
                 </VCardText>
               </div>
@@ -661,7 +886,7 @@ const updateState = async () => {
                             transition="scale-transition"
                             activator="parent"
                           >
-                            {{ $t('pages.shop.inactive-city-tooltip') }}<br />
+                            {{ $t('pages.shop.inactive-city-tooltip') }}<br>
                             {{ $t('pages.shop.inactive-city-tooltip-1') }}
                           </VTooltip>
                         </div>
@@ -756,8 +981,8 @@ const updateState = async () => {
                             transition="scale-transition"
                             activator="parent"
                           >
-                            {{ $t('pages.shop.first-price-tooltip') }}<br />
-                            {{ $t('pages.shop.first-price-tooltip-1') }}<br />
+                            {{ $t('pages.shop.first-price-tooltip') }}<br>
+                            {{ $t('pages.shop.first-price-tooltip-1') }}<br>
                             {{ $t('pages.shop.first-price-tooltip-2') }}
                           </VTooltip>
                         </div>
@@ -796,7 +1021,7 @@ const updateState = async () => {
                             transition="scale-transition"
                             activator="parent"
                           >
-                            {{ $t('pages.shop.till-min-price-tooltip') }}<br />
+                            {{ $t('pages.shop.till-min-price-tooltip') }}<br>
                             {{ $t('pages.shop.till-min-price-tooltip-1') }}
                           </VTooltip>
                         </div>
@@ -834,7 +1059,7 @@ const updateState = async () => {
                             activator="parent"
                           >
                             {{ $t('pages.shop.intercity-delivery-tooltip')
-                            }}<br />
+                            }}<br>
                             {{ $t('pages.shop.intercity-delivery-tooltip-1') }}
                           </VTooltip>
                         </div>
@@ -887,8 +1112,7 @@ const updateState = async () => {
                           <a
                             class="text-link"
                             @click="selectEntity(row.id, 'shopIgnore')"
-                            >{{ row.ignoreShopCount }} шт</a
-                          >
+                          >{{ row.ignoreShopCount }} шт</a>
                         </div>
                       </div>
                     </VTimelineItem>
@@ -924,6 +1148,16 @@ const updateState = async () => {
       additional-color="error"
       @confirm="deleteConfirm"
     />
+    <ShopUpdateCategoryMarginAllStyleModal
+      v-if="isCategoryMarginDialogOpen"
+      :shop-id="shopForEditCategoryMargin"
+      :on-edit="editCategoryMarginTextarea"
+      :cancel-category-margin-textarea="cancelCategoryMarginTextarea"
+      :on-blur-category-margin-textarea="onBlurCategoryMarginTextarea"
+      :on-focus-category-margin-textarea="onFocusCategoryMarginTextarea"
+      :is-focused-textarea="isFocusedCategoryMarginTextarea"
+      @close="isCategoryMarginDialogOpen = false"
+    />
     <ShopIgnoreModal
       v-if="isShopIgnoreDialogOpen"
       :id="selectedId"
@@ -951,6 +1185,22 @@ const updateState = async () => {
 
 .shopBlur {
   filter: blur(7px);
+}
+
+.textarea-container {
+  display: flex;
+  align-items: center;
+  position: relative;
+  transition: margin-left 0.3s ease;
+}
+
+.textarea-container.focused textarea {
+  margin-left: -80px;
+}
+
+.button-group {
+  display: flex;
+  gap: 5px;
 }
 </style>
 
