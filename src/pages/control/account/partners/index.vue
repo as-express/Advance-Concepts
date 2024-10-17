@@ -27,7 +27,6 @@ import {
   saveTableParams,
 } from '@/shared/table/service'
 import RefuseReason from '@/views/components/editable/RefuseReason.vue'
-import SetMarginModal from '@/views/components/editable/set-margins/set-margin.vue'
 
 const emit = defineEmits<Emit>()
 
@@ -93,8 +92,6 @@ const isDeleteOldSkuOpen = ref(false)
 const isDeleteDoppelgangerOpen = ref(false)
 const isFullSyncOn = ref()
 const isFullSyncVisible = ref(false)
-const isSetMarginModal = ref(false)
-const selectedPartnerShops = ref(null)
 
 const dialogConfirmationWithPreloader = ref<InstanceType<
   typeof ConfirmationDialogWithLoader
@@ -465,10 +462,6 @@ const deleteOldSku = async () => {
   )
 }
 
-const openSetMargin = async (shops: any[]) => {
-  isSetMarginModal.value = true
-  selectedPartnerShops.value = shops;
-}
 </script>
 
 <template>
@@ -997,65 +990,6 @@ const openSetMargin = async (shops: any[]) => {
                             <span v-else class="text-error cursor">Не указана</span>
                           </div>
                         </VTimelineItem>
-                        <VTimelineItem size="x-small" fill-dot>
-                          <template #icon>
-                            <div
-                              class="v-timeline-avatar-wrapper rounded-circle"
-                            >
-                              <VAvatar size="x-small">
-                                <VIcon
-                                  size="16"
-                                  icon="tabler-x"
-                                  color="secondary"
-                                />
-                              </VAvatar>
-                            </div>
-                          </template>
-                          
-                          <div
-                            class="d-flex justify-space-between text-subtitle-2"
-                          >
-                            <span class="font-weight-regular"> Маржа </span>
-                            <a
-                              class="cursor"
-                              @click="openSetMargin(row.shops)"
-                            >Изменить</a>
-                          </div>
-                        </VTimelineItem>
-                        <VTimelineItem size="x-small" fill-dot>
-                          <template #icon>
-                            <div
-                              class="v-timeline-avatar-wrapper rounded-circle"
-                            >
-                              <VAvatar size="x-small">
-                                <VIcon
-                                  size="16"
-                                  icon="tabler-min"
-                                  color="secondary"
-                                />
-                              </VAvatar>
-                            </div>
-                          </template>
-
-                          <div
-                            class="d-flex justify-space-between text-subtitle-2"
-                          >
-                            <span class="font-weight-regular"> Предзаказ (день)</span>
-                            <span
-                              v-if="row.isRefused"
-                              class="text-error cursor"
-                              @click="cancelRefuse(row.id, index)"
-                            >Да</span>
-                            <textarea
-                              v-else
-                              v-model="editableValue"
-                              style="text-align: right; resize: none"
-                              class="w-10 align-right text-info "
-                              rows="1"
-                              @input="sendUpdate(row.id)"
-                            />
-                          </div>
-                        </VTimelineItem>
                       </VTimeline>
                     </VCardText>
                   </div>
@@ -1578,12 +1512,6 @@ const openSetMargin = async (shops: any[]) => {
       @close="isShowRefuseDialog = false"
       @update="fetchRows"
     />
-    <SetMarginModal
-      v-if="isSetMarginModal"
-      :partner-shops="selectedPartnerShops"
-      @close="isSetMarginModal = false"
-      @update="fetchRows"
-    />
   </section>
 </template>
 
@@ -1604,14 +1532,6 @@ const openSetMargin = async (shops: any[]) => {
   cursor: pointer;
 }
 
-.custom-textarea {
-  height: auto;
-  max-height: 100%;
-  overflow-y: auto;
-  resize: none;
-  padding: 0;
-  line-height: 1.5;
-}
 </style>
 
 <route lang="yaml">
