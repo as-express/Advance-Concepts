@@ -624,6 +624,108 @@ const updateState = async () => {
                       </div>
                     </VTimelineItem>
 
+                    <VTimelineItem v-if="row.id == 245 || row.id == 246" size="x-small" fill-dot>
+                      <template #icon>
+                        <div class="v-timeline-avatar-wrapper rounded-circle">
+                          <VAvatar size="x-small">
+                            <VIcon size="16" icon="tabler-arrow-bar-up" color="secondary" />
+                          </VAvatar>
+                          <VTooltip
+                            location="top"
+                            transition="scale-transition"
+                            activator="parent"
+                            class="d-flex justify-space-between text-subtitle-2"
+                          >
+                            <span class="font-weight-regular">
+                              {{ $t('pages.shop.use-timely') }}
+                            </span>
+                          </VTooltip>
+                        </div>
+                      </template>
+                      <div class="d-flex justify-space-between text-subtitle-2">
+                        <span class="font-weight-regular">
+                          Маржа
+                        </span>
+                        <InputEditable
+                          v-model:value="row.margin"
+                          append=" %"
+                          field="margin"
+                          format="number"
+                          api="shop/margin"
+                          :payload="{ shopId: row.id }"
+                          not-visible-append-null
+                          :disabled="!$can('KaspiShopBot', 'KaspiShop')"
+                        />
+                      </div>
+                      
+                    </VTimelineItem>
+
+                    <VTimelineItem v-if="row.id == 245 || row.id == 246" size="x-small" fill-dot>
+                      <template #icon>
+                        <div class="v-timeline-avatar-wrapper rounded-circle">
+                          <VAvatar size="x-small">
+                            <VIcon size="16" icon="tabler-arrow-bar-to-down" color="secondary" />
+                          </VAvatar>
+                          <VTooltip
+                            location="top"
+                            transition="scale-transition"
+                            activator="parent"
+                            class="d-flex justify-space-between text-subtitle-2"
+                          >
+                            <span class="font-weight-regular">
+                              {{ $t('pages.shop.use-timely') }}
+                            </span>
+                          </VTooltip>
+                        </div>
+                      </template>
+
+                      <div class="d-flex justify-space-between text-subtitle-2">
+                        <span class="font-weight-regular">
+                          Мин маржа
+                        </span>
+                        <InputEditable
+                          v-model:value="row.minMargin"
+                          append=" %"
+                          field="minMargin"
+                          format="number"
+                          api="shop/min-margin"
+                          :payload="{ shopId: row.id }"
+                          not-visible-append-null
+                          :disabled="!$can('KaspiShopBot', 'KaspiShop')"
+                        />
+                      </div>
+                    </VTimelineItem>
+
+                    <VTimelineItem v-if="row.id == 245 || row.id == 246" size="x-small" fill-dot>
+                      <template #icon>
+                        <div class="v-timeline-avatar-wrapper rounded-circle">
+                          <VAvatar size="x-small">
+                            <VIcon size="16" icon="tabler-category" color="secondary" />
+                          </VAvatar>
+                          <VTooltip
+                            location="top"
+                            transition="scale-transition"
+                            activator="parent"
+                            class="d-flex justify-space-between text-subtitle-2"
+                          >
+                            <span class="font-weight-regular">
+                              {{ $t('pages.shop.use-timely') }}
+                            </span>
+                          </VTooltip>
+                        </div>
+                      </template>
+
+                      <div class="d-flex justify-space-between text-subtitle-2">
+                        <span class="font-weight-regular">
+                           {{ $t('pages.shop.margin-by-category') }}
+
+                        </span>
+
+                        <div class="textarea-container">
+                          <span class="text-caption text-link" @click="openCategoryMarginDialog(row.id)">{{ $t('pages.common.edit') }}</span>
+                        </div>
+                      </div>
+                    </VTimelineItem>
                   </VTimeline>
                 </VCardText>
               </div>

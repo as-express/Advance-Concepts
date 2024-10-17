@@ -988,11 +988,8 @@ const deleteOldSku = async () => {
                             <span
                               v-if="row.refuseReason"
                               class="text-error cursor"
-                              >{{ row.refuseReason }}</span
-                            >
-                            <span v-else class="text-error cursor"
-                              >Не указана</span
-                            >
+                            >{{ row.refuseReason }}</span>
+                            <span v-else class="text-error cursor">Не указана</span>
                           </div>
                         </VTimelineItem>
                       </VTimeline>
@@ -1548,6 +1545,7 @@ const deleteOldSku = async () => {
   transition: 0.4s;
   cursor: pointer;
 }
+
 </style>
 
 <route lang="yaml">
