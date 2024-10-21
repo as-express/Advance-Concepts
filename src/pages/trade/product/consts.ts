@@ -42,18 +42,22 @@ export const PRODUCT_TOGGLE_VALUE = [
 export const TOP_CATEGORIES = [ 
   {
     title: 'Товары месяца',
+    value: 'top-products-of-month',
     icon:  top   
   },
   {
     title: 'Открытые категории',
+    value: 'top-open-categories',
     icon:  lock   
   },
   {
     title: 'Телефоны и гаджеты',
+    value: 'top-phones-and-gandgets',
     icon:  phone  
   },
   {
     title: 'Красота и здоровье',
+    value: 'top-beauty-and-health',
     icon:  beauty 
   }
 ]

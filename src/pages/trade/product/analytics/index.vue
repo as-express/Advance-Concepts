@@ -34,22 +34,6 @@ const rangeList = ref()
 const favoriteProductsList = ref([])
 const showFavoriteProducts = ref(false); 
 const topCategories = ref()
-const topCategoryParams = ref({
-    sort: {
-      sortBy: "orderCount",
-      isSortDesc: true,
-    },
-    filter: {
-      topCategory: [] as string[], 
-      categoryType: [] as string[], 
-      orderCount: [] as number[],
-      price: [] as number[],
-      seller: [] as number[],
-      review: [] as number[],
-      turnover: [] as number[],
-    },
-    pagination: {perPage: 10, currentPage: 1},
-});
 
 
 const filter = {
@@ -77,8 +61,7 @@ const minimiseRangeBounds = (range: object) => {
 const fetchRows = async () => {
   isPreloader.value = true
   saveTableParams(moduleName, tableParams)
-   prepareTopCategoryParams()
-  const { requestStatus, data } = <RequestResult> await sendGet('product-analytics/get-list', topCategories && topCategories.value ? topCategoryParams.value : tableParams)
+  const { requestStatus, data } = <RequestResult> await sendGet('product-analytics/get-list', tableParams)
   if (requestStatus) {
     const { list, total, pages, filters, range, isUseAnalytics } = data
     isAuthorized = isUseAnalytics;
@@ -92,31 +75,7 @@ const fetchRows = async () => {
   isPreloader.value = false
 }
 
-const prepareTopCategoryParams = () => {
-  if (topCategories && topCategories.value) {
-    topCategoryParams.value.sort.sortBy = "orderCount";
-    topCategoryParams.value.sort.isSortDesc = true;
-    topCategoryParams.value.filter.topCategory[0] = topCategories.value;
-    topCategoryParams.value.filter.orderCount = tableParams.filter.orderCount;
-    topCategoryParams.value.filter.price = tableParams.filter.price;
-    topCategoryParams.value.filter.seller = tableParams.filter.seller;
-    topCategoryParams.value.filter.review = tableParams.filter.review;
-    topCategoryParams.value.filter.turnover = tableParams.filter.turnover;
 
-    topCategoryParams.value.pagination.currentPage = tableParams.pagination.currentPage;
-    topCategoryParams.value.pagination.perPage = tableParams.pagination.perPage;
-
-    if (topCategories.value === 'Товары месяца') {
-      topCategoryParams.value.filter.topCategory[0] = '';
-      topCategoryParams.value.filter.categoryType = [];
-    }
-
-    if (topCategories.value === 'Открытые категории') {
-      topCategoryParams.value.filter.topCategory[0] = '';
-      topCategoryParams.value.filter.categoryType[0] = topCategories.value;
-    }
-  }
-};
 
 
 
@@ -217,8 +176,13 @@ const selectTopCategory = (topCategory) => {
   clearFilter();
   if (topCategories.value === topCategory.title) {
     topCategories.value = null;
+    tableParams.topCategory = null
+    tableParams.sort.sortBy = 'id'
   } else {
     topCategories.value = topCategory.title;
+    tableParams.topCategory = topCategory.value
+    tableParams.sort.sortBy = 'orderCount'
+    tableParams.sort.isSortDesc = true
   }
 };
 
@@ -323,7 +287,7 @@ const selectTopCategory = (topCategory) => {
     </VRow>
     <ProductAnalyticsFilterDrawer v-if="firstLoad" v-model:isDrawerOpen="isFormDrawerVisible"
       :selected-filters="tableParams.filter" :filters="filterList" :range="rangeList" :is-preloader="isPreloader"
-      @clear-filter="clearFilter" @update-range="updateRange" />
+      @clear-filter="clearFilter" @update-range="updateRange" :top-category="topCategories || ''"/>
   </section>
 </template>
 
