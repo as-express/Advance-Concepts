@@ -73,6 +73,10 @@ const statuses = [
     value: 'CANCELLED',
     label: 'Для отмененных',
   },
+  {
+    value: 'APPROVED_BY_BANK',
+    label: 'Для новых',
+  },
 ]
 
 const example = ref('')
