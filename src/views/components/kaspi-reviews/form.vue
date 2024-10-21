@@ -53,7 +53,7 @@ const placeholders = [
   },
   {
     placeholder: '{{ links }}',
-    title: 'Ссылки на товары в заказе',
+    title: 'Ссылки на отзывы',
     dummy:
       '\nГитара - https://kaspi.kz/shop/review/productreview?orderCode=123123132&productCode=123123123&rating=5',
   },
