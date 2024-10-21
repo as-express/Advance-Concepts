@@ -13,6 +13,7 @@ const { formatNumber } = formatUtils()
 const refVForm = ref<VForm>()
 
 interface Props {
+  topCategory: string
   isDrawerOpen: boolean
   filters: object[]
   range: {
@@ -53,6 +54,10 @@ const handleDrawerModelValueUpdate = (val: boolean) => {
 }
 
 const selectedFilters = ref(props.selectedFilters)
+
+watch(() => props.topCategory, () => {
+  clearFilter()
+});
 
 watch(props, () => {
   selectedFilters.value = props.selectedFilters
