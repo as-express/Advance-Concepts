@@ -51,6 +51,17 @@ const placeholders = [
     title: 'Имя покупателя',
     dummy: 'Андрей',
   },
+  {
+    placeholder: '{{ links }}',
+    title: 'Ссылки на товары в заказе',
+    dummy:
+      '\nГитара - https://kaspi.kz/shop/review/productreview?orderCode=123123132&productCode=123123123&rating=5',
+  },
+  {
+    placeholder: '{{ shopName }}',
+    title: 'Название магазина',
+    dummy: 'Здесь_будет_название_вашего_магазина',
+  },
 ]
 
 const statuses = [
@@ -61,6 +72,10 @@ const statuses = [
   {
     value: 'CANCELLED',
     label: 'Для отмененных',
+  },
+  {
+    value: 'APPROVED_BY_BANK',
+    label: 'Для новых',
   },
 ]
 
@@ -75,11 +90,12 @@ watch([text, type], ([newText, newType]) => {
       placeHolder.dummy,
     )
   })
-  if (newText.length > 0 && newType === 'COMPLETED') {
-    example.value = updatedText + '. Не могли бы вы оставить отзыв по ссылке?'
-  } else {
-    example.value = updatedText
-  }
+  example.value = updatedText
+  // if (newText.length > 0 && newType === 'COMPLETED') {
+  //   example.value = updatedText + '. Не могли бы вы оставить отзыв по ссылке?'
+  // } else {
+  //   example.value = updatedText
+  // }
 })
 </script>
 
@@ -101,7 +117,7 @@ watch([text, type], ([newText, newType]) => {
       <VCol cols="12" md="12">
         <div class="app-textarea flex-grow-1" :class="$attrs.class">
           <VLabel class="mb-1 text-body-2 text-high-emphasis" text="Шаблон" />
-          <div>
+          <div class="d-flex gap-4">
             <VChip
               size="small"
               rounded="0"

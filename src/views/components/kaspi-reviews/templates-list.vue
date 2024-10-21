@@ -43,7 +43,10 @@ const fetchTemplates = async () => {
   isTemplatesPreloader.value = true
 
   const { requestStatus, data } = <RequestResult>(
-    await sendGet('/shop/get-templates-list', { id: props.shop.id, type: type.value })
+    await sendGet('/shop/get-templates-list', {
+      id: props.shop.id,
+      type: type.value,
+    })
   )
 
   if (requestStatus) {
@@ -84,6 +87,10 @@ const statuses = [
   {
     value: 'CANCELLED',
     label: 'Для отмененных',
+  },
+  {
+    value: 'APPROVED_BY_BANK',
+    label: 'Для новых',
   },
 ]
 
@@ -139,7 +146,7 @@ watch(type, () => {
             class="fixed-size-textarea"
           /> -->
           <div>
-            {{template.text}}
+            {{ template.text }}
           </div>
         </VListItem>
       </VList>
