@@ -31,11 +31,6 @@ const currentRouter = useRouter()
 const currentRoute = useRoute()
 const shopTypeId = currentRoute.params.type
 
-if (currentRoute.params?.type === 'kaspi') currentRouter.push('/trade/shop/kaspi/')
-else if (currentRoute.params?.type === 'halyk')
-  currentRouter.push('/trade/shop/halyk/')
-else currentRouter.push('/trade/shop/kaspi/')
-
 const fetchRows = async () => {
   preloader.value = true
 

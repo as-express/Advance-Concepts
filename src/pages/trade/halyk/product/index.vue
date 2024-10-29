@@ -27,7 +27,7 @@ import { useTradeProductStore } from '@/shared//TradeProduct/TradeProductStore'
 import PaginationWithInput from '@/@core/components/PaginationWithInput.vue'
 import PriceListModal from '@/views/trade/product/components/modal/PriceListModal.vue'
 
-const moduleName = TABLE_MODULE.SHOP_PRODUCT
+const moduleName = TABLE_MODULE.HALYK_SHOP_PRODUCT
 const store = useTradeProductStore()
 
 const isPreloader = ref(false)
