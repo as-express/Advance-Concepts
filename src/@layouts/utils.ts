@@ -29,11 +29,9 @@ export const getComputedNavLinkToProp = computed(() => (link: NavLink) => {
  * @param {Object, String} link navigation link object/string
  */
 export const resolveNavLinkRouteName = (link: NavLink, router: Router) => {
-  if (!link.to)
-    return null
+  if (!link.to) return null
 
-  if (typeof link.to === 'string')
-    return link.to
+  if (typeof link.to === 'string') return link.to
 
   return router.resolve(link.to).name
 }
@@ -46,14 +44,22 @@ export const isNavLinkActive = (link: NavLink, router: Router) => {
   // Matched routes array of current route
   const matchedRoutes = router.currentRoute.value.matched
 
+  const currentRoute = router.currentRoute.value
+  const currentParams = currentRoute.params
+
   // Check if provided route matches route's matched route
   const resolveRoutedName = resolveNavLinkRouteName(link, router)
 
-  if (!resolveRoutedName)
-    return false
+  if (!resolveRoutedName) return false
 
-  return matchedRoutes.some(route => {
-    return route.name === resolveRoutedName || route.meta.navActiveLink === resolveRoutedName
+  return matchedRoutes.some((route) => {
+    if (route.name === 'trade-shop-type') {
+      return currentParams.type === link.to.params?.type
+    }
+    return (
+      route.name === resolveRoutedName ||
+      route.meta.navActiveLink === resolveRoutedName
+    )
   })
 }
 
@@ -61,11 +67,13 @@ export const isNavLinkActive = (link: NavLink, router: Router) => {
  * Check if nav group is active
  * @param {Array} children Group children
  */
-export const isNavGroupActive = (children: (NavLink | NavGroup)[], router: Router): boolean =>
-  children.some(child => {
+export const isNavGroupActive = (
+  children: (NavLink | NavGroup)[],
+  router: Router,
+): boolean =>
+  children.some((child) => {
     // If child have children => It's group => Go deeper(recursive)
-    if ('children' in child)
-      return isNavGroupActive(child.children, router)
+    if ('children' in child) return isNavGroupActive(child.children, router)
 
     // else it's link => Check for matched Route
     return isNavLinkActive(child, router)
@@ -77,14 +85,22 @@ export const isNavGroupActive = (children: (NavLink | NavGroup)[], router: Route
  */
 
 export const hexToRgb = (hex: string) => {
-// Expand shorthand form (e.g. "03F") to full form (e.g. "0033FF")
+  // Expand shorthand form (e.g. "03F") to full form (e.g. "0033FF")
   const shorthandRegex = /^#?([a-f\d])([a-f\d])([a-f\d])$/i
 
-  hex = hex.replace(shorthandRegex, (m: string, r: string, g: string, b: string) => {
-    return r + r + g + g + b + b
-  })
+  hex = hex.replace(
+    shorthandRegex,
+    (m: string, r: string, g: string, b: string) => {
+      return r + r + g + g + b + b
+    },
+  )
 
   const result = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex)
 
-  return result ? `${parseInt(result[1], 16)},${parseInt(result[2], 16)},${parseInt(result[3], 16)}` : null
+  return result
+    ? `${parseInt(result[1], 16)},${parseInt(result[2], 16)},${parseInt(
+        result[3],
+        16,
+      )}`
+    : null
 }

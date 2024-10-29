@@ -1,17 +1,17 @@
 export default [
   {
-    title: 'nav.shop-kaspi',
-    label: 'Магазины KASPI',
-    icon: { icon: 'tabler-building-store' },
-    to: { name: 'trade-shop-type', params: { type: 'kaspi' } },
-    subject: 'KaspiShop',
-    action: 'KaspiShopForm',
-  },
-  {
-    title: 'nav.orders-kaspi',
-    label: 'Товары KASPI',
-    icon: { icon: 'tabler-package' },
+    title: 'KASPI',
+    label: 'KASPI',
+    icon: { icon: 'tabler-menu' },
     children: [
+      {
+        title: 'nav.shop-kaspi',
+        label: 'Магазины KASPI',
+        icon: { icon: 'tabler-building-store' },
+        to: { name: 'trade-shop-type', params: { type: 'kaspi' } },
+        subject: 'KaspiShop',
+        action: 'KaspiShopForm',
+      },
       {
         title: 'nav.orders-kaspi',
         icon: { icon: 'tabler-package' },
@@ -26,6 +26,36 @@ export default [
         subject: 'Order',
         action: 'OrderRead',
       },
+      {
+        title: 'nav.reviewsKaspi',
+        label: 'Отзывы KASPI',
+        icon: { icon: 'tabler-messages' },
+        to: 'trade-shop-kaspi-reviews',
+        subject: 'Reviews',
+        action: 'KaspiReviews',
+      },
+    ],
+  },
+  {
+    title: 'HALYK',
+    label: 'HALYK',
+    icon: { icon: 'tabler-menu' },
+    children: [
+      {
+        title: 'nav.shop-halyk',
+        label: 'Магазины HALYK',
+        icon: { icon: 'tabler-building-store' },
+        to: { name: 'trade-shop-type', params: { type: 'halyk' } },
+        subject: 'KaspiShop',
+        action: 'KaspiShopForm',
+      },
+      {
+        title: 'nav.orders-halyk',
+        icon: { icon: 'tabler-package' },
+        to: 'trade-halyk-product',
+        subject: 'KaspiShop',
+        action: 'KaspiShopProductForm',
+      },
     ],
   },
   {
@@ -36,15 +66,6 @@ export default [
     subject: 'ProductAnalytics',
     action: 'ProductAnalyticsRead',
   },
-  {
-    title: 'nav.reviewsKaspi',
-    label: 'Отзывы KASPI',
-    icon: { icon: 'tabler-messages' },
-    to: 'trade-shop-kaspi-reviews',
-    subject: 'Reviews',
-    action: 'KaspiReviews',
-  },
-
   // {
   //   title: 'Заказы',
   //   icon: { icon: 'tabler-shopping-cart' },

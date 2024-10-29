@@ -4,7 +4,7 @@ export default [
     icon: { icon: 'tabler-heart-rate-monitor' },
     to: 'dashboard',
   },
-  { heading: 'Торговля' },
+  { heading: 'KASPI' },
   {
     title: 'nav.shop-kaspi',
     label: 'Магазины KASPI',
@@ -44,5 +44,21 @@ export default [
     to: 'trade-shop-kaspi-reviews',
     subject: 'Reviews',
     action: 'KaspiReviews',
+  },
+  {heading: 'HALYK'},
+  {
+    title: 'nav.shop-halyk',
+    label: 'Магазины HALYK',
+    icon: { icon: 'tabler-building-store' },
+    to: { name: 'trade-shop-type', params: { type: 'halyk' } },
+    subject: 'KaspiShop',
+    action: 'KaspiShopForm',
+  },
+  {
+    title: 'nav.orders-halyk',
+    icon: { icon: 'tabler-package' },
+    to: 'trade-halyk-product',
+    subject: 'KaspiShop',
+    action: 'KaspiShopProductForm',
   },
 ]
