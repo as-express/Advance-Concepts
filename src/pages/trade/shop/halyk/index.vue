@@ -11,7 +11,7 @@ import StatusBoolean from '@/views/components/resolvers/StatusBoolean.vue'
 import DateFormat from '@/views/components/resolvers/DateFormat.vue'
 import ShopExternalAuthStatusError from '@/views/trade/shop/ShopExternalAuthStatusError.vue'
 import { TABLE_MODULE } from '@/shared/table/consts'
-import ShopPlan from '@/views/trade/shop/ShopPlan.vue'
+import ShopPlan from '@/views/trade/shop/halyk/ShopPlan.vue'
 import { API_URL } from '@/shared/consts'
 import ShopFreezing from '@/views/trade/shop/ShopFreezing.vue'
 import ShopBlocked from '@/views/trade/shop/ShopBlocked.vue'
@@ -323,7 +323,7 @@ const updateState = async () => {
                         />
                       </div>
                     </VTimelineItem>
-                    <VTimelineItem size="x-small" fill-dot>
+                    <!-- <VTimelineItem size="x-small" fill-dot>
                       <template #icon>
                         <div class="v-timeline-avatar-wrapper rounded-circle">
                           <VAvatar size="x-small">
@@ -392,8 +392,8 @@ const updateState = async () => {
                           type="switch"
                         />
                       </div>
-                    </VTimelineItem>
-                    <VTimelineItem size="x-small" fill-dot>
+                    </VTimelineItem> -->
+                    <!-- <VTimelineItem size="x-small" fill-dot>
                       <template #icon>
                         <div class="v-timeline-avatar-wrapper rounded-circle">
                           <VAvatar size="x-small">
@@ -437,7 +437,7 @@ const updateState = async () => {
                           not-visible-append-null
                         />
                       </div>
-                    </VTimelineItem>
+                    </VTimelineItem> -->
                     <VTimelineItem
                       v-if="row.isExternalParseOn"
                       size="x-small"
@@ -506,7 +506,7 @@ const updateState = async () => {
                         <DateFormat disabled-time-ago :date="row.createdDate" />
                       </div>
                     </VTimelineItem>
-                    <VTimelineItem size="x-small" fill-dot>
+                    <!-- <VTimelineItem size="x-small" fill-dot>
                       <template #icon>
                         <div class="v-timeline-avatar-wrapper rounded-circle">
                           <VAvatar size="x-small">
@@ -582,7 +582,7 @@ const updateState = async () => {
                           type="switch"
                         />
                       </div>
-                    </VTimelineItem>
+                    </VTimelineItem> -->
                     <VTimelineItem size="x-small" fill-dot>
                       <template #icon>
                         <div class="v-timeline-avatar-wrapper rounded-circle">
@@ -859,7 +859,7 @@ const updateState = async () => {
                         />
                       </div>
                     </VTimelineItem>
-                    <VTimelineItem size="x-small" fill-dot>
+                    <!-- <VTimelineItem size="x-small" fill-dot>
                       <template #icon>
                         <div class="v-timeline-avatar-wrapper rounded-circle">
                           <VAvatar size="x-small">
@@ -898,7 +898,7 @@ const updateState = async () => {
                           :disabled="!$can('KaspiShopBot', 'KaspiShop')"
                         />
                       </div>
-                    </VTimelineItem>
+                    </VTimelineItem> -->
                     <VTimelineItem size="x-small" fill-dot>
                       <template #icon>
                         <div class="v-timeline-avatar-wrapper rounded-circle">
