@@ -19,13 +19,12 @@ import ProductImportModal from '@/views/trade/product/components/import-export/P
 import ProductExportModal from '@/views/trade/product/components/import-export/ProductExportModal.vue'
 import ProductMarginExportModal from '@/views/trade/product/components/import-export/ProductMarginExportModal.vue'
 import ProductDetourModal from '@/views/trade/product/components/modal/ProductDetourModal.vue'
-import MassiveChangeModal from '@/views/trade/product/components/modal/MassiveChangeModal.vue'
+import MassiveChangeModal from '@/views/trade/product/components/modalMassiveChangeModal.vue'
 import ProductFilterDrawer from '@/views/trade/product/components/trade/filter/ProductFilterDrawer.vue'
-import ProductsSearchBar from '@/views/components/trade/product/ProductsSearchBar.vue'
-import ProductCard from '@/views/components/trade/product/ProductCard.vue'
+import ProductsSearchBar from '@/views/components/trade/halyk/ProductsSearchBar.vue'
+import ProductCard from '@/views/components/trade/halyk/ProductCard.vue'
 import { useTradeProductStore } from '@/shared//TradeProduct/TradeProductStore'
 import PaginationWithInput from '@/@core/components/PaginationWithInput.vue'
-import PriceListModal from '@/views/trade/product/components/modal/PriceListModal.vue'
 
 const moduleName = TABLE_MODULE.HALYK_SHOP_PRODUCT
 const store = useTradeProductStore()
@@ -100,7 +99,7 @@ const fetchAllShopsProducts = async () => {
   if (productIds.length === 0) return
 
   const { requestStatus, data } = <RequestResult>(
-    await sendGet('shop/product/get-list-by-product-ids', {
+    await sendGet('halyk/shop/product/get-list-by-product-ids', {
       productIds: JSON.stringify(productIds),
     })
   )
@@ -191,7 +190,7 @@ const batchUnsale = async () => {
   isPreloaderSendBatchUnsale.value = true
 
   const { requestStatus } = <RequestResult>(
-    await sendPost('shop/product/batch-unsale', {
+    await sendPost('halyk/shop/product/batch-unsale', {
       shopId: store.selectedShop?.id,
       productIds: store.selectedProductIds,
     })
@@ -206,7 +205,7 @@ const batchEnableBot = async () => {
   isPreloaderSendBatchEnableBot.value = true
 
   const { requestStatus } = <RequestResult>(
-    await sendPost('shop/product/batch-enable-bot', {
+    await sendPost('halyk/shop/product/batch-enable-bot', {
       shopId: store.selectedShop?.id,
       productIds: store.selectedProductIds,
     })
@@ -221,7 +220,7 @@ const batchDisableBot = async () => {
   isPreloaderSendBatchEnableBot.value = true
 
   const { requestStatus } = <RequestResult>(
-    await sendPost('shop/product/batch-unable-bot', {
+    await sendPost('halyk/shop/product/batch-unable-bot', {
       shopId: store.selectedShop?.id,
       productIds: store.selectedProductIds,
     })
@@ -304,7 +303,7 @@ const gridClass = () => {
                 <VBtn size="small" @click="isMassiveChangeDialogOpen = true">
                   {{ $t('pages.product.massive-changes') }}
                 </VBtn>
-                <VBtn
+                <!-- <VBtn
                   color="secondary"
                   size="small"
                   @click="isImportDialogOpen = true"
@@ -332,18 +331,17 @@ const gridClass = () => {
                   <RouterLink to="/trade/product/form/kaspi" class="text-white">
                     {{ $t('pages.product.add-product') }}
                   </RouterLink>
-                </VBtn>
+                </VBtn> -->
 
-                <VBtn
+                <!-- <VBtn
                   v-if="store.selectedShop && store.selectedShop.id === 2340"
                   color="secondary"
                   size="small"
                   @click="isPriceListDialogOpen = true"
                 >
                   <span>Загрузить прайс лист</span>
-                </VBtn>
-              </div>
-              <div class="d-flex flex-wrap gap-4 px-4 pb-3 align-center">
+                </VBtn> -->
+
                 <VBtn
                   size="small"
                   color="error"
@@ -387,18 +385,21 @@ const gridClass = () => {
                   />
                   {{ $t('pages.product.disable-bot') }}
                 </VBtn>
+              </div>
+              <div class="d-flex flex-wrap gap-4 px-4 pb-3 align-center">
                 <VCheckboxBtn
                   v-model="showOnlyBuyedCities"
                   :label="$t('pages.product.only-buyed-cities')"
                   @change="handleChangeShowOnlyBuyedCities"
                 />
-                <VCheckboxBtn
+              </div>
+              <!-- <VCheckboxBtn
                   v-if="store.shops.length > 1"
                   v-model="showAllShopsProducts"
                   :label="$t('pages.product.show-all-cities')"
                   @change="handleChangeShowAllShopProducts"
-                />
-              </div>
+                /> -->
+
               <div
                 v-if="activeFilter"
                 class="d-flex px-4 pb-4 align-center text-sm"
@@ -497,11 +498,6 @@ const gridClass = () => {
       v-if="isImportDialogOpen"
       :shop-id="store.selectedShop?.id"
       @close="isImportDialogOpen = false"
-    />
-    <PriceListModal
-      v-if="isPriceListDialogOpen"
-      :shop-id="store.selectedShop?.id"
-      @close="isPriceListDialogOpen = false"
     />
     <ProductExportModal
       v-if="isExportDialogOpen && store.selectedShop?.id"
