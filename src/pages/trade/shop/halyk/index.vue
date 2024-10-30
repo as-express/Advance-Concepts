@@ -15,7 +15,7 @@ import ShopPlan from '@/views/trade/shop/halyk/ShopPlan.vue'
 import { API_URL } from '@/shared/consts'
 import ShopFreezing from '@/views/trade/shop/ShopFreezing.vue'
 import ShopBlocked from '@/views/trade/shop/ShopBlocked.vue'
-import ShopIgnoreModal from '@/views/trade/shop/ShopIgnoreModal.vue'
+import ShopIgnoreModal from '@/views/trade/shop/halyk/ShopIgnoreModal.vue'
 
 const isConfirmDeleteDialogOpen = ref(false)
 const isConfirmEnableXmlDialogOpen = ref(false)
@@ -120,11 +120,19 @@ const changeExternalAuth = (id: number) => {
 }
 
 const updateShopStatus = () => {
-  localStorage.removeItem(`${TABLE_MODULE.SHOP_PRODUCT}_HALYK_TABLE_PARAMS`)
+  localStorage.removeItem(
+    `${TABLE_MODULE.HALYK_SHOP_PRODUCT}_HALYK_TABLE_PARAMS`,
+  )
 }
 
 const updateState = async () => {
   await fetchRows()
+}
+
+const updateShopIgnoreCount = (count: number) => {
+  const findIndex = rows.value.findIndex((row) => row.id === selectedId.value)
+
+  rows.value[findIndex].ignoreShopCount += Number(count)
 }
 </script>
 
@@ -286,7 +294,7 @@ const updateState = async () => {
                         />
                       </div>
                     </VTimelineItem>
-                    <VTimelineItem size="x-small" fill-dot>
+                    <!-- <VTimelineItem size="x-small" fill-dot>
                       <template #icon>
                         <div class="v-timeline-avatar-wrapper rounded-circle">
                           <VAvatar size="x-small">
@@ -322,7 +330,7 @@ const updateState = async () => {
                           not-visible-append-null
                         />
                       </div>
-                    </VTimelineItem>
+                    </VTimelineItem> -->
                     <!-- <VTimelineItem size="x-small" fill-dot>
                       <template #icon>
                         <div class="v-timeline-avatar-wrapper rounded-circle">
@@ -438,7 +446,7 @@ const updateState = async () => {
                         />
                       </div>
                     </VTimelineItem> -->
-                    <VTimelineItem
+                    <!-- <VTimelineItem
                       v-if="row.isExternalParseOn"
                       size="x-small"
                       fill-dot
@@ -485,7 +493,7 @@ const updateState = async () => {
                           not-visible-append-null
                         />
                       </div>
-                    </VTimelineItem>
+                    </VTimelineItem> -->
                     <VTimelineItem size="x-small" fill-dot>
                       <template #icon>
                         <div class="v-timeline-avatar-wrapper rounded-circle">
@@ -617,51 +625,11 @@ const updateState = async () => {
                         </span>
                         <SwitchEditable
                           v-model:value="row.isActive"
-                          api="shop/update-option"
+                          api="halyk/shop/update-option"
                           field="status"
                           :payload="{ id: row.id }"
                           type="switch"
                           @update="updateShopStatus"
-                        />
-                      </div>
-                    </VTimelineItem>
-                    <VTimelineItem
-                      v-if="row.id == 245 || row.id == 246"
-                      size="x-small"
-                      fill-dot
-                    >
-                      <template #icon>
-                        <div class="v-timeline-avatar-wrapper rounded-circle">
-                          <VAvatar size="x-small">
-                            <VIcon
-                              size="16"
-                              icon="tabler-arrow-bar-up"
-                              color="secondary"
-                            />
-                          </VAvatar>
-                          <VTooltip
-                            location="top"
-                            transition="scale-transition"
-                            activator="parent"
-                            class="d-flex justify-space-between text-subtitle-2"
-                          >
-                            <span class="font-weight-regular">
-                              {{ $t('pages.shop.use-timely') }}
-                            </span>
-                          </VTooltip>
-                        </div>
-                      </template>
-                      <div class="d-flex justify-space-between text-subtitle-2">
-                        <span class="font-weight-regular"> Маржа </span>
-                        <InputEditable
-                          v-model:value="row.margin"
-                          append=" %"
-                          field="margin"
-                          format="number"
-                          api="shop/margin"
-                          :payload="{ shopId: row.id }"
-                          not-visible-append-null
-                          :disabled="!$can('KaspiShopBot', 'KaspiShop')"
                         />
                       </div>
                     </VTimelineItem>
@@ -740,7 +708,7 @@ const updateState = async () => {
                         </span>
                         <SwitchEditable
                           v-model:value="row.isBotDown"
-                          api="shop/update-option"
+                          api="halyk/shop/update-option"
                           field="isBotDown"
                           :payload="{ id: row.id }"
                           type="switch"
@@ -774,7 +742,7 @@ const updateState = async () => {
                         </span>
                         <SwitchEditable
                           v-model:value="row.isBotUp"
-                          api="shop/update-option"
+                          api="/halyk/shop/update-option"
                           field="isBotUp"
                           :payload="{ id: row.id }"
                           type="switch"
@@ -810,7 +778,7 @@ const updateState = async () => {
                         </span>
                         <SwitchEditable
                           v-model:value="row.isPushToMinPrice"
-                          api="shop/update-option"
+                          api="halyk/shop/update-option"
                           field="isPushToMinPrice"
                           :payload="{ id: row.id }"
                           type="switch"
@@ -852,7 +820,7 @@ const updateState = async () => {
                           append=" ₸"
                           field="botStep"
                           format="number"
-                          api="shop/update-option"
+                          api="halyk/shop/update-option"
                           :payload="{ id: row.id }"
                           not-visible-append-null
                           :disabled="!$can('KaspiShopBot', 'KaspiShop')"
@@ -969,6 +937,7 @@ const updateState = async () => {
       v-if="isShopIgnoreDialogOpen"
       :id="selectedId"
       @close="isShopIgnoreDialogOpen = false"
+      @update="(count: number) => updateShopIgnoreCount(count)"
     />
   </section>
 

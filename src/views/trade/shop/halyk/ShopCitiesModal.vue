@@ -18,6 +18,7 @@ const isConfirmDisableCityDialogOpen = ref(false)
 const isPreloader = ref(false)
 const isDialogVisible = true
 const isConfirmChangeMainCityDialogOpen = ref(false)
+const cityStatus = ref()
 
 const { sendGet, sendPost } = senderRequest()
 
@@ -59,21 +60,24 @@ const buyCity = async (shopCityId: number, cityName: string) => {
   isConfirmBuyCityDialogOpen.value = true
   selectedCityId.value = shopCityId
   selectedCityName.value = cityName
+  cityStatus.value = 'ACTIVE'
 }
 
 const disableCity = async (shopCityId: number, cityName: string) => {
   isConfirmDisableCityDialogOpen.value = true
   selectedCityId.value = shopCityId
   selectedCityName.value = cityName
+  cityStatus.value = 'INACTIVE'
 }
 
 const confirmBuyCity = async (isConfirm: boolean) => {
   if (!isConfirm) return
 
   const { requestStatus } = <RequestResult>(
-    await sendPost('halyk/shop/city/buy', {
+    await sendPost('halyk/shop/city/change-status', {
       id: selectedCityId.value,
       shopId: props.id,
+      status: cityStatus.value,
     })
   )
 
@@ -84,9 +88,10 @@ const confirmDisableCity = async (isConfirm: boolean) => {
   if (!isConfirm) return
 
   const { requestStatus } = <RequestResult>(
-    await sendPost('halyk/shop/city/cancel-buy', {
+    await sendPost('halyk/shop/city/change-status', {
       id: selectedCityId.value,
       shopId: props.id,
+      status: cityStatus.value,
     })
   )
 
@@ -108,8 +113,8 @@ const changeMainCity = async (
 const confirmChangeMainCity = async () => {
   const { requestStatus } = <RequestResult>(
     await sendPost('halyk/shop/change-main-city', {
-      shopId: selectedShopId.value,
-      dirCityId: selectedDirCityId.value,
+      id: props.id,
+      mainCityId: selectedDirCityId.value,
     })
   )
 

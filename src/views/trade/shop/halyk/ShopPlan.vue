@@ -2,7 +2,7 @@
 import ShopPlanModal from '@/views/trade/shop/halyk/ShopPlanModal.vue'
 import ShopCitiesModal from '@/views/trade/shop/halyk/ShopCitiesModal.vue'
 import ShopCityPointsModal from '@/views/trade/shop/ShopCityPointsModal.vue'
-import ShopSpeedModal from '@/views/trade/shop/ShopSpeedModal.vue'
+import ShopSpeedModal from '@/views/trade/shop/halyk/ShopSpeedModal.vue'
 import formatUtils from '@/shared/format.utils'
 
 const props = defineProps<Props>()
