@@ -68,7 +68,7 @@ const getCityValueByKey = (key: string) => {
         shopId: product.shopId,
         productId: product.productId,
       }"
-      api="shop/product/change-value-all-cities"
+      api="halyk/shop/product/change-value-all-cities"
       @update:sended="
         (value, data) => handleChange('preOrder', value || '', data)
       "
@@ -94,7 +94,7 @@ const getCityValueByKey = (key: string) => {
         shopId: product.shopId,
         productId: product.productId,
       }"
-      api="shop/product/change-value-all-cities"
+      api="halyk/shop/product/change-value-all-cities"
       @update:sended="
         (value, data) => handleChange('provPrice', value || '', data)
       "
@@ -116,7 +116,7 @@ const getCityValueByKey = (key: string) => {
           shopId: product.shopId,
           productId: product.productId,
         }"
-        api="shop/product/change-value-all-cities"
+        api="/halyk/shop/product/change-value-all-cities"
         @update:sended="
           (value, data) => handleChange('price', value || '', data)
         "
@@ -140,7 +140,7 @@ const getCityValueByKey = (key: string) => {
           shopId: product.shopId,
           productId: product.productId,
         }"
-        api="shop/product/change-value-all-cities"
+        api="halyk/shop/product/change-value-all-cities"
         @update:sended="
           (value, data) => handleChange('minPrice', value || '', data)
         "
@@ -163,7 +163,7 @@ const getCityValueByKey = (key: string) => {
         shopId: product.shopId,
         productId: product.productId,
       }"
-      api="shop/product/change-value-all-cities"
+      api="halyk/shop/product/change-value-all-cities"
       @update:sended="
         (value, data) => handleChange('maxPrice', value || '', data)
       "
@@ -184,7 +184,7 @@ const getCityValueByKey = (key: string) => {
         shopId: product.shopId,
         productId: product.productId,
       }"
-      api="shop/product/change-value-all-cities"
+      api="halyk/shop/product/change-value-all-cities"
       @update:sended="(value, data) => handleChange('step', value || '', data)"
     />
   </div>
@@ -211,7 +211,7 @@ const getCityValueByKey = (key: string) => {
         shopId: product.shopId,
         productId: product.productId,
       }"
-      api="shop/product/change-value-all-cities"
+      api="halyk/shop/product/change-value-all-cities"
       @update:sended="(value, data) => handleChange('quantity', value || '', data)"
     />
   </div>
@@ -230,7 +230,7 @@ const getCityValueByKey = (key: string) => {
           shopId: product.shopId,
           productId: product.productId,
         }"
-        api="shop/product/change-value-all-cities"
+        api="halyk/shop/product/change-value-all-cities"
         :enabled-text="$t('pages.product.bot.price-low')"
         :disabled-text="$t('pages.product.bot.price-low')"
         disabled-color="disabled"
@@ -252,7 +252,7 @@ const getCityValueByKey = (key: string) => {
           shopId: product.shopId,
           productId: product.productId,
         }"
-        api="shop/product/change-value-all-cities"
+        api="halyk/shop/product/change-value-all-cities"
         :enabled-text="$t('pages.product.bot.price-up')"
         :disabled-text="$t('pages.product.bot.price-up')"
         disabled-color="disabled"

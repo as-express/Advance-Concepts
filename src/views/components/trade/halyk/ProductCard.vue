@@ -177,7 +177,7 @@ const gridClass = () => {
           >
             <ProductDampingLevel :damping-level="product.dampingLevel" />
           </div>
-          <div class="d-flex justify-end align-center mt-2">
+          <!-- <div class="d-flex justify-end align-center mt-2">
             <VBtn
               class="ml-"
               size="x-small"
@@ -186,7 +186,7 @@ const gridClass = () => {
             >
               <v-icon>mdi-delete</v-icon>
             </VBtn>
-          </div>
+          </div> -->
         </div>
       </div>
 

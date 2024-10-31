@@ -8,6 +8,7 @@ import MarginSpan from '@/views/components/editable/MarginSpan.vue'
 import { modifyCommission, resolvePosition } from '@/views/trade/product/consts'
 import formatUtils from '@/shared/format.utils'
 import { useTradeProductStore } from '@/shared//TradeProduct/TradeProductStore'
+import CityPointsModal from '@/views/trade/product/components/modal/halyk/CityPointsModal.vue'
 
 const props = defineProps<{
   productCity: IProductCity
@@ -23,6 +24,15 @@ const emit = defineEmits<{
 const store = useTradeProductStore()
 const points = ref<IPoint[]>([...props.productCity.points])
 const { formatNumber } = formatUtils()
+const isCityPointsModalOpen = ref(false)
+const modalPoints = ref<{
+  points: IPoint[]
+  cityName: string
+  productName: string
+  parentCityId: number
+  shopId: number
+  productId: string
+}>()
 
 const handleChange = (
   key: string,
@@ -51,10 +61,36 @@ const handleOpenDetourInfo = () => {
     props.productCity.cityName,
   )
 }
+
+const openCityPointsModal = (
+  points: IPoint[],
+  cityName: string,
+  productName: string,
+) => {
+  modalPoints.value = {
+    points: points,
+    cityName: cityName,
+    productName: productName,
+    productId: props.product.productId,
+    parentCityId: props.product.id,
+    shopId: props.product.shopId,
+  }
+  isCityPointsModalOpen.value = true
+}
 </script>
 
 <template>
   <div class="shopProduct__city__item">
+    <CityPointsModal
+      v-if="isCityPointsModalOpen"
+      :city-name="modalPoints?.cityName"
+      :product-name="modalPoints?.productName"
+      :points="modalPoints?.points"
+      :shop-id="modalPoints?.shopId"
+      :parent-city-id="modalPoints?.parentCityId"
+      :product-id="modalPoints?.productId"
+      @close="isCityPointsModalOpen = false"
+    />
     <div class="shopProduct__mobLabel text-disabled">
       {{ $t('pages.product.city-place') }}
     </div>
@@ -285,7 +321,7 @@ const handleOpenDetourInfo = () => {
       {{ $t('pages.product.shop-point') }}
     </div>
     <div v-if="points" class="d-flex flex-wrap gap-3 justify-start">
-      <div
+      <!-- <div
         v-for="(point, indexPoint) in points"
         :key="indexPoint"
         class="text-no-wrap d-flex gap-1"
@@ -311,11 +347,22 @@ const handleOpenDetourInfo = () => {
         >
           {{ point.name }}
         </span>
-      </div>
+      </div> -->
+      <span
+        @click="
+          openCityPointsModal(points, productCity.cityName, product.productName)
+        "
+        class="text-info cursor-pointer"
+      >
+        {{ $t('pages.common.open') }}
+      </span>
     </div>
     <div v-else class="text-secondary">Отсутствуют</div>
   </div>
-  <div v-if="store.shopById(product.shopId).isOrdersFunctionOn" class="shopProduct__city__item">
+  <div
+    v-if="store.shopById(product.shopId).isOrdersFunctionOn"
+    class="shopProduct__city__item"
+  >
     <div class="shopProduct__mobLabel text-disabled">
       {{ $t('pages.product.quantity') }}
     </div>
@@ -331,7 +378,9 @@ const handleOpenDetourInfo = () => {
         shopId: product.shopId,
         productId: product.productId,
       }"
-      @update:value="(value, data) => handleChange('quantity', value || '', data)"
+      @update:value="
+        (value, data) => handleChange('quantity', value || '', data)
+      "
     />
   </div>
   <div
