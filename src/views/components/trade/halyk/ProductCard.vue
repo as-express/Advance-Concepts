@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import type ITradeShopProduct from '@/entities/trade/shop/product/city/ITradeShopProduct'
 import DetourBotFormat from '@/views/components/resolvers/DetourBotFormat.vue'
 import ProductImage from '@/views/trade/product/components/ProductImage.vue'
 import ProductTitle from '@/views/trade/product/components/ProductTitle.vue'
@@ -15,9 +14,10 @@ import { useTradeProductStore } from '@/shared//TradeProduct/TradeProductStore'
 import ConfirmationDialog from '@/views/components/ConfirmationDialog.vue'
 import type { RequestResult } from '@/shared/request'
 import senderRequest from '@/shared/request'
+import { IHalykTradeShopProduct } from '@/entities/trade/shop/product/city/ITradeShopProduct'
 
 const props = defineProps<{
-  product: ITradeShopProduct
+  product: IHalykTradeShopProduct
   indexProduct: number
   showOnlyBuyedCities: boolean
   showAllShopsProducts: boolean
@@ -38,7 +38,7 @@ const isSelected = computed(() =>
 )
 
 const handleUpdateProduct = (key: string, value: string | boolean) => {
-  const tempProduct: ITradeShopProduct = { ...props.product }
+  const tempProduct: IHalykTradeShopProduct = { ...props.product }
 
   tempProduct[key] = value
   store.updateProduct(tempProduct)
@@ -91,6 +91,7 @@ const gridClass = () => {
             <ProductTitle
               :id="product?.productId"
               :name="product?.productName"
+              :url="product.marketUrl"
             />
             <div
               class="text-secondary d-flex gap-1 flex-wrap"
@@ -116,10 +117,14 @@ const gridClass = () => {
               :enabled-text="$t('pages.product.bot.bot-enabled')"
               :disabled-text="$t('pages.product.bot.bot-disabled')"
               disabled-color="error"
-              api="halyk/shop/product/change-bot-enabled"
+              :api="
+                product.isBotEnabled
+                  ? 'halyk/shop/product/batch-disable-bot'
+                  : 'halyk/shop/product/batch-enable-bot'
+              "
               :payload="{
                 shopId: product.shopId,
-                productId: product.productId,
+                productIds: [product.productId],
               }"
               @update:value="
                 (value) => handleUpdateProduct('isBotEnabled', value)
@@ -160,6 +165,8 @@ const gridClass = () => {
               :payload="{
                 shopId: product.shopId,
                 productId: product.productId,
+                productCabinetId: product.productCabinetId,
+                isOnSale: !product.isOnSale,
               }"
               @update:value="(value) => handleUpdateProduct('isOnSale', value)"
             />
@@ -209,12 +216,12 @@ const gridClass = () => {
       </div>
     </div>
     <div class="text-sm pa-3 gap-2 d-flex position-relative tr-shop">
-        <ProductComment
-          :shop-id="product.shopId"
-          :shop-product-id="product.id"
-          :text="product.comment || ''"
-        />
-        </div>
+      <ProductComment
+        :shop-id="product.shopId"
+        :shop-product-id="product.id"
+        :text="product.comment || ''"
+      />
+    </div>
     <div v-if="showAllShopsProducts">
       <div
         v-for="(productItem, i) in store.getRestProducts(product.productId)"

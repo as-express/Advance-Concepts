@@ -26,3 +26,30 @@ export default interface ITradeShopProduct {
   dampingLevel?: string
 }
 
+export interface IHalykTradeShopProduct {
+  id: number
+  shopId: number
+  sku: string
+  isOnSale: boolean
+  isBotEnabled: boolean
+  productId: string
+  productName: string
+  thumbnailUrl: string
+  weight: number
+  rating: number
+  reviewCount: number
+  categoryName: string
+  commission: number
+  commissionPromo: number
+  brandName: string
+  comment: null | string
+  deliveryPrice: number
+  cities: IProductCity[]
+  isSendQueue: boolean
+  detourTime: null | string
+  isPromo: boolean
+  currentCommission: number
+  dampingLevel?: string
+  productCabinetId: string
+  marketUrl: string
+}

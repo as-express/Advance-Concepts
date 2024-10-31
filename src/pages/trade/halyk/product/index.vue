@@ -19,7 +19,7 @@ import ProductImportModal from '@/views/trade/product/components/import-export/P
 import ProductExportModal from '@/views/trade/product/components/import-export/ProductExportModal.vue'
 import ProductMarginExportModal from '@/views/trade/product/components/import-export/ProductMarginExportModal.vue'
 import ProductDetourModal from '@/views/trade/product/components/modal/ProductDetourModal.vue'
-import MassiveChangeModal from '@/views/trade/product/components/modalMassiveChangeModal.vue'
+import MassiveChangeModal from '@/views/trade/product/components/modal/MassiveChangeModal.vue'
 import ProductFilterDrawer from '@/views/trade/product/components/trade/filter/ProductFilterDrawer.vue'
 import ProductsSearchBar from '@/views/components/trade/halyk/ProductsSearchBar.vue'
 import ProductCard from '@/views/components/trade/halyk/ProductCard.vue'
@@ -220,7 +220,7 @@ const batchDisableBot = async () => {
   isPreloaderSendBatchEnableBot.value = true
 
   const { requestStatus } = <RequestResult>(
-    await sendPost('halyk/shop/product/batch-unable-bot', {
+    await sendPost('halyk/shop/product/batch-disable-bot', {
       shopId: store.selectedShop?.id,
       productIds: store.selectedProductIds,
     })
