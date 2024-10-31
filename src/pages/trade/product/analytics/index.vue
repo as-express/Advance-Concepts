@@ -211,7 +211,7 @@ const selectTopCategory = (topCategory) => {
             <VHover v-slot:default="{ isHovering, props }" close-delay="200">
               <VCard
                 :elevation="isHovering ? 16 : 2"
-                :class="['ma-3 p-4 d-flex flex-column justify-space-between', { 'bg-primary': topCategories === topCategory.title }, { 'on-hover': isHovering }]"
+                :class="['ma-3 p-4 d-flex flex-column justify-space-between', { 'bg-primary': tableParams.topCategory === topCategory.value }, { 'on-hover': isHovering }]"
                 height="175px"
                 width="175px"
                 @click="selectTopCategory(topCategory)"

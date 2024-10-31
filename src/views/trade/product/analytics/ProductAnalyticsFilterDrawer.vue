@@ -11,7 +11,7 @@ const props = defineProps<Props>()
 const emit = defineEmits<Emit>()
 const { formatNumber } = formatUtils()
 const refVForm = ref<VForm>()
-
+const topCategory = ref('')
 interface Props {
   topCategory: string
   isDrawerOpen: boolean
