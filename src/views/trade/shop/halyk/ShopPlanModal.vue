@@ -55,8 +55,8 @@ const confirmChangeTariff = async (confirm: boolean) => {
   if (!confirm) return
 
   const { requestStatus, data } = <RequestResult>(
-    await sendPost('shop/change-tariff', {
-      shopId: props.id,
+    await sendPost('halyk/shop/change-tariff', {
+      id: props.id,
       tariffId: currentTariffId.value,
     })
   )

@@ -16,6 +16,8 @@ import ChangePartnerPaymentModal from '@/views/account/partner/ChangePaymentModa
 import ShopQuantityModal from '@/views/trade/shop/ShopQuantityModal.vue'
 import ShopSpeedModal from '@/views/trade/shop/ShopSpeedModal.vue'
 import ShopPlanModal from '@/views/trade/shop/ShopPlanModal.vue'
+import HalykShopSpeedModal from '@/views/trade/shop/halyk/ShopSpeedModal.vue'
+import HalykShopPlanModal from '@/views/trade/shop/halyk/ShopPlanModal.vue'
 import senderRequest from '@/shared/request'
 import formatUtils from '@/shared/format.utils'
 import { TABLE_MODULE } from '@/shared/table/consts'
@@ -84,6 +86,8 @@ const isPartnerChangeManagerDialogOpen = ref(false)
 const isShopDiscountDialogOpen = ref(false)
 const isShopSpeedDialogOpen = ref(false)
 const isShopPlanDialogOpen = ref(false)
+const isHalykShopSpeedDialogOpen = ref(false)
+const isHalykShopPlanDialogOpen = ref(false)
 const isConfirmRestartBot = ref(false)
 const isConfirmRestartSync = ref(false)
 const selectedShopId = ref()
@@ -193,6 +197,9 @@ const selectEntity = (
   else if (type === 'changePayment') isChangePaymentDialogOpen.value = true
   else if (type === 'shopSpeedModal') isShopSpeedDialogOpen.value = true
   else if (type === 'shopPlanModal') isShopPlanDialogOpen.value = true
+  else if (type === 'halykShopSpeedModal')
+    isHalykShopSpeedDialogOpen.value = true
+  else if (type === 'halykShopPlanModal') isHalykShopPlanDialogOpen.value = true
   else isConfirmAcceptDialogOpen.value = true
 }
 
@@ -391,9 +398,32 @@ const changeShopFreezeStatus = async (shopId: number, isFreezing: boolean) => {
   if (requestStatus) fetchRows()
 }
 
+const halykChangeShopFreezeStatus = async (
+  shopId: number,
+  isFreezing: boolean,
+) => {
+  const { requestStatus } = <RequestResult>(
+    await sendPost('halyk/shop/update-option', {
+      id: shopId,
+      isFreezing: !isFreezing,
+    })
+  )
+  if (requestStatus) fetchRows()
+}
+
 const changeShopSyncStatus = async (shopId: number, isSyncOn: boolean) => {
   const { requestStatus } = <RequestResult>(
     await sendPost('shop/disable-sync', { id: shopId, isSyncOn: !isSyncOn })
+  )
+  if (requestStatus) fetchRows()
+}
+
+const halykChangeShopSyncStatus = async (shopId: number, isSyncOn: boolean) => {
+  const { requestStatus } = <RequestResult>(
+    await sendPost('halyk/shop/update-option', {
+      id: shopId,
+      isSyncOn: !isSyncOn,
+    })
   )
   if (requestStatus) fetchRows()
 }
@@ -988,8 +1018,11 @@ const deleteOldSku = async () => {
                             <span
                               v-if="row.refuseReason"
                               class="text-error cursor"
-                            >{{ row.refuseReason }}</span>
-                            <span v-else class="text-error cursor">Не указана</span>
+                              >{{ row.refuseReason }}</span
+                            >
+                            <span v-else class="text-error cursor"
+                              >Не указана</span
+                            >
                           </div>
                         </VTimelineItem>
                       </VTimeline>
@@ -1011,276 +1044,441 @@ const deleteOldSku = async () => {
                         <div v-if="row.shops.length">
                           <div v-for="(shop, key) in row.shops" :key="key">
                             <VDivider v-if="key !== 0" class="mt-2 mb-3" />
-                            <div class="text-standart-theme d-flex gap-2">
-                              <div>#{{ shop.id }} {{ shop.name }}</div>
-                              <div class="d-flex">
-                                /
-                                <button
+                            <div class="text-standart-theme mb-2">
+                              Маркетплейс:
+                              <span
+                                class="ml-2"
+                                :class="
+                                  shop.type === 'halyk'
+                                    ? 'text-success'
+                                    : 'text-error'
+                                "
+                                >{{
+                                  shop.type === 'halyk' ? 'HALYK' : 'KASPI'
+                                }}</span
+                              >
+                            </div>
+                            <div v-if="shop.type !== 'halyk'">
+                              <div class="text-standart-theme d-flex gap-2">
+                                <div>#{{ shop.id }} {{ shop.name }}</div>
+                                <div class="d-flex">
+                                  /
+                                  <button
+                                    class="text-info ml-2"
+                                    @click="
+                                      changeShopFreezeStatus(
+                                        shop.id,
+                                        shop.isFreezing,
+                                      )
+                                    "
+                                  >
+                                    {{
+                                      shop.isFreezing
+                                        ? 'Заморожен 🥶'
+                                        : 'Разморожен 😊'
+                                    }}
+                                  </button>
+                                </div>
+                              </div>
+                              <div class="mt-1 d-flex gap-2 flex-wrap">
+                                Дата добавления: {{ formatDate(shop.created) }}
+                              </div>
+                              <div
+                                class="mt-1"
+                                :class="`text-${
+                                  shop.authType === 'email' ? 'info' : 'warning'
+                                }`"
+                              >
+                                {{
+                                  shop.authType === 'email'
+                                    ? 'Эл. почта'
+                                    : 'SMS'
+                                }}
+                              </div>
+                              <div class="mt-1 d-flex gap-2 flex-wrap">
+                                <div class="text-no-wrap">
+                                  {{ shop.tariffName }}
+                                </div>
+                                <div>/</div>
+                                <div class="text-no-wrap">
+                                  Цена: {{ formatNumber(shop.tariffPrice) }} ₸
+                                </div>
+                              </div>
+                              <div class="mt-1 d-flex gap-2 flex-wrap">
+                                Синхронизация:<button
                                   class="text-info ml-2"
                                   @click="
-                                    changeShopFreezeStatus(
-                                      shop.id,
-                                      shop.isFreezing,
-                                    )
+                                    changeShopSyncStatus(shop.id, shop.isSyncOn)
+                                  "
+                                >
+                                  {{ shop.isSyncOn ? 'Включена' : 'Выключена' }}
+                                </button>
+                              </div>
+                              <div class="mt-1 d-flex gap-2 flex-wrap">
+                                Полная синхронизация:<button
+                                  class="text-info ml-2"
+                                  @click="
+                                    openFullSync(shop.id, !shop.isFullSyncOn)
                                   "
                                 >
                                   {{
-                                    shop.isFreezing
-                                      ? 'Заморожен 🥶'
-                                      : 'Разморожен 😊'
+                                    shop.isFullSyncOn ? 'Включена' : 'Выключена'
                                   }}
                                 </button>
                               </div>
-                            </div>
-                            <div class="mt-1 d-flex gap-2 flex-wrap">
-                              Дата добавления: {{ formatDate(shop.created) }}
-                            </div>
-                            <div
-                              class="mt-1"
-                              :class="`text-${
-                                shop.authType === 'email' ? 'info' : 'warning'
-                              }`"
-                            >
-                              {{
-                                shop.authType === 'email' ? 'Эл. почта' : 'SMS'
-                              }}
-                            </div>
-                            <div class="mt-1 d-flex gap-2 flex-wrap">
-                              <div class="text-no-wrap">
-                                {{ shop.tariffName }}
-                              </div>
-                              <div>/</div>
-                              <div class="text-no-wrap">
-                                Цена: {{ formatNumber(shop.tariffPrice) }} ₸
-                              </div>
-                            </div>
-                            <div class="mt-1 d-flex gap-2 flex-wrap">
-                              Синхронизация:<button
-                                class="text-info ml-2"
-                                @click="
-                                  changeShopSyncStatus(shop.id, shop.isSyncOn)
-                                "
-                              >
-                                {{ shop.isSyncOn ? 'Включена' : 'Выключена' }}
-                              </button>
-                            </div>
-                            <div class="mt-1 d-flex gap-2 flex-wrap">
-                              Полная синхронизация:<button
-                                class="text-info ml-2"
-                                @click="
-                                  openFullSync(shop.id, !shop.isFullSyncOn)
-                                "
-                              >
-                                {{
-                                  shop.isFullSyncOn ? 'Включена' : 'Выключена'
-                                }}
-                              </button>
-                            </div>
-                            <div class="mt-1 d-flex gap-2 flex-wrap">
-                              Большой XML:<button
-                                class="text-info ml-2"
-                                @click="
-                                  changeShopBigXml(shop.id, shop.isBigXml)
-                                "
-                              >
-                                {{ shop.isBigXml ? 'Да' : 'Нет' }}
-                              </button>
-                            </div>
-                            <div class="mt-1 d-flex gap-2 flex-wrap">
-                              <a
-                                class="text-link"
-                                @click="selectEntity(shop.id, 'syncOffer')"
-                                >Синхронизировать товар</a
-                              >
-                            </div>
-                            <div
-                              v-if="!shop.isUsedTestPeriodTurboPlus"
-                              class="mt-1 d-flex gap-2 flex-wrap"
-                            >
-                              <a
-                                class="text-link"
-                                @click="openDialogTestPeriodTurboPlus(shop.id)"
-                                >Активировать TurboPlus test</a
-                              >
-                            </div>
-                            <div class="mt-1 d-flex gap-2 flex-wrap">
-                              <a
-                                class="text-link"
-                                @click="triggerRestartBot(shop.id)"
-                                >Перезапустить бота</a
-                              >
-                            </div>
-
-                            <div class="mt-1 d-flex gap-2 flex-wrap">
-                              <a
-                                class="text-link"
-                                @click="triggerDeleteOldSku(shop.id)"
-                                >Удалить старые товары</a
-                              >
-                            </div>
-
-                            <div class="mt-1 d-flex gap-2 flex-wrap">
-                              <a
-                                class="text-link"
-                                @click="triggerRestartSync(shop.id)"
-                                >Перезапустить синхронизацию</a
-                              >
-                            </div>
-                            <div class="mt-1 d-flex gap-2 flex-wrap">
-                              <div
-                                v-if="shop.discountType"
-                                class="text-no-wrap text-warning"
-                              >
-                                Скидка: {{ shop.discountValue
-                                }}{{
-                                  shop.discountType === 'PERCENT' ? '%' : ' ₸'
-                                }}
-                              </div>
-                              <a
-                                class="text-link"
-                                @click="selectEntity(shop.id, 'shopDiscount')"
-                                >Настройка скидки</a
-                              >
-                            </div>
-                            <div class="mt-2 d-flex gap-2 flex-wrap">
-                              <div class="text-no-wrap">
-                                Товары с ботом:
-                                {{ shop.productBotEnabledCount }} из
-                                {{
-                                  shop.productBotLimit > 0
-                                    ? shop.productBotLimit
-                                    : '∞'
-                                }}
-                              </div>
-                              <div>/</div>
-                              <div class="text-no-wrap">
-                                XML:
-                                <span
-                                  :class="`text-${
-                                    shop.isUseXml ? 'success' : 'secondary'
-                                  }`"
-                                  >{{ shop.isUseXml ? 'Вкл' : 'Выкл' }}</span
-                                >
-                              </div>
-                            </div>
-                            <div class="mt-1 d-flex flex-wrap gap-2">
-                              <div class="text-no-wrap">
-                                Города: {{ shop.cityCount }}
-                              </div>
-                              <div>/</div>
-                              <div class="text-no-wrap">
-                                Купленные: {{ shop.cityPaidCount }}
-                              </div>
-                              <div>/</div>
-                              <div class="text-no-wrap">
-                                Входит: {{ shop.cityFreeCount }}
-                              </div>
-                            </div>
-                            <div class="mt-1 d-flex gap-2 flex-wrap">
-                              <div class="text-no-wrap">
-                                Понижение:
-                                <span :class="resolveColor(shop.isBotDown)">{{
-                                  shop.isBotDown ? 'Вкл' : 'Выкл'
-                                }}</span>
-                              </div>
-                              <div>/</div>
-                              <div class="text-no-wrap">
-                                Повышение:
-                                <span :class="resolveColor(shop.isBotUp)">{{
-                                  shop.isBotUp ? 'Вкл' : 'Выкл'
-                                }}</span>
-                              </div>
-                              <div>/</div>
-                              <div class="text-no-wrap">
-                                Добивание:
-                                <span
-                                  :class="resolveColor(shop.isPushToMinPrice)"
-                                  >{{
-                                    shop.isPushToMinPrice ? 'Вкл' : 'Выкл'
-                                  }}</span
-                                >
-                              </div>
-                            </div>
-                            <div class="mt-1 d-flex gap-2 flex-wrap">
-                              <div class="text-no-wrap">
-                                Шаг: {{ shop.botStep }} ₸
-                              </div>
-                              <div>/</div>
-                              <div class="text-no-wrap">
-                                Не демпинговать межгород:
-                                <span
-                                  :class="
-                                    resolveColor(shop.isIgnoreIntercityDelivery)
-                                  "
-                                  >{{
-                                    shop.isIgnoreIntercityDelivery
-                                      ? 'Вкл'
-                                      : 'Выкл'
-                                  }}</span
-                                >
-                              </div>
-                            </div>
-                            <div class="mt-1 d-flex gap-2 flex-wrap">
-                              <div class="text-no-wrap">
-                                Тариф бота: {{ shop.queueTariffName }}
-                                <span
-                                  class="text-caption text-link"
+                              <div class="mt-1 d-flex gap-2 flex-wrap">
+                                Большой XML:<button
+                                  class="text-info ml-2"
                                   @click="
-                                    selectEntity(
+                                    changeShopBigXml(shop.id, shop.isBigXml)
+                                  "
+                                >
+                                  {{ shop.isBigXml ? 'Да' : 'Нет' }}
+                                </button>
+                              </div>
+                              <div class="mt-1 d-flex gap-2 flex-wrap">
+                                <a
+                                  class="text-link"
+                                  @click="selectEntity(shop.id, 'syncOffer')"
+                                  >Синхронизировать товар</a
+                                >
+                              </div>
+                              <div
+                                v-if="!shop.isUsedTestPeriodTurboPlus"
+                                class="mt-1 d-flex gap-2 flex-wrap"
+                              >
+                                <a
+                                  class="text-link"
+                                  @click="
+                                    openDialogTestPeriodTurboPlus(shop.id)
+                                  "
+                                  >Активировать TurboPlus test</a
+                                >
+                              </div>
+                              <div class="mt-1 d-flex gap-2 flex-wrap">
+                                <a
+                                  class="text-link"
+                                  @click="triggerRestartBot(shop.id)"
+                                  >Перезапустить бота</a
+                                >
+                              </div>
+
+                              <div class="mt-1 d-flex gap-2 flex-wrap">
+                                <a
+                                  class="text-link"
+                                  @click="triggerDeleteOldSku(shop.id)"
+                                  >Удалить старые товары</a
+                                >
+                              </div>
+
+                              <div class="mt-1 d-flex gap-2 flex-wrap">
+                                <a
+                                  class="text-link"
+                                  @click="triggerRestartSync(shop.id)"
+                                  >Перезапустить синхронизацию</a
+                                >
+                              </div>
+                              <div class="mt-1 d-flex gap-2 flex-wrap">
+                                <div
+                                  v-if="shop.discountType"
+                                  class="text-no-wrap text-warning"
+                                >
+                                  Скидка: {{ shop.discountValue
+                                  }}{{
+                                    shop.discountType === 'PERCENT' ? '%' : ' ₸'
+                                  }}
+                                </div>
+                                <a
+                                  class="text-link"
+                                  @click="selectEntity(shop.id, 'shopDiscount')"
+                                  >Настройка скидки</a
+                                >
+                              </div>
+                              <div class="mt-2 d-flex gap-2 flex-wrap">
+                                <div class="text-no-wrap">
+                                  Товары с ботом:
+                                  {{ shop.productBotEnabledCount }} из
+                                  {{
+                                    shop.productBotLimit > 0
+                                      ? shop.productBotLimit
+                                      : '∞'
+                                  }}
+                                </div>
+                                <div>/</div>
+                                <div class="text-no-wrap">
+                                  XML:
+                                  <span
+                                    :class="`text-${
+                                      shop.isUseXml ? 'success' : 'secondary'
+                                    }`"
+                                    >{{ shop.isUseXml ? 'Вкл' : 'Выкл' }}</span
+                                  >
+                                </div>
+                              </div>
+                              <div class="mt-1 d-flex flex-wrap gap-2">
+                                <div class="text-no-wrap">
+                                  Города: {{ shop.cityCount }}
+                                </div>
+                                <div>/</div>
+                                <div class="text-no-wrap">
+                                  Купленные: {{ shop.cityPaidCount }}
+                                </div>
+                                <div>/</div>
+                                <div class="text-no-wrap">
+                                  Входит: {{ shop.cityFreeCount }}
+                                </div>
+                              </div>
+                              <div class="mt-1 d-flex gap-2 flex-wrap">
+                                <div class="text-no-wrap">
+                                  Понижение:
+                                  <span :class="resolveColor(shop.isBotDown)">{{
+                                    shop.isBotDown ? 'Вкл' : 'Выкл'
+                                  }}</span>
+                                </div>
+                                <div>/</div>
+                                <div class="text-no-wrap">
+                                  Повышение:
+                                  <span :class="resolveColor(shop.isBotUp)">{{
+                                    shop.isBotUp ? 'Вкл' : 'Выкл'
+                                  }}</span>
+                                </div>
+                                <div>/</div>
+                                <div class="text-no-wrap">
+                                  Добивание:
+                                  <span
+                                    :class="resolveColor(shop.isPushToMinPrice)"
+                                    >{{
+                                      shop.isPushToMinPrice ? 'Вкл' : 'Выкл'
+                                    }}</span
+                                  >
+                                </div>
+                              </div>
+                              <div class="mt-1 d-flex gap-2 flex-wrap">
+                                <div class="text-no-wrap">
+                                  Шаг: {{ shop.botStep }} ₸
+                                </div>
+                                <div>/</div>
+                                <div class="text-no-wrap">
+                                  Не демпинговать межгород:
+                                  <span
+                                    :class="
+                                      resolveColor(
+                                        shop.isIgnoreIntercityDelivery,
+                                      )
+                                    "
+                                    >{{
+                                      shop.isIgnoreIntercityDelivery
+                                        ? 'Вкл'
+                                        : 'Выкл'
+                                    }}</span
+                                  >
+                                </div>
+                              </div>
+                              <div class="mt-1 d-flex gap-2 flex-wrap">
+                                <div class="text-no-wrap">
+                                  Тариф бота: {{ shop.queueTariffName }}
+                                  <span
+                                    class="text-caption text-link"
+                                    @click="
+                                      selectEntity(
+                                        shop.id,
+                                        'shopSpeedModal',
+                                        shop.queueTariffId,
+                                      )
+                                    "
+                                  >
+                                    ({{ $t('pages.words.exchange') }})</span
+                                  >
+                                </div>
+                              </div>
+                              <div class="mt-1 d-flex gap-2 flex-wrap">
+                                <div class="text-no-wrap">
+                                  Тариф магазина: {{ shop.tariffName }}
+                                  <span
+                                    class="text-caption text-link"
+                                    @click="
+                                      selectEntity(
+                                        shop.id,
+                                        'shopPlanModal',
+                                        shop.queueTariffId,
+                                        shop.tariffId,
+                                      )
+                                    "
+                                  >
+                                    ({{ $t('pages.words.exchange') }})</span
+                                  >
+                                </div>
+                              </div>
+                              <div class="mt-1 d-flex gap-2 flex-wrap">
+                                <div
+                                  class="text-no-wrap text-link"
+                                  @click="
+                                    selectShopQuantiy(
                                       shop.id,
-                                      'shopSpeedModal',
-                                      shop.queueTariffId,
+                                      'shopQuantityModal',
+                                      shop.apiToken,
+                                      shop.isKaspiReviewsOn,
+                                      shop.isOrdersFunctionOn,
                                     )
                                   "
                                 >
-                                  ({{ $t('pages.words.exchange') }})</span
+                                  <!-- НУЖНО СДЕЛАТЬ МОДАЛКУ И АПИШКУ -->
+                                  Контроль остатков/Отзывы KASPI
+                                </div>
+                              </div>
+                              <div class="mt-1 d-flex gap-2">
+                                <div v-if="shop.isBlocked" class="text-error">
+                                  Заблокирован KASPI
+                                </div>
+                                <div
+                                  v-if="!shop.isExternalAuthStatus"
+                                  class="text-warning"
                                 >
+                                  Некорректная авторизация
+                                </div>
                               </div>
                             </div>
-                            <div class="mt-1 d-flex gap-2 flex-wrap">
-                              <div class="text-no-wrap">
-                                Тариф магазина: {{ shop.tariffName }}
-                                <span
-                                  class="text-caption text-link"
+                            <div v-else>
+                              <div class="text-standart-theme d-flex gap-2">
+                                <div>#{{ shop.id }} {{ shop.name }}</div>
+                                <div class="d-flex">
+                                  /
+                                  <button
+                                    class="text-info ml-2"
+                                    @click="
+                                      halykChangeShopFreezeStatus(
+                                        shop.id,
+                                        shop.isFreezing,
+                                      )
+                                    "
+                                  >
+                                    {{
+                                      shop.isFreezing
+                                        ? 'Заморожен 🥶'
+                                        : 'Разморожен 😊'
+                                    }}
+                                  </button>
+                                </div>
+                              </div>
+                              <div class="mt-1 d-flex gap-2 flex-wrap">
+                                Дата добавления: {{ formatDate(shop.created) }}
+                              </div>
+                              <div class="mt-1 d-flex gap-2 flex-wrap">
+                                <div class="text-no-wrap">
+                                  {{ shop.tariffName }}
+                                </div>
+                                <div>/</div>
+                                <div class="text-no-wrap">
+                                  Цена: {{ formatNumber(shop.tariffPrice) }} ₸
+                                </div>
+                              </div>
+                              <div class="mt-1 d-flex gap-2 flex-wrap">
+                                Синхронизация:<button
+                                  class="text-info ml-2"
                                   @click="
-                                    selectEntity(
+                                    halykChangeShopSyncStatus(
                                       shop.id,
-                                      'shopPlanModal',
-                                      shop.queueTariffId,
-                                      shop.tariffId,
+                                      shop.isSyncOn,
                                     )
                                   "
                                 >
-                                  ({{ $t('pages.words.exchange') }})</span
+                                  {{ shop.isSyncOn ? 'Включена' : 'Выключена' }}
+                                </button>
+                              </div>
+                              <div class="mt-2 d-flex gap-2 flex-wrap">
+                                <div class="text-no-wrap">
+                                  Товары с ботом:
+                                  {{ shop.productBotEnabledCount }} из
+                                  {{
+                                    shop.productBotLimit > 0
+                                      ? shop.productBotLimit
+                                      : '∞'
+                                  }}
+                                </div>
+                              </div>
+                              <div class="mt-1 d-flex flex-wrap gap-2">
+                                <div class="text-no-wrap">
+                                  Города: {{ shop.cityCount }}
+                                </div>
+                                <div>/</div>
+                                <div class="text-no-wrap">
+                                  Купленные: {{ shop.cityPaidCount }}
+                                </div>
+                                <div>/</div>
+                                <div class="text-no-wrap">
+                                  Входит: {{ shop.cityFreeCount }}
+                                </div>
+                              </div>
+                              <div class="mt-1 d-flex gap-2 flex-wrap">
+                                <div class="text-no-wrap">
+                                  Понижение:
+                                  <span :class="resolveColor(shop.isBotDown)">{{
+                                    shop.isBotDown ? 'Вкл' : 'Выкл'
+                                  }}</span>
+                                </div>
+                                <div>/</div>
+                                <div class="text-no-wrap">
+                                  Повышение:
+                                  <span :class="resolveColor(shop.isBotUp)">{{
+                                    shop.isBotUp ? 'Вкл' : 'Выкл'
+                                  }}</span>
+                                </div>
+                                <div>/</div>
+                                <div class="text-no-wrap">
+                                  Добивание:
+                                  <span
+                                    :class="resolveColor(shop.isPushToMinPrice)"
+                                    >{{
+                                      shop.isPushToMinPrice ? 'Вкл' : 'Выкл'
+                                    }}</span
+                                  >
+                                </div>
+                              </div>
+                              <div class="mt-1 d-flex gap-2 flex-wrap">
+                                <div class="text-no-wrap">
+                                  Тариф бота: {{ shop.queueTariffName }}
+                                  <span
+                                    class="text-caption text-link"
+                                    @click="
+                                      selectEntity(
+                                        shop.id,
+                                        'halykShopSpeedModal',
+                                        shop.queueTariffId,
+                                      )
+                                    "
+                                  >
+                                    ({{ $t('pages.words.exchange') }})</span
+                                  >
+                                </div>
+                              </div>
+                              <div class="mt-1 d-flex gap-2 flex-wrap">
+                                <div class="text-no-wrap">
+                                  Тариф магазина: {{ shop.tariffName }}
+                                  <span
+                                    class="text-caption text-link"
+                                    @click="
+                                      selectEntity(
+                                        shop.id,
+                                        'halykShopPlanModal',
+                                        shop.queueTariffId,
+                                        shop.tariffId,
+                                      )
+                                    "
+                                  >
+                                    ({{ $t('pages.words.exchange') }})</span
+                                  >
+                                </div>
+                              </div>
+                              <div class="mt-1 d-flex gap-2">
+                                <div v-if="shop.isBlocked" class="text-error">
+                                  Заблокирован HALYK
+                                </div>
+                                <div
+                                  v-if="!shop.isExternalAuthStatus"
+                                  class="text-warning"
                                 >
-                              </div>
-                            </div>
-                            <div class="mt-1 d-flex gap-2 flex-wrap">
-                              <div
-                                class="text-no-wrap text-link"
-                                @click="
-                                  selectShopQuantiy(
-                                    shop.id,
-                                    'shopQuantityModal',
-                                    shop.apiToken,
-                                    shop.isKaspiReviewsOn,
-                                    shop.isOrdersFunctionOn,
-                                  )
-                                "
-                              >
-                                <!-- НУЖНО СДЕЛАТЬ МОДАЛКУ И АПИШКУ -->
-                                Контроль остатков/Отзывы KASPI
-                              </div>
-                            </div>
-                            <div class="mt-1 d-flex gap-2">
-                              <div v-if="shop.isBlocked" class="text-error">
-                                Заблокирован KASPI
-                              </div>
-                              <div
-                                v-if="!shop.isExternalAuthStatus"
-                                class="text-warning"
-                              >
-                                Некорректная авторизация
+                                  Некорректная авторизация
+                                </div>
                               </div>
                             </div>
                           </div>
@@ -1471,6 +1669,22 @@ const deleteOldSku = async () => {
       @close="isShopSpeedDialogOpen = false"
       @update="fetchRows"
     />
+    <HalykShopPlanModal
+      v-if="isHalykShopPlanDialogOpen"
+      :id="selectedId"
+      :tariff-id="tariffId"
+      type="manager"
+      @close="isHalykShopPlanDialogOpen = false"
+      @update="fetchRows"
+    />
+    <HalykShopSpeedModal
+      v-if="isHalykShopSpeedDialogOpen"
+      :id="selectedId"
+      :queueTariffId="queueTariffId"
+      type="manager"
+      @close="isHalykShopSpeedDialogOpen = false"
+      @update="fetchRows"
+    />
     <ConfirmationDialogWithLoader
       v-model:isDialogVisible="isConfirmRestartBot"
       confirmation-msg="Вы уверены что хотите перезапустить бота?"
@@ -1545,7 +1759,6 @@ const deleteOldSku = async () => {
   transition: 0.4s;
   cursor: pointer;
 }
-
 </style>
 
 <route lang="yaml">

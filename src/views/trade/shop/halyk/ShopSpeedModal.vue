@@ -94,8 +94,8 @@ const confirmChangeTariff = async (confirm: boolean) => {
 
   const { requestStatus, data } = <RequestResult>(
     await sendPost('halyk/shop/change-queue-tariff', {
-      shopId: props.id,
-      tariffId: currentTariffId.value,
+      id: props.id,
+      queueId: currentTariffId.value,
       type: type.value,
     })
   )

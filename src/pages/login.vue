@@ -80,6 +80,7 @@ const onSubmit = () => {
 }
 
 localStorage.removeItem('SHOP_PRODUCT_TABLE_PARAMS')
+localStorage.removeItem('HALYK_SHOP_PRODUCT_TABLE_PARAMS')
 localStorage.removeItem('PRODUCT_ANALYTICS_TABLE_PARAMS')
 localStorage.removeItem('KASPI_REVIEW_TABLE_PARAMS')
 </script>
