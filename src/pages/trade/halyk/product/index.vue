@@ -19,7 +19,7 @@ import ProductImportModal from '@/views/trade/product/components/import-export/P
 import ProductExportModal from '@/views/trade/product/components/import-export/ProductExportModal.vue'
 import ProductMarginExportModal from '@/views/trade/product/components/import-export/ProductMarginExportModal.vue'
 import ProductDetourModal from '@/views/trade/product/components/modal/ProductDetourModal.vue'
-import MassiveChangeModal from '@/views/trade/product/components/modal/MassiveChangeModal.vue'
+import MassiveChangeModal from '@/views/trade/product/components/modal/halyk/MassiveChangeModal.vue'
 import ProductFilterDrawer from '@/views/trade/product/components/trade/filter/ProductFilterDrawer.vue'
 import ProductsSearchBar from '@/views/components/trade/halyk/ProductsSearchBar.vue'
 import ProductCard from '@/views/components/trade/halyk/ProductCard.vue'
@@ -128,7 +128,7 @@ const fetchRows = async () => {
     totalRows.value = data.total
     filterList.value = data.filters
     activeFilter.value = data.useFilter
-    // if (data?.selectedShop?.id) store.fetchShopCities(data?.selectedShop?.id)
+    if (data?.selectedShop?.id) store.halykFetchShopCities(data?.selectedShop?.id)
     if (showAllShopsProducts.value) fetchAllShopsProducts()
   }
 
@@ -342,7 +342,7 @@ const gridClass = () => {
                   <span>Загрузить прайс лист</span>
                 </VBtn> -->
 
-                <VBtn
+                <!-- <VBtn
                   size="small"
                   color="error"
                   :disabled="!store.selectedProductIds?.length"
@@ -359,7 +359,7 @@ const gridClass = () => {
                     size="x-small"
                   />
                   {{ $t('pages.product.unsale') }}
-                </VBtn>
+                </VBtn> -->
                 <VBtn
                   size="small"
                   :disabled="!store.selectedProductIds?.length"

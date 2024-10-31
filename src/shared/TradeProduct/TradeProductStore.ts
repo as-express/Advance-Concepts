@@ -40,6 +40,14 @@ export const useTradeProductStore = defineStore('tradeProductStore', () => {
     if (requestStatus) shopCities.value = data.list
   }
 
+  const halykFetchShopCities = async (shopId: string | number) => {
+    const { requestStatus, data } = <RequestResult>(
+      await sendGet('halyk/shop/city/get-list', { id: shopId })
+    )
+
+    if (requestStatus) shopCities.value = data.list
+  }
+
   const shopById = (id: number) => shops.value.find(shop => shop.id === id)
 
   // SELECTED-PRODUCTS
@@ -212,6 +220,7 @@ export const useTradeProductStore = defineStore('tradeProductStore', () => {
     deleteProductByIndex,
 
     fetchShopCities,
+    halykFetchShopCities,
     openDetourInfo,
     closeDetourInfo,
 
