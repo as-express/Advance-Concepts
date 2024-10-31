@@ -60,8 +60,42 @@ watch(() => props.topCategory, () => {
 });
 
 watch(props, () => {
+
+  if (props.topCategory !== topCategory.value) {
+    topCategory.value = props.topCategory
+    selectedRange.value = {
+      seller: [null, null],
+      price: [null, null],
+      review: [null, null],
+      orderCount: [null, null],
+      turnover: [null, null],
+    }
+  }
   selectedFilters.value = props.selectedFilters
-})
+
+  range.value = {
+    seller: [props.range.sellerMin, props.range.sellerMax],
+    price: [props.range.priceMin, props.range.priceMax],
+    review: [props.range.reviewMin, props.range.reviewMax],
+    orderCount: [props.range.orderCountMin, props.range.orderCountMax],
+    turnover: [props.range.turnoverMin, props.range.turnoverMax],
+  };
+
+  const keys = ['seller', 'price', 'review', 'orderCount', 'turnover'];
+
+  keys.forEach((key) => {
+    const minKey = `${key}Min`;
+    const maxKey = `${key}Max`;
+
+    selectedRange.value[key][0] = selectedRange.value[key][0] && props.range[minKey] > selectedRange.value[key][0] ? null : selectedRange.value[key][0];
+    selectedRange.value[key][1] = selectedRange.value[key][1] && props.range[maxKey] < selectedRange.value[key][1] ? null : selectedRange.value[key][1];
+
+    if (selectedRange.value[key][0] !== null) range.value[key][0] = selectedRange.value[key][0];
+    if (selectedRange.value[key][1] !== null) range.value[key][1] = selectedRange.value[key][1];
+  });
+
+});
+
 
 // watch(selectedFilters.value, () => {
 //   emit('updateFilters', selectedFilters.value)
@@ -101,21 +135,56 @@ const range = ref({
   // weight: getRangeValue('weight'),
 })
 
+const selectedRange = ref<{
+  seller: [number | null, number | null];
+  price: [number | null, number | null];
+  review: [number | null, number | null];
+  orderCount: [number | null, number | null];
+  turnover: [number | null, number | null];
+}>({
+  seller: [null, null],
+  price: [null, null],
+  review: [null, null],
+  orderCount: [null, null],
+  turnover: [null, null],
+});
+
 const acceptFilters = () => {
-  emit('updateRange', range.value)
+  const defaultValues = {
+    seller: [props.range.sellerMin, props.range.sellerMax],
+    price: [props.range.priceMin, props.range.priceMax],
+    review: [props.range.reviewMin, props.range.reviewMax],
+    orderCount: [props.range.orderCountMin, props.range.orderCountMax],
+    turnover: [props.range.turnoverMin, props.range.turnoverMax],
+  };
+
+  const ranges = Object.keys(defaultValues).reduce((acc, key) => {
+    acc[key] = [
+      selectedRange.value[key][0] ?? defaultValues[key][0],
+      selectedRange.value[key][1] ?? defaultValues[key][1],
+    ];
+    return acc;
+  }, {});
+  emit('updateRange', ranges);
 }
 
+
 const clearFilter = () => {
+  emit('clearFilter')
   range.value = {
     seller: [props.range.sellerMin, props.range.sellerMax],
     price: [props.range.priceMin, props.range.priceMax],
     review: [props.range.reviewMin, props.range.reviewMax],
     orderCount: [props.range.orderCountMin, props.range.orderCountMax],
     turnover: [props.range.turnoverMin, props.range.turnoverMax],
-
-    // weight: [props.range.weightMin, props.range.weightMax],
   }
-  emit('clearFilter')
+  selectedRange.value = {
+    seller: [null, null],
+    price: [null, null],
+    review: [null, null],
+    orderCount: [null, null],
+    turnover: [null, null],
+  }
 }
 
 const deleteBrandFromFilter = (brandId: number) => {
@@ -249,7 +318,9 @@ const decrementRangeValue = (field: string, index: number) => {
                 <VIcon>tabler-plus</VIcon>
               </VBtn>
               <VRangeSlider v-model="range.orderCount" :step="1" :min="props.range.orderCountMin"
-                :max="props.range.orderCountMax" />
+                :max="props.range.orderCountMax" @update:modelValue="() => {
+                updateCustomRange('orderCount');
+              }" />
                 <VBtn  icon @click="decrementRangeValue('orderCount', 1)" size="small" density="compact">
                   <VIcon>tabler-minus</VIcon>
                 </VBtn>
@@ -272,7 +343,9 @@ const decrementRangeValue = (field: string, index: number) => {
                 <VIcon>tabler-plus</VIcon>
               </VBtn>
               <VRangeSlider v-model="range.turnover" :step="1" :min="props.range.turnoverMin"
-                :max="props.range.turnoverMax" />
+                :max="props.range.turnoverMax" @update:modelValue="() => {
+                updateCustomRange('turnover');
+              }" />
               <VBtn  icon @click="decrementRangeValue('turnover', 1)" size="small" density="compact">
                 <VIcon>tabler-minus</VIcon>
               </VBtn>
@@ -294,7 +367,10 @@ const decrementRangeValue = (field: string, index: number) => {
               <VBtn  icon @click="incrementRangeValue('seller', 0)" size="small" density="compact">
                 <VIcon>tabler-plus</VIcon>
               </VBtn>
-              <VRangeSlider v-model="range.seller" :step="1" :min="props.range.sellerMin" :max="props.range.sellerMax" />
+              <VRangeSlider v-model="range.seller" :step="1" :min="props.range.sellerMin" :max="props.range.sellerMax"
+              @update:modelValue="() => {
+                updateCustomRange('seller');
+              }" />
               <VBtn  icon @click="decrementRangeValue('seller', 1)" size="small" density="compact">
                 <VIcon>tabler-minus</VIcon>
               </VBtn>
@@ -317,7 +393,9 @@ const decrementRangeValue = (field: string, index: number) => {
                 <VIcon>tabler-plus</VIcon>
               </VBtn>
               <VRangeSlider v-model="range.price" thumb-label="never" :step="1" :min="props.range.priceMin"
-                :max="props.range.priceMax" />
+                :max="props.range.priceMax" @update:modelValue="() => {
+                updateCustomRange('price');
+              }" />
               <VBtn  icon @click="decrementRangeValue('price', 1)" size="small" density="compact">
                 <VIcon>tabler-minus</VIcon>
               </VBtn>
@@ -339,7 +417,10 @@ const decrementRangeValue = (field: string, index: number) => {
               <VBtn  icon @click="incrementRangeValue('review', 0)" size="small" density="compact">
                 <VIcon>tabler-plus</VIcon>
               </VBtn>
-              <VRangeSlider v-model="range.review" :step="1" :min="props.range.reviewMin" :max="props.range.reviewMax" />
+              <VRangeSlider v-model="range.review" :step="1" :min="props.range.reviewMin" :max="props.range.reviewMax"
+              @update:modelValue="() => {
+                updateCustomRange('review');
+              }" />
               <VBtn  icon @click="decrementRangeValue('review', 1)" size="small" density="compact">
                 <VIcon>tabler-minus</VIcon>
               </VBtn>
