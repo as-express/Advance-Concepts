@@ -13,6 +13,9 @@ import {
   subDays,
 } from 'date-fns'
 import { ru } from 'date-fns/locale'
+import formatUtils from '@/shared/format.utils'
+
+const { formatNumber } = formatUtils()
 
 import { themeConfig } from '@themeConfig'
 
@@ -32,6 +35,7 @@ const ordersNumber = ref()
 const deliveringOrders = ref()
 const topCity = ref()
 const cancelledOrders = ref()
+const totalMargin = ref()
 const isPreloaderStats = ref(true)
 
 const series = ref([
@@ -212,7 +216,7 @@ const getStats = async () => {
       topCity.value = data.topCity || 'Нет'
       deliveringOrders.value = data.delivering || 0
       cancelledOrders.value = data.cancelled || 0
-
+      totalMargin.value = data.totalMargin || 0
       groupSalesData(data.salesData)
     }
     isPreloaderStats.value = false
@@ -250,7 +254,7 @@ const getStats = async () => {
             <VSpacer />
           </VCardTitle>
           <VCardSubtitle class="d-flex justify-center">
-            <div class="text-2xl font-semibold">₸ {{ turnover }}</div>
+            <div class="text-2xl font-semibold">₸ {{ formatNumber(turnover) }}</div>
           </VCardSubtitle>
         </VCard>
       </VCol>
@@ -314,7 +318,30 @@ const getStats = async () => {
             <VSpacer />
           </VCardTitle>
           <VCardSubtitle class="d-flex justify-center">
-            <div class="text-2xl font-semibold">₸ {{ cancelledOrders }}</div>
+            <div class="text-2xl font-semibold">₸ {{ formatNumber(cancelledOrders) }}</div>
+          </VCardSubtitle>
+        </VCard>
+      </VCol>
+      <VCol cols="12" sm="6" md="2">
+        <VCard
+          class="turnover-card py-4 px-2 d-flex flex-column justify-space-between"
+        >
+          <VCardTitle>
+            <div class="d-flex align-center gap-2">
+              <VTooltip
+                location="top"
+                transition="scale-transition"
+                activator="parent"
+              >
+                Чтобы получать более правильные цифры <br />
+                укажите закупочную цену на всех товарах <br />
+              </VTooltip>
+              <VIcon left>mdi-cash-multiple</VIcon>Маржа
+            </div>
+            <VSpacer />
+          </VCardTitle>
+          <VCardSubtitle class="d-flex justify-center">
+            <div class="text-2xl font-semibold">₸ {{ formatNumber(totalMargin) }}</div>
           </VCardSubtitle>
         </VCard>
       </VCol>
