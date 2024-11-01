@@ -116,7 +116,7 @@ const getTitle = () => {
               <VAlert class="text-warning text-sm mb-4 mt-n1">
                 Для работы системы необходим доступ к Вашему кабинету KASPI.<br>
                 Вы можете быть спокойны. Данные шифруются и не разглашаются.<br>
-                Если сомниваетесь, можем подписать договор и NDA.
+                Если сомневаетесь, можем подписать договор и NDA.
               </VAlert>
               <VRadioGroup v-model="authType" class="custom-radio-options">
                 <VRow>

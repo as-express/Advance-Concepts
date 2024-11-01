@@ -18,7 +18,6 @@ import ShopBlocked from '@/views/trade/shop/ShopBlocked.vue'
 import ShopIgnoreModal from '@/views/trade/shop/halyk/ShopIgnoreModal.vue'
 
 const isConfirmDeleteDialogOpen = ref(false)
-const isConfirmEnableXmlDialogOpen = ref(false)
 const isShopIgnoreDialogOpen = ref(false)
 
 const preloader = ref(true)
@@ -65,46 +64,13 @@ const deleteConfirm = async (confirm: boolean) => {
     return
   }
 
-  const { requestStatus } = <RequestResult>await sendPost('shop/delete', {
+  const { requestStatus } = <RequestResult>await sendPost('halyk/shop/delete', {
     id: selectedId.value,
   })
 
   if (requestStatus) await fetchRows()
 }
 
-const isUseXmlConfirm = async (confirm: boolean) => {
-  if (!confirm) {
-    selectedId.value = 0
-
-    return
-  }
-
-  const { requestStatus } = <RequestResult>await sendPost('shop/delete', {
-    id: selectedId.value,
-  })
-
-  if (requestStatus) await fetchRows()
-}
-
-const isPreloaderSynch = ref(false)
-
-const synch = async (id: number) => {
-  isPreloaderSynch.value = true
-
-  const { requestStatus } = <RequestResult>(
-    await sendPost('shop-kaspi/synch', { id })
-  )
-
-  if (requestStatus) await fetchRows()
-
-  isPreloaderSynch.value = false
-}
-const shopForEditCategoryMargin = ref(null)
-const isCategoryMarginDialogOpen = ref(false)
-const openCategoryMarginDialog = (shopId: number) => {
-  shopForEditCategoryMargin.value = shopId
-  isCategoryMarginDialogOpen.value = true
-}
 
 const getTypeTitle = () => {
   if (currentRoute.params.type === 'jmart') return 'JMart'
@@ -114,7 +80,7 @@ const getTypeTitle = () => {
 
 const changeExternalAuth = (id: number) => {
   return currentRouter.push({
-    name: 'trade-shop-form-kaspi-id',
+    name: 'trade-shop-form-halyk-id',
     params: { id },
   })
 }
@@ -154,7 +120,7 @@ const updateShopIgnoreCount = (count: number) => {
           prepend-icon="tabler-plus"
           class="mt-6"
           variant="tonal"
-          :to="{ name: 'trade-shop-form-kaspi-id', params: { id: 'new' } }"
+          :to="{ name: 'trade-shop-form-halyk-id', params: { id: 'new' } }"
         >
           {{ $t('pages.shop.add-shop') }}
         </VBtn>
@@ -178,7 +144,7 @@ const updateShopIgnoreCount = (count: number) => {
               prepend-icon="tabler-plus"
               variant="outlined"
               color="success"
-              :to="{ name: 'trade-shop-form-kaspi-id', params: { id: 'new' } }"
+              :to="{ name: 'trade-shop-form-halyk-id', params: { id: 'new' } }"
             >
               {{ $t('pages.common.add') }}
             </VBtn>
@@ -194,7 +160,7 @@ const updateShopIgnoreCount = (count: number) => {
                 <div>
                   <div class="d-flex align-center">
                     <a
-                      :href="`https://kaspi.kz/shop/info/merchant/${row.uniqueId}/address-tab/`"
+                      :href="`https://halykmarket.kz/merchant/${row.uniqueId}`"
                       target="_blank"
                       class="text-link font-weight-semibold"
                     >
@@ -224,7 +190,7 @@ const updateShopIgnoreCount = (count: number) => {
                   variant="plain"
                   color="default"
                   :to="{
-                    name: 'trade-shop-form-kaspi-id',
+                    name: 'trade-shop-form-halyk-id',
                     params: { id: row.id },
                   }"
                 >
@@ -928,7 +894,7 @@ const updateShopIgnoreCount = (count: number) => {
     </VRow>
     <ConfirmationDialog
       v-model:isDialogVisible="isConfirmDeleteDialogOpen"
-      :confirmation-msg="$t('pages.shop.delete-shop-confirmation-title')"
+      :confirmation-msg="$t('pages.shop.delete-shop-confirmation-title-halyk')"
       :additional-msg="$t('pages.shop.delete-shop-confirmation-body')"
       additional-color="error"
       @confirm="deleteConfirm"

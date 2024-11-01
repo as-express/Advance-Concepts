@@ -110,6 +110,7 @@
       "dont-outrun-shops": "Не обгонять магазины ",
       "automatic-withdrawal": "Оплата списывается автоматически с баланса ",
       "delete-shop-confirmation-title": "Удалить KASPI магазин ",
+      "delete-shop-confirmation-title-halyk": "Удалить HALYK магазин ",
       "delete-shop-confirmation-body": "Хорошо подумайте, удаление необратимо! Будут удалены все товары, мин.цены и т.д ",
       "kaspi-blocked-shop-title": "KASPI заблокировал магазин ",
       "kaspi-blocked-shop-body": "Обратитесь в тех. поддержку KASPI ",
