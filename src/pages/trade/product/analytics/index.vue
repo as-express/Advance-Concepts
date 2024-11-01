@@ -15,6 +15,7 @@ import AuthorizedTable from '@/views/components/table/AuthorizedTable.vue'
 import MockTable from '@/views/components/table/MockTable.vue'
 import {TOP_CATEGORIES} from '../consts'
 import { getUserData } from '@/app/router/utils'
+import AnalyticsFavoriteProductDialog from '@/views/components/AnalyticsFavoriteProductDialog.vue'
 
 const { formatNumber } = formatUtils()
 
@@ -77,34 +78,16 @@ const fetchRows = async () => {
 
 
 
-
-
-const fetchRowsForFavoriteProducts = async () => {
-  isPreloader.value = true;
-
-  if (showFavoriteProducts.value) {
-    fetchRows(); 
-    showFavoriteProducts.value = false; 
-  } else {
-    const { requestStatus, data } = <RequestResult> await sendGet('/product-analytics/favorite-product/get-list', { partnerId: userData.partnerId.toString() });
-      if (requestStatus) {
-        rows.value = data.list
-        showFavoriteProducts.value = true; 
-      }
-    }
-  isPreloader.value = false;
+const handleFavoriteProducts = async (show: boolean) => {
+  showFavoriteProducts.value = show;
 }
 
 const updateFavoriteProducts = async () => {
-  isPreloader.value = true
-  const { requestStatus, data } = <RequestResult> await sendGet('/product-analytics/favorite-product/get-list', {partnerId:  userData.partnerId.toString() });
-  
-  if(requestStatus) {
+  const { requestStatus, data } = <RequestResult>await sendGet('/product-analytics/favorite-product/get-list', { partnerId: userData.partnerId.toString() });
+
+  if (requestStatus) {
     favoriteProductsList.value = data.list
-    if (showFavoriteProducts.value) rows.value = data.list
   }
-   
-  isPreloader.value = false
 }
 
 watchEffect(fetchRows)
@@ -251,7 +234,7 @@ const selectTopCategory = (topCategory) => {
                   @input="onSearch" />
               </VResponsive>
               <VSpacer />
-              <VBtn  :variant="showFavoriteProducts ? 'flat' : 'outlined'" color="primary"  prepend-icon="mdi-star" @click="fetchRowsForFavoriteProducts()">
+              <VBtn variant="outlined" color="primary" prepend-icon="mdi-star" @click="handleFavoriteProducts(!showFavoriteProducts)">
                 Избранные
               </VBtn>
               <VBtn variant="outlined" color="primary" prepend-icon="tabler-filter" @click="isFormDrawerVisible = true">
@@ -289,6 +272,9 @@ const selectTopCategory = (topCategory) => {
       :selected-filters="tableParams.filter" :filters="filterList" :range="rangeList" :is-preloader="isPreloader"
       @clear-filter="clearFilter" @update-range="updateRange" :top-category="topCategories || ''"/>
   </section>
+
+  <AnalyticsFavoriteProductDialog :showFavoriteProduct="showFavoriteProducts" :rows="favoriteProductsList"
+    @handleFavoriteProducts="handleFavoriteProducts" @fetch-favorites="updateFavoriteProducts()" />
 </template>
 
 <route lang="yaml">

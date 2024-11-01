@@ -23,18 +23,36 @@ const sorted = (field: string, desc: boolean) => {
   emit('sorted', { sortBy: field, isSortDesc: desc })
 }
 
-const addOrDeleteFavorite = async (productId: string) => {
+const addFavorite = async (productId: string) => {
   const payload = { partnerId: userData.partnerId, productId: parseInt(productId) };
-  if (!isFavorite(productId)) {
-    const { requestStatus, data } = <RequestResult> await sendPost('/product-analytics/favorite-product/add', payload);
-    if (requestStatus) {
-      emit('fetch-favorites');  
-    }
+  props.favoriteProductsList.push({ id: productId });  
+
+  const { requestStatus } = <RequestResult> await sendPost('/product-analytics/favorite-product/add', payload);
+
+  if (requestStatus) {
+    emit('fetch-favorites');
   } else {
-    const { requestStatus, data } = <RequestResult> await sendDelete('/product-analytics/favorite-product/delete', payload);
-    if (requestStatus) {
-      emit('fetch-favorites');  
-    }
+    props.favoriteProductsList = props.favoriteProductsList.filter(favorite => favorite.id !== productId);
+  }
+};
+
+const deleteFavorite = async (productId: string) => {
+  const payload = { partnerId: userData.partnerId, productId: parseInt(productId) };
+
+  const originalFavorites = [...props.favoriteProductsList];
+  console.log('bb', props.favoriteProductsList)
+  const index = props.favoriteProductsList.findIndex(favorite => favorite.id === productId);
+  
+  if (index !== -1) {
+    props.favoriteProductsList.splice(index, 1);
+  }  console.log('gg', props.favoriteProductsList)
+
+  const { requestStatus } = <RequestResult>await sendDelete('/product-analytics/favorite-product/delete', payload);
+
+  if (requestStatus) {
+    emit('fetch-favorites');  
+  } else {
+    props.favoriteProductsList = originalFavorites;
   }
 };
 
@@ -72,7 +90,7 @@ const isFavorite = (productId: string): boolean => {
               <div class="mr-3">
                 <VIcon
                   :color="isFavorite(row.id) ? '#FDD835' : 'primary'"
-                  @click="addOrDeleteFavorite(row.id)"
+                  @click="isFavorite(row.id) ? deleteFavorite(row.id) : addFavorite(row.id)"
                   class="clickable"
                   size="x-large"
                 >

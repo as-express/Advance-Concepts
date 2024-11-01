@@ -202,12 +202,14 @@ const onSubmitBrand = async () => {
 const incrementRangeValue = (field: string, index: number) => {
   if (range.value[field][index] < props.range[`${field}Max`]) {
     range.value[field][index]++;
+    selectedRange.value[field][index] = range.value[field][index]
   }
 };
 
 const decrementRangeValue = (field: string, index: number) => {
   if (range.value[field][index] > props.range[`${field}Min`]) {
     range.value[field][index]--;
+    selectedRange.value[field][index] = range.value[field][index]
   }
 };
 
@@ -216,6 +218,10 @@ const decrementRangeValue = (field: string, index: number) => {
 <template>
   <VNavigationDrawer touchless temporary :width="428" location="end" class="scrollable-content" :model-value="props.isDrawerOpen" @touchmove.prevent
     @update:model-value="handleDrawerModelValueUpdate">
+    <div v-if="props.isPreloader" class="d-flex position-absolute w-100 h-100 justify-center" style="z-index:1;">
+        <div class="position-absolute w-100 h-100 bg-var-theme-background" style="opacity:0.7" />
+        <PreloaderCircular />
+      </div>
     <div class="d-flex align-center pa-6 pb-4">
       <h6 class="text-h6">
         Фильтр
@@ -228,10 +234,6 @@ const decrementRangeValue = (field: string, index: number) => {
     </div>
 
     <PerfectScrollbar ref="ps" :options="{ wheelPropagation: false }" class="h-100">
-      <div v-if="props.isPreloader" class="d-flex position-absolute w-100 h-100 justify-center" style="z-index:1;">
-        <div class="position-absolute w-100 h-100 bg-var-theme-background" style="opacity:0.7" />
-        <PreloaderCircular />
-      </div>
       <VCard class="mt-n4" flat>
         <VCardText>
           <div v-for="(filter, index) in props.filters" :key="index">
