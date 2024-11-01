@@ -54,7 +54,7 @@ const handleChange = (
 }
 
 const handleOpenDetourInfo = () => {
-  store.openDetourInfo(
+  store.halykOpenDetourInfo(
     props.product.shopId,
     props.product.productId,
     props.productCity.cityId,

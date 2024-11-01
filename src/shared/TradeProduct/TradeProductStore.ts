@@ -19,8 +19,16 @@ export const useTradeProductStore = defineStore('tradeProductStore', () => {
   const isProductDetourDialogOpen = ref(false)
   const selectedProductIds = ref<string[]>([])
   const restProducts = ref<ITradeShopProduct[]>([])
+  const isHalykProductDetourDialogOpen = ref(false)
 
   const detourInfoPayload = ref<any>({
+    shopId: null,
+    productId: '',
+    cityId: '',
+    cityName: '',
+  })
+
+  const halykDetourInfoPayload = ref<any>({
     shopId: null,
     productId: '',
     cityId: '',
@@ -48,7 +56,7 @@ export const useTradeProductStore = defineStore('tradeProductStore', () => {
     if (requestStatus) shopCities.value = data.list
   }
 
-  const shopById = (id: number) => shops.value.find(shop => shop.id === id)
+  const shopById = (id: number) => shops.value.find((shop) => shop.id === id)
 
   // SELECTED-PRODUCTS
   const setSelectedProducts = (productIds: string[]) =>
@@ -63,7 +71,7 @@ export const useTradeProductStore = defineStore('tradeProductStore', () => {
     if (index !== -1) selectedProductIds.value.splice(index, 1)
   }
 
-  const deleteProductByIndex = (index:number) => {
+  const deleteProductByIndex = (index: number) => {
     if (index !== -1) products.value.splice(index, 1)
   }
 
@@ -75,41 +83,58 @@ export const useTradeProductStore = defineStore('tradeProductStore', () => {
 
   const updateProduct = (product: ITradeShopProduct) => {
     for (let i = 0; i < products.value.length; i++)
-      if (products.value[i].id === product.id) products.value[i] = { ...product }
+      if (products.value[i].id === product.id)
+        products.value[i] = { ...product }
   }
 
   // PRODUCT CITY
   const updateProductCity = (productId: number, productCity: IProductCity) => {
-    const i = products.value.findIndex(el => el.id === productId)
+    const i = products.value.findIndex((el) => el.id === productId)
     if (i === -1) return
-    const j = products.value[i].cities.findIndex(el => el.id === productCity.id)
+    const j = products.value[i].cities.findIndex(
+      (el) => el.id === productCity.id,
+    )
     if (j === -1) return
     products.value[i].cities[j] = productCity
   }
 
-  const setFromNewProductCity = (productId: number, productCity: IProductCity, newProductCity: IProductCity) => {
-    const i = products.value.findIndex(el => el.id === productId)
+  const setFromNewProductCity = (
+    productId: number,
+    productCity: IProductCity,
+    newProductCity: IProductCity,
+  ) => {
+    const i = products.value.findIndex((el) => el.id === productId)
     if (i === -1) return
-    const j = products.value[i].cities.findIndex(el => el.cityId === productCity.cityId)
+    const j = products.value[i].cities.findIndex(
+      (el) => el.cityId === productCity.cityId,
+    )
     if (j === -1) return
     products.value[i].cities[j] = productCity
     for (const [key, value] of Object.entries(newProductCity))
       products.value[i].cities[j][key] = value
   }
 
-  const updateAllCityKey = (productId: number, key: string, value: string | boolean ) => {
-    const i = products.value.findIndex(el => el.id === productId)
+  const updateAllCityKey = (
+    productId: number,
+    key: string,
+    value: string | boolean,
+  ) => {
+    const i = products.value.findIndex((el) => el.id === productId)
     if (i === -1) return
     for (let j = 0; j < products.value[i].cities.length; j++) {
-      products.value[i].cities[j][key] = value      
+      products.value[i].cities[j][key] = value
     }
   }
 
-  const updateAllRestCityKey = (productId: number, key: string, value: string | boolean ) => {
-    const i = restProducts.value.findIndex(el => el.id === productId)
+  const updateAllRestCityKey = (
+    productId: number,
+    key: string,
+    value: string | boolean,
+  ) => {
+    const i = restProducts.value.findIndex((el) => el.id === productId)
     if (i === -1) return
     for (let j = 0; j < restProducts.value[i].cities.length; j++) {
-      restProducts.value[i].cities[j][key] = value      
+      restProducts.value[i].cities[j][key] = value
     }
   }
 
@@ -119,14 +144,15 @@ export const useTradeProductStore = defineStore('tradeProductStore', () => {
 
   const updateRestProduct = (product: ITradeShopProduct) => {
     for (let i = 0; i < restProducts.value.length; i++)
-      if (restProducts.value[i].id === product.id) restProducts.value[i] = { ...product }
+      if (restProducts.value[i].id === product.id)
+        restProducts.value[i] = { ...product }
   }
 
   const getRestProducts = (productId: string) => {
     return restProducts.value.filter(
-      product =>
-        product.productId === productId
-        && product.shopId !== selectedShop.value?.id,
+      (product) =>
+        product.productId === productId &&
+        product.shopId !== selectedShop.value?.id,
     )
   }
 
@@ -145,10 +171,16 @@ export const useTradeProductStore = defineStore('tradeProductStore', () => {
     }
   }
 
-  const setFromNewRestProductCity = (productId: number, productCity: IProductCity, newProductCity: IProductCity) => {
-    const i = restProducts.value.findIndex(el => el.id === productId)
+  const setFromNewRestProductCity = (
+    productId: number,
+    productCity: IProductCity,
+    newProductCity: IProductCity,
+  ) => {
+    const i = restProducts.value.findIndex((el) => el.id === productId)
     if (i === -1) return
-    const j = restProducts.value[i].cities.findIndex(el => el.cityId === productCity.cityId)
+    const j = restProducts.value[i].cities.findIndex(
+      (el) => el.cityId === productCity.cityId,
+    )
     if (j === -1) return
     restProducts.value[i].cities[j] = productCity
     for (const [key, value] of Object.entries(newProductCity))
@@ -170,7 +202,24 @@ export const useTradeProductStore = defineStore('tradeProductStore', () => {
     isProductDetourDialogOpen.value = true
   }
 
+  const halykOpenDetourInfo = (
+    shopId: number,
+    productId: string,
+    cityId: string,
+    cityName: string,
+  ) => {
+    halykDetourInfoPayload.value = {
+      shopId,
+      productId,
+      cityId,
+      cityName,
+    }
+    isHalykProductDetourDialogOpen.value = true
+  }
+
   const closeDetourInfo = () => (isProductDetourDialogOpen.value = false)
+  const closeHalykDetourInfo = () =>
+    (isHalykProductDetourDialogOpen.value = false)
 
   // HELPERS
   const filterBuyed = (cities: IShopCIty[]) => {
@@ -201,8 +250,10 @@ export const useTradeProductStore = defineStore('tradeProductStore', () => {
     shopCities,
     selectedShop,
     detourInfoPayload,
+    halykDetourInfoPayload,
 
     isProductDetourDialogOpen,
+    isHalykProductDetourDialogOpen,
 
     setShops,
     setSelectedShop,
@@ -222,7 +273,9 @@ export const useTradeProductStore = defineStore('tradeProductStore', () => {
     fetchShopCities,
     halykFetchShopCities,
     openDetourInfo,
+    halykOpenDetourInfo,
     closeDetourInfo,
+    closeHalykDetourInfo,
 
     updateRestProductCity,
     setFromNewRestProductCity,

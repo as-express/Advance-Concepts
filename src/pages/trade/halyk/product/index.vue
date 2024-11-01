@@ -18,7 +18,7 @@ import { TABLE_MODULE } from '@/shared/table/consts'
 import ProductImportModal from '@/views/trade/product/components/import-export/ProductImportModal.vue'
 import ProductExportModal from '@/views/trade/product/components/import-export/ProductExportModal.vue'
 import ProductMarginExportModal from '@/views/trade/product/components/import-export/ProductMarginExportModal.vue'
-import ProductDetourModal from '@/views/trade/product/components/modal/ProductDetourModal.vue'
+import ProductDetourModal from '@/views/trade/product/components/modal/halyk/ProductDetourModal.vue'
 import MassiveChangeModal from '@/views/trade/product/components/modal/halyk/MassiveChangeModal.vue'
 import ProductFilterDrawer from '@/views/trade/product/components/trade/filter/ProductFilterDrawer.vue'
 import ProductsSearchBar from '@/views/components/trade/halyk/ProductsSearchBar.vue'
@@ -490,9 +490,9 @@ const gridClass = () => {
       </VCol>
     </VRow>
     <ProductDetourModal
-      v-if="store.isProductDetourDialogOpen"
-      :payload="store.detourInfoPayload"
-      @close="store.closeDetourInfo"
+      v-if="store.isHalykProductDetourDialogOpen"
+      :payload="store.halykDetourInfoPayload"
+      @close="store.closeHalykDetourInfo"
     />
     <ProductImportModal
       v-if="isImportDialogOpen"
