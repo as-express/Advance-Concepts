@@ -199,6 +199,17 @@ const onSubmitBrand = async () => {
   if(requestStatus) foundBrands.value = data;
 }
 
+const updateCustomRange = (rangeType: any) => {
+  const minKey = `${rangeType}Min`;
+  const maxKey = `${rangeType}Max`;
+  selectedRange.value[rangeType][0] = props.range[minKey] !== range.value[rangeType][0]
+    ? range.value[rangeType][0]
+    : null;
+  selectedRange.value[rangeType][1] = props.range[maxKey] !== range.value[rangeType][1]
+    ? range.value[rangeType][1]
+    : null;
+};
+
 const incrementRangeValue = (field: string, index: number) => {
   if (range.value[field][index] < props.range[`${field}Max`]) {
     range.value[field][index]++;
