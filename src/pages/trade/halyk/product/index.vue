@@ -15,7 +15,7 @@ import RowsNotFound from '@/views/components/ui/RowsNotFound.vue'
 import type { ProductVisibleElements } from '@/views/trade/product/types'
 import { initProductVisibleElements } from '@/views/trade/product/types'
 import { TABLE_MODULE } from '@/shared/table/consts'
-import ProductImportModal from '@/views/trade/product/components/import-export/ProductImportModal.vue'
+import ProductImportModal from '@/views/trade/product/components/import-export/halyk/ProductImportModal.vue'
 import ProductExportModal from '@/views/trade/product/components/import-export/halyk/ProductExportModal.vue'
 import ProductMarginExportModal from '@/views/trade/product/components/import-export/ProductMarginExportModal.vue'
 import ProductDetourModal from '@/views/trade/product/components/modal/halyk/ProductDetourModal.vue'
@@ -386,6 +386,14 @@ const gridClass = () => {
                 >
                   <VIcon icon="tabler-database-export" class="mr-md-1" />
                   <span>Экспорт</span>
+                </VBtn>
+                <VBtn
+                  color="secondary"
+                  size="small"
+                  @click="isImportDialogOpen = true"
+                >
+                  <VIcon icon="tabler-database-import" class="mr-md-1" />
+                  <span>Импорт</span>
                 </VBtn>
               </div>
               <div class="d-flex flex-wrap gap-4 px-4 pb-3 align-center">

@@ -13,10 +13,12 @@ const emit = defineEmits<Emit>()
 
 const { socket } = useSocketIO()
 
-const {
-  sendGet,
-  sendPostFormData,
-} = senderRequest()
+interface Props {
+  shopId: number
+}
+
+const props = defineProps<Props>()
+const { sendGet, sendPostFormData } = senderRequest()
 
 const isPreloader = ref(false)
 const isDialogVisible = true
@@ -37,8 +39,9 @@ const isPreloaderLastImport = ref(false)
 const fetchLast = async () => {
   isPreloaderLastImport.value = true
 
-  const { requestStatus, data } = <RequestResult> await sendGet('shop/product/get-last', {
-  })
+  const { requestStatus, data } = <RequestResult>(
+    await sendGet('/halyk/shop/product/get-last-import', {})
+  )
 
   if (requestStatus) lastImport.value = data.data
 
@@ -50,9 +53,11 @@ fetchLast()
 const initImport = async () => {
   isPreloader.value = true
 
-  const { requestStatus } = <RequestResult> await sendPostFormData('/shop/product/import', {
-    file: file.value,
-  })
+  const { requestStatus } = <RequestResult>(
+    await sendPostFormData('/halyk/shop/product/import', {
+      file: file.value,
+    })
+  )
 
   if (requestStatus) {
     file.value = null
@@ -63,13 +68,13 @@ const initImport = async () => {
 
 const userData = getUserData()
 
-socket.on(`SHOP_PRODUCT_IMPORT_EVENT_${userData.partnerId}`, () => {
+socket.on(`HALYK_SHOP_PRODUCT_IMPORT_EVENT_${userData.partnerId}`, () => {
   fetchLast()
 })
 
-socket.on(`SHOP_PRODUCT_IMPORT_EVENT_PROCESSING_${userData.partnerId}`, () => {
-  fetchLast()
-})
+// socket.on(`HALYK_SHOP_PRODUCT_IMPORT_EVENT_PROCESSING_${userData.partnerId}`, () => {
+//   fetchLast()
+// })
 
 const fileDropped = (dropFile: File) => {
   file.value = dropFile
@@ -87,12 +92,7 @@ const resolveGlobalError = (error: string) => {
 
 <template>
   <div>
-    <VDialog
-      v-model="isDialogVisible"
-      scrollable
-      persistent
-      max-width="800"
-    >
+    <VDialog v-model="isDialogVisible" scrollable persistent max-width="800">
       <DialogCloseBtn @click="close" />
 
       <VCard>
@@ -100,9 +100,7 @@ const resolveGlobalError = (error: string) => {
           <VCardTitle>{{ $t('pages.product.import-products') }}</VCardTitle>
         </VCardItem>
         <VDivider />
-        <VCardText
-          style="max-height: 350px;"
-        >
+        <VCardText style="max-height: 350px">
           <DropZone
             :is-preloader="isPreloader"
             accept=".csv, application/vnd.openxmlformats-officedocument.spreadsheetml.sheet, application/vnd.ms-excel"
@@ -115,7 +113,7 @@ const resolveGlobalError = (error: string) => {
             class="mt-4"
             @click="initImport"
           >
-          {{ $t('pages.words.import') }}
+            {{ $t('pages.words.import') }}
           </VBtn>
         </VCardText>
         <VDivider />
@@ -124,21 +122,18 @@ const resolveGlobalError = (error: string) => {
             {{ $t('pages.product.last-import') }}
           </div>
           <div v-if="!isPreloaderLastImport">
-            <div
-              v-if="lastImport"
-            >
+            <div v-if="lastImport">
               <div v-if="!lastImport.globalError">
-                <div
-                  v-if="lastImport.shopName"
-                  class="d-flex gap-1 mb-1"
-                >
+                <div v-if="lastImport.shopName" class="d-flex gap-1 mb-1">
                   <span>{{ lastImport.shopName }}</span>
                 </div>
                 <div class="d-flex gap-1 mb-1 text-secondary">
-                  <span>{{ $t('pages.words.total') }}:</span> <span>{{ lastImport.totalCount }}</span>
+                  <span>{{ $t('pages.words.total') }}:</span>
+                  <span>{{ lastImport.totalCount }}</span>
                 </div>
                 <div class="d-flex gap-1 mb-1 text-success">
-                  <span>{{ $t('pages.words.success') }}:</span> {{ lastImport.successCount }}
+                  <span>{{ $t('pages.words.success') }}:</span>
+                  {{ lastImport.successCount }}
                 </div>
                 <div
                   v-if="lastImport.errorCount > 0"
@@ -147,21 +142,20 @@ const resolveGlobalError = (error: string) => {
                   <span>Ошибки:</span> {{ lastImport.errorCount }}
                 </div>
               </div>
-              <div
-                v-else
-                class="mb-1 text-error"
-              >
+              <div v-else class="mb-1 text-error">
                 {{ resolveGlobalError(lastImport.globalError) }}
               </div>
               <div class="d-flex gap-1 mb-1">
-                <span class="text-secondary">Дата:</span> <DateFormat :date="lastImport.created" />
+                <span class="text-secondary">Дата:</span>
+                <DateFormat :date="lastImport.created" />
               </div>
               <div>
                 <a
                   v-if="lastImport.handleStatus"
                   :href="`${CDN_URL}${lastImport.filePath}`"
                   class="text-link"
-                >{{ $t('pages.words.download-file') }}:</a>
+                  >{{ $t('pages.words.download-file') }}:</a
+                >
                 <VProgressLinear
                   v-else
                   indeterminate
@@ -170,33 +164,20 @@ const resolveGlobalError = (error: string) => {
                 />
               </div>
             </div>
-            <div
-              v-else
-              class="text-secondary"
-            >
-            {{ $t('pages.product.no-imports') }}:
-              
+            <div v-else class="text-secondary">
+              {{ $t('pages.product.no-imports') }}:
             </div>
           </div>
-          <div
-            v-else
-            class="pa-4"
-          >
+          <div v-else class="pa-4">
             <PreloaderCircular />
           </div>
         </VCardText>
         <VDivider />
 
-        <VCardText
-          class="d-flex justify-end align-center flex-wrap gap-3 pt-5"
-        >
-          <VBtn
-            color="secondary"
-            variant="tonal"
-            @click="close"
-          >
+        <VCardText class="d-flex justify-end align-center flex-wrap gap-3 pt-5">
+          <VBtn color="secondary" variant="tonal" @click="close">
             {{ $t('pages.words.close') }}
-        </VBtn>
+          </VBtn>
         </VCardText>
       </VCard>
     </VDialog>
