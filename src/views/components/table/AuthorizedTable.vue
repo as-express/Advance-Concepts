@@ -24,7 +24,7 @@ const sorted = (field: string, desc: boolean) => {
 }
 
 const addFavorite = async (productId: string) => {
-  const payload = { partnerId: userData.partnerId, productId: parseInt(productId) };
+  const payload = { partnerId: userData.partnerId, productId: productId };
   props.favoriteProductsList.push({ id: productId });  
 
   const { requestStatus } = <RequestResult> await sendPost('/product-analytics/favorite-product/add', payload);
@@ -37,7 +37,7 @@ const addFavorite = async (productId: string) => {
 };
 
 const deleteFavorite = async (productId: string) => {
-  const payload = { partnerId: userData.partnerId, productId: parseInt(productId) };
+  const payload = { partnerId: userData.partnerId, productId: productId };
 
   const originalFavorites = [...props.favoriteProductsList];
   console.log('bb', props.favoriteProductsList)

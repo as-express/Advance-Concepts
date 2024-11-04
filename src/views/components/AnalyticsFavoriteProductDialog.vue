@@ -33,7 +33,7 @@ const toggleCloseDialog = () => {
 };
 
 const deleteFavorite = async (productId: string) => {
-    const payload = { partnerId: userData.partnerId, productId: parseInt(productId) };
+    const payload = { partnerId: userData.partnerId, productId: productId };
     const { requestStatus } = <RequestResult>await sendDelete('/product-analytics/favorite-product/delete', payload);
     if (requestStatus) {
         emit('fetch-favorites');
