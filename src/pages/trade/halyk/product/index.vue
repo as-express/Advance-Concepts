@@ -16,7 +16,7 @@ import type { ProductVisibleElements } from '@/views/trade/product/types'
 import { initProductVisibleElements } from '@/views/trade/product/types'
 import { TABLE_MODULE } from '@/shared/table/consts'
 import ProductImportModal from '@/views/trade/product/components/import-export/ProductImportModal.vue'
-import ProductExportModal from '@/views/trade/product/components/import-export/ProductExportModal.vue'
+import ProductExportModal from '@/views/trade/product/components/import-export/halyk/ProductExportModal.vue'
 import ProductMarginExportModal from '@/views/trade/product/components/import-export/ProductMarginExportModal.vue'
 import ProductDetourModal from '@/views/trade/product/components/modal/halyk/ProductDetourModal.vue'
 import MassiveChangeModal from '@/views/trade/product/components/modal/halyk/MassiveChangeModal.vue'
@@ -128,7 +128,8 @@ const fetchRows = async () => {
     totalRows.value = data.total
     filterList.value = data.filters
     activeFilter.value = data.useFilter
-    if (data?.selectedShop?.id) store.halykFetchShopCities(data?.selectedShop?.id)
+    if (data?.selectedShop?.id)
+      store.halykFetchShopCities(data?.selectedShop?.id)
     if (showAllShopsProducts.value) fetchAllShopsProducts()
   }
 
@@ -311,14 +312,7 @@ const gridClass = () => {
                   <VIcon icon="tabler-database-import" class="mr-md-1" />
                   <span>Импорт</span>
                 </VBtn>
-                <VBtn
-                  color="secondary"
-                  size="small"
-                  @click="isExportDialogOpen = true"
-                >
-                  <VIcon icon="tabler-database-export" class="mr-md-1" />
-                  <span>Экспорт</span>
-                </VBtn>
+
                 <VBtn
                   color="secondary"
                   size="small"
@@ -384,6 +378,14 @@ const gridClass = () => {
                     color="secondary"
                   />
                   {{ $t('pages.product.disable-bot') }}
+                </VBtn>
+                <VBtn
+                  color="secondary"
+                  size="small"
+                  @click="isExportDialogOpen = true"
+                >
+                  <VIcon icon="tabler-database-export" class="mr-md-1" />
+                  <span>Экспорт</span>
                 </VBtn>
               </div>
               <div class="d-flex flex-wrap gap-4 px-4 pb-3 align-center">
@@ -534,7 +536,7 @@ const gridClass = () => {
         prepend-icon="tabler-plus"
         class="mt-6"
         variant="tonal"
-        :to="{ name: 'trade-shop-form-kaspi-id', params: { id: 'new' } }"
+        :to="{ name: 'trade-shop-form-halyk-id', params: { id: 'new' } }"
       >
         {{ $t('pages.shop.add-shop') }}
       </VBtn>

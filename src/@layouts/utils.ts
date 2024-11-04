@@ -44,18 +44,12 @@ export const isNavLinkActive = (link: NavLink, router: Router) => {
   // Matched routes array of current route
   const matchedRoutes = router.currentRoute.value.matched
 
-  const currentRoute = router.currentRoute.value
-  const currentParams = currentRoute.params
-
   // Check if provided route matches route's matched route
   const resolveRoutedName = resolveNavLinkRouteName(link, router)
 
   if (!resolveRoutedName) return false
 
   return matchedRoutes.some((route) => {
-    if (route.name === 'trade-shop-type') {
-      return currentParams.type === link.to.params?.type
-    }
     return (
       route.name === resolveRoutedName ||
       route.meta.navActiveLink === resolveRoutedName

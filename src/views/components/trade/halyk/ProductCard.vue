@@ -7,7 +7,7 @@ import ProductCardCityRow from '@/views/components/trade/halyk/ProductCardCityRo
 import ProductCardCityRowMassive from '@/views/components/trade/halyk/ProductCardCityRowMassive.vue'
 
 import SwitchEditable from '@/views/components/editable/SwitchEditable.vue'
-import ProductComment from '@/views/trade/product/components/ProductComment.vue'
+import ProductComment from '@/views/trade/product/components/halyk/ProductComment.vue'
 import ProductCategoryInfo from '@/views/trade/product/components/ProductCategoryInfo.vue'
 import ProductDampingLevel from '@/views/trade/product/components/ProductDampingLevel.vue'
 import { useTradeProductStore } from '@/shared//TradeProduct/TradeProductStore'
