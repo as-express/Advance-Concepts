@@ -2,7 +2,7 @@ export default [
   {
     title: 'KASPI',
     label: 'KASPI',
-    icon: { icon: 'tabler-menu' },
+    icon: { icon: 'tabler-menu-2' },
     children: [
       {
         title: 'nav.shop-kaspi',
@@ -39,7 +39,7 @@ export default [
   {
     title: 'HALYK',
     label: 'HALYK',
-    icon: { icon: 'tabler-menu' },
+    icon: { icon: 'tabler-menu-2' },
     children: [
       {
         title: 'nav.shop-halyk',
@@ -66,38 +66,4 @@ export default [
     subject: 'ProductAnalytics',
     action: 'ProductAnalyticsRead',
   },
-  // {
-  //   title: 'Заказы',
-  //   icon: { icon: 'tabler-shopping-cart' },
-  //   to: 'trade-order',
-  //   subject: 'Order',
-  //   action: 'OrderRead',
-  // },
-  // {
-  //   title: 'Сотрудники',
-  //   icon: { icon: 'tabler-users' },
-  //   to: 'users',
-  //   action: 'EmployeeForm',
-  //   subject: 'Employee',
-  // },
-  // {
-  //   title: 'OMARKET',
-  //   icon: { icon: 'tabler-list' },
-  //   children: [
-  //     {
-  //       title: 'Магазины',
-  //       icon: { icon: 'tabler-building-store' },
-  //       to: 'omarket-shop',
-  //       subject: 'OmarketShop',
-  //       action: 'OmarketShopForm',
-  //     },
-  //     {
-  //       title: 'Товары',
-  //       icon: { icon: 'tabler-package' },
-  //       to: 'omarket-product',
-  //       subject: 'OmarketShop',
-  //       action: 'OmarketShopProductForm',
-  //     },
-  //   ],
-  // },
 ]
