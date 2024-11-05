@@ -118,6 +118,28 @@ export default function senderRequest() {
       })
   })
 
+  const sendDelete = (api: string, payload: any, microservice = 'default') => new Promise(resolve => {
+    const url = microservice === 'default' ? api : `${API_URL_OMARKET}/${api}`
+
+    axios
+      .delete(url, { data: payload })
+      .then(response => {
+        requestHandleMessage('OK', response.data.message)
+        resolve({
+          requestStatus: true,
+          data: response.data?.data,
+        })
+      })
+      .catch(errorCode => {
+        console.log(errorCode)
+        requestHandleMessage('ERROR', errorCode)
+        resolve({
+          requestStatus: false,
+          errorCode,
+        })
+      })
+  })
+
   const sendPostFormData = (api: string, payload: any) => new Promise(resolve => {
     axios
       .post(api, payload, {
@@ -145,5 +167,6 @@ export default function senderRequest() {
     sendGet,
     sendPost,
     sendPostFormData,
+    sendDelete,
   }
 }

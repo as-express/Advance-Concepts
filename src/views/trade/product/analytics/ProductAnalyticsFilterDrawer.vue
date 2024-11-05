@@ -11,8 +11,9 @@ const props = defineProps<Props>()
 const emit = defineEmits<Emit>()
 const { formatNumber } = formatUtils()
 const refVForm = ref<VForm>()
-
+const topCategory = ref('')
 interface Props {
+  topCategory: string
   isDrawerOpen: boolean
   filters: object[]
   range: {
@@ -54,9 +55,47 @@ const handleDrawerModelValueUpdate = (val: boolean) => {
 
 const selectedFilters = ref(props.selectedFilters)
 
+watch(() => props.topCategory, () => {
+  clearFilter()
+});
+
 watch(props, () => {
+
+  if (props.topCategory !== topCategory.value) {
+    topCategory.value = props.topCategory
+    selectedRange.value = {
+      seller: [null, null],
+      price: [null, null],
+      review: [null, null],
+      orderCount: [null, null],
+      turnover: [null, null],
+    }
+  }
   selectedFilters.value = props.selectedFilters
-})
+
+  range.value = {
+    seller: [props.range.sellerMin, props.range.sellerMax],
+    price: [props.range.priceMin, props.range.priceMax],
+    review: [props.range.reviewMin, props.range.reviewMax],
+    orderCount: [props.range.orderCountMin, props.range.orderCountMax],
+    turnover: [props.range.turnoverMin, props.range.turnoverMax],
+  };
+
+  const keys = ['seller', 'price', 'review', 'orderCount', 'turnover'];
+
+  keys.forEach((key) => {
+    const minKey = `${key}Min`;
+    const maxKey = `${key}Max`;
+
+    selectedRange.value[key][0] = selectedRange.value[key][0] && props.range[minKey] > selectedRange.value[key][0] ? null : selectedRange.value[key][0];
+    selectedRange.value[key][1] = selectedRange.value[key][1] && props.range[maxKey] < selectedRange.value[key][1] ? null : selectedRange.value[key][1];
+
+    if (selectedRange.value[key][0] !== null) range.value[key][0] = selectedRange.value[key][0];
+    if (selectedRange.value[key][1] !== null) range.value[key][1] = selectedRange.value[key][1];
+  });
+
+});
+
 
 // watch(selectedFilters.value, () => {
 //   emit('updateFilters', selectedFilters.value)
@@ -96,21 +135,56 @@ const range = ref({
   // weight: getRangeValue('weight'),
 })
 
+const selectedRange = ref<{
+  seller: [number | null, number | null];
+  price: [number | null, number | null];
+  review: [number | null, number | null];
+  orderCount: [number | null, number | null];
+  turnover: [number | null, number | null];
+}>({
+  seller: [null, null],
+  price: [null, null],
+  review: [null, null],
+  orderCount: [null, null],
+  turnover: [null, null],
+});
+
 const acceptFilters = () => {
-  emit('updateRange', range.value)
+  const defaultValues = {
+    seller: [props.range.sellerMin, props.range.sellerMax],
+    price: [props.range.priceMin, props.range.priceMax],
+    review: [props.range.reviewMin, props.range.reviewMax],
+    orderCount: [props.range.orderCountMin, props.range.orderCountMax],
+    turnover: [props.range.turnoverMin, props.range.turnoverMax],
+  };
+
+  const ranges = Object.keys(defaultValues).reduce((acc, key) => {
+    acc[key] = [
+      selectedRange.value[key][0] ?? defaultValues[key][0],
+      selectedRange.value[key][1] ?? defaultValues[key][1],
+    ];
+    return acc;
+  }, {});
+  emit('updateRange', ranges);
 }
 
+
 const clearFilter = () => {
+  emit('clearFilter')
   range.value = {
     seller: [props.range.sellerMin, props.range.sellerMax],
     price: [props.range.priceMin, props.range.priceMax],
     review: [props.range.reviewMin, props.range.reviewMax],
     orderCount: [props.range.orderCountMin, props.range.orderCountMax],
     turnover: [props.range.turnoverMin, props.range.turnoverMax],
-
-    // weight: [props.range.weightMin, props.range.weightMax],
   }
-  emit('clearFilter')
+  selectedRange.value = {
+    seller: [null, null],
+    price: [null, null],
+    review: [null, null],
+    orderCount: [null, null],
+    turnover: [null, null],
+  }
 }
 
 const deleteBrandFromFilter = (brandId: number) => {
@@ -125,12 +199,40 @@ const onSubmitBrand = async () => {
   if(requestStatus) foundBrands.value = data;
 }
 
+const updateCustomRange = (rangeType: any) => {
+  const minKey = `${rangeType}Min`;
+  const maxKey = `${rangeType}Max`;
+  selectedRange.value[rangeType][0] = props.range[minKey] !== range.value[rangeType][0]
+    ? range.value[rangeType][0]
+    : null;
+  selectedRange.value[rangeType][1] = props.range[maxKey] !== range.value[rangeType][1]
+    ? range.value[rangeType][1]
+    : null;
+};
+
+const incrementRangeValue = (field: string, index: number) => {
+  if (range.value[field][index] < props.range[`${field}Max`]) {
+    range.value[field][index]++;
+    selectedRange.value[field][index] = range.value[field][index]
+  }
+};
+
+const decrementRangeValue = (field: string, index: number) => {
+  if (range.value[field][index] > props.range[`${field}Min`]) {
+    range.value[field][index]--;
+    selectedRange.value[field][index] = range.value[field][index]
+  }
+};
 
 </script>
 
 <template>
-  <VNavigationDrawer temporary :width="400" location="end" class="scrollable-content" :model-value="props.isDrawerOpen"
+  <VNavigationDrawer touchless temporary :width="428" location="end" class="scrollable-content" :model-value="props.isDrawerOpen" @touchmove.prevent
     @update:model-value="handleDrawerModelValueUpdate">
+    <div v-if="props.isPreloader" class="d-flex position-absolute w-100 h-100 justify-center" style="z-index:1;">
+        <div class="position-absolute w-100 h-100 bg-var-theme-background" style="opacity:0.7" />
+        <PreloaderCircular />
+      </div>
     <div class="d-flex align-center pa-6 pb-4">
       <h6 class="text-h6">
         Фильтр
@@ -143,10 +245,6 @@ const onSubmitBrand = async () => {
     </div>
 
     <PerfectScrollbar ref="ps" :options="{ wheelPropagation: false }" class="h-100">
-      <div v-if="props.isPreloader" class="d-flex position-absolute w-100 h-100 justify-center" style="z-index:1;">
-        <div class="position-absolute w-100 h-100 bg-var-theme-background" style="opacity:0.7" />
-        <PreloaderCircular />
-      </div>
       <VCard class="mt-n4" flat>
         <VCardText>
           <div v-for="(filter, index) in props.filters" :key="index">
@@ -165,7 +263,10 @@ const onSubmitBrand = async () => {
               >
                 <template #label>
                   <div class="text-sm">
-                    <span class="text-secondary">{{ item.key }}</span> <span class="text-disabled">({{ item.doc_count }})</span>
+                    <span class="text-secondary">{{ item.key }}</span> 
+                    <span v-if="filter.key !== 'categoryType' && filter.key !== 'brandType'" class="text-disabled">
+                      ({{ item.doc_count }})
+                    </span>
                   </div>
                 </template>
               </VCheckbox>
@@ -222,8 +323,24 @@ const onSubmitBrand = async () => {
               Продажи от <span class="font-weight-bold">{{ formatNumber(range.orderCount[0]) }}</span> до <span
                 class="font-weight-bold">{{ formatNumber(range.orderCount[1]) }}</span> шт
             </div>
-            <VRangeSlider v-model="range.orderCount" :step="1" :min="props.range.orderCountMin"
-              :max="props.range.orderCountMax" />
+            <div class="d-flex align-center gap-2">
+              <VBtn  icon @click="decrementRangeValue('orderCount', 0)" size="small" density="compact">
+                <VIcon >tabler-minus</VIcon>
+              </VBtn>
+              <VBtn  icon @click="incrementRangeValue('orderCount', 0)" size="small" density="compact">
+                <VIcon>tabler-plus</VIcon>
+              </VBtn>
+              <VRangeSlider v-model="range.orderCount" :step="1" :min="props.range.orderCountMin"
+                :max="props.range.orderCountMax" @update:modelValue="() => {
+                updateCustomRange('orderCount');
+              }" />
+                <VBtn  icon @click="decrementRangeValue('orderCount', 1)" size="small" density="compact">
+                  <VIcon>tabler-minus</VIcon>
+                </VBtn>
+                <VBtn  icon @click="incrementRangeValue('orderCount', 1)" size="small" density="compact">
+                  <VIcon>tabler-plus</VIcon>
+                </VBtn>
+            </div>
           </div>
           <div>
             <VDivider class="mt-3 mb-3" />
@@ -231,8 +348,24 @@ const onSubmitBrand = async () => {
               Оборот от <span class="font-weight-bold">{{ formatNumber(range.turnover[0]) }}</span> до <span
                 class="font-weight-bold">{{ formatNumber(range.turnover[1]) }}</span> 
             </div>
-            <VRangeSlider v-model="range.turnover" :step="1" :min="props.range.turnoverMin"
-              :max="props.range.turnoverMax" />
+            <div class="d-flex align-center gap-2">
+              <VBtn  icon @click="decrementRangeValue('turnover', 0)" size="small" density="compact">
+                <VIcon>tabler-minus</VIcon>
+              </VBtn>
+              <VBtn icon @click="incrementRangeValue('turnover', 0)" size="small" density="compact">
+                <VIcon>tabler-plus</VIcon>
+              </VBtn>
+              <VRangeSlider v-model="range.turnover" :step="1" :min="props.range.turnoverMin"
+                :max="props.range.turnoverMax" @update:modelValue="() => {
+                updateCustomRange('turnover');
+              }" />
+              <VBtn  icon @click="decrementRangeValue('turnover', 1)" size="small" density="compact">
+                <VIcon>tabler-minus</VIcon>
+              </VBtn>
+              <VBtn icon @click="incrementRangeValue('turnover', 1)" size="small"density="compact">
+                <VIcon>tabler-plus</VIcon>
+              </VBtn>
+            </div>
           </div>
           <div>
             <VDivider class="mt-3 mb-3" />
@@ -240,7 +373,24 @@ const onSubmitBrand = async () => {
               Продавцы от <span class="font-weight-bold">{{ formatNumber(range.seller[0]) }}</span> до <span
                 class="font-weight-bold">{{ formatNumber(range.seller[1]) }}</span>
             </div>
-            <VRangeSlider v-model="range.seller" :step="1" :min="props.range.sellerMin" :max="props.range.sellerMax" />
+            <div class="d-flex align-center gap-2">
+              <VBtn  icon @click="decrementRangeValue('seller', 0)" size="small" density="compact">
+                <VIcon>tabler-minus</VIcon>
+              </VBtn>
+              <VBtn  icon @click="incrementRangeValue('seller', 0)" size="small" density="compact">
+                <VIcon>tabler-plus</VIcon>
+              </VBtn>
+              <VRangeSlider v-model="range.seller" :step="1" :min="props.range.sellerMin" :max="props.range.sellerMax"
+              @update:modelValue="() => {
+                updateCustomRange('seller');
+              }" />
+              <VBtn  icon @click="decrementRangeValue('seller', 1)" size="small" density="compact">
+                <VIcon>tabler-minus</VIcon>
+              </VBtn>
+              <VBtn  icon @click="incrementRangeValue('seller', 1)" size="small" density="compact">
+                <VIcon>tabler-plus</VIcon>
+              </VBtn>
+            </div>
           </div>
           <div>
             <VDivider class="mt-3 mb-3" />
@@ -248,8 +398,24 @@ const onSubmitBrand = async () => {
               Цена от <span class="font-weight-bold">{{ formatNumber(range.price[0]) }}</span> до <span
                 class="font-weight-bold">{{ formatNumber(range.price[1]) }}</span> ₸
             </div>
-            <VRangeSlider v-model="range.price" thumb-label="never" :step="1" :min="props.range.priceMin"
-              :max="props.range.priceMax" />
+            <div class="d-flex align-center gap-2">
+              <VBtn  icon @click="decrementRangeValue('price', 0)" size="small" density="compact">
+                <VIcon>tabler-minus</VIcon>
+              </VBtn>
+              <VBtn  icon @click="incrementRangeValue('price', 0)" size="small" density="compact">
+                <VIcon>tabler-plus</VIcon>
+              </VBtn>
+              <VRangeSlider v-model="range.price" thumb-label="never" :step="1" :min="props.range.priceMin"
+                :max="props.range.priceMax" @update:modelValue="() => {
+                updateCustomRange('price');
+              }" />
+              <VBtn  icon @click="decrementRangeValue('price', 1)" size="small" density="compact">
+                <VIcon>tabler-minus</VIcon>
+              </VBtn>
+              <VBtn  icon @click="incrementRangeValue('price', 1)" size="small" density="compact">
+                <VIcon>tabler-plus</VIcon>
+              </VBtn>
+            </div>
           </div>
           <div>
             <VDivider class="mt-3 mb-3" />
@@ -257,7 +423,24 @@ const onSubmitBrand = async () => {
               Отзывы от <span class="font-weight-bold">{{ formatNumber(range.review[0]) }}</span> до <span
                 class="font-weight-bold">{{ formatNumber(range.review[1]) }}</span> шт
             </div>
-            <VRangeSlider v-model="range.review" :step="1" :min="props.range.reviewMin" :max="props.range.reviewMax" />
+            <div class="d-flex align-center gap-2">
+              <VBtn  icon @click="decrementRangeValue('review', 0)" size="small" density="compact">
+                <VIcon>tabler-minus</VIcon>
+              </VBtn>
+              <VBtn  icon @click="incrementRangeValue('review', 0)" size="small" density="compact">
+                <VIcon>tabler-plus</VIcon>
+              </VBtn>
+              <VRangeSlider v-model="range.review" :step="1" :min="props.range.reviewMin" :max="props.range.reviewMax"
+              @update:modelValue="() => {
+                updateCustomRange('review');
+              }" />
+              <VBtn  icon @click="decrementRangeValue('review', 1)" size="small" density="compact">
+                <VIcon>tabler-minus</VIcon>
+              </VBtn>
+              <VBtn  icon @click="incrementRangeValue('review', 1)" size="small" density="compact">
+                <VIcon>tabler-plus</VIcon>
+              </VBtn>
+            </div>
           </div>
         </VCardText>
       </VCard>
