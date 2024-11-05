@@ -69,9 +69,9 @@ fetch()
               <div>
                 <span class="pr-2 font-weight-bold">{{ key + 1 }}</span>
                 <a class="text-link font-weight-semibold text-sm" target="_blank"
-                  :href="`https://kaspi.kz/shop/info/merchant/${offer.merchantId}/address-tab/`">{{ offer.merchantName
+                  :href="`https://halykmarket.kz/merchant/${offer.merchantId}`">{{ offer.merchantName
                   }}</a>
-                <div class="d-flex align-center">
+                <!-- <div class="d-flex align-center">
                   <VRating v-model="offer.merchantRating" class="ml-n1" density="compact" readonly size="x-small" />
                   <div class="pt-1 ml-1">
                     <a target="_blank"
@@ -81,7 +81,7 @@ fetch()
                         ['отзыв', 'отзыва', 'отзывов']) }})
                     </a>
                   </div>
-                </div>
+                </div> -->
                 <div class="mt-2">
                   <VChip v-if="offer.pickup" size="x-small" color="success" rounded="0" class="mr-2">
                     {{ $t('pages.product.pickup') }}
@@ -95,7 +95,7 @@ fetch()
                 </div>
                 <div class="mt-2">
                   <a class="text-secondary text-sm" target="_blank"
-                    :href="`https://kaspi.kz/shop/search/?q=%3AallMerchants%3A${offer.merchantId}`">
+                    :href="`https://halykmarket.kz/merchant/23745?f=merchantName%3A${encodeURI(offer.merchantName)}`">
                     {{ $t('pages.product.see-products') }}
                   </a>
                 </div>
