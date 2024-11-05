@@ -35,7 +35,7 @@ const isDialogVisible = ref(true)
 const close = () => emit('close')
 
 const calculateCanExport = (lastExport) => {
-  const timeDiff = new Date() - new Date(lastExport.created)
+  const timeDiff = new Date() - new Date(lastExport.createdDate)
   if (timeDiff < 2 * 60 * 1000) canExport.value = false
 }
 
@@ -63,7 +63,7 @@ const fetchList = async () => {
     isPreloader.value = false
 
     const sortedData = data.data.sort(
-      (a, b) => new Date(b.created) - new Date(a.created),
+      (a, b) => new Date(b.createdDate) - new Date(a.createdDate),
     )
     const lastExport = sortedData[0]
     calculateCanExport(lastExport)
@@ -114,7 +114,7 @@ socket.on(`HALYK_SHOP_PRODUCT_EXPORT_EVENT_${props.shopId}`, () => fetchList())
                   </a>
                 </th>
                 <th>
-                  <DateFormat :date="expData.created" />
+                  <DateFormat :date="expData.createdDate" />
                 </th>
               </tr>
             </tbody>
