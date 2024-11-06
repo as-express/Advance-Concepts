@@ -78,6 +78,24 @@ const gridClass = () => {
   if (store.selectedShop?.isOrdersFunctionOn) return 'shopProduct__grid__orders'
   return 'shopProduct__grid'
 }
+const iconColor = computed(() => {
+  return props.product.isFavourite ? 'gold' : 'secondary'
+})
+const toggleFavourite = async (product: ITradeShopProduct) => {
+  const isFavourite = !product.isFavourite
+
+  const { requestStatus } = <RequestResult>(
+    await sendPost('shop/product/change-is-favourite', {
+      shopId: props.product.shopId,
+      productId: props.product.productId,
+      isFavourite: isFavourite,
+    })
+  )
+
+  if (requestStatus) {
+    product.isFavourite = isFavourite
+  }
+}
 </script>
 
 <template>
@@ -85,7 +103,22 @@ const gridClass = () => {
     <div class="pl-3 pr-4 pb-4 pt-2">
       <div class="shopProduct__info" style="font-size: 13px">
         <div class="d-flex align-start">
-          <VCheckbox v-model="isSelected" @change="selectProduct" />
+          <div class="d-flex flex-column">
+            <VCheckbox v-model="isSelected" @change="selectProduct" />
+            <VIcon
+              @click="toggleFavourite(props.product)"
+              class="cursor-pointer"
+              :style="{
+                fontSize: '1.5rem',
+              }"
+              :class="{
+                'icon-favourite': props.product.isFavourite,
+                'icon-not-favourite': !props.product.isFavourite,
+              }"
+            >
+              mdi-star
+            </VIcon>
+          </div>
           <ProductImage :img="product.thumbnailUrl" />
           <div class="ml-1">
             <ProductTitle
@@ -209,12 +242,13 @@ const gridClass = () => {
       </div>
     </div>
     <div class="text-sm pa-3 gap-2 d-flex position-relative tr-shop">
-        <ProductComment
-          :shop-id="product.shopId"
-          :shop-product-id="product.id"
-          :text="product.comment || ''"
-        />
-        </div>
+      <ProductComment
+        :shop-id="product.shopId"
+        :shop-product-id="product.id"
+        :product-id="product.productId"
+        :text="product.comment || ''"
+      />
+    </div>
     <div v-if="showAllShopsProducts">
       <div
         v-for="(productItem, i) in store.getRestProducts(product.productId)"
@@ -235,3 +269,13 @@ const gridClass = () => {
     @confirm="deleteShopProduct"
   />
 </template>
+
+<style scoped>
+.icon-favourite {
+  color: gold;
+}
+
+.icon-not-favourite {
+  color: #9e9e9e;
+}
+</style>

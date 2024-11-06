@@ -62,6 +62,8 @@ const filter = {
   minPrice: [],
   category: [],
   brand: [],
+  comment: [],
+  isFavourite: [],
 }
 
 const tableParams = reactive(getTableParams(moduleName, filter))
@@ -509,9 +511,9 @@ const gridClass = () => {
       @close="isExportDialogOpen = false"
     />
     <ProductMarginExportModal
-    v-if="isExportMarginDialogOpen && store.selectedShop?.id"
-    :shop-id="store.selectedShop?.id"
-    @close="isExportMarginDialogOpen = false"
+      v-if="isExportMarginDialogOpen && store.selectedShop?.id"
+      :shop-id="store.selectedShop?.id"
+      @close="isExportMarginDialogOpen = false"
     />
     <MassiveChangeModal
       v-if="isMassiveChangeDialogOpen && store.selectedShop?.id"
