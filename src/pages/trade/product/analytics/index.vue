@@ -271,10 +271,9 @@ const selectTopCategory = (topCategory) => {
     <ProductAnalyticsFilterDrawer v-if="firstLoad" v-model:isDrawerOpen="isFormDrawerVisible"
       :selected-filters="tableParams.filter" :filters="filterList" :range="rangeList" :is-preloader="isPreloader"
       @clear-filter="clearFilter" @update-range="updateRange" :top-category="topCategories || ''"/>
+    <AnalyticsFavoriteProductDialog :showFavoriteProduct="showFavoriteProducts" :rows="favoriteProductsList"
+      @handleFavoriteProducts="handleFavoriteProducts" @fetch-favorites="updateFavoriteProducts()" />
   </section>
-
-  <AnalyticsFavoriteProductDialog :showFavoriteProduct="showFavoriteProducts" :rows="favoriteProductsList"
-    @handleFavoriteProducts="handleFavoriteProducts" @fetch-favorites="updateFavoriteProducts()" />
 </template>
 
 <route lang="yaml">
