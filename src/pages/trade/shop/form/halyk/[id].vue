@@ -224,6 +224,6 @@ const getTitle = () => {
 
 <route lang="yaml">
 meta:
-  action: KaspiShopForm
-  subject: KaspiShop
+  action: HalykShopForm
+  subject: HalykShop
 </route>

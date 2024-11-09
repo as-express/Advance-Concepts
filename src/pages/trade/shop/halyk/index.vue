@@ -610,7 +610,7 @@ const updateShopIgnoreCount = (count: number) => {
                   </div>
                   <p class="text-sm pt-1 text-error">
                     {{
-                      !$can('KaspiShopBot', 'KaspiShop')
+                      !$can('HalykShopBot', 'HalykShop')
                         ? $t('pages.shop.dont-have-access-bot-settings')
                         : '&nbsp;'
                     }}
@@ -678,7 +678,7 @@ const updateShopIgnoreCount = (count: number) => {
                           field="isBotDown"
                           :payload="{ id: row.id }"
                           type="switch"
-                          :disabled="!$can('KaspiShopBot', 'KaspiShop')"
+                          :disabled="!$can('HalykShopBot', 'HalykShop')"
                         />
                       </div>
                     </VTimelineItem>
@@ -712,7 +712,7 @@ const updateShopIgnoreCount = (count: number) => {
                           field="isBotUp"
                           :payload="{ id: row.id }"
                           type="switch"
-                          :disabled="!$can('KaspiShopBot', 'KaspiShop')"
+                          :disabled="!$can('HalykShopBot', 'HalykShop')"
                         />
                       </div>
                     </VTimelineItem>
@@ -748,7 +748,7 @@ const updateShopIgnoreCount = (count: number) => {
                           field="isPushToMinPrice"
                           :payload="{ id: row.id }"
                           type="switch"
-                          :disabled="!$can('KaspiShopBot', 'KaspiShop')"
+                          :disabled="!$can('HalykShopBot', 'HalykShop')"
                         />
                       </div>
                     </VTimelineItem>
@@ -789,7 +789,7 @@ const updateShopIgnoreCount = (count: number) => {
                           api="halyk/shop/update-option"
                           :payload="{ id: row.id }"
                           not-visible-append-null
-                          :disabled="!$can('KaspiShopBot', 'KaspiShop')"
+                          :disabled="!$can('HalykShopBot', 'HalykShop')"
                         />
                       </div>
                     </VTimelineItem>
@@ -829,7 +829,7 @@ const updateShopIgnoreCount = (count: number) => {
                           confirmation-message="Вы уверены что хотите включить функцию 'Не демпинговать межгород'?"
                           confirmation-message-cancel="Вы уверены что хотите отключить функцию 'Не демпинговать межгород'?"
                           type="switch-confirm"
-                          :disabled="!$can('KaspiShopBot', 'KaspiShop')"
+                          :disabled="!$can('HalykShopBot', 'HalykShop')"
                         />
                       </div>
                     </VTimelineItem> -->
@@ -932,6 +932,6 @@ const updateShopIgnoreCount = (count: number) => {
 
 <route lang="yaml">
 meta:
-  action: KaspiShopForm
-  subject: KaspiShop
+  action: HalykShopForm
+  subject: HalykShop
 </route>

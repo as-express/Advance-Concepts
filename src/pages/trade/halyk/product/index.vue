@@ -555,6 +555,6 @@ const gridClass = () => {
 
 <route lang="yaml">
 meta:
-  action: KaspiShopProductForm
-  subject: KaspiShop
+  action: HalykShopProductForm
+  subject: HalykShop
 </route>
