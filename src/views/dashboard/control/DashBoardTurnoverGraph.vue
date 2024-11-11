@@ -98,10 +98,7 @@ watch(() => stats.value, () => {
             },
         },
         dataLabels: {
-            enabled: true,
-            formatter: (val: number) => {
-                return new Intl.NumberFormat().format(val);
-            },
+            enabled: false,
         },
         markers: {
             size: 0,
