@@ -3,6 +3,7 @@ import { ref } from 'vue';
 import ApexCharts from 'vue3-apexcharts';
 import senderRequest, { RequestResult } from '@/shared/request';
 import formatUtils from '@/shared/format.utils';
+import { themeConfig } from '@themeConfig';
 
 const { formatNumber } = formatUtils()
 const {
@@ -17,7 +18,15 @@ const startDatePrevious = ref()
 const endDatePrevious = ref()
 const series = ref<{ name: string; data: { x: number; y: number; }[] }[]>([]);
 const chartOptions = ref();
-
+const theme = computed({
+    get() {
+        return themeConfig.app.theme.value
+    },
+    set(value: typeof themeConfig.app.theme.value) {
+        themeConfig.app.theme.value = value
+        localStorage.setItem(`${themeConfig.app.title}-theme`, value.toString())
+    },
+})
 const fetch = async () => {
     isPreloader.value = true
 
@@ -42,7 +51,22 @@ function generateSeriesData(startDate: Date, endDate: Date, turnoverValues: Arra
     }
     return data;
 }
+const chartRef = ref(null)
 
+watch(theme, (newTheme) => {
+    chartOptions.value.tooltip.theme = newTheme
+    chartOptions.value.xaxis.labels.style.colors =
+        newTheme === 'dark' ? '#FFF' : '#000'
+    chartOptions.value.yaxis.labels.style.colors =
+        newTheme === 'dark' ? '#FFF' : '#000'
+    chartOptions.value.title.style.color =
+        newTheme === 'dark' ? '#FFF' : '#000'
+    chartOptions.value.legend.labels.colors =
+        newTheme === 'dark' ? '#FFF' : '#000'
+    if (chartRef.value) {
+        chartRef.value.updateOptions({ ...chartOptions.value, series: series.value })
+    }
+})
 watch(() => stats.value, () => {
     if (!stats.value) return;
 
@@ -54,9 +78,10 @@ watch(() => stats.value, () => {
     const previousStartAdjusted = new Date(startDatePrevious.value.setMonth(startDatePrevious.value.getMonth() + 1));
     const previousEndAdjusted = new Date(endDatePrevious.value.setMonth(endDatePrevious.value.getMonth() + 1))
 
-    const monthNameCurrent = startDateCurrent.value.toLocaleString('ru-RU', { month: 'long' });
-    const monthNamePrevious = startDatePrevious.value.toLocaleString('ru-RU', { month: 'long' });
-
+    const previousMonthDate = new Date(startDatePrevious.value);
+    previousMonthDate.setMonth(previousMonthDate.getMonth() - 1);
+    const monthNameCurrent = new Intl.DateTimeFormat('ru-RU', { month: 'long' }).format(startDateCurrent.value);
+    const monthNamePrevious = new Intl.DateTimeFormat('ru-RU', { month: 'long' }).format(previousMonthDate);
 
     series.value = [
         { name: monthNameCurrent, data: generateSeriesData(startDateCurrent.value, endDateCurrent.value, stats.value.currentMonth) },
@@ -77,6 +102,9 @@ watch(() => stats.value, () => {
         },
         markers: {
             size: 0,
+            style: {
+                colors: theme.value === 'dark' ? '#FFF' : '#000',
+            },
         },
         fill: {
             type: 'gradient',
@@ -91,7 +119,7 @@ watch(() => stats.value, () => {
         yaxis: {
             labels: {
                 style: {
-                    colors: '#8e8da4',
+                    colors: theme.value === 'dark' ? '#FFF' : '#000',
                 },
                 offsetX: 0,
                 formatter: (val: number) => {
@@ -111,6 +139,9 @@ watch(() => stats.value, () => {
             min: startDatePrevious.value.getTime(),
             max: endDatePrevious.value.getTime(),
             labels: {
+                style: {
+                    colors: theme.value === 'dark' ? '#FFF' : '#000',
+                },
                 rotate: -15,
                 rotateAlways: true,
                 formatter: (val: string, timestamp: number) => {
@@ -125,8 +156,12 @@ watch(() => stats.value, () => {
             text: 'Текущий и прошлый месяц',
             align: 'left',
             offsetX: 14,
+            style: {
+                color: theme.value === 'dark' ? '#FFF' : '#000',  // Dynamic title color
+            },
         },
         tooltip: {
+            theme: theme.value,
             custom: ({ series, seriesIndex, dataPointIndex, w }: { series: number[], seriesIndex: number, dataPointIndex: number, w: any }) => {
                 const value = series[seriesIndex][dataPointIndex];
 
@@ -149,6 +184,9 @@ watch(() => stats.value, () => {
             position: 'top',
             horizontalAlign: 'right',
             offsetX: -10,
+            labels: {
+                colors: theme.value === 'dark' ? '#FFF' : '#000',  
+            },
         },
     }
 }, { immediate: true })
@@ -186,7 +224,7 @@ const generateStatRow = (label: string, value: string | number, valueClass = '')
 
 <template>
     <VCard v-if="!isPreloader" class="p-5">
-        <ApexCharts type="area" height="350" :options="chartOptions" :series="series" />
+        <ApexCharts ref="chartRef" type="area" height="350" :options="chartOptions" :series="series" />
     </VCard>
 </template>
 
