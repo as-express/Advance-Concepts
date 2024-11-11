@@ -24,5 +24,5 @@ export default interface ITradeShopProduct {
   isPromo: boolean
   currentCommission: number
   dampingLevel?: string
+  isFavourite: boolean
 }
-
