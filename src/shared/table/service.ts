@@ -27,12 +27,16 @@ export function getTableParams(moduleName: string, filter = {}, range = null) {
       sortBy: 'id',
       isSortDesc: true,
     },
-    shopId: null
+    shopId: null,
   }
 
   if (range) params.range = range
 
-  if (moduleName === TABLE_MODULE.SHOP_PRODUCT) params.shopId = -1
+  if (
+    moduleName === TABLE_MODULE.SHOP_PRODUCT ||
+    moduleName === TABLE_MODULE.HALYK_SHOP_PRODUCT
+  )
+    params.shopId = -1
 
   const savedTableParams = localStorage.getItem(`${moduleName}_TABLE_PARAMS`)
 
@@ -45,10 +49,10 @@ export function saveTableParams(moduleName: string, params: unknown) {
 
 export function getModuleVisibleElements(
   moduleName: string,
-  initParams: unknown
+  initParams: unknown,
 ) {
   const savedModuleVisibleElements = localStorage.getItem(
-    `${moduleName}_MODULE_VISIBLE_ELEMENTS`
+    `${moduleName}_MODULE_VISIBLE_ELEMENTS`,
   )
 
   return savedModuleVisibleElements
@@ -58,7 +62,7 @@ export function getModuleVisibleElements(
 export function saveModuleVisibleElements(moduleName: string, params: unknown) {
   localStorage.setItem(
     `${moduleName}_MODULE_VISIBLE_ELEMENTS`,
-    JSON.stringify(params)
+    JSON.stringify(params),
   )
 }
 
@@ -66,7 +70,7 @@ export function getPaginationData(
   count: number,
   currentPage: number,
   perPage: number,
-  totalRows: number
+  totalRows: number,
 ) {
   const firstIndex = count ? (currentPage - 1) * perPage + 1 : 0
   let lastIndex = count + (currentPage - 1) * perPage

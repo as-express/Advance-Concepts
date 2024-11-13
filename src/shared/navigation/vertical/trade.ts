@@ -4,7 +4,7 @@ export default [
     title: 'nav.shop-kaspi',
     label: 'Магазины KASPI',
     icon: { icon: 'tabler-building-store' },
-    to: { name: 'trade-shop-type', params: { type: 'kaspi' } },
+    to: 'trade-shop-kaspi',
     subject: 'KaspiShop',
     action: 'KaspiShopForm',
   },

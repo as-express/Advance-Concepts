@@ -2,6 +2,7 @@
 interface Props {
   id: string
   name: string
+  url?: string
 }
 
 const props = defineProps<Props>()
@@ -9,7 +10,11 @@ const props = defineProps<Props>()
 
 <template>
   <a
-    :href="`https://kaspi.kz/shop/p/p-${props.id}`"
+    :href="
+      props.url
+        ? `https://halykmarket.kz${props.url}`
+        : `https://kaspi.kz/shop/p/p-${props.id}`
+    "
     class="text-subtitle-2 text-primary"
     target="_blank"
   >

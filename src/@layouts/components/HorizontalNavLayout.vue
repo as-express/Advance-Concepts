@@ -61,7 +61,6 @@ router.afterEach(() => {
         </div>
       </div>
     </div>
-
     <main class="layout-page-content">
       <template v-if="$slots['content-loading']">
         <template v-if="shallShowPageLoading">
