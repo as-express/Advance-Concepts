@@ -13,6 +13,9 @@ import { TABLE_MODULE } from '@/shared/table/consts'
 import ProductAnalyticsFilterDrawer from '@/views/trade/product/analytics/ProductAnalyticsFilterDrawer.vue'
 import AuthorizedTable from '@/views/components/table/AuthorizedTable.vue'
 import MockTable from '@/views/components/table/MockTable.vue'
+import {TOP_CATEGORIES} from '../consts'
+import { getUserData } from '@/app/router/utils'
+import AnalyticsFavoriteProductDialog from '@/views/components/AnalyticsFavoriteProductDialog.vue'
 
 const { formatNumber } = formatUtils()
 
@@ -29,15 +32,23 @@ const { sendGet, sendPost } = senderRequest()
 const totalPrice = ref(0)
 const filterList = ref([])
 const rangeList = ref()
+const favoriteProductsList = ref([])
+const showFavoriteProducts = ref(false); 
+const topCategories = ref()
+
 
 const filter = {
   category: [],
   brand: [],
-
+  brandType: [],
+  categoryType: [],
+  topCategory: [],
   // rating: [],
 }
 
 const tableParams = reactive(getTableParams(moduleName, filter))
+ 
+const userData = reactive(getUserData())
 
 const minimiseRangeBounds = (range: object) => {
   let tempRange = {}
@@ -51,8 +62,6 @@ const minimiseRangeBounds = (range: object) => {
 const fetchRows = async () => {
   isPreloader.value = true
   saveTableParams(moduleName, tableParams)
-
-
   const { requestStatus, data } = <RequestResult> await sendGet('product-analytics/get-list', tableParams)
   if (requestStatus) {
     const { list, total, pages, filters, range, isUseAnalytics } = data
@@ -67,7 +76,22 @@ const fetchRows = async () => {
   isPreloader.value = false
 }
 
+
+
+const handleFavoriteProducts = async (show: boolean) => {
+  showFavoriteProducts.value = show;
+}
+
+const updateFavoriteProducts = async () => {
+  const { requestStatus, data } = <RequestResult>await sendGet('/product-analytics/favorite-product/get-list', { partnerId: userData.partnerId.toString() });
+
+  if (requestStatus) {
+    favoriteProductsList.value = data.list
+  }
+}
+
 watchEffect(fetchRows)
+watchEffect(updateFavoriteProducts)
 
 watchEffect(() => {
   if (tableParams.pagination.currentPage > totalPages.value)
@@ -131,6 +155,21 @@ const clearSearch = () => {
   tableParams.search = '';
 }
 
+const selectTopCategory = (topCategory) => {
+  clearFilter();
+  if (topCategories.value === topCategory.title) {
+    topCategories.value = null;
+    tableParams.topCategory = null
+    tableParams.sort.sortBy = 'id'
+  } else {
+    topCategories.value = topCategory.title;
+    tableParams.topCategory = topCategory.value
+    tableParams.sort.sortBy = 'orderCount'
+    tableParams.sort.isSortDesc = true
+  }
+};
+
+
 </script>
 
 <template>
@@ -139,6 +178,43 @@ const clearSearch = () => {
       <VCol cols="12">
         <VCard title="Аналитика товаров">
           <VDivider />
+          <VCardText class="text-caption px-6 py-2 font-weight-bold">
+            ТОП 100 ТОВАРОВ
+          </VCardText>
+          <VSlideGroup
+          v-model="topCategories"
+          selected-class="bg-primary"
+          show-arrows
+          class="px-3"
+        >
+          <VSlideGroupItem
+            v-for="topCategory in TOP_CATEGORIES"
+            :key="topCategory.title"
+          >
+            <VHover v-slot:default="{ isHovering, props }" close-delay="200">
+              <VCard
+                :elevation="isHovering ? 16 : 2"
+                :class="['ma-3 p-4 d-flex flex-column justify-space-between', { 'bg-primary': tableParams.topCategory === topCategory.value }, { 'on-hover': isHovering }]"
+                height="175px"
+                width="175px"
+                @click="selectTopCategory(topCategory)"
+                :disabled="isPreloader"
+                style="border: 0.1px solid  !important;"
+                variant="outlined"
+                justify="space-between"
+              >
+                <VImg
+                  :src="topCategory.icon"
+                  height="130px"
+                  width="130px"
+                />
+                <VCardText class="text-caption font-weight-bold pa-0" align="center">
+                  {{ topCategory.title }}
+                </VCardText>
+              </VCard>
+            </VHover>
+          </VSlideGroupItem>
+        </VSlideGroup>
           <VCardText class="pt-3">
             <div class="mb-3 text-warning">
               Хотите посмотреть определенный товар? Скопируйте с KASPI код товара и вставьте в поиск, пример: 109805124
@@ -158,6 +234,9 @@ const clearSearch = () => {
                   @input="onSearch" />
               </VResponsive>
               <VSpacer />
+              <VBtn variant="outlined" color="primary" prepend-icon="mdi-star" @click="handleFavoriteProducts(!showFavoriteProducts)">
+                Избранные
+              </VBtn>
               <VBtn variant="outlined" color="primary" prepend-icon="tabler-filter" @click="isFormDrawerVisible = true">
                 Фильтр
               </VBtn>
@@ -170,6 +249,8 @@ const clearSearch = () => {
             <component :is="isAuthorized? AuthorizedTable : MockTable" 
             :rows="rows" 
             :tableParams = "tableParams" 
+            :favoriteProductsList="favoriteProductsList"
+            @fetch-favorites="updateFavoriteProducts()"
             @sorted="onSorted"
             @change="(buyAnalytics())" 
             @fetchRows ="fetchRows()"/>
@@ -189,7 +270,9 @@ const clearSearch = () => {
     </VRow>
     <ProductAnalyticsFilterDrawer v-if="firstLoad" v-model:isDrawerOpen="isFormDrawerVisible"
       :selected-filters="tableParams.filter" :filters="filterList" :range="rangeList" :is-preloader="isPreloader"
-      @clear-filter="clearFilter" @update-range="updateRange" />
+      @clear-filter="clearFilter" @update-range="updateRange" :top-category="topCategories || ''"/>
+    <AnalyticsFavoriteProductDialog :showFavoriteProduct="showFavoriteProducts" :rows="favoriteProductsList"
+      @handleFavoriteProducts="handleFavoriteProducts" @fetch-favorites="updateFavoriteProducts()" />
   </section>
 </template>
 
@@ -198,3 +281,9 @@ meta:
   action: ProductAnalyticsRead
   subject: ProductAnalytics
 </route>
+
+<style lang="scss" scoped>
+.img-fill {
+  object-fit: fill;
+}
+</style>

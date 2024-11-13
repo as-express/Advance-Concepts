@@ -24,7 +24,9 @@ export default interface ITradeShopProduct {
   isPromo: boolean
   currentCommission: number
   dampingLevel?: string
+  isFavourite: boolean
 }
+
 
 export interface IHalykTradeShopProduct {
   id: number
@@ -53,3 +55,4 @@ export interface IHalykTradeShopProduct {
   productCabinetId: string
   marketUrl: string
 }
+

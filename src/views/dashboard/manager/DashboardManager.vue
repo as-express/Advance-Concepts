@@ -6,10 +6,16 @@ import DashboardKaspiBot from '@/views/dashboard/control/DashboardKaspiBot.vue'
 import DashboardFinance from '@/views/dashboard/control/DashboardFinance.vue'
 import DashboardProductAnalytics from '@/views/dashboard/control/DashboardProductAnalytics.vue'
 import DashboardMyStats from '@/views/dashboard/manager/DashboardMyStats.vue'
+import DashBoardTurnoverGraph from '../control/DashBoardTurnoverGraph.vue'
+import DashboardRefill from '@/views/dashboard/control/DashboardRefill.vue'
+
 </script>
 
 <template>
   <VRow>
+    <VCol cols="12" md="12">
+      <DashBoardTurnoverGraph />
+    </VCol>
     <VCol cols="12" md="6">
       <VRow>
         <VCol cols="12" md="12">
@@ -17,6 +23,12 @@ import DashboardMyStats from '@/views/dashboard/manager/DashboardMyStats.vue'
         </VCol>
         <VCol cols="12" md="12">
           <DashboardHealth />
+        </VCol>
+        <VCol
+          cols="12"
+          md="12"
+        >
+          <DashboardRefill />
         </VCol>
       </VRow>
     </VCol>
