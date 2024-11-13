@@ -85,7 +85,7 @@ const fetchMods = async () => {
   isPreloaderMods.value = true
 
   const { requestStatus, data } = <RequestResult> await sendGet('mod/get-list-for-employee', {
-    employeeId: currentRoute.params.id !== 'new' ? currentRoute.params.id : 0,
+    id: currentRoute.params.id !== 'new' ? currentRoute.params.id : 0,
   })
 
   if (requestStatus) {
