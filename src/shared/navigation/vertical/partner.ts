@@ -21,14 +21,14 @@ export default [
     subject: 'KaspiShop',
     action: 'KaspiShopProductForm',
   },
-  // { heading: 'Остальное' },
-  // {
-  //   title: 'Сотрудники',
-  //   icon: { icon: 'tabler-users' },
-  //   to: 'users',
-  //   action: 'EmployeeForm',
-  //   subject: 'Employee',
-  // },
+  { heading: 'Остальное' },
+  {
+    title: 'Сотрудники',
+    icon: { icon: 'tabler-users' },
+    to: 'users',
+    action: 'EmployeeForm',
+    subject: 'Employee',
+  },
   {
     title: 'nav.analytics',
     label: 'Аналитика товаров',

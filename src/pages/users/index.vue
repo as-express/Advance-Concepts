@@ -182,13 +182,14 @@ const resolveRole = (role: string) => {
               <thead>
                 <tr>
                   <th scope="col">
-                    <SortField
+                    <!-- <SortField
                       :label="'ID'"
                       field="id"
                       :sort-by="tableParams.sort.sortBy"
                       :desc="tableParams.sort.isSortDesc"
                       @sorted="sorted"
-                    />
+                    /> -->
+                    ID
                   </th>
                   <th scope="col">
                     Имя
@@ -204,7 +205,7 @@ const resolveRole = (role: string) => {
                   >
                     Должность
                   </th>
-                  <th scope="col">
+                  <!-- <th scope="col">
                     <SortField
                       label="Баланс"
                       field="balance"
@@ -212,7 +213,7 @@ const resolveRole = (role: string) => {
                       :desc="tableParams.sort.isSortDesc"
                       @sorted="sorted"
                     />
-                  </th>
+                  </th>  -->
                   <th
                     v-if="userData.role === 'SUPERADMIN' || userData.role === 'ADMIN'"
                     scope="col"
@@ -228,13 +229,14 @@ const resolveRole = (role: string) => {
                   <th
                     scope="col"
                   >
-                    <SortField
+                    Регистрация
+                    <!-- <SortField
                       label="Регистрация"
                       field="created"
                       :sort-by="tableParams.sort.sortBy"
                       :desc="tableParams.sort.isSortDesc"
                       @sorted="sorted"
-                    />
+                    /> -->
                   </th>
                   <th scope="col">
                     Статус
@@ -274,7 +276,7 @@ const resolveRole = (role: string) => {
                     {{ resolveRole(row.role) }}
                   </td>
                   <td>{{ row.position }}</td>
-                  <td>{{ formatNumber(row.balance) }} ₸</td>
+                  <!-- <td>{{ formatNumber(row.balance) }} ₸</td> -->
                   <td v-if="userData.role === 'SUPERADMIN' || userData.role === 'ADMIN'">
                     {{ row.referalPercent }}%
                   </td>

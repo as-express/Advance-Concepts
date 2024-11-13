@@ -52,13 +52,13 @@ export default [
   //   subject: 'Order',
   //   action: 'OrderRead',
   // },
-  // {
-  //   title: 'Сотрудники',
-  //   icon: { icon: 'tabler-users' },
-  //   to: 'users',
-  //   action: 'EmployeeForm',
-  //   subject: 'Employee',
-  // },
+  {
+    title: 'Сотрудники',
+    icon: { icon: 'tabler-users' },
+    to: 'users',
+    action: 'EmployeeForm',
+    subject: 'Employee',
+  },
   // {
   //   title: 'OMARKET',
   //   icon: { icon: 'tabler-list' },
