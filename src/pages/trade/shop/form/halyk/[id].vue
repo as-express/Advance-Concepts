@@ -140,11 +140,14 @@ const getTitle = () => {
                   :rules="[requiredValidator]"
                 />
                 <div class="mt-4 d-flex justify-space-between">
-                  <BackFormBtn
-                    :back-url="{
-                      name: 'trade-shop-halyk',
-                    }"
-                  />
+                  <VBtn
+                    variant="tonal"
+                    color="secondary"
+                    to="/trade/shop/halyk"
+                  >
+                    <VIcon icon="tabler-chevron-left" class="mr-1" />
+                    Назад
+                  </VBtn>
                   <SubmitBtn :preloader="isPreloader" />
                 </div>
               </VForm>
@@ -184,11 +187,14 @@ const getTitle = () => {
                   Каспи.
                 </p>
                 <div class="mt-4 d-flex justify-space-between">
-                  <BackFormBtn
-                    :back-url="{
-                      name: 'trade-shop-halyk',
-                    }"
-                  />
+                  <VBtn
+                    variant="tonal"
+                    color="secondary"
+                    to="/trade/shop/halyk"
+                  >
+                    <VIcon icon="tabler-chevron-left" class="mr-1" />
+                    Назад
+                  </VBtn>
                   <SubmitBtn :preloader="isPreloader" />
                 </div>
               </VForm>
