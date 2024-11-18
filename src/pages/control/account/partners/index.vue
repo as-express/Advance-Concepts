@@ -121,6 +121,7 @@ const filters = {
   overduePayment: false,
   disabled: false,
   analytics: false,
+  freezed: false,
 }
 
 interface Emit {
