@@ -1,21 +1,17 @@
 <script setup lang="ts">
-
-import { ref, computed} from 'vue'
+import { ref, computed } from 'vue'
 // const toggles = ref([ true, false])
-const isTurboOn = computed(() => mode.value === 'turbo');
-const isTurboPlusOn = computed(() => mode.value === 'turboPlus');
-
+const isTurboOn = computed(() => mode.value === 'turbo')
+const isTurboPlusOn = computed(() => mode.value === 'turboPlus')
 
 const mode = ref('turbo')
 const handleToggleChange = (newMode: string) => {
   if (mode.value === newMode) {
     // Если текущий режим уже активен, не делаем ничего
     return
-  } 
+  }
   mode.value = newMode
 }
-
-
 
 const prices = ref<Record<string, Array<string>>>({
   // standard: [
@@ -38,7 +34,7 @@ const prices = ref<Record<string, Array<string>>>({
     '50 000 ₸',
   ],
   turboPlus: [
-  '20 000 ₸',
+    '20 000 ₸',
 
     '60 000 ₸',
     '70 000 ₸',
@@ -72,10 +68,10 @@ const currentPrice = computed(() => {
       </div>
     </div>
 
-    <div class="mb-10 rounded-xl " cols="12" md="4">
-      <div class="text-center " title="Speed">
+    <div class="rounded-xl" cols="12" md="4">
+      <div class="text-center" title="Speed">
         <div
-          class="d-flex  justify-evenly align-center rounded  custom-color max-w-fit m-auto"
+          class="d-flex justify-evenly align-center rounded custom-color max-w-fit m-auto"
         >
           <!-- <VCol cols="3">
             <VCardText class="d-flex flex-column align-center gap-4">
@@ -103,7 +99,7 @@ const currentPrice = computed(() => {
                 <label class="switch">
                   <input
                     type="checkbox"
-                     :disabled="mode === 'turbo'"
+                    :disabled="mode === 'turbo'"
                     :checked="mode === 'turbo'"
                     @change="handleToggleChange('turbo')"
                   />
@@ -131,6 +127,14 @@ const currentPrice = computed(() => {
             </VCardText>
           </VCol>
         </div>
+      </div>
+    </div>
+    <div class="text-center mt-2 mb-10">
+      <div class="text-secondary font-weight-semibold text-success text-center">
+        <span v-if="mode === 'turbo'"
+          >Средняя скорость бота от 3 до 5 минут</span
+        >
+        <span v-else>Средняя скорость бота от 1 до 3 минут</span>
       </div>
     </div>
 
