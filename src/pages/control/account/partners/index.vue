@@ -315,6 +315,10 @@ const filterItems = [
     value: 'paid',
   },
   {
+    name: 'Замороженные',
+    value: 'freezed',
+  },
+  {
     name: 'Низкий баланс',
     value: 'lowBalance',
   },
