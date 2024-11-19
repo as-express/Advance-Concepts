@@ -205,6 +205,10 @@
     "toast": true,
     "title": "Старые товары будут удалены",
     "icon": "success"
+  },
+  "SUCCESS_SHOP_PRODUCT_SYNC": {
+    "toast": true,
+    "title": "Товар успешно синхронизирован",
+    "icon": "success"
   }
-
 }

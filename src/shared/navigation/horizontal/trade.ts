@@ -1,17 +1,17 @@
 export default [
   {
-    title: 'nav.shop-kaspi',
-    label: 'Магазины KASPI',
-    icon: { icon: 'tabler-building-store' },
-    to: { name: 'trade-shop-type', params: { type: 'kaspi' } },
-    subject: 'KaspiShop',
-    action: 'KaspiShopForm',
-  },
-  {
-    title: 'nav.orders-kaspi',
-    label: 'Товары KASPI',
-    icon: { icon: 'tabler-package' },
+    title: 'KASPI',
+    label: 'KASPI',
+    icon: { icon: 'tabler-menu-2' },
     children: [
+      {
+        title: 'nav.shop-kaspi',
+        label: 'Магазины KASPI',
+        icon: { icon: 'tabler-building-store' },
+        to: 'trade-shop-kaspi',
+        subject: 'KaspiShop',
+        action: 'KaspiShopForm',
+      },
       {
         title: 'nav.orders-kaspi',
         icon: { icon: 'tabler-package' },
@@ -25,6 +25,36 @@ export default [
         to: 'trade-order',
         subject: 'Order',
         action: 'OrderRead',
+      },
+      {
+        title: 'nav.reviewsKaspi',
+        label: 'Отзывы KASPI',
+        icon: { icon: 'tabler-messages' },
+        to: 'trade-shop-kaspi-reviews',
+        subject: 'Reviews',
+        action: 'KaspiReviews',
+      },
+    ],
+  },
+  {
+    title: 'HALYK',
+    label: 'HALYK',
+    icon: { icon: 'tabler-menu-2' },
+    children: [
+      {
+        title: 'nav.shop-halyk',
+        label: 'Магазины HALYK',
+        icon: { icon: 'tabler-building-store' },
+        to: 'trade-shop-halyk',
+        subject: 'HalykShop',
+        action: 'HalykShopForm',
+      },
+      {
+        title: 'nav.orders-halyk',
+        icon: { icon: 'tabler-package' },
+        to: 'trade-halyk-product',
+        subject: 'HalykShop',
+        action: 'HalykShopProductForm',
       },
     ],
   },
@@ -52,13 +82,13 @@ export default [
   //   subject: 'Order',
   //   action: 'OrderRead',
   // },
-  {
-    title: 'Сотрудники',
-    icon: { icon: 'tabler-users' },
-    to: 'users',
-    action: 'EmployeeForm',
-    subject: 'Employee',
-  },
+  // {
+  //   title: 'Сотрудники',
+  //   icon: { icon: 'tabler-users' },
+  //   to: 'users',
+  //   action: 'EmployeeForm',
+  //   subject: 'Employee',
+  // },
   // {
   //   title: 'OMARKET',
   //   icon: { icon: 'tabler-list' },

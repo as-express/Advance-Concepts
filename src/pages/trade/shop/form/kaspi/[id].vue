@@ -59,10 +59,8 @@ const fetch = async () => {
       if (authType.value === 'email') {
         email.value = entity.login
         password.value = entity.password
-      }
-      else phone.value = entity.login
-    }
-    else entityNotFound.value = true
+      } else phone.value = entity.login
+    } else entityNotFound.value = true
   }
   isPreloader.value = false
 }
@@ -80,7 +78,7 @@ const sendForm = async () => {
     password: authType.value === 'email' ? password.value : sms.value,
   }
 
-  const { requestStatus } = <RequestResult> await sendPost('shop/form', formData)
+  const { requestStatus } = <RequestResult>await sendPost('shop/form', formData)
 
   if (requestStatus) {
     if (authType.value === 'email')
@@ -114,9 +112,9 @@ const getTitle = () => {
           <VRow>
             <VCol cols="12">
               <VAlert class="text-warning text-sm mb-4 mt-n1">
-                Для работы системы необходим доступ к Вашему кабинету KASPI.<br>
-                Вы можете быть спокойны. Данные шифруются и не разглашаются.<br>
-                Если сомниваетесь, можем подписать договор и NDA.
+                Для работы системы необходим доступ к Вашему кабинету KASPI.<br />
+                Вы можете быть спокойны. Данные шифруются и не разглашаются.<br />
+                Если сомневаетесь, можем подписать договор и NDA.
               </VAlert>
               <VRadioGroup v-model="authType" class="custom-radio-options">
                 <VRow>
@@ -178,12 +176,14 @@ const getTitle = () => {
                   :rules="[requiredValidator]"
                 />
                 <div class="mt-4 d-flex justify-space-between">
-                  <BackFormBtn
-                    :back-url="{
-                      name: 'trade-shop-type',
-                      params: { type: 'kaspi' },
-                    }"
-                  />
+                  <VBtn
+                    variant="tonal"
+                    color="secondary"
+                    to="/trade/shop/kaspi"
+                  >
+                    <VIcon icon="tabler-chevron-left" class="mr-1" />
+                    Назад
+                  </VBtn>
                   <SubmitBtn :preloader="isPreloader" />
                 </div>
               </VForm>
@@ -219,15 +219,18 @@ const getTitle = () => {
                     :width="2"
                     size="x-small"
                   />
-                  Переведем вас на главную страницу,когда получим пароль от Каспи.
+                  Переведем вас на главную страницу,когда получим пароль от
+                  Каспи.
                 </p>
                 <div class="mt-4 d-flex justify-space-between">
-                  <BackFormBtn
-                    :back-url="{
-                      name: 'trade-shop-type',
-                      params: { type: 'kaspi' },
-                    }"
-                  />
+                  <VBtn
+                    variant="tonal"
+                    color="secondary"
+                    to="/trade/shop/kaspi"
+                  >
+                    <VIcon icon="tabler-chevron-left" class="mr-1" />
+                    Назад
+                  </VBtn>
                   <SubmitBtn :preloader="isPreloader" />
                 </div>
               </VForm>

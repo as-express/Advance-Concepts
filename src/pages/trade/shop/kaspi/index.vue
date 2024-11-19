@@ -18,7 +18,6 @@ import ShopBlocked from '@/views/trade/shop/ShopBlocked.vue'
 import ShopIgnoreModal from '@/views/trade/shop/ShopIgnoreModal.vue'
 import ShopUpdateCategoryMarginAllStyleModal from '@/views/trade/shop/ShopUpdateCategoryMarginModal.vue'
 
-
 const isConfirmDeleteDialogOpen = ref(false)
 const isConfirmEnableXmlDialogOpen = ref(false)
 const isShopIgnoreDialogOpen = ref(false)
@@ -31,8 +30,6 @@ const { sendGet, sendPost } = senderRequest()
 const currentRouter = useRouter()
 const currentRoute = useRoute()
 const shopTypeId = currentRoute.params.type
-
-if (currentRoute.params.id !== 'kaspi') currentRouter.push('/trade/shop/kaspi/')
 
 const fetchRows = async () => {
   preloader.value = true
@@ -442,7 +439,11 @@ const updateState = async () => {
                         />
                       </div>
                     </VTimelineItem>
-                    <VTimelineItem v-if="row.isExternalParseOn" size="x-small" fill-dot>
+                    <VTimelineItem
+                      v-if="row.isExternalParseOn"
+                      size="x-small"
+                      fill-dot
+                    >
                       <template #icon>
                         <div class="v-timeline-avatar-wrapper rounded-circle">
                           <VAvatar size="x-small">
@@ -631,11 +632,19 @@ const updateState = async () => {
                       </div>
                     </VTimelineItem>
 
-                    <VTimelineItem v-if="row.id == 245 || row.id == 246" size="x-small" fill-dot>
+                    <VTimelineItem
+                      v-if="row.id == 245 || row.id == 246"
+                      size="x-small"
+                      fill-dot
+                    >
                       <template #icon>
                         <div class="v-timeline-avatar-wrapper rounded-circle">
                           <VAvatar size="x-small">
-                            <VIcon size="16" icon="tabler-arrow-bar-up" color="secondary" />
+                            <VIcon
+                              size="16"
+                              icon="tabler-arrow-bar-up"
+                              color="secondary"
+                            />
                           </VAvatar>
                           <VTooltip
                             location="top"
@@ -650,9 +659,7 @@ const updateState = async () => {
                         </div>
                       </template>
                       <div class="d-flex justify-space-between text-subtitle-2">
-                        <span class="font-weight-regular">
-                          Маржа
-                        </span>
+                        <span class="font-weight-regular"> Маржа </span>
                         <InputEditable
                           v-model:value="row.margin"
                           append=" %"
@@ -664,14 +671,21 @@ const updateState = async () => {
                           :disabled="!$can('KaspiShopBot', 'KaspiShop')"
                         />
                       </div>
-                      
                     </VTimelineItem>
 
-                    <VTimelineItem v-if="row.id == 245 || row.id == 246" size="x-small" fill-dot>
+                    <VTimelineItem
+                      v-if="row.id == 245 || row.id == 246"
+                      size="x-small"
+                      fill-dot
+                    >
                       <template #icon>
                         <div class="v-timeline-avatar-wrapper rounded-circle">
                           <VAvatar size="x-small">
-                            <VIcon size="16" icon="tabler-arrow-bar-to-down" color="secondary" />
+                            <VIcon
+                              size="16"
+                              icon="tabler-arrow-bar-to-down"
+                              color="secondary"
+                            />
                           </VAvatar>
                           <VTooltip
                             location="top"
@@ -687,9 +701,7 @@ const updateState = async () => {
                       </template>
 
                       <div class="d-flex justify-space-between text-subtitle-2">
-                        <span class="font-weight-regular">
-                          Мин маржа
-                        </span>
+                        <span class="font-weight-regular"> Мин маржа </span>
                         <InputEditable
                           v-model:value="row.minMargin"
                           append=" %"
@@ -703,11 +715,19 @@ const updateState = async () => {
                       </div>
                     </VTimelineItem>
 
-                    <VTimelineItem v-if="row.id == 245 || row.id == 246" size="x-small" fill-dot>
+                    <VTimelineItem
+                      v-if="row.id == 245 || row.id == 246"
+                      size="x-small"
+                      fill-dot
+                    >
                       <template #icon>
                         <div class="v-timeline-avatar-wrapper rounded-circle">
                           <VAvatar size="x-small">
-                            <VIcon size="16" icon="tabler-category" color="secondary" />
+                            <VIcon
+                              size="16"
+                              icon="tabler-category"
+                              color="secondary"
+                            />
                           </VAvatar>
                           <VTooltip
                             location="top"
@@ -724,12 +744,15 @@ const updateState = async () => {
 
                       <div class="d-flex justify-space-between text-subtitle-2">
                         <span class="font-weight-regular">
-                           {{ $t('pages.shop.margin-by-category') }}
-
+                          {{ $t('pages.shop.margin-by-category') }}
                         </span>
 
                         <div class="textarea-container">
-                          <span class="text-caption text-link" @click="openCategoryMarginDialog(row.id)">{{ $t('pages.common.edit') }}</span>
+                          <span
+                            class="text-caption text-link"
+                            @click="openCategoryMarginDialog(row.id)"
+                            >{{ $t('pages.common.edit') }}</span
+                          >
                         </div>
                       </div>
                     </VTimelineItem>
