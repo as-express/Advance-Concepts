@@ -42,9 +42,15 @@ fetch()
 
 function generateSeriesData(startDate: Date, endDate: Date, turnoverValues: Array<any>) {
     const data = [];
-    let currentDate = startDate.getTime();
+    const adjustedEndDate = new Date(endDate.getTime());
+    adjustedEndDate.setHours(adjustedEndDate.getHours() + 5);
+
+    const startTimestamp = startDate.getTime();
+    const endTimestamp = adjustedEndDate.getTime();
+
+    let currentDate = startTimestamp;
     let index = 0;
-    while (currentDate <= endDate.getTime()) {
+    while (currentDate <= endTimestamp) {
         data.push({ x: currentDate, y: turnoverValues[index].turnover[0].totalSum });
         index++
         currentDate += 24 * 60 * 60 * 1000;
