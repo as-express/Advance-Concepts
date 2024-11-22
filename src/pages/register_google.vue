@@ -44,9 +44,9 @@ const {
 } = senderRequest()
 
 const register = async () => {
-//   const { requestStatus } = <RequestResult> await sendPost('partner/register', formData.value)
+  const { requestStatus } = <RequestResult> await sendPost('partner/register', formData.value)
 
-//   if (requestStatus)
+  if (requestStatus)
     await router.push('/thankyou')
 }
 
