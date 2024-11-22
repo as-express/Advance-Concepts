@@ -44,9 +44,9 @@ const {
 } = senderRequest()
 
 const register = async () => {
-  const { requestStatus } = <RequestResult> await sendPost('partner/register', formData.value)
+//   const { requestStatus } = <RequestResult> await sendPost('partner/register', formData.value)
 
-  if (requestStatus)
+//   if (requestStatus)
     await router.push('/thankyou')
 }
 
@@ -117,7 +117,7 @@ const onSubmit = () => {
             class="app-logo mb-4"
           />
           <h5 class="text-h5 font-weight-semibold mb-2">
-            Регистрация в DEMETRA 🚀@@@@@
+            Регистрация в DEMETRA 🚀
           </h5>
           <p class="mb-0">
             Прокачай онлайн продажи на максимум!
