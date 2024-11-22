@@ -17,6 +17,8 @@ const endDateCurrent = ref()
 const startDatePrevious = ref()
 const endDatePrevious = ref()
 const series = ref<{ name: string; data: { x: number; y: number; }[] }[]>([]);
+const monthNameCurrent = ref()
+const monthNamePrevious = ref()
 const chartOptions = ref();
 const theme = computed({
     get() {
@@ -50,14 +52,55 @@ function generateSeriesData(startDate: Date, endDate: Date, turnoverValues: Arra
 
     let currentDate = startTimestamp;
     let index = 0;
+    let missingIndex = 0
     while (currentDate <= endTimestamp) {
-        data.push({ x: currentDate, y: turnoverValues[index].turnover[0].totalSum });
+         const currentDay = new Date(currentDate).toISOString().split('T')[0];
+        const snapshotDay = turnoverValues[index]?.snapshotDate
+            ? new Date(turnoverValues[index].snapshotDate).toISOString().split('T')[0]
+            : null;
+
+        if (snapshotDay === currentDay || !turnoverValues[index] ) {
+            data.push({ x: currentDate, y: turnoverValues[index - missingIndex]?.turnover[0]?.totalSum });
+        }else{
+            missingIndex++
+        }
         index++
         currentDate += 24 * 60 * 60 * 1000;
     }
     return data;
 }
+
+
+
+// function generateSeriesData(startDate: Date, endDate: Date, turnoverValues: Array<any>) {
+//     const data = [];
+//     const adjustedEndDate = new Date(endDate.getTime());
+//     adjustedEndDate.setHours(adjustedEndDate.getHours() + 5);
+
+//     const startTimestamp = startDate.getTime();
+//     const endTimestamp = adjustedEndDate.getTime();
+
+//     let currentDate = startTimestamp;
+//     let index = 0;
+//     while (currentDate <= endTimestamp) {
+//         data.push({ x: currentDate, y: turnoverValues[index].turnover[0].totalSum });
+//         index++
+//         currentDate += 24 * 60 * 60 * 1000;
+//     }
+//     return data;
+// }
 const chartRef = ref(null)
+const addOneMonth = (dateString) => {
+    const date = new Date(dateString);
+    date.setMonth(date.getMonth() + 1);
+    return date.toISOString();
+};
+
+const removeOneMonth = (dateString) => {
+    const date = new Date(dateString);
+    date.setMonth(date.getMonth() - 1);
+    return date.toISOString();
+};
 
 watch(theme, (newTheme) => {
     chartOptions.value.tooltip.theme = newTheme
@@ -86,12 +129,17 @@ watch(() => stats.value, () => {
 
     const previousMonthDate = new Date(startDatePrevious.value);
     previousMonthDate.setMonth(previousMonthDate.getMonth() - 1);
-    const monthNameCurrent = new Intl.DateTimeFormat('ru-RU', { month: 'long' }).format(startDateCurrent.value);
-    const monthNamePrevious = new Intl.DateTimeFormat('ru-RU', { month: 'long' }).format(previousMonthDate);
-
+    monthNameCurrent.value = new Intl.DateTimeFormat('ru-RU', { month: 'long' }).format(startDateCurrent.value);
+    monthNamePrevious.value = new Intl.DateTimeFormat('ru-RU', { month: 'long' }).format(previousMonthDate);
+    console.log(generateSeriesData(startDateCurrent.value, endDateCurrent.value, stats.value.currentMonth))
+    console.log(generateSeriesData(previousStartAdjusted, previousEndAdjusted, stats.value.previousMonth))
+    
+    stats.value.previousMonth.forEach(item => {
+    item.snapshotDate = addOneMonth(item.snapshotDate);
+});
     series.value = [
-        { name: monthNameCurrent, data: generateSeriesData(startDateCurrent.value, endDateCurrent.value, stats.value.currentMonth) },
-        { name: monthNamePrevious, data: generateSeriesData(previousStartAdjusted, previousEndAdjusted, stats.value.previousMonth) },
+        { name: monthNameCurrent.value, data: generateSeriesData(startDateCurrent.value, endDateCurrent.value, stats.value.currentMonth) },
+        { name: monthNamePrevious.value, data: generateSeriesData(previousStartAdjusted, previousEndAdjusted, stats.value.previousMonth) },
     ];
 
     chartOptions.value = {
@@ -169,16 +217,17 @@ watch(() => stats.value, () => {
         tooltip: {
             theme: theme.value,
             custom: ({ series, seriesIndex, dataPointIndex, w }: { series: number[], seriesIndex: number, dataPointIndex: number, w: any }) => {
+                console.log('nn',seriesIndex)
                 const value = series[seriesIndex][dataPointIndex];
 
                 const currentData = seriesIndex === 0 ? stats.value.currentMonth[dataPointIndex] : stats.value.previousMonth[dataPointIndex];
-
+            
                 return `
                     <VCard class="p-3" ">
                         <VRow no-gutters>
                             <VCol cols="12" md="7">
                                 <VCardText>
-                                    ${generateTooltipContent(currentData, value)}
+                                    ${generateTooltipContent(currentData, value, seriesIndex)}
                                 </VCardText>
                             </VCol>
                         </VRow>
@@ -197,25 +246,32 @@ watch(() => stats.value, () => {
     }
 }, { immediate: true })
 
-const generateTooltipContent = (data: any, turnoverValue: number) => `
-    <div>
-        ${generateStatRow('Всего партнеров', data.total)}
-        ${generateStatRow('Оплачиваемые', `${data.paidQuantity} (${data.lowTariffQuantity}, ${data.highTariffQuantity})`, 'text-success')}
-        ${generateStatRow('Замороженные', data.frozenQuantity, 'text-info')}
-        ${generateStatRow('Просроченные', data.overdueQuantity, 'text-error')}
-        ${generateStatRow('Тестовые', data.testQuantity, 'text-warning')}
-        ${generateStatRow('Тест просроченные', data.overdueTestQuantity, 'text-error')}
-        ${generateStatRow('Особенные', data.freeQuantity, 'text-info')}
-        ${generateStatRow('Отказы', data.failQuantity)}
-        ${generateStatRow('На балансе', formatNumber(data.totalBalance) + ' ₸')}
-        ${generateStatRow('Месячный заход ~', formatNumber(data.monthSum) + ' ₸')}
-        ${generateStatRow('Средний чек ~', formatNumber(data.averageCheck) + ' ₸')}
-        <hr />
-        <br />
-        ${generateStatRow('Дата', new Intl.DateTimeFormat('ru-RU', { day: '2-digit', month: 'short', year: 'numeric', }).format(new Date(data.snapshotDate)))}
-        ${generateStatRow('Оборот', formatNumber(turnoverValue) + ' т', 'text-success')}
-    </div>
-`;
+const generateTooltipContent = (data: any, turnoverValue: number, seriesIndex: number) => {
+    if (!data || Object.keys(data).length === 0) {
+        return `<div>Нет данных</div>`;
+    }
+
+    return `
+        <div>
+            ${generateStatRow('Всего партнеров', data.total)}
+            ${generateStatRow('Оплачиваемые', `${data.paidQuantity} (${data.lowTariffQuantity}, ${data.highTariffQuantity})`, 'text-success')}
+            ${generateStatRow('Замороженные', data.frozenQuantity, 'text-info')}
+            ${generateStatRow('Просроченные', data.overdueQuantity, 'text-error')}
+            ${generateStatRow('Тестовые', data.testQuantity, 'text-warning')}
+            ${generateStatRow('Тест просроченные', data.overdueTestQuantity, 'text-error')}
+            ${generateStatRow('Особенные', data.freeQuantity, 'text-info')}
+            ${generateStatRow('Отказы', data.failQuantity)}
+            ${generateStatRow('На балансе', formatNumber(data.totalBalance) + ' ₸')}
+            ${generateStatRow('Месячный заход ~', formatNumber(data.monthSum) + ' ₸')}
+            ${generateStatRow('Средний чек ~', formatNumber(data.averageCheck) + ' ₸')}
+            <hr />
+            <br />
+            ${generateStatRow('Дата', `${new Intl.DateTimeFormat('ru-RU', { day: '2-digit' }).format(new Date(data.snapshotDate))}  ${seriesIndex === 0 ? monthNameCurrent.value : monthNamePrevious.value}`)}
+            ${generateStatRow('Оборот', formatNumber(turnoverValue) + ' т', 'text-success')}
+        </div>
+    `;
+};
+
 
 
 const generateStatRow = (label: string, value: string | number, valueClass = '') => {
