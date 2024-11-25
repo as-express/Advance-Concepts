@@ -34,13 +34,57 @@ const fetch = async () => {
 
     const { requestStatus, data } = <RequestResult>await sendGet('control/partner/get-stats', {})
     if (requestStatus) {
-        stats.value = data.snapShotStats
+        const snapshotStats = data.snapShotStats;
+        stats.value = {
+            currentMonth: fillMissingDates(snapshotStats.currentMonth),
+            previousMonth: fillMissingDates(snapshotStats.previousMonth),
+        };
     }
 
     isPreloader.value = false
 }
 
 fetch()
+
+const fillMissingDates = (snapshotStats: any[]) => {
+    const filledStats = [];
+    let lastAvailableData = null;
+
+    snapshotStats.sort((a, b) => new Date(a.snapshotDate).getTime() - new Date(b.snapshotDate).getTime());
+
+    for (let i = 0; i < snapshotStats.length; i++) {
+        const currentData = snapshotStats[i];
+        const currentDate = new Date(currentData.snapshotDate);
+
+            while (lastAvailableData && snapshotStats.length > 0) {
+            const lastDate = new Date(filledStats[filledStats.length - 1].snapshotDate);
+            lastDate.setDate(lastDate.getDate() + 1);
+
+            if (lastDate.toISOString().split('T')[0] === currentDate.toISOString().split('T')[0]) {
+                break; 
+            }
+
+            const clonedData = { ...lastAvailableData, snapshotDate: lastDate.toISOString() };
+            filledStats.push(clonedData);
+        }
+        filledStats.push(currentData);
+        lastAvailableData = currentData;
+    }
+    const lastDate = new Date(filledStats[filledStats.length - 1].snapshotDate);
+    const today = new Date();
+    const currentMonth = today.getMonth()
+    const monthToCheck = new Date(filledStats[0].snapshotDate).getMonth();
+    if(currentMonth == monthToCheck) {
+        while (lastDate.getDay() < today.getDay()) {
+        lastDate.setDate(lastDate.getDate() + 1);
+        const clonedData = { ...lastAvailableData, snapshotDate: lastDate.toISOString() };
+        filledStats.push(clonedData.turnover);
+    }
+    }
+    
+
+    return filledStats;
+};
 
 function generateSeriesData(startDate: Date, endDate: Date, turnoverValues: Array<any>) {
     const data = [];
@@ -52,43 +96,13 @@ function generateSeriesData(startDate: Date, endDate: Date, turnoverValues: Arra
 
     let currentDate = startTimestamp;
     let index = 0;
-    let missingIndex = 0
     while (currentDate <= endTimestamp) {
-         const currentDay = new Date(currentDate).toISOString().split('T')[0];
-        const snapshotDay = turnoverValues[index]?.snapshotDate
-            ? new Date(turnoverValues[index].snapshotDate).toISOString().split('T')[0]
-            : null;
-
-        if (snapshotDay === currentDay || !turnoverValues[index] ) {
-            data.push({ x: currentDate, y: turnoverValues[index - missingIndex]?.turnover[0]?.totalSum });
-        }else{
-            missingIndex++
-        }
+        data.push({ x: currentDate, y: turnoverValues[index].turnover[0].totalSum });
         index++
         currentDate += 24 * 60 * 60 * 1000;
     }
     return data;
 }
-
-
-
-// function generateSeriesData(startDate: Date, endDate: Date, turnoverValues: Array<any>) {
-//     const data = [];
-//     const adjustedEndDate = new Date(endDate.getTime());
-//     adjustedEndDate.setHours(adjustedEndDate.getHours() + 5);
-
-//     const startTimestamp = startDate.getTime();
-//     const endTimestamp = adjustedEndDate.getTime();
-
-//     let currentDate = startTimestamp;
-//     let index = 0;
-//     while (currentDate <= endTimestamp) {
-//         data.push({ x: currentDate, y: turnoverValues[index].turnover[0].totalSum });
-//         index++
-//         currentDate += 24 * 60 * 60 * 1000;
-//     }
-//     return data;
-// }
 const chartRef = ref(null)
 const addOneMonth = (dateString) => {
     const date = new Date(dateString);
@@ -131,8 +145,6 @@ watch(() => stats.value, () => {
     previousMonthDate.setMonth(previousMonthDate.getMonth() - 1);
     monthNameCurrent.value = new Intl.DateTimeFormat('ru-RU', { month: 'long' }).format(startDateCurrent.value);
     monthNamePrevious.value = new Intl.DateTimeFormat('ru-RU', { month: 'long' }).format(previousMonthDate);
-    console.log(generateSeriesData(startDateCurrent.value, endDateCurrent.value, stats.value.currentMonth))
-    console.log(generateSeriesData(previousStartAdjusted, previousEndAdjusted, stats.value.previousMonth))
     
     stats.value.previousMonth.forEach(item => {
     item.snapshotDate = addOneMonth(item.snapshotDate);
@@ -217,7 +229,6 @@ watch(() => stats.value, () => {
         tooltip: {
             theme: theme.value,
             custom: ({ series, seriesIndex, dataPointIndex, w }: { series: number[], seriesIndex: number, dataPointIndex: number, w: any }) => {
-                console.log('nn',seriesIndex)
                 const value = series[seriesIndex][dataPointIndex];
 
                 const currentData = seriesIndex === 0 ? stats.value.currentMonth[dataPointIndex] : stats.value.previousMonth[dataPointIndex];
@@ -247,10 +258,6 @@ watch(() => stats.value, () => {
 }, { immediate: true })
 
 const generateTooltipContent = (data: any, turnoverValue: number, seriesIndex: number) => {
-    if (!data || Object.keys(data).length === 0) {
-        return `<div>Нет данных</div>`;
-    }
-
     return `
         <div>
             ${generateStatRow('Всего партнеров', data.total)}
