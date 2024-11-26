@@ -47,7 +47,7 @@ const register = async () => {
   const { requestStatus } = <RequestResult> await sendPost('partner/register', formData.value)
 
   if (requestStatus)
-    await router.replace('/login')
+    await router.push('/thankyou')
 }
 
 const imageVariant = useGenerateImageVariant(
