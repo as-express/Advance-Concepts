@@ -20,7 +20,6 @@ const props = defineProps<{
   shopId: number
   messageStatus: MessageStatus
 }>()
-const orderStatus = ref('all')
 
 const moduleName = TABLE_MODULE.KASPI_REVIEW
 
@@ -29,6 +28,7 @@ const filters = {
 }
 
 const tableParams = reactive(getTableParams(moduleName, filters))
+const orderStatus = ref(tableParams.filter.orderStatus || 'all')
 
 const isPreloader = ref(false)
 const isLoadedSuccess = ref(true)
