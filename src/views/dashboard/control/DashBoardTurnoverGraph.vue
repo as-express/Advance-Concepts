@@ -258,6 +258,11 @@ watch(() => stats.value, () => {
 }, { immediate: true })
 
 const generateTooltipContent = (data: any, turnoverValue: number, seriesIndex: number) => {
+    let snapshotDate = new Date(data.snapshotDate);
+
+    if (seriesIndex === 1) {
+        snapshotDate.setMonth(snapshotDate.getMonth() - 1);
+    }
     return `
         <div>
             ${generateStatRow('Всего партнеров', data.total)}
@@ -273,7 +278,7 @@ const generateTooltipContent = (data: any, turnoverValue: number, seriesIndex: n
             ${generateStatRow('Средний чек ~', formatNumber(data.averageCheck) + ' ₸')}
             <hr />
             <br />
-            ${generateStatRow('Дата', `${new Intl.DateTimeFormat('ru-RU', { day: '2-digit' }).format(new Date(data.snapshotDate))}  ${seriesIndex === 0 ? monthNameCurrent.value : monthNamePrevious.value}`)}
+            ${generateStatRow('Дата', `${new Intl.DateTimeFormat('ru-RU', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }).format(new Date(snapshotDate))}`)}
             ${generateStatRow('Оборот', formatNumber(turnoverValue) + ' т', 'text-success')}
         </div>
     `;
