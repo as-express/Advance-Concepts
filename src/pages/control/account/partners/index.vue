@@ -7,6 +7,7 @@ import ConfirmationDialog from '@/views/components/ConfirmationDialog.vue'
 import ConfirmationDialogWithLoader from '@/views/components/ConfirmationDialogWithLoader.vue'
 import SwitchEditable from '@/views/components/editable/SwitchEditable.vue'
 import SyncOfferModal from '@/views/control/trade/shop/SyncOfferModal.vue'
+import BatchChangeBotEnabled from '@/views/control/trade/shop/BatchChangeBotModal.vue'
 import ShopDiscountModal from '@/views/control/trade/shop/ShopDiscountModal.vue'
 import PartnerBalanceModal from '@/views/account/partner/PartnerBalanceModal.vue'
 import PartnerCommentsModal from '@/views/account/partner/PartnerCommentsModal.vue'
@@ -78,6 +79,7 @@ const isOrdersFunctionOn = ref()
 
 const isPartnerCommentDialogOpen = ref(false)
 const isSyncOfferDialogOpen = ref(false)
+const isBatchChangeBotEnabledDialogOpen = ref(false)
 const isConfirmAcceptDialogOpen = ref(false)
 const isFormCommentDrawerOpen = ref(false)
 const isConfirmSignInDialogOpen = ref(false)
@@ -1179,6 +1181,19 @@ const deleteOldSku = async () => {
                               <div class="mt-1 d-flex gap-2 flex-wrap">
                                 <a
                                   class="text-link"
+                                  @click="
+                                    () => {
+                                      selectedId = shop.id
+                                      isBatchChangeBotEnabledDialogOpen = true
+                                    }
+                                  "
+                                  >Включить/Выключить бота на всех товарах</a
+                                >
+                              </div>
+
+                              <div class="mt-1 d-flex gap-2 flex-wrap">
+                                <a
+                                  class="text-link"
                                   @click="triggerRestartSync(shop.id)"
                                   >Перезапустить синхронизацию</a
                                 >
@@ -1623,6 +1638,12 @@ const deleteOldSku = async () => {
       v-model:id="selectedId"
       @close="isSyncOfferDialogOpen = false"
       @update="isSyncOfferDialogOpen = false"
+    />
+    <BatchChangeBotEnabled
+      v-if="isBatchChangeBotEnabledDialogOpen"
+      v-model:id="selectedId"
+      @close="isBatchChangeBotEnabledDialogOpen = false"
+      @update="isBatchChangeBotEnabledDialogOpen = false"
     />
     <ConfirmationDialog
       v-model:isDialogVisible="isConfirmSignInDialogOpen"
