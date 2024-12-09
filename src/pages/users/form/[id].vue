@@ -85,7 +85,7 @@ const fetchMods = async () => {
   isPreloaderMods.value = true
 
   const { requestStatus, data } = <RequestResult> await sendGet('mod/get-list-for-employee', {
-    employeeId: currentRoute.params.id !== 'new' ? currentRoute.params.id : 0,
+    id: currentRoute.params.id !== 'new' ? currentRoute.params.id : 0,
   })
 
   if (requestStatus) {
@@ -207,7 +207,7 @@ fetchMods()
                   :rules="[requiredValidator, phoneValidator]"
                 />
               </VCol>
-              <VCol
+              <!-- <VCol
                 cols="12"
                 md="12"
               >
@@ -217,7 +217,7 @@ fetchMods()
                   hint="Если менять не требуется, оставьте поле пустым"
                   persistent-hint
                 />
-              </VCol>
+              </VCol> -->
               <VCol
                 cols="12"
                 md="12"
@@ -261,10 +261,10 @@ fetchMods()
                   </div>
                   <div class="border rounded">
                     <div
-                      v-for="(option, optionIndex) in mod.option"
+                      v-for="(option, optionIndex) in mod.options"
                       :key="optionIndex"
                       class="pr-4 pl-4 pt-2 pb-2"
-                      :class="optionIndex !== mod.option.length - 1 ? 'border-b' : ''"
+                      :class="optionIndex !== mod.options.length - 1 ? 'border-b' : ''"
                     >
                       <div class="d-flex align-center justify-space-between">
                         <span>{{ option.name }}</span>
