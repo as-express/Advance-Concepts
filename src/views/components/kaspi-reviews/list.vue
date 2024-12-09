@@ -25,6 +25,7 @@ const moduleName = TABLE_MODULE.KASPI_REVIEW
 
 const filters = {
   messageStatus: props.messageStatus,
+  test: false,
 }
 
 const tableParams = reactive(getTableParams(moduleName, filters))
@@ -87,6 +88,10 @@ const filterItems = [
   {
     name: 'С отзывами',
     value: 'withReviews',
+  },
+  {
+    name: 'Тестовые',
+    value: 'test',
   },
 ]
 const clickFilter = (value: string) => {
