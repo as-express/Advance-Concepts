@@ -12,7 +12,7 @@
       <RouterLink :to="{ name: 'policy' }" target="_blank">Оферта</RouterLink>
       <RouterLink :to="{ name: 'payment-policy' }" target="_blank">Политика оплаты</RouterLink>
       <RouterLink :to="{ name: 'privacy-policy' }" target="_blank">
-        Политика конфеденциальности</RouterLink>
+        Политика конфиденциальности</RouterLink>
     </span>
   </div>
 </template>
