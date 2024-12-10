@@ -14,6 +14,7 @@ const isPreloader = ref(false)
 
 const props = defineProps<Props>()
 const emit = defineEmits<Emit>()
+const isOnSale = ref(true)
 const notFoundMessage = ref(false)
 
 const { sendGet, sendPost } = senderRequest()
@@ -34,6 +35,7 @@ const turnOnBot = async () => {
   await sendPost('/control/shop/change-bot-enabled', {
     shopId: props.id,
     isBotEnabled: true,
+    isOnSale: isOnSale.value,
   })
 
   isPreloader.value = false
@@ -47,11 +49,23 @@ const turnOff = async () => {
   await sendPost('/control/shop/change-bot-enabled', {
     shopId: props.id,
     isBotEnabled: false,
+    isOnSale: isOnSale.value,
   })
 
   isPreloader.value = false
   close()
 }
+
+const IS_ONSALE_TYPE = [
+  {
+    label: 'На продаже',
+    value: true,
+  },
+  {
+    label: 'В архиве',
+    value: false,
+  },
+]
 </script>
 
 <template>
@@ -63,6 +77,16 @@ const turnOff = async () => {
         <VCardItem class="pb-5">
           <VCardTitle>Включить/Выключить бота на всех товарах</VCardTitle>
         </VCardItem>
+        <div class="pa-5">
+          <VRadioGroup v-model="isOnSale" inline>
+            <VRadio
+              v-for="radio in IS_ONSALE_TYPE"
+              :key="radio.label"
+              :label="radio.label"
+              :value="radio.value"
+            />
+          </VRadioGroup>
+        </div>
         <div class="d-flex pa-4 gap-4">
           <SubmitBtn
             :preloader="isPreloader"
