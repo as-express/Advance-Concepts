@@ -123,31 +123,30 @@ const getTotalSuccessCount = (time: any) => {
     </VCardText>
 
     <div v-if="!isPreloader">
-      <v-simple-table>
-        <thead>
-          <tr>
-            <th>Время</th>
-            <th v-for="name in columns" :key="name">{{ name }}</th>
-            <th>Итого</th>
-            <!-- Новая колонка Итого -->
-          </tr>
-        </thead>
-        <tbody>
-          <tr v-for="(time, index) in times" :key="index">
-            <td>{{ time }}</td>
-            <td v-for="name in columns" :key="name">
-              {{
-                (getSuccessCount(name, time) / 3600).toFixed(0) + '/c' || '-'
-              }}
-              <!-- Выводим значение с постфиксом -->
-            </td>
-            <td>
-              {{ (getTotalSuccessCount(time) / 3600).toFixed(0) + '/c' }}
-              <!-- Вывод суммы с постфиксом "/c" -->
-            </td>
-          </tr>
-        </tbody>
-      </v-simple-table>
+      <div class="table-container">
+        <table class="custom-table">
+          <thead>
+            <tr>
+              <th>Время</th>
+              <th v-for="name in columns" :key="name">{{ name }}</th>
+              <th>Итого</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr v-for="(time, index) in times" :key="index">
+              <td>{{ time }}</td>
+              <td v-for="name in columns" :key="name">
+                {{
+                  (getSuccessCount(name, time) / 3600).toFixed(0) + '/c' || '-'
+                }}
+              </td>
+              <td>
+                {{ (getTotalSuccessCount(time) / 3600).toFixed(0) + '/c' }}
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
     </div>
     <div v-else class="pa-6">
       <PreloaderCircular />
@@ -158,5 +157,56 @@ const getTotalSuccessCount = (time: any) => {
 <style lang="css">
 .v-expansion-panel__shadow {
   box-shadow: unset !important;
+}
+.table-container {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.custom-table {
+  width: 100%;
+  border-collapse: collapse;
+  border: 1px solid;
+  border-color: rgb(var(--v-theme-surface)) !important;
+  font-size: 14px;
+}
+
+.custom-table th,
+.custom-table td {
+  border: 1px solid;
+  border-color: rgb(var(--v-theme-secondary)) !important;
+  padding: 8px 12px;
+  text-align: center;
+}
+
+.custom-table th {
+  background-color: rgb(var(--v-theme-surface)) !important;
+  font-weight: bold;
+}
+
+.custom-table td:first-child {
+  /* font-weight: bold;
+  color: rgb(var(--v-theme-primary)) !important;
+  text-align: left; */
+  cursor: pointer;
+}
+
+/* .custom-table tbody tr:hover {
+  background-color: rgb(var(--v-theme-white)) !important;
+} */
+
+@media screen and (max-width: 600px) {
+  .custom-table {
+    font-size: 12px;
+  }
+
+  .custom-table th,
+  .custom-table td {
+    padding: 6px 8px;
+  }
+
+  .table-container {
+    overflow-x: auto;
+  }
 }
 </style>

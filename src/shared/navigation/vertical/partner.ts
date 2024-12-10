@@ -21,14 +21,7 @@ export default [
     subject: 'KaspiShop',
     action: 'KaspiShopProductForm',
   },
-  // { heading: 'Остальное' },
-  // {
-  //   title: 'Сотрудники',
-  //   icon: { icon: 'tabler-users' },
-  //   to: 'users',
-  //   action: 'EmployeeForm',
-  //   subject: 'Employee',
-  // },
+
   {
     title: 'nav.analytics',
     label: 'Аналитика товаров',
@@ -67,5 +60,14 @@ export default [
     to: 'trade-halyk-product',
     subject: 'HalykShop',
     action: 'HalykShopProductForm',
+  },
+
+  { heading: 'Остальное' },
+  {
+    title: 'Сотрудники',
+    icon: { icon: 'tabler-users' },
+    to: 'users',
+    action: 'EmployeeForm',
+    subject: 'Employee',
   },
 ]
