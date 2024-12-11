@@ -37,7 +37,7 @@ const handleClearSearch = () => emit('onClearSearch')
           @input="handleSearch"
           @click:clear="handleClearSearch"
         />
-        <div class="ml-2 d-none d-lg-block" style="width: 80px">
+        <div class="ml-2 d-lg-block" style="width: 80px">
           <VSelect
             variant="outlined"
             density="compact"
