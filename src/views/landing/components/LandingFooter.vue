@@ -21,7 +21,7 @@
           <span class="d-md-flex gap-x-4 text-primary d-none">
             <RouterLink :to="{ name: 'policy' }" target="_blank">Пользовательское соглашение</RouterLink>
             <RouterLink :to="{ name: 'payment-policy' }" target="_blank">Политика оплаты</RouterLink>
-            <RouterLink :to="{ name: 'privacy-policy' }" target="_blank">Политика конфеденциальности</RouterLink>
+            <RouterLink :to="{ name: 'privacy-policy' }" target="_blank">Политика конфиденциальности</RouterLink>
           </span>
         </div>
       </div>
