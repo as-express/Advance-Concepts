@@ -89,10 +89,10 @@ const filterItems = [
     name: 'С отзывами',
     value: 'withReviews',
   },
-  {
-    name: 'Тестовые',
-    value: 'test',
-  },
+  // {
+  //   name: 'Тестовые',
+  //   value: 'test',
+  // },
 ]
 const clickFilter = (value: string) => {
   tableParams.filter[value] = !tableParams.filter[value]
