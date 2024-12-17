@@ -6,6 +6,7 @@ import KaspiReviewTemplates from '@/views/components/kaspi-reviews/templates-lis
 import KaspiReviewCreateModal from '@/views/components/kaspi-reviews/form.vue'
 import ShopNumberModal from '@/views/components/kaspi-reviews/shop-numbers.vue'
 import ConfirmationDialog from '@/views/components/ConfirmationDialog.vue'
+import MassDispatchModal from '@/views/components/kaspi-reviews/mass-dispatch.vue'
 
 const { sendGet, sendPost } = senderRequest()
 
@@ -18,6 +19,7 @@ const isPreloader = ref<boolean | string>(false)
 let timerId: ReturnType<typeof setTimeout> | null = null
 const imageUrl = ref<null | string>(null)
 const isShowShopNumbers = ref(false)
+const isOpenMassDispatchModal = ref(false)
 
 interface Emit {
   (e: 'update'): void
@@ -209,6 +211,17 @@ onMounted(() => {
               </div>
               <VImg v-if="imageUrl" :src="imageUrl" alt="QR" />
             </div>
+            <div v-if="props.shop.id === 2732">
+              <div class="d-flex gap-2">
+                <VBtn
+                  @click="isOpenMassDispatchModal = true"
+                  size="small"
+                  color="primary"
+                >
+                  Массовая рассылка
+                </VBtn>
+              </div>
+            </div>
           </div>
         </div>
       </div>
@@ -235,5 +248,10 @@ onMounted(() => {
     v-if="isShowShopNumbers"
     :shop="props.shop"
     @close="isShowShopNumbers = false"
+  />
+  <MassDispatchModal
+    v-if="isOpenMassDispatchModal"
+    :shop-id="props.shop.id"
+    @close="isOpenMassDispatchModal = false"
   />
 </template>
