@@ -52,13 +52,8 @@ interface Props {
         <div class="text-sm-body-2">
           <span
             class="font-weight-semibold"
-            :class="`text-${!props.promo ? 'info' : 'disabled'}`"
-          >{{ props.commission ? props.commission  : '?' }}</span>
-          <span class="pr-1 pl-1">/</span>
-          <span
-            class="font-weight-semibold"
             :class="`text-${props.promo ? 'warning' : 'disabled'}`"
-          >{{ props.commissionPromo ? props.commissionPromo : '?' }}</span>
+          >{{ props.commissionPromo ? props.commissionPromo : '?' }} %</span>
         </div>
       </div>
     </div>
