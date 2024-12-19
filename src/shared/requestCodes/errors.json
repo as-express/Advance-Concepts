@@ -318,5 +318,9 @@
   "ERR_WITHDRAW_NOT_ENOUGH_BALANCE": {
     "title": "Не достаточно средств на балансе",
     "icon": "error"
+  },
+  "ERR_EXCEL_DISPATCHER_IN_PROGRESS": {
+    "title": "Последняя рассылка еще в прогрессе",
+    "icon": "error"
   }
 }
