@@ -211,7 +211,7 @@ onMounted(() => {
               </div>
               <VImg v-if="imageUrl" :src="imageUrl" alt="QR" />
             </div>
-            <div v-if="props.shop.id === 2732">
+            <div v-if="props.shop.id === 2986">
               <div class="d-flex gap-2">
                 <VBtn
                   @click="isOpenMassDispatchModal = true"
