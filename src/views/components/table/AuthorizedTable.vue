@@ -4,7 +4,7 @@ import formatUtils from '@/shared/format.utils'
 import SortField from '@/views/components/table/SortField.vue'
 import senderRequest, { RequestResult } from '@/shared/request';
 import { getUserData } from '@/app/router/utils';
-
+import AddProduct from '@/views/components/trade/product/form/AddProduct.vue'
 const { formatNumber } = formatUtils()
 const { sendPost, sendDelete } = senderRequest()
 
@@ -16,6 +16,8 @@ interface Props {
 const props = defineProps<Props>()
 const emit = defineEmits(['sorted', 'fetch-favorites'])
 const userData = reactive(getUserData())
+const selectedProduct = ref({})
+const isAddProductOpenDialog = ref(false)
 
 const sorted = (field: string, desc: boolean) => {
   props.tableParams.sort.sortBy = field
@@ -40,12 +42,11 @@ const deleteFavorite = async (productId: string) => {
   const payload = { partnerId: userData.partnerId, productId: productId };
 
   const originalFavorites = [...props.favoriteProductsList];
-  console.log('bb', props.favoriteProductsList)
   const index = props.favoriteProductsList.findIndex(favorite => favorite.id === productId);
   
   if (index !== -1) {
     props.favoriteProductsList.splice(index, 1);
-  }  console.log('gg', props.favoriteProductsList)
+  }
 
   const { requestStatus } = <RequestResult>await sendDelete('/product-analytics/favorite-product/delete', payload);
 
@@ -58,6 +59,13 @@ const deleteFavorite = async (productId: string) => {
 
 const isFavorite = (productId: string): boolean => {
   return props.favoriteProductsList.some(favorite => favorite.id === productId);
+}
+
+const chooseProduct = (product) => {
+  selectedProduct.value = product
+  isAddProductOpenDialog.value = true
+  console.log(product);
+  console.log('selectedProduct', selectedProduct)
 }
 </script>
 
@@ -81,6 +89,7 @@ const isFavorite = (productId: string): boolean => {
             :desc="tableParams.sort.isSortDesc" @sorted="sorted" /></th>
           <th scope="col"><SortField label="Рейтинг" field="rating" :sort-by="tableParams.sort.sortBy"
             :desc="tableParams.sort.isSortDesc" @sorted="sorted" /></th>
+          <th scope="col">Подвязать карточку</th>
         </tr>
       </thead>
       <tbody>
@@ -158,7 +167,24 @@ const isFavorite = (productId: string): boolean => {
               <span>{{ row.rating }}</span>
             </div>
           </td>
+          <td>
+            <VBtn
+              variant="tonal"
+              color="default"
+              icon
+              size="32"
+              class="rounded"
+              @click="chooseProduct(row)"
+              />
+          </td>
         </tr>
+        <AddProduct 
+        :id="selectedProduct.id" 
+        :name="selectedProduct.name"
+        :productId="selectedProduct.productId"
+        :thumbnai-url="selectedProduct.thumbnailUrl"
+        :isOpenDialog = "isAddProductOpenDialog"
+        />
       </tbody>
     </VTable>
   </template>
