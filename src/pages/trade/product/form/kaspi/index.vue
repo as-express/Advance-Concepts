@@ -1,7 +1,6 @@
 <script lang="ts" setup>
 import { getLocalStorageArrayJSON } from '@/shared/auth/service';
 import AddExistingProductFromKaspi from '@/views/components/trade/product/form/AddExistingProductFromKaspi.vue'
-import SyncFromShopForm from '@/views/components/trade/product/form/SyncFromShopForm.vue'
 
 const activeTab = ref('addKaspiProductFromSearch')
 const user = ref(getLocalStorageArrayJSON('userData'))
@@ -16,17 +15,11 @@ const user = ref(getLocalStorageArrayJSON('userData'))
                     <VTab value="addKaspiProductFromSearch" class="text-high-emphasis">
                         {{ $t("pages.product.form.add-product-from-search") }}
                     </VTab>
-                    <VTab v-if="user.partnerId == 1"  value="SyncFromShopForm" class="text-high-emphasis">
-                        {{ $t("pages.product.form.sync-from-shop") }}
-                    </VTab>
                 </VTabs>
                 <VDivider />
 
                 <div v-if="activeTab == 'addKaspiProductFromSearch'">
                     <AddExistingProductFromKaspi />
-                </div>
-                <div v-else>
-                    <SyncFromShopForm />
                 </div>
             </VCard>
         </VCol>
