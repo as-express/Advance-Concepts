@@ -7,6 +7,7 @@ import SubmitBtn from '@/views/components/ui/buttons/SubmitBtn.vue'
 import EntityNotFound from '@/views/components/ui/view/EntityNotFound.vue'
 import ProductImage from '@/views/trade/product/components/ProductImage.vue'
 import { useTradeProductStore } from '@/shared//TradeProduct/TradeProductStore'
+import PreloaderCircular from '@/views/components/ui/PreloaderCircular.vue'
 const isFormValid = ref(false)
 const refForm = ref<VForm>()
 
@@ -38,7 +39,7 @@ const globalPrice = ref(null)
 const isAllPoints = ref(false)
 const refPoints = ref([])
 const sku = ref('')
-
+const selectedUniqueIdString = ref('')
 
 const fetchList = async () => {
   isPreloader.value = true
@@ -58,22 +59,24 @@ const fetchShopData = async (id: number) => {
   isPreloader.value = true
 
   const { requestStatus, data } = <RequestResult>(
-    await sendGet('shop/get-by-id/', { id: id })
+    await sendGet('shop-kaspi-product/get-product-master-from-kaspi', {
+      shopId: selectedShopId.value,
+      productId: props.productId,
+    })
   )
 
   if (requestStatus) {
-    console.log(data.entity);
-    shopData.value = data.entity.cities
+    shopData.value = data.shopData
+    sku.value = shopData.value[0].sku
   }
-  console.log(store.shops)
   isPreloader.value = false
 }
 
 fetchList()
 
 watchEffect(() => {
-  selectedProduct.value = props;
-  isConfirmDialogOpen.value = props.isOpenDialog;
+  selectedProduct.value = props
+  isConfirmDialogOpen.value = props.isOpenDialog
   console.log(props.thumbnaiUrl)
 })
 
@@ -94,19 +97,19 @@ const sendForm = async () => {
   isSendForm.value = false
 }
 
-const sendGenerateSku = async () => {
-  console.log(selectedShopId.value, props.id)
-  const { requestStatus, data } = <RequestResult>(
-    await sendPost('shop-kaspi-product/generate', {
-      shopId: selectedShopId.value,
-      productId: props.id,
-    })
-  )
-  if(requestStatus) {
-    sku.value = data.sku
-    console.log(sku);
-  }
-}
+// const sendGenerateSku = async () => {
+//   console.log(selectedShopId.value, props.id)
+//   const { requestStatus, data } = <RequestResult>(
+//     await sendPost('shop-kaspi-product/generate', {
+//       shopId: selectedShopId.value,
+//       productId: props.id,
+//     })
+//   )
+//   if (requestStatus) {
+//     sku.value = data.sku
+//     console.log(sku)
+//   }
+// }
 
 const onSubmit = () => {
   refForm.value?.validate().then(async ({ valid }) => {
@@ -114,9 +117,10 @@ const onSubmit = () => {
   })
 }
 
-const selectShop = (data: { id: number; selected: boolean }) => {
+const selectShop = (data: { id: number; uniqueId: string }) => {
   selectedShopId.value = data.id
-  fetchShopData(data.id);
+  selectedUniqueIdString.value = data.uniqueId
+  fetchShopData(data.id)
 }
 
 const change = (field: string, value: any) => {
@@ -137,45 +141,44 @@ watch(globalPrice, () => {
   change('price', globalPrice.value)
 })
 
-watch(shopData, () =>{
-    sendGenerateSku()
-})
+// watch(shopData, () => {
+//   sendGenerateSku()
+// })
 
 const closeDialog = () => {
   isConfirmDialogOpen.value = false
   selectedShopId.value = 0
   sku.value = ''
 }
-
-
 </script>
 <!-- [PROPS] selectedProduct -> id, name, thumbnaiUrl -->
 <!-- [PROPS] sku need to generate with API-->
 <!-- shopData -> cityName, points-->
 <!-- points -> name, address, available -->
 
-
 <template>
-    <VDialog v-model="isConfirmDialogOpen" max-width="1200px" persistent>
-      <VCard>
-        <!-- Заголовок модального окна -->
+  <VDialog v-model="isConfirmDialogOpen" max-width="1200px" persistent>
+    <VCard>
+      <!-- Заголовок модального окна -->
+      <PreloaderCircular :size="25" v-if="isPreloader" class="my-6" />
+      <div v-else>
         <VCardTitle class="d-flex justify-space-between align-center mt-4">
-        <!-- Заголовок -->
-        <span class="ml-4">Добавление продукта</span>
-        
-        <!-- Кнопка закрытия -->
-        <VBtn
+          <!-- Заголовок -->
+          <span class="ml-4">Добавление продукта</span>
+
+          <!-- Кнопка закрытия -->
+          <VBtn
             variant="tonal"
             color="default"
             icon
             size="32"
             class="rounded mr-4"
             @click="closeDialog()"
-        >
+          >
             <VIcon size="18" icon="tabler-x" />
-        </VBtn>
+          </VBtn>
         </VCardTitle>
-  
+
         <!-- Основной контент -->
         <VCardText>
           <VRow v-if="!entityNotFound">
@@ -201,16 +204,23 @@ const closeDialog = () => {
                   </VBtn>
                 </VBtnToggle>
               </VCol>
-  
               <!-- Форма добавления продукта -->
               <VRow v-if="selectedShopId" class="mt-4">
                 <VCol v-if="stage === 2" cols="12" md="12">
-                  <VForm ref="refForm" v-model="isFormValid" @submit.prevent="onSubmit">
+                  <VForm
+                    ref="refForm"
+                    v-model="isFormValid"
+                    @submit.prevent="onSubmit"
+                  >
                     <!-- Информация о продукте -->
                     <div class="d-flex align-center mb-4">
                       <ProductImage :img="props.thumbnaiUrl" />
                       <div class="text-sm ml-4">
-                        <a :href="`https://kaspi.kz/shop/p/p-${props.id}`" class="text-link" target="_blank">
+                        <a
+                          :href="`https://kaspi.kz/shop/p/p-${props.id}`"
+                          class="text-link"
+                          target="_blank"
+                        >
                           {{ props.name }}
                         </a>
                         <div class="text-secondary mt-1">
@@ -218,7 +228,7 @@ const closeDialog = () => {
                         </div>
                       </div>
                     </div>
-  
+
                     <!-- Поля формы -->
                     <div class="mb-4">
                       <VTextField
@@ -226,31 +236,44 @@ const closeDialog = () => {
                         label="Артикул"
                         hint="Укажите желаемый артикул"
                         persistent-hint
-                        :rules="[requiredValidator]" 
+                        :rules="[requiredValidator]"
                       />
                     </div>
-                    
+
                     <div>
                       <VTable class="border" dense>
                         <thead>
                           <tr>
-                            <th>{{$t("pages.product.form.price")}}</th>
-                            <th>{{$t("pages.product.form.pickup-existance")}}</th>
+                            <th>{{ $t('pages.product.form.price') }}</th>
+                            <th>
+                              {{ $t('pages.product.form.pickup-existance') }}
+                            </th>
                           </tr>
                         </thead>
                         <tbody>
                           <tr>
                             <td>
-                              <VCheckbox v-model="isGlobalPrice" label="Одна для всех городов" />
+                              <VCheckbox
+                                v-model="isGlobalPrice"
+                                label="Одна для всех городов"
+                              />
                               <VTextField
                                 v-model.number="globalPrice"
                                 :disabled="!isGlobalPrice"
                                 type="number"
-                                :rules="[requiredValidatorOnlyEnabled(globalPrice, isGlobalPrice)]"
+                                :rules="[
+                                  requiredValidatorOnlyEnabled(
+                                    globalPrice,
+                                    isGlobalPrice,
+                                  ),
+                                ]"
                               />
                             </td>
                             <td>
-                              <VCheckbox v-model="isAllPoints" label="Все пункты" />
+                              <VCheckbox
+                                v-model="isAllPoints"
+                                label="Все пункты"
+                              />
                             </td>
                           </tr>
                           <tr v-for="(item, key) in shopData" :key="key">
@@ -259,20 +282,31 @@ const closeDialog = () => {
                                 v-model.number="item.price"
                                 :disabled="isGlobalPrice"
                                 type="number"
-                                :rules="[requiredValidatorOnlyEnabled(globalPrice, isGlobalPrice)]"
+                                :rules="[
+                                  requiredValidatorOnlyEnabled(
+                                    globalPrice,
+                                    isGlobalPrice,
+                                  ),
+                                ]"
                               />
                             </td>
                             <td>
-                              <div v-for="(point, indexPoint) in item.points" :key="indexPoint">
-                                <VCheckbox ref="refPoints" v-model="point.available"
-                                  :label="`${point.name} (${point.address})`" />
+                              <div
+                                v-for="(point, indexPoint) in item.points"
+                                :key="indexPoint"
+                              >
+                                <VCheckbox
+                                  ref="refPoints"
+                                  v-model="point.available"
+                                  :label="`${point.name} (${point.address})`"
+                                />
                               </div>
                             </td>
                           </tr>
                         </tbody>
                       </VTable>
                     </div>
-  
+
                     <!-- Кнопки отправки -->
                     <div class="d-flex justify-space-between mt-4">
                       <SubmitBtn :preloader="isSendForm" />
@@ -280,13 +314,13 @@ const closeDialog = () => {
                   </VForm>
                 </VCol>
               </VRow>
-              
+
               <div v-else class="text-sm mt-3 text-secondary">
-                {{$t("pages.product.form.select-shop-to-add-product")}}
+                {{ $t('pages.product.form.select-shop-to-add-product') }}
               </div>
             </VCol>
           </VRow>
-  
+
           <!-- Если сущность не найдена -->
           <VRow v-else>
             <VCol cols="12">
@@ -294,9 +328,10 @@ const closeDialog = () => {
             </VCol>
           </VRow>
         </VCardText>
-      </VCard>
-    </VDialog>
-  </template>
+      </div>
+    </VCard>
+  </VDialog>
+</template>
 
 <style lang="scss">
 .custom-radio-options {

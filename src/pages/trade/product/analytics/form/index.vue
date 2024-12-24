@@ -81,8 +81,6 @@ const generateSku = async (shopId: number, productId: number) => {
   isPreloader.value = false
 }
 
-
-fetchShopData(246)
 fetchList()
 
 
