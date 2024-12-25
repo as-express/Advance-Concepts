@@ -7,6 +7,8 @@ import { getUserData } from '@/app/router/utils'
 import AddProduct from '@/views/components/trade/product/form/AddProduct.vue'
 const { formatNumber } = formatUtils()
 const { sendPost, sendDelete } = senderRequest()
+import { themeConfig } from '@themeConfig';
+import ApexCharts from 'vue3-apexcharts';
 
 interface Props {
   rows: any[]
@@ -18,12 +20,120 @@ const emit = defineEmits(['sorted', 'fetch-favorites'])
 const userData = reactive(getUserData())
 const selectedProduct = ref({})
 const isAddProductOpenDialog = ref(false)
+const isPriceHistoryOpen = ref(false)
+const stats = ref([])
+const series = ref<{ name: string; data: { x: number; y: number; }[] }[]>([]);
+const chartOptions = ref();
+const chartRef = ref()
+const dialogProductData = ref()
+
+const theme = computed({
+  get() {
+    return themeConfig.app.theme.value
+  },
+  set(value: typeof themeConfig.app.theme.value) {
+    themeConfig.app.theme.value = value
+    localStorage.setItem(`${themeConfig.app.title}-theme`, value.toString())
+  },
+})
 
 const sorted = (field: string, desc: boolean) => {
   props.tableParams.sort.sortBy = field
   props.tableParams.sort.isSortDesc = desc
   emit('sorted', { sortBy: field, isSortDesc: desc })
 }
+
+watch(() => stats.value, () => {
+  if (!stats.value.length) return;
+  series.value = [
+    { name: 'Цена', data: stats.value.map((item: any) => ({ x: item.changedAt, y: item.price })) },
+  ];
+  chartOptions.value = {
+    chart: {
+      type: 'area',
+      stacked: false,
+      height: 350,
+      zoom: {
+        enabled: false,
+      },
+    },
+    dataLabels: {
+      enabled: true,
+    },
+    markers: {
+      size: 0,
+      style: {
+        colors: theme.value === 'dark' ? '#FFF' : '#000',
+      },
+    },
+    fill: {
+      type: 'gradient',
+      gradient: {
+        shadeIntensity: 1,
+        inverseColors: false,
+        opacityFrom: 0.45,
+        opacityTo: 0.05,
+        stops: [20, 100, 100, 100],
+      },
+    },
+    yaxis: {
+      labels: {
+        style: {
+          colors: theme.value === 'dark' ? '#FFF' : '#000',
+        },
+        offsetX: 0,
+        formatter: (val: number) => {
+          return new Intl.NumberFormat().format(val);
+        },
+      },
+      axisBorder: {
+        show: false,
+      },
+      axisTicks: {
+        show: false,
+      },
+    },
+    xaxis: {
+      type: 'datetime',
+      tickAmount: 4,
+      min: new Date(stats.value[0].changedAt).getTime(),
+      max: new Date(stats.value[stats.value.length - 1].changedAt).getTime(),
+      labels: {
+        style: {
+          colors: theme.value === 'dark' ? '#FFF' : '#000',
+        },
+        rotate: -15,
+        rotateAlways: true,
+        formatter: (val: string, timestamp: number) => {
+          return new Intl.DateTimeFormat('ru-RU', {
+            day: '2-digit',
+            month: 'short',
+          }).format(new Date(timestamp));
+        },
+      },
+    },
+    title: {
+      text: `История цен`,
+      align: 'left',
+      offsetX: 14,
+      style: {
+        color: theme.value === 'dark' ? '#FFF' : '#000',  // Dynamic title color
+      },
+    },
+    tooltip: {
+      theme: theme.value,
+    },
+    legend: {
+      position: 'top',
+      horizontalAlign: 'right',
+      offsetX: -10,
+      labels: {
+        colors: theme.value === 'dark' ? '#FFF' : '#000',
+      },
+    },
+  }
+}, { immediate: true })
+
 
 const addFavorite = async (productId: string) => {
   const payload = { partnerId: userData.partnerId, productId: productId }
@@ -76,6 +186,20 @@ const chooseProduct = (product) => {
   isAddProductOpenDialog.value = true
   console.log(product)
   console.log('selectedProduct', selectedProduct)
+}
+
+const getProductPriceHistory = async (productId: string) => {
+  isPriceHistoryOpen.value = true
+  dialogProductData.value = props.rows.find(item => item.id === productId)
+  const { priceHistory } = props.rows.find(item => item.id === productId)
+  stats.value = priceHistory
+}
+
+const closeDialog = () => {
+  isPriceHistoryOpen.value = false;
+  chartRef.value.destroy();
+  dialogProductData.value = null
+  stats.value = []
 }
 </script>
 
@@ -207,6 +331,10 @@ const chooseProduct = (product) => {
             >{{ formatNumber(row.price) }} ₸</span
           >
           <span v-else class="text-error">Нет продавцов</span>
+          <VBtn v-if="row.priceHistory" variant="text" color="primary" @click="getProductPriceHistory(row.id)"
+            class="block pa-0 no-uppercase">
+            История цен
+          </VBtn>
         </td>
         <td class="text-sm">
           {{ row.sellerCount }}
@@ -244,5 +372,177 @@ const chooseProduct = (product) => {
         :isOpenDialog="isAddProductOpenDialog"
       />
     </tbody>
+      <VDialog v-model="isPriceHistoryOpen" max-width="640">
+        <VCard class='pa-3'>
+          <VCardActions class="sticky top-0 z-10">
+            <VBtn variant="elevated" color="primary" @click="closeDialog" class="ml-auto">
+              <VIcon>mdi-close</VIcon>
+            </VBtn>
+          </VCardActions>
+          <div v-if="!stats.length" class="text-center px-10 py-6">
+            Нет данных
+          </div>
+          <div v-else class="d-flex flex-column">
+            <div>
+              <ApexCharts ref="chartRef" type="area" height="350" :options="chartOptions" :series="series" />
+            </div>
+            <div class="d-flex flex-no-wrap">
+              <VAvatar class="ma-3" rounded="0" size="75">
+                <VImg :src="dialogProductData.thumbnailUrl"></VImg>
+              </VAvatar>
+              <div>
+                <a :href="`https://kaspi.kz/shop/p/p-${dialogProductData.id}`" target="_blank"
+                  class="text-link font-weight-semibold">
+                  {{ dialogProductData.name }}
+                </a>
+                <div class="text-caption mt-1 text-secondary">
+                  <div>
+                    {{ dialogProductData.id }}
+                  </div>
+                  <DateFormat :date="dialogProductData.updated" />
+                </div>
+              </div>
+            </div>
+
+            <VRow no-gutters>
+              <VCol>
+                <div class="pa-2 ma-2">
+                  Категория
+                </div>
+              </VCol>
+              <VCol :cols="6" :md="4">
+                <div class="pa-2 ma-2">
+                  <div class="text-standart-theme">
+                    {{ dialogProductData.categoryName }}
+                  </div>
+                  <div class="mt-1 text-caption">
+                    {{ dialogProductData.categoryRootName }}
+                  </div>
+                  <div class="text-caption">
+                    Комиссия: {{ dialogProductData.commission }}% / {{ dialogProductData.commissionPromo }}%
+                  </div>
+                </div>
+              </VCol>
+            </VRow>
+
+            <VDivider />
+
+            <VRow no-gutters>
+              <VCol>
+                <div class="pa-2 ma-2">
+                  Бренд
+                </div>
+              </VCol>
+              <VCol :cols="6" :md="4">
+                <div class="pa-2 ma-2">
+                  <div v-if="dialogProductData.brandName" class="text-no-wrap">
+                    {{ dialogProductData.brandName }}
+                  </div>
+                  <div v-else class="text-secondary">
+                    Неизвестен
+                  </div>
+                </div>
+              </VCol>
+            </VRow>
+
+            <VDivider />
+
+            <VRow no-gutters>
+              <VCol>
+                <div class="pa-2 ma-2">
+                  Цена
+                </div>
+              </VCol>
+              <VCol :cols="6" :md="4">
+                <div class="pa-2 ma-2">
+                  <span v-if="dialogProductData.sellerCount > 0">{{ formatNumber(dialogProductData.price) }} ₸</span>
+                  <span v-else class="text-error">Нет продавцов</span>
+                </div>
+              </VCol>
+            </VRow>
+
+            <VDivider />
+
+            <VRow no-gutters>
+              <VCol>
+                <div class="pa-2 ma-2">
+                  Продавцы
+                </div>
+              </VCol>
+              <VCol :cols="6" :md="4">
+                <div class="pa-2 ma-2">
+                  {{ dialogProductData.sellerCount }}
+                </div>
+              </VCol>
+            </VRow>
+
+            <VDivider />
+
+            <VRow no-gutters>
+              <VCol>
+                <div class="pa-2 ma-2">
+                  Продажи за 14 д.
+                </div>
+              </VCol>
+              <VCol :cols="6" :md="4">
+                <div class="pa-2 ma-2">
+                  {{ dialogProductData.orderCount }}
+                </div>
+              </VCol>
+            </VRow>
+
+            <VDivider />
+
+            <VRow no-gutters>
+              <VCol>
+                <div class="pa-2 ma-2">
+                  Оборот за 14 д.
+                </div>
+              </VCol>
+              <VCol :cols="6" :md="4">
+                <div class="pa-2 ma-2">
+                  {{ formatNumber(dialogProductData.price * dialogProductData.orderCount) }} ₸
+                </div>
+              </VCol>
+            </VRow>
+
+            <VDivider />
+
+            <VRow no-gutters>
+              <VCol>
+                <div class="pa-2 ma-2">
+                  Отзывы
+                </div>
+              </VCol>
+              <VCol :cols="6" :md="4">
+                <div class="pa-2 ma-2">
+                  {{ dialogProductData.reviewCount }}
+                </div>
+              </VCol>
+            </VRow>
+
+            <VDivider />
+
+            <VRow no-gutters>
+              <VCol>
+                <div class="pa-2 ma-2">
+                  Рейтинг
+                </div>
+              </VCol>
+              <VCol :cols="6" :md="4">
+                <div class="pa-2 ma-2">
+                  <span>{{ dialogProductData.rating }}</span>
+                </div>
+              </VCol>
+            </VRow>
+          </div>
+        </VCard>
+      </VDialog>
   </VTable>
 </template>
+
+<style scoped>
+.no-uppercase {
+  text-transform: none !important;
+}
+</style>
