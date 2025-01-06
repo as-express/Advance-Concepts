@@ -15,7 +15,7 @@ import type { RequestResult } from '@/shared/request'
 import senderRequest from '@/shared/request'
 
 const refVForm = ref<VForm>()
-
+const isConfirmCode = ref(false)
 const router = useRouter()
 
 const getInviterId = () => {
@@ -33,6 +33,7 @@ const formData = ref({
   email: '',
   phone: '',
   inviteId: getInviterId(),
+  code: undefined,
 })
 
 const isAcceptPrivacyPolicy = ref(false)
@@ -48,6 +49,16 @@ const register = async () => {
 
   if (requestStatus)
     await router.push('/thankyou')
+}
+
+const confirmCode = async () => {
+  const { requestStatus, data } = <RequestResult> await sendPost('partner/register-confirm-code', formData.value)
+
+  if (requestStatus){
+    isConfirmCode.value = true
+    await nextTick(); 
+  }
+
 }
 
 const imageVariant = useGenerateImageVariant(
@@ -70,7 +81,7 @@ const onSubmit = () => {
             icon: 'error',
           })
         }
-        register()
+        !isConfirmCode.value ? confirmCode() : register() 
       }
     })
 }
@@ -110,6 +121,7 @@ const onSubmit = () => {
         flat
         :max-width="500"
         class="mt-12 mt-sm-0 pa-4"
+        v-if="!isConfirmCode"
       >
         <VCardText>
           <VNodeRenderer
@@ -194,6 +206,68 @@ const onSubmit = () => {
                   type="submit"
                 >
                   Регистрация
+                </VBtn>
+              </VCol>
+
+              <VCol
+                cols="12"
+                class="text-center text-base"
+              >
+                <span>У Вас уже есть аккаунт?</span>
+                <RouterLink
+                  class="text-primary ms-2"
+                  :to="{ name: 'login' }"
+                >
+                  Войти
+                </RouterLink>
+              </VCol>
+            </VRow>
+          </VForm>
+        </VCardText>
+      </VCard>
+      <VCard
+        flat
+        :max-width="500"
+        class="mt-12 mt-sm-0 pa-4"
+        v-else
+      >
+        <VCardText>
+          <VNodeRenderer
+            :nodes="currentTheme === 'dark' ? themeConfig.app.logo : themeConfig.app.logoLight"
+            class="app-logo mb-4"
+          />
+          <h5 class="text-h5 font-weight-semibold mb-2">
+            Регистрация в DEMETRA 🚀
+          </h5>
+          <!-- <p class="mb-0">
+            Прокачай онлайн продажи на максимум!
+          </p> -->
+          <p class="mb-0">
+            Мы отправили вам код подтверждения на почту <b>{{ formData.email }}</b>
+          </p>
+        </VCardText>
+
+        <VCardText>
+          <VForm
+            ref="refVForm"
+            @submit.prevent="onSubmit"
+          >
+            <VRow>
+              <VCol cols="12">
+                <VTextField
+                  v-model="formData.code"
+                  :rules="[requiredValidator]"
+                  label="Код"
+                />
+              </VCol>
+
+
+              <VCol cols="12">
+                <VBtn
+                  block
+                  type="submit"
+                >
+                  Подтвердить код
                 </VBtn>
               </VCol>
 
