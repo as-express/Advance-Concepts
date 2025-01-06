@@ -46,6 +46,11 @@
     "text": "Используйте другой",
     "icon": "warning"
   },
+  "ERR_INVALID_CODE": {
+    "title": "Неверный код",
+    "text": "Проверьте данные",
+    "icon": "error"
+  },
   "ERR_INCORRECT_LOGIN_OR_PASSWORD": {
     "title": "Неверный логин или пароль",
     "text": "Проверьте данные",

@@ -5,6 +5,12 @@
     "icon": "success",
     "position": "center"
   },
+  "SUCCESS_PARTNER_REGISTER_CONFIRM_CODE": {
+    "toast": true,
+    "title": "Мы отправили вам код подтверждения на эл. почту",
+    "icon": "success",
+    "position": "center"
+  },
   "SUCCESS_PASSWORD_CHANGED": {
     "toast": true,
     "title": "Пароль успешно изменен",
