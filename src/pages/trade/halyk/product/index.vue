@@ -130,7 +130,6 @@ const fetchRows = async () => {
     activeFilter.value = data.useFilter
     if (data?.selectedShop?.id)
       store.halykFetchShopCities(data?.selectedShop?.id)
-    if (showAllShopsProducts.value) fetchAllShopsProducts()
   }
 
   isPreloader.value = false
