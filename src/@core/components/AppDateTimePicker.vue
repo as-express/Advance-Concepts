@@ -180,6 +180,7 @@ input[altinputclass="inlinePicker"] {
   background-color: rgb(var(--v-theme-surface));
   inline-size: 16.625rem;
   margin-block-start: 0.1875rem;
+  z-index: 9999 !important; 
 
   .flatpickr-rContainer {
     .flatpickr-weekdays {
