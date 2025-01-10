@@ -139,7 +139,8 @@
       "kaspi-reviews": "KASPI отзывы",
       "kaspi-orders-tooltip": "Контроль остатков для вашего магазина",
       "kaspi-reviews-tooltip": "KASPI отзывы - автоматизируют вашу обратную связь с клиентом",
-      "margin-by-category": "Маржа по категориям"
+      "margin-by-category": "Маржа по категориям",
+      "payment-type-tooltip": "Настройка вида оплаты влияет на то, с какими продавцами будет конкурировать бот"
     },
     "product": {
       "massive-changes": "Массовые изменения ",

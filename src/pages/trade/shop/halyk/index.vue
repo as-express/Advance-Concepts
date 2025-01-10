@@ -16,9 +16,14 @@ import { API_URL } from '@/shared/consts'
 import ShopFreezing from '@/views/trade/shop/ShopFreezing.vue'
 import ShopBlocked from '@/views/trade/shop/ShopBlocked.vue'
 import ShopIgnoreModal from '@/views/trade/shop/halyk/ShopIgnoreModal.vue'
+import ShopPaymentModal from '@/views/trade/shop/halyk/ShopPaymentModal.vue'
+import { HalykPaymentType } from '@/shared/halyk'
 
 const isConfirmDeleteDialogOpen = ref(false)
 const isShopIgnoreDialogOpen = ref(false)
+const isShopPaymentDialogOpen = ref(false)
+const paymentType = ref()
+const installmentOrLoanPeriod = ref()
 
 const preloader = ref(true)
 const rows: Ref<any[]> = ref([])
@@ -50,6 +55,7 @@ const selectedId = ref(0)
 const selectEntity = (id: number, event: string) => {
   selectedId.value = id
   if (event === 'shopIgnore') isShopIgnoreDialogOpen.value = true
+  else if (event === 'shopPaymentType') isShopPaymentDialogOpen.value = true
 }
 
 const deleteEntity = (id: number) => {
@@ -70,7 +76,6 @@ const deleteConfirm = async (confirm: boolean) => {
 
   if (requestStatus) await fetchRows()
 }
-
 
 const getTypeTitle = () => {
   if (currentRoute.params.type === 'jmart') return 'JMart'
@@ -95,10 +100,34 @@ const updateState = async () => {
   await fetchRows()
 }
 
+const returnPaymentType = (
+  paymentTypeVar: HalykPaymentType,
+  installmentOrLoanPeriodVar: number,
+) => {
+  paymentType.value = paymentTypeVar
+  installmentOrLoanPeriod.value = installmentOrLoanPeriodVar
+
+  if (paymentTypeVar === HalykPaymentType.CART) return 'Карта или бонусы'
+  else if (paymentTypeVar === HalykPaymentType.CREDIT)
+    return `Кредит-${installmentOrLoanPeriodVar}`
+  else if (paymentTypeVar === HalykPaymentType.LOAN)
+    return `Рассрочка-${installmentOrLoanPeriodVar}`
+}
+
 const updateShopIgnoreCount = (count: number) => {
   const findIndex = rows.value.findIndex((row) => row.id === selectedId.value)
 
   rows.value[findIndex].ignoreShopCount += Number(count)
+}
+
+const udpatePaymentType = (
+  paymentTypeVar: HalykPaymentType,
+  installmentOrLoanPeriod: number,
+) => {
+  const findIndex = rows.value.findIndex((row) => row.id === selectedId.value)
+
+  rows.value[findIndex].paymentType = paymentTypeVar
+  rows.value[findIndex].installmentOrLoanPeriod = installmentOrLoanPeriod
 }
 </script>
 
@@ -248,7 +277,6 @@ const updateShopIgnoreCount = (count: number) => {
                           </VAvatar>
                         </div>
                       </template>
-
                       <div class="d-flex justify-space-between text-subtitle-2">
                         <span class="font-weight-regular">
                           {{ $t('pages.words.pre-order') }}
@@ -867,6 +895,44 @@ const updateShopIgnoreCount = (count: number) => {
                         </div>
                       </div>
                     </VTimelineItem>
+                    <VTimelineItem size="x-small" fill-dot>
+                      <template #icon>
+                        <div class="v-timeline-avatar-wrapper rounded-circle">
+                          <VAvatar size="x-small">
+                            <VIcon
+                              size="16"
+                              icon="tabler-building-bank"
+                              color="secondary"
+                            />
+                          </VAvatar>
+                          <VTooltip
+                            location="top"
+                            transition="scale-transition"
+                            activator="parent"
+                          >
+                            {{ $t('pages.shop.payment-type-tooltip') }}
+                          </VTooltip>
+                        </div>
+                      </template>
+
+                      <div class="d-flex justify-space-between text-subtitle-2">
+                        <span class="font-weight-regular">
+                          Настройка мониторинга
+                        </span>
+                        <div>
+                          <a
+                            class="text-link"
+                            @click="selectEntity(row.id, 'shopPaymentType')"
+                            >{{
+                              returnPaymentType(
+                                row.paymentType,
+                                row.installmentOrLoanPeriod,
+                              )
+                            }}</a
+                          >
+                        </div>
+                      </div>
+                    </VTimelineItem>
                   </VTimeline>
                 </VCardText>
               </div>
@@ -904,6 +970,14 @@ const updateShopIgnoreCount = (count: number) => {
       :id="selectedId"
       @close="isShopIgnoreDialogOpen = false"
       @update="(count: number) => updateShopIgnoreCount(count)"
+    />
+    <ShopPaymentModal
+      v-if="isShopPaymentDialogOpen"
+      :id="selectedId"
+      :paymentType="paymentType"
+      :installmentOrLoanPeriod="installmentOrLoanPeriod"
+      @close="isShopPaymentDialogOpen = false"
+      @update="(paymentTypeVar: HalykPaymentType, installmentOrLoanPeriodVar: number) => udpatePaymentType(paymentTypeVar, installmentOrLoanPeriodVar)"
     />
   </section>
 
