@@ -5,7 +5,6 @@ import TableAvatar from '@/views/components/table/TableAvatar.vue'
 import DateFormat from '@/views/components/resolvers/DateFormat.vue'
 import ConfirmationDialog from '@/views/components/ConfirmationDialog.vue'
 import ConfirmationDialogWithLoader from '@/views/components/ConfirmationDialogWithLoader.vue'
-import SwitchEditable from '@/views/components/editable/SwitchEditable.vue'
 import SyncOfferModal from '@/views/control/trade/shop/SyncOfferModal.vue'
 import BatchChangeBotEnabled from '@/views/control/trade/shop/BatchChangeBotModal.vue'
 import ShopDiscountModal from '@/views/control/trade/shop/ShopDiscountModal.vue'
@@ -95,7 +94,6 @@ const isConfirmRestartSync = ref(false)
 const selectedShopId = ref()
 const isChangePaymentDialogOpen = ref()
 const isDeleteOldSkuOpen = ref(false)
-const isDeleteDoppelgangerOpen = ref(false)
 const isFullSyncOn = ref()
 const isFullSyncVisible = ref(false)
 
@@ -124,6 +122,8 @@ const filters = {
   disabled: false,
   analytics: false,
   freezed: false,
+  testReviews: false,
+  testAnalytics: false,
 }
 
 interface Emit {
@@ -336,6 +336,14 @@ const filterItems = [
   {
     name: 'Аналитика',
     value: 'analytics',
+  },
+  {
+    name: 'Тестовые отзывы',
+    value: 'testReviews',
+  },
+  {
+    name: 'Тестовые аналитика',
+    value: 'testAnalytics',
   },
 ]
 
