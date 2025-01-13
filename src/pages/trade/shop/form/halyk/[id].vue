@@ -130,7 +130,6 @@ const getTitle = () => {
                   label="Эл. почта"
                   hint="Логин от личного кабинета продавца"
                   persistent-hint
-                  :rules="[requiredValidator, emailValidator]"
                 />
                 <VTextField
                   v-model="password"
