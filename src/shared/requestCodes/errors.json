@@ -327,5 +327,13 @@
   "ERR_EXCEL_DISPATCHER_IN_PROGRESS": {
     "title": "Последняя рассылка еще в прогрессе",
     "icon": "error"
+  },
+  "ERR_KASPI_REVIEWS_ORDERS_DISPATCH_LIMIT": {  
+    "title": "Превышен лимит отправки рассылки по заказам",
+    "icon": "error"
+  },
+  "ERR_KASPI_REVIEWS_ORDERS_DISPATCH_IN_PROGRESS": {
+    "title": "Предыдущая рассылка еще в прогрессе",
+    "icon": "error"
   }
 }

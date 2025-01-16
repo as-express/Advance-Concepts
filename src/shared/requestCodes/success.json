@@ -216,5 +216,9 @@
     "toast": true,
     "title": "Товар успешно синхронизирован",
     "icon": "success"
+  },
+  "SUCCESS_ORDERS_DISPATCH": {
+    "title": "Рассылка по заказам успешно запущена",
+    "icon": "success"
   }
 }

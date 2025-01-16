@@ -39,6 +39,14 @@ export default [
     action: 'KaspiReviews',
   },
   {
+    title: 'nav.dispatch',
+    label: 'Рассылка',
+    icon: { icon: 'tabler-send' },
+    to: 'trade-dispatch',
+    subject: 'Reviews',
+    action: 'KaspiReviews',
+  },
+  {
     title: 'nav.analytics-orders',
     icon: { icon: 'tabler-analyze' },
     to: 'trade-order',

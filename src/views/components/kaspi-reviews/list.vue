@@ -78,7 +78,7 @@ const paginationData = computed(() => {
   )
 })
 
-const type = ref(MessageStatus.SENT)
+const type = ref(tableParams.filter.messageStatus)
 
 const currentTab = computed(() => {
   return !type.value || type.value === MessageStatus.SENT ? 0 : 1
