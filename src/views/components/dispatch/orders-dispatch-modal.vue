@@ -138,7 +138,7 @@ const saveTemplate = async () => {
       <VLabel class="mb-3 text-body-2 text-high-emphasis" text="Выберите заказы до 30 дней" />
         <AppDateTimePicker
           v-model="dateRange"
-          label="Выбрать периуд"
+          label="Выбрать период"
           :config="dateRangeConfig"
         />
         <div v-if="ordersSelected  !== null" class="mt-3">Выбрано заказов: {{ ordersSelected }}</div>
