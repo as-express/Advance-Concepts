@@ -10,6 +10,7 @@ interface IShop {
   name: string
   createdDate: Date
   messageTemplate: any
+  uniqueId: string
 }
 
 const isOpen = ref(true)
@@ -61,6 +62,11 @@ const placeholders = [
     placeholder: '{{ shopName }}',
     title: 'Название магазина',
     dummy: 'Здесь_будет_название_вашего_магазина',
+  },
+  {
+    placeholder: '{{ shopProductsLink }}',
+    title: 'Ссылка на товары',
+    dummy: `https://kaspi.kz/shop/search/?q=:allMerchants:${props.shop.uniqueId}`,
   },
 ]
 
