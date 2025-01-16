@@ -83,6 +83,10 @@ const statuses = [
     value: 'APPROVED_BY_BANK',
     label: 'Для новых',
   },
+  {
+    value: 'POSTOMAT',
+    label: 'Доставлен в Postomat'
+  }
 ]
 
 const example = ref('')
