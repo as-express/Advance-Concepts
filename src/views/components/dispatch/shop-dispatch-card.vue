@@ -5,6 +5,7 @@ import PreloaderCircular from '@/views/components/ui/PreloaderCircular.vue'
 import KaspiReviewTemplates from '@/views/components/kaspi-reviews/templates-list.vue'
 import KaspiReviewCreateModal from '@/views/components/kaspi-reviews/form.vue'
 import ShopNumberModal from '@/views/components/kaspi-reviews/shop-numbers.vue'
+import DispatchNumberModal from './dispatch-number.vue'
 import ConfirmationDialog from '@/views/components/ConfirmationDialog.vue'
 import MassDispatchModal from '@/views/components/dispatch/excel-dispatch.vue'
 import KaspiReviewOrdersDispatchModal from '@/views/components/dispatch/orders-dispatch-modal.vue'
@@ -19,6 +20,9 @@ const isConfirmationDialogVisible = ref(false)
 const isShowShopNumbers = ref(false)
 const isOpenMassDispatchModal = ref(false)
 const showDispatchModal = ref(false)
+const isPreloader = ref<boolean | string>(false)
+let timerId: ReturnType<typeof setTimeout> | null = null
+const imageUrl = ref<null | string>(null)
 
 interface Emit {
   (e: 'update'): void
@@ -45,6 +49,25 @@ interface IShopStats {
 const props = defineProps<{
   shop: IShop
 }>()
+const getQR = async () => {
+  isPreloader.value = 'white'
+
+  const { requestStatus, data } = <RequestResult>(
+    await sendGet('shop/get-qr-code-whatsapp-channel', {
+      shopId: props.shop.id,
+    })
+  )
+
+  if (requestStatus) {
+    imageUrl.value = data
+    timerId = null
+    timerId = setTimeout(() => {
+      imageUrl.value = ''
+      timerId = null
+    }, 60000)
+  }
+  isPreloader.value = false
+}
 
 const fetchShopStats = async () => {
   isStatsPreloader.value = true
@@ -154,6 +177,26 @@ onMounted(() => {
                 </VBtn>
               </div>
             </div>
+            <div>
+              <div class="d-flex gap-2">
+                <VBtn
+                  @click="getQR"
+                  size="small"
+                  color="primary"
+                  :loading="isPreloader"
+                >
+                  Добавить номер
+                </VBtn>
+                <VBtn
+                  size="small"
+                  color="success"
+                  @click="isShowShopNumbers = true"
+                >
+                  Выбрать номер
+                </VBtn>
+              </div>
+              <VImg v-if="imageUrl" :src="imageUrl" alt="QR" />
+            </div>
           </div>
         </div>
       </div>
@@ -181,7 +224,7 @@ onMounted(() => {
     @confirm="confirm"
     :persistent-prop="true"
   />
-  <ShopNumberModal
+  <DispatchNumberModal
     v-if="isShowShopNumbers"
     :shop="props.shop"
     @close="isShowShopNumbers = false"

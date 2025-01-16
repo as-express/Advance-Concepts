@@ -4,6 +4,8 @@ import AppDateTimePicker from '@/@core/components/AppDateTimePicker.vue'
 import SubmitBtn from '@/views/components/ui/buttons/SubmitBtn.vue'
 import senderRequest, { RequestResult } from '@/shared/request';
 import { ShopOrderStatus } from '@/shared/kaspi-reviews/interfaces';
+import { Russian } from 'flatpickr/dist/l10n/ru.js';
+
 const { sendPost, sendGet } = senderRequest()
 interface IShop {
   id: number;
@@ -24,14 +26,13 @@ const ordersSelected = ref(null)
 const props = defineProps<{
   shop: IShop;
 }>();
-const thirtyDaysAgo = new Date();
-thirtyDaysAgo.setDate(today.getDate() - 30); 
 
 const dateRangeConfig = computed(() => ({
   mode: 'range',
-  minDate: thirtyDaysAgo.toISOString(),  
-  maxDate: today.toISOString(), 
-}))
+  minDate: new Date('2024-09-01').toISOString(),
+  maxDate: today.toISOString(),
+  locale: Russian, // Set the calendar language to Russian
+}));
 
 const isSubmitDisabled = computed(() => {
   return ordersSelected.value === null || ordersSelected.value === 0;
@@ -50,30 +51,40 @@ watch(text, (newText) => {
 
 
 watch(dateRange, async (newRange) => {
-  if (newRange && newRange.includes(' to')){
-    const [from, to] = newRange.split(' to ')
-    dateFrom.value = from
-    dateTo.value = to
+  if (newRange && newRange.includes(' — ')) {
+    const [from, to] = newRange.split(' — ');
+    const dateFromValue = new Date(from);
+    const dateToValue = new Date(to);
+    const differenceInDays = (dateToValue.getTime() - dateFromValue.getTime()) / (1000 * 60 * 60 * 24);
 
-    isPreloader.value = true
-    const { requestStatus, data } = <RequestResult>(
-    await sendGet('/shop/get-dispatch-orders-count', {
-      shopId: props.shop.id,
-      ordersFrom: dateFrom.value,
-      ordersTo: dateTo.value,
-    })
-  )
-  if (requestStatus) {
-    ordersSelected.value = data.count
-    await nextTick()
-  }
-  isPreloader.value = false
-    
+    if (differenceInDays > 30) {
+      dateFrom.value = dateFromValue.toISOString();
+      dateTo.value = new Date(dateFromValue.getTime() + 30 * 24 * 60 * 60 * 1000).toISOString(); 
+      dateRange.value = `${dateFrom.value} — ${dateTo.value}`; 
+    } else {
+      dateFrom.value = from;
+      dateTo.value = to;
+
+      isPreloader.value = true;
+      const { requestStatus, data } = <RequestResult>(
+        await sendGet('/shop/get-dispatch-orders-count', {
+          shopId: props.shop.id,
+          ordersFrom: dateFrom.value,
+          ordersTo: dateTo.value,
+        })
+      );
+      if (requestStatus) {
+        ordersSelected.value = data.count;
+        await nextTick();
+      }
+      isPreloader.value = false;
+    }
   } else {
-    dateFrom.value = ''
-    dateTo.value = ''
+    dateFrom.value = '';
+    dateTo.value = '';
   }
-})
+});
+
 
 const placeholders = [
   {
@@ -102,7 +113,7 @@ const close = () => {
 const saveTemplate = async () => {
   isPreloader.value = true
   if (dateRange.value) {
-    const [from, to] = dateRange.value.split(' to ')
+    const [from, to] = dateRange.value.split(' — ')
     dateFrom.value = from
     dateTo.value = to
   }
