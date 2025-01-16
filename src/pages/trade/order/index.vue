@@ -2,7 +2,6 @@
 import debounce from 'lodash.debounce'
 import type { RequestResult } from '@/shared/request'
 import senderRequest from '@/shared/request'
-import ConfirmationDialog from '@/views/components/ConfirmationDialog.vue'
 import {
   getPaginationData,
   getTableParams,
@@ -11,18 +10,7 @@ import {
 import formatUtils from '@/shared/format.utils'
 
 import BaseFormatDate from '@/views/components/ui/BaseFormatDate.vue'
-import PartnerCommentsModal from '@/views/account/partner/PartnerCommentsModal.vue'
-import FormPartnerCommentDrawer from '@/views/account/partner/FormPartnerCommentDrawer.vue'
-import TableAvatar from '@/views/components/table/TableAvatar.vue'
-import { addMultipleAccount, saveLoginData } from '@/shared/auth/service'
-import PartnerBalanceModal from '@/views/account/partner/PartnerBalanceModal.vue'
-import PartnerChangeManagerModal from '@/views/account/partner/PartnerChangeManagerModal.vue'
-import StatusBoolean from '@/views/components/resolvers/StatusBoolean.vue'
 import { TABLE_MODULE } from '@/shared/table/consts'
-import DateFormat from '@/views/components/resolvers/DateFormat.vue'
-import SwitchEditable from '@/views/components/editable/SwitchEditable.vue'
-import { useTradeProductStore } from '@/shared/TradeProduct/TradeProductStore'
-import others from '@/shared/navigation/vertical/others'
 import AppDateTimePicker from '@/@core/components/AppDateTimePicker.vue'
 import OrderAnalytics from '@/layouts/components/OrderAnalytics.vue'
 import sliderBar1 from '@/assets/images/illustrations/sitting-girl-with-laptop.png'
@@ -58,19 +46,10 @@ interface PartnerRow {
 }
 
 const isPreloader = ref(false)
-const isDeleteEntityId = ref(0)
 const totalRows = ref(0)
 const totalPages = ref(1)
 const rows = ref<PartnerRow[]>([])
-const selectedId = ref(0)
 
-const isConfirmDeleteDialogOpen = ref(false)
-const isPartnerCommentDialogOpen = ref(false)
-const isConfirmAcceptDialogOpen = ref(false)
-const isFormCommentDrawerOpen = ref(false)
-const isConfirmSignInDialogOpen = ref(false)
-const isPartnerBalanceDialogOpen = ref(false)
-const isPartnerChangeManagerDialogOpen = ref(false)
 const shops = ref([])
 const selectedShop = ref()
 const selectedShopId = ref<number | null>(null)
@@ -156,8 +135,6 @@ const selectShop = (shopId: number) => {
   selectedShop.value = shops.value.find((item) => item.id == shopId)
 }
 
-const searchQuery = ref(tableParams.search)
-
 const onSearch = debounce((e) => {
   tableParams.pagination.currentPage = 1
   tableParams.search = e.target.value
@@ -167,8 +144,8 @@ const handlePerPageChange = (value: number) =>
   (tableParams.pagination.perPage = value)
 
 watch(dateRange, (newRange) => {
-  if (newRange && newRange.includes(' — ')) {
-    const [from, to] = newRange.split(' — ')
+  if (newRange && newRange.includes(' to ')) {
+    const [from, to] = newRange.split(' to ')
     dateFrom.value = from
     dateTo.value = to
 
@@ -207,18 +184,6 @@ const clearSearch = () => {
 const sorted = (sortBy: string, isSortDesc: boolean) => {
   tableParams.sort.sortBy = sortBy
   tableParams.sort.isSortDesc = isSortDesc
-}
-
-const selectEntity = (id: number, type: string) => {
-  selectedId.value = id
-  if (type === 'delete') isConfirmDeleteDialogOpen.value = true
-  else if (type === 'openComments') isPartnerCommentDialogOpen.value = true
-  else if (type === 'addComment') isFormCommentDrawerOpen.value = true
-  else if (type === 'signInPartner') isConfirmSignInDialogOpen.value = true
-  else if (type === 'balance') isPartnerBalanceDialogOpen.value = true
-  else if (type === 'changeManager')
-    isPartnerChangeManagerDialogOpen.value = true
-  else isConfirmAcceptDialogOpen.value = true
 }
 
 const filterItems = [
@@ -339,10 +304,11 @@ const resolveDeliveryType = (type: string, isIntercityDelivery: boolean) => {
             <VCardText class="d-flex flex-wrap gap-4">
               <VResponsive min-width="250">
                 <VTextField
-                  v-model="searchQuery"
+                  v-model="tableParams.search"
                   prepend-inner-icon="tabler-search"
                   placeholder="Поиск по номеру заказа"
                   clearable
+                  @click:clear="clearSearch"
                   @input="onSearch"
                 />
               </VResponsive>
