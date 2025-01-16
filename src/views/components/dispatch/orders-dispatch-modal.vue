@@ -13,6 +13,8 @@ interface IShop {
   createdDate: Date;
   messageTemplate: any;
   uniqueId: string;
+  isTestPeriodKaspiReview: boolean;
+  isKaspiReviewsOn: boolean;
 }
 const today = new Date();
 const isPreloader = ref(false)
@@ -31,11 +33,11 @@ const dateRangeConfig = computed(() => ({
   mode: 'range',
   minDate: new Date('2024-09-01').toISOString(),
   maxDate: today.toISOString(),
-  locale: Russian, // Set the calendar language to Russian
+  locale: Russian, 
 }));
 
 const isSubmitDisabled = computed(() => {
-  return ordersSelected.value === null || ordersSelected.value === 0;
+  return (ordersSelected.value === null || ordersSelected.value === 0) || text.value === '' || (props.shop.isTestPeriodKaspiReview === false && props.shop.isKaspiReviewsOn === false);
 });
 
 watch(text, (newText) => {

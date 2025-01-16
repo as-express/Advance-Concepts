@@ -156,7 +156,21 @@ onMounted(() => {
           <div
             class="w-100 py-2 d-flex align-center justify-center gap-1 flex-column"
           >
-            <div class="d-flex gap-2 p-4"
+            <div
+              v-if="
+                !props.shop.isUsedTestPeriodKaspiReview &&
+                !props.shop.isKaspiReviewsOn
+              "
+            >
+              <VBtn
+                size="small"
+                color="primary"
+                @click="isConfirmationDialogVisible = true"
+              >
+                Активировать Тестовый период
+              </VBtn>
+            </div>
+            <div v-else class="d-flex gap-2 p-4"
             >
               <VBtn 
                   size="small"
