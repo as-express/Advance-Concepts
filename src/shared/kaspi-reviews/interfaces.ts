@@ -7,6 +7,7 @@ export enum MessageStatus {
 export enum ShopOrderStatus {
   COMPLETED = 'COMPLETED',
   CANCELLED = 'CANCELLED',
+  ACCEPTED_BY_MERCHANT = 'ACCEPTED_BY_MERCHANT',
   APPROVED_BY_BANK = 'APPROVED_BY_BANK',
   ORDERS_DISPATCH = 'ORDERS_DISPATCH'
 }
@@ -35,6 +36,7 @@ export interface IKaspiReviewOrder {
     sentDate: Date
     status: MessageStatus
   }[]
+  isPostomat: boolean
 }
 
 export enum MessageTransport {

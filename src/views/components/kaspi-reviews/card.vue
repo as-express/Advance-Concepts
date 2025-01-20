@@ -65,6 +65,9 @@ const message = props.message
         :color="resolveStatus(message.orderStatus).color"
       >
       </VChip>
+      <VChip size="small" rounded v-if="message.isPostomat" color="warning">
+        Доставлен в Postomat
+      </VChip>
     </div>
     <div
       v-if="message.messages?.length > 1"
