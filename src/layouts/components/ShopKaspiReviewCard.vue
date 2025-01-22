@@ -20,7 +20,7 @@ const timeDelays = {
 };
 
 const messageIntervals = {
-  'Без задержки': 1,
+  '1 мин': 1,
   '5 мин': 5,
   '10 мин': 10,
   '15 мин': 15,
