@@ -8,6 +8,24 @@ import ShopNumberModal from '@/views/components/kaspi-reviews/shop-numbers.vue'
 import ConfirmationDialog from '@/views/components/ConfirmationDialog.vue'
 
 const { sendGet, sendPost } = senderRequest()
+const timeDelays = {
+  'Без задержки': 1,
+  '15 мин': 15,
+  '1 час': 60,
+  '2 часа': 120,
+  '4 часа': 240,
+  '8 часов': 480,
+  '12 часов': 720,
+  '24 часа': 1440
+};
+
+const messageIntervals = {
+  '1 мин': 1,
+  '5 мин': 5,
+  '10 мин': 10,
+  '15 мин': 15,
+  '30 мин': 30
+}
 
 const isStatsPreloader = ref(true)
 const showTemplateAttachModal = ref(false)
@@ -18,6 +36,8 @@ const isPreloader = ref<boolean | string>(false)
 let timerId: ReturnType<typeof setTimeout> | null = null
 const imageUrl = ref<null | string>(null)
 const isShowShopNumbers = ref(false)
+const selectedCompletedMessageDelay = ref(null)
+const selectedInteralForMessages = ref(null)
 
 interface Emit {
   (e: 'update'): void
@@ -54,9 +74,24 @@ const fetchShopStats = async () => {
 
   if (requestStatus) {
     stats.value = data
+    selectedCompletedMessageDelay.value = data.completedMessageDelay
+    selectedInteralForMessages.value = data.messageInterval
   }
 
   isStatsPreloader.value = false
+}
+
+const updateMessageDelayAndInterval = async () => {
+  isPreloader.value = true;
+
+  await sendPost('shop/update-message-delay', {
+    shopId: props.shop.id,
+    messageInterval: selectedInteralForMessages.value,
+    completedMessageDelay: selectedCompletedMessageDelay.value,
+  })
+
+  isPreloader.value = false;
+
 }
 
 const confirm = async (isConfirmed: boolean) => {
@@ -154,6 +189,34 @@ onMounted(() => {
               >{{ stats.totalWaiting ? stats.totalWaiting : 0 }} шт</span
             >
           </div>
+        </div>
+        <div class="border-b pb-2 mb-2 px-4 mt-2">
+          <span>
+            <VSelect
+              label="Интервал отправки сообщений"
+              variant="outlined"
+              item-title="key"
+              item-value="value"
+              :items="Object.entries(messageIntervals).map(([key, value]) => ({ key, value }))"
+              v-model="selectedInteralForMessages"
+              density="compact"
+              @update:modelValue="updateMessageDelayAndInterval"
+              />
+          </span>
+        </div>
+        <div class="border-b pb-2 mb-2 px-4 mt-2">
+          <span>
+            <VSelect
+              label="Задержка для выданных заказов"
+              variant="outlined"
+              item-title="key"
+              item-value="value"
+              :items="Object.entries(timeDelays).map(([key, value]) => ({ key, value }))"
+              v-model="selectedCompletedMessageDelay"
+              density="compact"
+              @update:modelValue="updateMessageDelayAndInterval"
+              />
+          </span>
         </div>
         <div class="d-flex justify-space-between mb-1 px-4">
           <div
