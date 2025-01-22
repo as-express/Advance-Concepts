@@ -131,6 +131,7 @@ const filters = {
   freezed: false,
   testReviews: false,
   testAnalytics: false,
+  halyk: false,
 }
 
 interface Emit {
@@ -378,6 +379,10 @@ const filterItems = [
   {
     name: 'Тестовые аналитика',
     value: 'testAnalytics',
+  },
+  {
+    name: 'Халык',
+    value: 'halyk',
   },
 ]
 
