@@ -96,12 +96,19 @@ const isChangePaymentDialogOpen = ref()
 const isDeleteOldSkuOpen = ref(false)
 const isFullSyncOn = ref()
 const isFullSyncVisible = ref(false)
+const isFullExportDialogVisible = ref(false)
+
+const selectedPartnerId = ref()
 
 const dialogConfirmationWithPreloader = ref<InstanceType<
   typeof ConfirmationDialogWithLoader
 > | null>(null)
 
 const dialogConfirmationWithPreloader1 = ref<InstanceType<
+  typeof ConfirmationDialogWithLoader
+> | null>(null)
+
+const dialogConfirmationFullExportWithPreloader = ref<InstanceType<
   typeof ConfirmationDialogWithLoader
 > | null>(null)
 
@@ -179,6 +186,16 @@ const openRefuse = (partnerId: number) => {
   isShowRefuseDialog.value = true
 }
 
+const selectEntityWithPartner = (
+  id: number,
+  type: string,
+  partnerId: number,
+) => {
+  selectedId.value = id
+  selectedPartnerId.value = partnerId
+  if (type === 'fullExport') isFullExportDialogVisible.value = true
+}
+
 const selectEntity = (
   id: number,
   type: string,
@@ -203,6 +220,7 @@ const selectEntity = (
   else if (type === 'halykShopSpeedModal')
     isHalykShopSpeedDialogOpen.value = true
   else if (type === 'halykShopPlanModal') isHalykShopPlanDialogOpen.value = true
+  else if (type === 'fullExport') isFullExportDialogVisible.value = true
   else isConfirmAcceptDialogOpen.value = true
 }
 
@@ -223,6 +241,22 @@ const selectShopQuantiy = (
 
 const notConfirmed = () => {
   selectedId.value = 0
+}
+
+const confirmStartFullExport = async (confirm: boolean) => {
+  if (!confirm) return
+
+  const { requestStatus, data } = <RequestResult>(
+    await sendPost('control/shop/product/full-export', {
+      shopId: selectedId.value,
+      selectedPartnerId: selectedPartnerId.value,
+    })
+  )
+
+  if (dialogConfirmationFullExportWithPreloader.value)
+    dialogConfirmationFullExportWithPreloader.value.triggerFinishConfirm()
+
+  if (requestStatus) emit('update')
 }
 
 const confirmRestartBot = async (confirm: boolean) => {
@@ -1222,6 +1256,19 @@ const deleteOldSku = async () => {
                                   >Настройка скидки</a
                                 >
                               </div>
+                              <div class="mt-1 d-flex gap-2 flex-wrap">
+                                <a
+                                  class="text-link"
+                                  @click="
+                                    selectEntityWithPartner(
+                                      shop.id,
+                                      'fullExport',
+                                      row.id,
+                                    )
+                                  "
+                                  >Полный экспорт</a
+                                >
+                              </div>
                               <div class="mt-2 d-flex gap-2 flex-wrap">
                                 <div class="text-no-wrap">
                                   Товары с ботом:
@@ -1718,6 +1765,14 @@ const deleteOldSku = async () => {
       type="manager"
       @close="isHalykShopSpeedDialogOpen = false"
       @update="fetchRows"
+    />
+    <ConfirmationDialogWithLoader
+      v-model:isDialogVisible="isFullExportDialogVisible"
+      confirmation-msg="Вы планируете начать полный экспорт"
+      additional-color="warning"
+      btn-text="Запустить"
+      ref="dialogConfirmationFullExportWithPreloader"
+      @confirm="confirmStartFullExport"
     />
     <ConfirmationDialogWithLoader
       v-model:isDialogVisible="isConfirmRestartBot"
