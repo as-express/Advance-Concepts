@@ -6,6 +6,7 @@ interface Props {
   additionalMsg?: string
   additionalColor?: string
   isDialogVisible: boolean
+  btnText?: string
 }
 
 const isPreloader = ref(false)
@@ -73,7 +74,12 @@ defineExpose({ triggerFinishConfirm })
       </VCardText>
 
       <VCardActions class="align-center justify-center gap-2">
-        <SubmitBtn btn-text="Перезапустить" variant="elevated" @click="onConfirmation" :preloader="isPreloader">
+        <SubmitBtn
+          :btn-text="btnText ? btnText : 'Перезапустить'"
+          variant="elevated"
+          @click="onConfirmation"
+          :preloader="isPreloader"
+        >
           {{ $t('pages.common.accept') }}
         </SubmitBtn>
 
