@@ -221,8 +221,20 @@
     "title": "Рассылка по заказам успешно запущена",
     "icon": "success"
   },
-  "SUCCESS_MESSAGE_DELAY":{
+  "SUCCESS_MESSAGE_DELAY": {
     "title": "Изменения применены",
     "icon": "success"
+  },
+  "SHOP_CLEANED_CACHE_SUCCESSFULLY": {
+    "toast": true,
+    "title": "Изменения применены",
+    "icon": "success",
+    "text": "Кэш очищен"
+  },
+  "SHOP_WAITING_MESSAGES_DELETED": {
+    "toast": true,
+    "title": "Сообщения в очереди удалены",
+    "icon": "success",
+    "text": "Можно увидеть в разделе KASPI отзывы"
   }
 }

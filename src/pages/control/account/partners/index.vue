@@ -97,6 +97,8 @@ const isDeleteOldSkuOpen = ref(false)
 const isFullSyncOn = ref()
 const isFullSyncVisible = ref(false)
 const isFullExportDialogVisible = ref(false)
+const isCleanCacheDialogOpen = ref(false)
+const isDeleteWaitingMessagesDialogOpen = ref(false)
 
 const selectedPartnerId = ref()
 
@@ -111,6 +113,14 @@ const dialogConfirmationWithPreloader1 = ref<InstanceType<
 const dialogConfirmationFullExportWithPreloader = ref<InstanceType<
   typeof ConfirmationDialogWithLoader
 > | null>(null)
+
+const dialogConfirmationCacheCleanWithPreloader = ref(
+  <InstanceType<typeof ConfirmationDialogWithLoader> | null>null,
+)
+
+const dialogConfirmationDeleteWaitingMessagesWithPreloader = ref(
+  <InstanceType<typeof ConfirmationDialogWithLoader> | null>null,
+)
 
 const isShopQunatityDialogOpen = ref(false)
 const isShowRefuseDialog = ref(false)
@@ -221,7 +231,9 @@ const selectEntity = (
   else if (type === 'halykShopSpeedModal')
     isHalykShopSpeedDialogOpen.value = true
   else if (type === 'halykShopPlanModal') isHalykShopPlanDialogOpen.value = true
-  else if (type === 'fullExport') isFullExportDialogVisible.value = true
+  else if (type === 'cleanCache') isCleanCacheDialogOpen.value = true
+  else if (type === 'deleteWaitingMessages')
+    isDeleteWaitingMessagesDialogOpen.value = true
   else isConfirmAcceptDialogOpen.value = true
 }
 
@@ -274,6 +286,36 @@ const confirmRestartBot = async (confirm: boolean) => {
 
   if (dialogConfirmationWithPreloader1.value)
     dialogConfirmationWithPreloader1.value.triggerFinishConfirm()
+
+  if (requestStatus) emit('update')
+}
+
+const cleanCache = async (confirm: boolean) => {
+  if (!confirm) return
+
+  const { requestStatus, data } = <RequestResult>(
+    await sendPost('control/shop/clean-cache', {
+      shopId: +selectedId.value,
+    })
+  )
+
+  if (dialogConfirmationCacheCleanWithPreloader.value)
+    dialogConfirmationCacheCleanWithPreloader.value.triggerFinishConfirm()
+
+  if (requestStatus) emit('update')
+}
+
+const deleteMessages = async (confirm: boolean) => {
+  if (!confirm) return
+
+  const { requestStatus, data } = <RequestResult>(
+    await sendPost('control/shop/delete-waiting-messages', {
+      shopId: +selectedId.value,
+    })
+  )
+
+  if (dialogConfirmationDeleteWaitingMessagesWithPreloader.value)
+    dialogConfirmationDeleteWaitingMessagesWithPreloader.value.triggerFinishConfirm()
 
   if (requestStatus) emit('update')
 }
@@ -1274,6 +1316,28 @@ const deleteOldSku = async () => {
                                   >Полный экспорт</a
                                 >
                               </div>
+                              <div class="mt-1 d-flex gap-2 flex-wrap">
+                                <a
+                                  class="text-link"
+                                  @click="
+                                    selectEntity(shop.id, 'cleanCache', row.id)
+                                  "
+                                  >Очистить кэш</a
+                                >
+                              </div>
+                              <div class="mt-1 d-flex gap-2 flex-wrap">
+                                <a
+                                  class="text-link"
+                                  @click="
+                                    selectEntity(
+                                      shop.id,
+                                      'deleteWaitingMessages',
+                                      row.id,
+                                    )
+                                  "
+                                  >Удалить сообщения в очереди</a
+                                >
+                              </div>
                               <div class="mt-2 d-flex gap-2 flex-wrap">
                                 <div class="text-no-wrap">
                                   Товары с ботом:
@@ -1794,6 +1858,24 @@ const deleteOldSku = async () => {
       additional-color="warning"
       ref="dialogConfirmationWithPreloader"
       @confirm="confirmRestartSync"
+    />
+    <ConfirmationDialogWithLoader
+      v-model:isDialogVisible="isCleanCacheDialogOpen"
+      confirmation-msg="Вы уверены что хотите очистить кэш?"
+      additional-msg="Боту понадобится время, чтобы выставить уровни демпинга на товары"
+      additional-color="warning"
+      btn-text="Очистить"
+      ref="dialogConfirmationCacheCleanWithPreloader"
+      @confirm="cleanCache"
+    />
+    <ConfirmationDialogWithLoader
+      v-model:isDialogVisible="isDeleteWaitingMessagesDialogOpen"
+      confirmation-msg="Вы уверены что хотите удалить сообщения в очереди?"
+      additional-msg="Через некоторое время, появятся актуальные сообщения в очереди"
+      additional-color="warning"
+      btn-text="Удалить"
+      ref="dialogConfirmationDeleteWaitingMessagesWithPreloader"
+      @confirm="deleteMessages"
     />
     <ConfirmationDialog
       v-model:isDialogVisible="isTurboPlusTestDialogOpen"
