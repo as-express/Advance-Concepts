@@ -589,6 +589,47 @@ const updateState = async () => {
                         />
                       </div>
                     </VTimelineItem>
+                    <VTimelineItem
+                      v-if="row.externalXmlLink"
+                      size="x-small"
+                      fill-dot
+                    >
+                      <template #icon>
+                        <div class="v-timeline-avatar-wrapper rounded-circle">
+                          <VAvatar size="x-small">
+                            <VIcon
+                              size="16"
+                              icon="tabler-check"
+                              color="secondary"
+                            />
+                          </VAvatar>
+                          <VTooltip
+                            location="top"
+                            transition="scale-transition"
+                            activator="parent"
+                            class="d-flex justify-space-between text-subtitle-2"
+                          >
+                            <span class="font-weight-regular">
+                              Автоматически выключится спустя одну синхронизацию
+                            </span>
+                          </VTooltip>
+                        </div>
+                      </template>
+
+                      <div class="d-flex justify-space-between text-subtitle-2">
+                        <span class="font-weight-regular">
+                          Подтягивать цену с 1С
+                        </span>
+                        <SwitchEditable
+                          v-model:value="row.externalXmlPrice"
+                          api="shop/update-option"
+                          field="externalXmlPrice"
+                          :payload="{ id: row.id }"
+                          type="switch"
+                          @update="updateShopStatus"
+                        />
+                      </div>
+                    </VTimelineItem>
                     <VTimelineItem size="x-small" fill-dot>
                       <template #icon>
                         <div class="v-timeline-avatar-wrapper rounded-circle">
