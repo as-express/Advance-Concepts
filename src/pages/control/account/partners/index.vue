@@ -499,7 +499,7 @@ const halykChangeShopFreezeStatus = async (
   isFreezing: boolean,
 ) => {
   const { requestStatus } = <RequestResult>(
-    await sendPost('halyk/shop/update-option', {
+    await sendPost('halyk/control/shop/update-option', {
       id: shopId,
       isFreezing: !isFreezing,
     })
@@ -516,7 +516,7 @@ const changeShopSyncStatus = async (shopId: number, isSyncOn: boolean) => {
 
 const halykChangeShopSyncStatus = async (shopId: number, isSyncOn: boolean) => {
   const { requestStatus } = <RequestResult>(
-    await sendPost('halyk/shop/update-option', {
+    await sendPost('halyk/control/shop/update-option', {
       id: shopId,
       isSyncOn: !isSyncOn,
     })
