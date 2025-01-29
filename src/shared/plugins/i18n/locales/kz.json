@@ -280,7 +280,9 @@
       "back": "Артқа",
       "add-api-key": "Добавить api-key",
       "processing": "Өңделуде",
-      "edit": "Өзгерту"
+      "edit": "Өзгерту",
+      "enable": "қосу",
+      "disable": "өшіру"
     },
     "words": {
       "all": "бәрі",
