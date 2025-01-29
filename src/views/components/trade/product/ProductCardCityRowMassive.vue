@@ -25,6 +25,10 @@ const handleChange = (key: string, value: string | boolean, data: any) => {
   else store.updateAllCityKey(props.product.id, key, value)
 }
 
+const handlePointsChange = (shopProductId: number, isAvailable: boolean) => {
+  store.updateAllCityPoints(shopProductId, isAvailable)
+}
+
 const getCityValueByKey = (key: string) => {
   let lastValue = -1
   for (const productCity of props.product.cities) {
@@ -192,7 +196,36 @@ const getCityValueByKey = (key: string) => {
     <div class="shopProduct__mobLabel text-disabled">
       {{ $t('pages.product.shop-point') }}
     </div>
-    <div class=""></div>
+    <div class="">
+      <SwitchEditable
+        :value="true"
+        field="value"
+        :is-numeric="true"
+        :payload="{
+          shopId: product.shopId,
+          productId: product.productId,
+          isAvailable: true,
+        }"
+        api="shop/product/city/change-batch-availability"
+        :enabled-text="$t('pages.common.enable')"
+        enabled-color="success"
+        @update:value="(value, data) => handlePointsChange(product.id, true)"
+      />
+      <SwitchEditable
+        :value="true"
+        field="value"
+        :is-numeric="true"
+        :payload="{
+          shopId: product.shopId,
+          productId: product.productId,
+          isAvailable: false,
+        }"
+        api="shop/product/city/change-batch-availability"
+        :enabled-text="$t('pages.common.disable')"
+        enabled-color="error"
+        @update:value="(value, data) => handlePointsChange(product.id, false)"
+      />
+    </div>
   </div>
   <div
     v-if="store.shopById(product.shopId)?.isOrdersFunctionOn"
@@ -212,7 +245,9 @@ const getCityValueByKey = (key: string) => {
         productId: product.productId,
       }"
       api="shop/product/change-value-all-cities"
-      @update:sended="(value, data) => handleChange('quantity', value || '', data)"
+      @update:sended="
+        (value, data) => handleChange('quantity', value || '', data)
+      "
     />
   </div>
   <div

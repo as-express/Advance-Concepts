@@ -126,6 +126,15 @@ export const useTradeProductStore = defineStore('tradeProductStore', () => {
     }
   }
 
+  const updateAllCityPoints = (productId: number, isAvailable: boolean) => {
+    const i = products.value.findIndex((el) => el.id === productId)
+    if (i === -1) return
+    for (let j = 0; j < products.value[i].cities.length; j++) {
+      for (let c = 0; c < products.value[i].cities[j].points.length; c++) {
+        products.value[i].cities[j].points[c].isAvailable = isAvailable
+      }
+    }
+  }
   const updateAllRestCityKey = (
     productId: number,
     key: string,
@@ -263,6 +272,7 @@ export const useTradeProductStore = defineStore('tradeProductStore', () => {
     updateProduct,
     updateProductCity,
     updateAllCityKey,
+    updateAllCityPoints,
     setFromNewProductCity,
 
     setSelectedProducts,
