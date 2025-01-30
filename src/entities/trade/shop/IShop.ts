@@ -12,4 +12,5 @@ export default interface IShop {
   isUseMarginDelivery: boolean
   isOrdersFunctionOn: boolean
   isKaspiReviewsOn: boolean
+  isSendPreorder: boolean
 }
