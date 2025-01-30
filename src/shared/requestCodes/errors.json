@@ -328,12 +328,17 @@
     "title": "Последняя рассылка еще в прогрессе",
     "icon": "error"
   },
-  "ERR_KASPI_REVIEWS_ORDERS_DISPATCH_LIMIT": {  
+  "ERR_KASPI_REVIEWS_ORDERS_DISPATCH_LIMIT": {
     "title": "Превышен лимит отправки рассылки по заказам",
     "icon": "error"
   },
   "ERR_KASPI_REVIEWS_ORDERS_DISPATCH_IN_PROGRESS": {
     "title": "Предыдущая рассылка еще в прогрессе",
+    "icon": "error"
+  },
+  "ERR_PARTNER_NOT_PAID": {
+    "title": "Аккаунт не оплачен",
+    "text": "Свяжитесь с менеджером для подробностей",
     "icon": "error"
   }
 }
