@@ -253,7 +253,7 @@ const handleChangeShowAllShopProducts = (event: any) => {
 }
 
 const gridClass = () => {
-  if (store.selectedShop?.isUseXml) {
+  if (store.selectedShop?.isUseXml || store.selectedShop?.isSendPreorder) {
     if (store.selectedShop?.isOrdersFunctionOn) {
       return 'shopProduct__grid__useXml__orders'
     }
@@ -441,7 +441,7 @@ const gridClass = () => {
                 </div>
                 <div class="shopProduct__headerInner" :class="gridClass()">
                   <div>{{ $t('pages.product.city-place') }}</div>
-                  <div v-if="store.selectedShop?.isUseXml">
+                  <div v-if="store.selectedShop?.isUseXml || store.selectedShop?.isSendPreorder">
                     {{ $t('pages.product.preorder') }}
                   </div>
                   <div>{{ $t('pages.product.first-place') }}</div>

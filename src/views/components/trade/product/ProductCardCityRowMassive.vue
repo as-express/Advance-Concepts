@@ -55,7 +55,7 @@ const getCityValueByKey = (key: string) => {
     </div>
   </div>
   <div
-    v-if="store.shopById(product.shopId)?.isUseXml"
+    v-if="store.shopById(product.shopId)?.isUseXml || store.shopById(product.shopId)?.isSendPreorder"
     class="shopProduct__city__item"
   >
     <div class="shopProduct__mobLabel text-disabled">

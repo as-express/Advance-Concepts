@@ -68,7 +68,7 @@ const deleteShopProduct = async (confirm: boolean) => {
 }
 
 const gridClass = () => {
-  if (store.selectedShop?.isUseXml) {
+  if (store.selectedShop?.isUseXml || store.selectedShop?.isSendPreorder) {
     if (store.selectedShop?.isOrdersFunctionOn) {
       return 'shopProduct__grid__useXml__orders'
     }
