@@ -589,7 +589,11 @@ const updateState = async () => {
                         />
                       </div>
                     </VTimelineItem>
-                    <VTimelineItem size="x-small" fill-dot>
+                    <VTimelineItem
+                      v-if="[1106, 126].includes(row.id)"
+                      size="x-small"
+                      fill-dot
+                    >
                       <template #icon>
                         <div class="v-timeline-avatar-wrapper rounded-circle">
                           <VAvatar size="x-small">
