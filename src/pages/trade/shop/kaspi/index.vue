@@ -590,6 +590,44 @@ const updateState = async () => {
                       </div>
                     </VTimelineItem>
                     <VTimelineItem
+                      v-if="[1106, 126].includes(row.id)"
+                      size="x-small"
+                      fill-dot
+                    >
+                      <template #icon>
+                        <div class="v-timeline-avatar-wrapper rounded-circle">
+                          <VAvatar size="x-small">
+                            <VIcon
+                              size="16"
+                              icon="tabler-reorder"
+                              color="secondary"
+                            />
+                          </VAvatar>
+                          <VTooltip
+                            location="top"
+                            transition="scale-transition"
+                            activator="parent"
+                          >
+                            При обновлении цен будут сохраняться<br />
+                            установленные предзаказы<br />
+                          </VTooltip>
+                        </div>
+                      </template>
+
+                      <div class="d-flex justify-space-between text-subtitle-2">
+                        <span class="font-weight-regular">
+                          Отправка цен с предзаказом
+                        </span>
+                        <SwitchEditable
+                          v-model:value="row.isSendPreorder"
+                          api="shop/update-option"
+                          field="isSendPreorder"
+                          :payload="{ id: row.id }"
+                          type="switch"
+                        />
+                      </div>
+                    </VTimelineItem>
+                    <VTimelineItem
                       v-if="row.externalXmlLink"
                       size="x-small"
                       fill-dot
