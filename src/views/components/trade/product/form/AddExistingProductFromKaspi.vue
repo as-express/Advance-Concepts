@@ -82,7 +82,7 @@ const sendForm = async () => {
   const { requestStatus, data } = <RequestResult>(
     await sendPost('shop-kaspi-product/form', {
       shopId: selectedShopId.value,
-      productId: selectedProductId.value,
+      productId: query.value,
       sku: sku.value,
       shopData: shopData.value,
     })
@@ -134,138 +134,186 @@ const back = () => {
 
 <template>
   <VRow v-if="!entityNotFound">
-    <VCol >
-        <VCardText>
-          <VRow v-show="stage === 1">
-            <ShopSwitchForProducts @selected-shop="selectShop" :shop-id="selectedShopId" />
-          </VRow>
-          <VRow v-if="selectedShopId" class="mt-n1">
-            <VCol v-if="stage === 1" cols="12" md="12">
-              <VRow>
-                <VCol cols="12">
-                  <div class="font-weight-semibold">
-                    {{$t("pages.product.form.product-already-on-kaspi")}}
-                  </div>
-                </VCol>
-                <VCol cols="12">
-                  <VTextField
-                    v-model="query"
-                    type="text"
-                    :label="$t('pages.common.search')"
-                    :hint="$t('pages.product.form.search-hint')"
-                    persistent-hint 
-                    @keyup.enter="search"
-                  >
-                    <template #append-inner>
-                      <VFadeTransition leave-absolute>
-                        <VProgressCircular v-if="isPreloader" size="24" color="primary" indeterminate />
-                      </VFadeTransition>
-                    </template>
+    <VCol>
+      <VCardText>
+        <VRow v-show="stage === 1">
+          <ShopSwitchForProducts
+            @selected-shop="selectShop"
+            :shop-id="selectedShopId"
+          />
+        </VRow>
+        <VRow v-if="selectedShopId" class="mt-n1">
+          <VCol v-if="stage === 1" cols="12" md="12">
+            <VRow>
+              <VCol cols="12">
+                <div class="font-weight-semibold">
+                  {{ $t('pages.product.form.product-already-on-kaspi') }}
+                </div>
+              </VCol>
+              <VCol cols="12">
+                <VTextField
+                  v-model="query"
+                  type="text"
+                  :label="$t('pages.common.search')"
+                  :hint="$t('pages.product.form.search-hint')"
+                  persistent-hint
+                  @keyup.enter="search"
+                >
+                  <template #append-inner>
+                    <VFadeTransition leave-absolute>
+                      <VProgressCircular
+                        v-if="isPreloader"
+                        size="24"
+                        color="primary"
+                        indeterminate
+                      />
+                    </VFadeTransition>
+                  </template>
 
-                    <!-- Append -->
-                    <template #append>
-                      <VBtn class="mt-n2" variant="outlined" :disabled="isPreloader" @click="search">
-                        <span>{{$t("pages.common.search")}}</span>
-                      </VBtn>
-                    </template>
-                  </VTextField>
-                </VCol>
-                <VCol v-if="!isPreloader" cols="12" md="12">
-                  <VRow v-if="productList.length > 0" class="match-height mt-2">
-                    <VCol v-for="(product, index) in productList" :key="index" cols="12" md="4">
-                      <SelectListProduct :product="product" :selected-id="selectedProductId"
-                        :preloader="isPreloaderSelect" @select="selectProduct" />
-                    </VCol>
-                  </VRow>
-                  <div v-else-if="isSearch" class="text-secondary text-center">
-                    {{$t("pages.product.product-not-found")}}
-                  </div>
-                </VCol>
-              </VRow>
-            </VCol>
-            <VCol v-else-if="stage === 2" cols="12" md="12">
-              <VForm ref="refForm" v-model="isFormValid" @submit.prevent="onSubmit">
-                <div class="d-flex align-center">
-                  <ProductImage :img="selectedProduct.thumbnailUrl" />
-                  <div class="text-sm">
-                    <a :href="`https://kaspi.kz/shop/p/p-${selectedProduct.id}`" class="text-link" target="_blank">{{
-                      selectedProduct.name }}</a>
-                    <div class="text-secondary mt-1">
-                      {{ selectedProduct.id }}
-                    </div>
+                  <!-- Append -->
+                  <template #append>
+                    <VBtn
+                      class="mt-n2"
+                      variant="outlined"
+                      :disabled="isPreloader"
+                      @click="search"
+                    >
+                      <span>{{ $t('pages.common.search') }}</span>
+                    </VBtn>
+                  </template>
+                </VTextField>
+              </VCol>
+              <VCol v-if="!isPreloader" cols="12" md="12">
+                <VRow v-if="productList.length > 0" class="match-height mt-2">
+                  <VCol
+                    v-for="(product, index) in productList"
+                    :key="index"
+                    cols="12"
+                    md="4"
+                  >
+                    <SelectListProduct
+                      :product="product"
+                      :selected-id="selectedProductId"
+                      :preloader="isPreloaderSelect"
+                      @select="selectProduct"
+                    />
+                  </VCol>
+                </VRow>
+                <div v-else-if="isSearch" class="text-secondary text-center">
+                  {{ $t('pages.product.product-not-found') }}
+                </div>
+              </VCol>
+            </VRow>
+          </VCol>
+          <VCol v-else-if="stage === 2" cols="12" md="12">
+            <VForm
+              ref="refForm"
+              v-model="isFormValid"
+              @submit.prevent="onSubmit"
+            >
+              <div class="d-flex align-center">
+                <ProductImage :img="selectedProduct.thumbnailUrl" />
+                <div class="text-sm">
+                  <a
+                    :href="`https://kaspi.kz/shop/p/p-${selectedProduct.id}`"
+                    class="text-link"
+                    target="_blank"
+                    >{{ selectedProduct.name }}</a
+                  >
+                  <div class="text-secondary mt-1">
+                    {{ selectedProduct.id }}
                   </div>
                 </div>
-                <div class="mt-6">
-                  <VTextField
-                    v-model="sku"
-                    label="Артикул"
-                    hint="Укажите желаемый артикул"
-                    persistent-hint
-                    :rules="[requiredValidator]" 
-                  />
-                </div>
-                <div class="mt-6">
-                  <VTable class="border" style="border-bottom: 0 !important">
-                    <thead>
-                      <tr>
-                        <th>{{$t("pages.product.form.city")}}</th>
-                        <th>{{$t("pages.product.form.price")}}</th>
-                        <th>{{$t("pages.product.form.pickup-existance")}}</th>
-                      </tr>
-                      <tr>
-                        <th />
-                        <th>
-                          <VCheckbox v-model="isGlobalPrice" class="mt-n3" label="Одна для всех городов" />
-                          <VTextField
-                            v-model.number="globalPrice"
-                            :disabled="!isGlobalPrice"
-                            type="number"
-                            :rules="[
-                            requiredValidatorOnlyEnabled(
-                              globalPrice,
-                              isGlobalPrice,
-                            )]"
-                          />
-                        </th>
-                        <th>
-                          <VCheckbox v-model="isAllPoints" label="Все пункты" />
-                        </th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      <tr v-for="(item, key) in shopData" :key="key">
-                        <td class="font-weight-semibold">
-                          {{ item.cityName }}
-                        </td>
-                        <td>
-                          <VTextField v-model.number="item.price" :disabled="isGlobalPrice" type="number" :rules="[
+              </div>
+              <div class="mt-6">
+                <VTextField
+                  v-model="sku"
+                  label="Артикул"
+                  hint="Укажите желаемый артикул"
+                  persistent-hint
+                  :rules="[requiredValidator]"
+                />
+              </div>
+              <div class="mt-6">
+                <VTable class="border" style="border-bottom: 0 !important">
+                  <thead>
+                    <tr>
+                      <th>{{ $t('pages.product.form.city') }}</th>
+                      <th>{{ $t('pages.product.form.price') }}</th>
+                      <th>{{ $t('pages.product.form.pickup-existance') }}</th>
+                    </tr>
+                    <tr>
+                      <th />
+                      <th>
+                        <VCheckbox
+                          v-model="isGlobalPrice"
+                          class="mt-n3"
+                          label="Одна для всех городов"
+                        />
+                        <VTextField
+                          v-model.number="globalPrice"
+                          :disabled="!isGlobalPrice"
+                          type="number"
+                          :rules="[
                             requiredValidatorOnlyEnabled(
                               globalPrice,
                               isGlobalPrice,
                             ),
-                          ]" />
-                        </td>
-                        <td>
-                          <div v-for="(point, indexPoint) in item.points" :key="indexPoint">
-                            <VCheckbox ref="refPoints" v-model="point.available"
-                              :label="`${point.name} (${point.address})`" />
-                          </div>
-                        </td>
-                      </tr>
-                    </tbody>
-                  </VTable>
-                </div>
-                <div class="d-flex justify-space-between mt-6">
-                  <VBtn color="secondary" @click="back">{{$t("pages.common.back")}}</VBtn>
-                  <SubmitBtn :preloader="isSendForm" />
-                </div>
-              </VForm>
-            </VCol>
-          </VRow>
-          <div v-else class="text-sm mt-3 text-secondary">
-            {{$t("pages.product.form.select-shop-to-add-product")}}
-          </div>
-        </VCardText>
+                          ]"
+                        />
+                      </th>
+                      <th>
+                        <VCheckbox v-model="isAllPoints" label="Все пункты" />
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr v-for="(item, key) in shopData" :key="key">
+                      <td class="font-weight-semibold">
+                        {{ item.cityName }}
+                      </td>
+                      <td>
+                        <VTextField
+                          v-model.number="item.price"
+                          :disabled="isGlobalPrice"
+                          type="number"
+                          :rules="[
+                            requiredValidatorOnlyEnabled(
+                              globalPrice,
+                              isGlobalPrice,
+                            ),
+                          ]"
+                        />
+                      </td>
+                      <td>
+                        <div
+                          v-for="(point, indexPoint) in item.points"
+                          :key="indexPoint"
+                        >
+                          <VCheckbox
+                            ref="refPoints"
+                            v-model="point.available"
+                            :label="`${point.name} (${point.address})`"
+                          />
+                        </div>
+                      </td>
+                    </tr>
+                  </tbody>
+                </VTable>
+              </div>
+              <div class="d-flex justify-space-between mt-6">
+                <VBtn color="secondary" @click="back">{{
+                  $t('pages.common.back')
+                }}</VBtn>
+                <SubmitBtn :preloader="isSendForm" />
+              </div>
+            </VForm>
+          </VCol>
+        </VRow>
+        <div v-else class="text-sm mt-3 text-secondary">
+          {{ $t('pages.product.form.select-shop-to-add-product') }}
+        </div>
+      </VCardText>
     </VCol>
   </VRow>
   <VRow v-else>
