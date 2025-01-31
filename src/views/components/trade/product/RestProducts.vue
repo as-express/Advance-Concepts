@@ -27,7 +27,7 @@ const handleUpdateProduct = (key: string, value: string | boolean) => {
 const gridClass = () =>
   (!store.shopById(props.product.shopId)?.isUseXml ||
   !store.shopById(props.product.shopId)?.isSendPreorder)
-    ? 'shopProduct__grid'
+    ? 'shopProduct__grid__useXml'
     : 'shopProduct__grid__useXml'
 </script>
 
