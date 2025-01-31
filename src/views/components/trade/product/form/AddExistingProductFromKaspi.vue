@@ -58,7 +58,7 @@ const getProductMaster = async (productId: string) => {
   const { requestStatus, data } = <RequestResult>(
     await sendGet('shop-kaspi-product/get-product-master-from-kaspi', {
       shopId: selectedShopId.value,
-      productId,
+      productId: query.value,
     })
   )
 
