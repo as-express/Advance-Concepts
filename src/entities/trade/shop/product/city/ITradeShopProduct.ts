@@ -25,6 +25,7 @@ export default interface ITradeShopProduct {
   currentCommission: number
   dampingLevel?: string
   isFavourite: boolean
+  instructionText?: string
 }
 
 
