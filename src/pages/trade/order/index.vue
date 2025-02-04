@@ -306,7 +306,7 @@ const resolveDeliveryType = (type: string, isIntercityDelivery: boolean) => {
                 <VTextField
                   v-model="tableParams.search"
                   prepend-inner-icon="tabler-search"
-                  placeholder="Поиск по номеру заказа"
+                  placeholder="Поиск по номеру заказа или коду товара"
                   clearable
                   @click:clear="clearSearch"
                   @input="onSearch"
