@@ -96,6 +96,11 @@ const handleOpenDetourInfo = () => {
       "
     />
   </div>
+  <div
+    v-else-if="isRestProduct"
+    class="shopProduct__city__item"
+  >
+  </div>
   <div class="shopProduct__city__item">
     <div class="shopProduct__mobLabel text-disabled">
       {{ $t('pages.product.first-place') }}
