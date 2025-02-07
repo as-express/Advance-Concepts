@@ -8,6 +8,7 @@ import type ITradeShopProduct from '@/entities/trade/shop/product/city/ITradeSho
 import type IProductCity from '@/entities/trade/shop/product/city/IProductCity'
 import type IShopCIty from '@/entities/trade/shop/city/IShopCity'
 import type IShop from '@/entities/trade/shop/IShop'
+import { HalykPaymentType } from '../halyk'
 
 export const useTradeProductStore = defineStore('tradeProductStore', () => {
   const { sendPost, sendGet } = senderRequest()
@@ -249,6 +250,21 @@ export const useTradeProductStore = defineStore('tradeProductStore', () => {
     return { text: 'Архив', color: 'secondary' }
   }
 
+  const updateProductMonitoring = (
+    productId: string,
+    installmentOrLoadPeriod: number,
+    paymentType: HalykPaymentType,
+  ) => {
+    const index = products.value.findIndex(
+      (product) => product.productId === productId,
+    )
+
+    if (index === -1) return
+
+    products.value[index].installmentOrLoanPeriod = installmentOrLoadPeriod
+    products.value[index].paymentType = paymentType
+  }
+
   return {
     products,
 
@@ -293,6 +309,7 @@ export const useTradeProductStore = defineStore('tradeProductStore', () => {
     updateAllRestCityKey,
     setRestProducts,
     getRestProducts,
+    updateProductMonitoring,
 
     filterBuyed,
     resolveOfferStatus,

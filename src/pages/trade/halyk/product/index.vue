@@ -25,6 +25,16 @@ import ProductsSearchBar from '@/views/components/trade/halyk/ProductsSearchBar.
 import ProductCard from '@/views/components/trade/halyk/ProductCard.vue'
 import { useTradeProductStore } from '@/shared//TradeProduct/TradeProductStore'
 import PaginationWithInput from '@/@core/components/PaginationWithInput.vue'
+import ShopProductPaymentModal from '@/views/trade/shop/halyk/ShopProductPaymentModal.vue'
+import { HalykPaymentType } from '@/shared/halyk'
+
+export interface ISelectedShopProduct {
+  productId: string | null
+  shopId: number | null
+  installmentOrLoanPeriod: number | null
+  paymentType: HalykPaymentType | null
+  productName: string | null
+}
 
 const moduleName = TABLE_MODULE.HALYK_SHOP_PRODUCT
 const store = useTradeProductStore()
@@ -41,11 +51,18 @@ const isImportDialogOpen = ref(false)
 const isExportDialogOpen = ref(false)
 const isExportMarginDialogOpen = ref(false)
 const isMassiveChangeDialogOpen = ref(false)
-const isPriceListDialogOpen = ref(false)
 
 const isProductFilterDrawerOpen = ref(false)
 const isPreloaderSendBatchUnsale = ref(false)
 const isPreloaderSendBatchEnableBot = ref(false)
+const isShopProductPaymentDialogOpen = ref(false)
+const selectedShopProduct = ref<ISelectedShopProduct>({
+  productId: null,
+  shopId: null,
+  installmentOrLoanPeriod: null,
+  paymentType: null,
+  productName: null,
+})
 
 const { sendPost, sendGet } = senderRequest()
 
@@ -249,6 +266,11 @@ const handleChangeShowAllShopProducts = (event: any) => {
     : localStorage.removeItem('ShopProduct-ShowAllShopsProducts')
 }
 
+const selectShopProduct = (payload: ISelectedShopProduct) => {
+  selectedShopProduct.value = payload
+  isShopProductPaymentDialogOpen.value = true
+}
+
 const gridClass = () => {
   if (store.selectedShop?.isUseXml) {
     if (store.selectedShop?.isOrdersFunctionOn) {
@@ -259,6 +281,14 @@ const gridClass = () => {
 
   if (store.selectedShop?.isOrdersFunctionOn) return 'shopProduct__grid__orders'
   return 'shopProduct__grid'
+}
+
+const updateShopProduct = (
+  installmentOrLoadPeriod: number,
+  paymentType: HalykPaymentType,
+  productId: string,
+) => {
+  store.updateProductMonitoring(productId, installmentOrLoadPeriod, paymentType)
 }
 </script>
 
@@ -477,6 +507,7 @@ const gridClass = () => {
                   :show-only-buyed-cities="showOnlyBuyedCities"
                   :show-all-shops-products="showAllShopsProducts"
                   @onDeleteShopProduct="fetchRows"
+                  @selectShopProductEmit="(payload: ISelectedShopProduct) => selectShopProduct(payload)"
                 />
               </VLazy>
 
@@ -550,6 +581,17 @@ const gridClass = () => {
     </div>
   </div>
   <PreloaderCircular v-else class="mt-8" />
+  <ShopProductPaymentModal
+    v-if="isShopProductPaymentDialogOpen"
+    :shop-id="selectedShopProduct.shopId"
+    :product-id="selectedShopProduct.productId"
+    :paymentType="selectedShopProduct.paymentType"
+    :product-name="selectedShopProduct.productName"
+    :installmentOrLoanPeriod="selectedShopProduct.installmentOrLoanPeriod"
+    @close="isShopProductPaymentDialogOpen = false"
+    @update="(paymentTypeVar: HalykPaymentType,
+    installmentOrLoanPeriodVar: number, productId: string) => updateShopProduct(installmentOrLoanPeriodVar, paymentTypeVar,productId)"
+  />
 </template>
 
 <route lang="yaml">
