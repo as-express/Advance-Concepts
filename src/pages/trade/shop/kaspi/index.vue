@@ -590,7 +590,7 @@ const updateState = async () => {
                       </div>
                     </VTimelineItem>
                     <VTimelineItem
-                      v-if="[1106, 126].includes(row.id)"
+                      v-if="[1106, 126, 3188].includes(row.id)"
                       size="x-small"
                       fill-dot
                     >
