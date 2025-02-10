@@ -18,7 +18,7 @@ import { getUserData } from '@/app/router/utils'
 import AnalyticsFavoriteProductDialog from '@/views/components/AnalyticsFavoriteProductDialog.vue'
 
 const { formatNumber } = formatUtils()
-
+const user = getUserData()
 const moduleName = TABLE_MODULE.PRODUCT_ANALYTICS
 
 const isFormDrawerVisible = ref(false)
@@ -36,6 +36,29 @@ const favoriteProductsList = ref([])
 const showFavoriteProducts = ref(false); 
 const topCategories = ref()
 
+const syncProductTag = ref('');
+const syncProductTags = ref([]);
+
+const addTag = () => {
+  if (syncProductTag.value.trim() && !syncProductTags.value.includes(syncProductTag.value.trim())) {
+    syncProductTags.value.push(syncProductTag.value.trim());
+    syncProductTag.value = '';
+  }
+};
+
+const removeTag = (index) => {
+  syncProductTags.value.splice(index, 1);
+};
+
+const sendToBackend = async () => {
+  isPreloader.value = true
+  const { requestStatus, data } = <RequestResult> await sendPost('product-analytics/sync-products', {productIds: syncProductTags.value})
+  if (requestStatus) {
+    syncProductTags.value = []
+    syncProductTag.value = ''
+  }
+  isPreloader.value = false
+};
 
 const filter = {
   category: [],
@@ -215,6 +238,42 @@ const selectTopCategory = (topCategory) => {
             </VHover>
           </VSlideGroupItem>
         </VSlideGroup>
+          <VCardText v-if="user.role === 'SUPERADMIN' || user.role === 'MANAGER'">
+            <VRow no-gutters>
+              <VCol cols="5">
+                <VTextField
+                  max-width="500px"
+                  v-model="syncProductTag"
+                  label="Синхронизация товара"
+                  placeholder="Напишите productId и Enter"
+                  @keyup.enter="addTag"
+                  clearable
+                  density="compact"
+                  hide-details
+                ></VTextField>
+              </VCol>
+
+              <VCol class="ml-3" cols="auto">
+                <VBtn variant="outlined" color="primary" @click="sendToBackend">Синхронизировать</VBtn>
+              </VCol>
+            </VRow>
+
+            <VRow  no-gutters>
+              <VCol>
+                <VChipGroup>
+                  <VChip
+                    v-for="(tag, index) in syncProductTags"
+                    :key="index"
+                    closable
+                    @click:close="removeTag(index)"
+                    class="mr-1"
+                  >
+                    {{ tag }}
+                  </VChip>
+                </VChipGroup>
+              </VCol>
+            </VRow>
+          </VCardText>
           <VCardText class="pt-3">
             <div class="mb-3 text-warning">
               Хотите посмотреть определенный товар? Скопируйте с KASPI код товара и вставьте в поиск, пример: 109805124
