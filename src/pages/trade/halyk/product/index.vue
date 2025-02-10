@@ -579,19 +579,19 @@ const updateShopProduct = (
         {{ $t('pages.shop.add-shop') }}
       </VBtn>
     </div>
+    <ShopProductPaymentModal
+      v-if="isShopProductPaymentDialogOpen"
+      :shop-id="selectedShopProduct.shopId"
+      :product-id="selectedShopProduct.productId"
+      :paymentType="selectedShopProduct.paymentType"
+      :product-name="selectedShopProduct.productName"
+      :installmentOrLoanPeriod="selectedShopProduct.installmentOrLoanPeriod"
+      @close="isShopProductPaymentDialogOpen = false"
+      @update="(paymentTypeVar: HalykPaymentType,
+    installmentOrLoanPeriodVar: number, productId: string) => updateShopProduct(installmentOrLoanPeriodVar, paymentTypeVar,productId)"
+    />
   </div>
   <PreloaderCircular v-else class="mt-8" />
-  <ShopProductPaymentModal
-    v-if="isShopProductPaymentDialogOpen"
-    :shop-id="selectedShopProduct.shopId"
-    :product-id="selectedShopProduct.productId"
-    :paymentType="selectedShopProduct.paymentType"
-    :product-name="selectedShopProduct.productName"
-    :installmentOrLoanPeriod="selectedShopProduct.installmentOrLoanPeriod"
-    @close="isShopProductPaymentDialogOpen = false"
-    @update="(paymentTypeVar: HalykPaymentType,
-    installmentOrLoanPeriodVar: number, productId: string) => updateShopProduct(installmentOrLoanPeriodVar, paymentTypeVar,productId)"
-  />
 </template>
 
 <route lang="yaml">
