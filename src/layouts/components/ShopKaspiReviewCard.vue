@@ -226,7 +226,7 @@ onMounted(() => {
           <div
             class="w-100 py-2 d-flex align-center justify-center gap-1 flex-column"
           >
-            <div v-if="user.partnerId === 2481">
+            <div v-if="user.partnerId === 2068">
               <VBtn
                 size="small"
                 color="light-success"
