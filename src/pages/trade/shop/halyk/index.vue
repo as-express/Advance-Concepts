@@ -120,7 +120,7 @@ const updateShopIgnoreCount = (count: number) => {
   rows.value[findIndex].ignoreShopCount += Number(count)
 }
 
-const udpatePaymentType = (
+const updatePaymentType = (
   paymentTypeVar: HalykPaymentType,
   installmentOrLoanPeriod: number,
 ) => {
@@ -977,7 +977,7 @@ const udpatePaymentType = (
       :paymentType="paymentType"
       :installmentOrLoanPeriod="installmentOrLoanPeriod"
       @close="isShopPaymentDialogOpen = false"
-      @update="(paymentTypeVar: HalykPaymentType, installmentOrLoanPeriodVar: number) => udpatePaymentType(paymentTypeVar, installmentOrLoanPeriodVar)"
+      @update="(paymentTypeVar: HalykPaymentType, installmentOrLoanPeriodVar: number) => updatePaymentType(paymentTypeVar, installmentOrLoanPeriodVar)"
     />
   </section>
 
