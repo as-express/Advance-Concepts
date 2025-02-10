@@ -6,8 +6,11 @@ import KaspiReviewTemplates from '@/views/components/kaspi-reviews/templates-lis
 import KaspiReviewCreateModal from '@/views/components/kaspi-reviews/form.vue'
 import ShopNumberModal from '@/views/components/kaspi-reviews/shop-numbers.vue'
 import ConfirmationDialog from '@/views/components/ConfirmationDialog.vue'
+import InstructionsModal from '@/views/components/kaspi-reviews/instructions.vue'
+import { getUserData } from '@/app/router/utils'
 
 const { sendGet, sendPost } = senderRequest()
+const user = getUserData()
 const timeDelays = {
   'Без задержки': 1,
   '15 мин': 15,
@@ -32,6 +35,7 @@ const showTemplateAttachModal = ref(false)
 const stats = ref<IShopStats>()
 const isCreateKaspiReviewVisible = ref(false)
 const isConfirmationDialogVisible = ref(false)
+const isShowInstructions = ref(false)
 const isPreloader = ref<boolean | string>(false)
 let timerId: ReturnType<typeof setTimeout> | null = null
 const imageUrl = ref<null | string>(null)
@@ -222,6 +226,15 @@ onMounted(() => {
           <div
             class="w-100 py-2 d-flex align-center justify-center gap-1 flex-column"
           >
+            <div v-if="user.partnerId === 2068">
+              <VBtn
+                size="small"
+                color="light-success"
+                @click="isShowInstructions = true"
+              >
+                 Инструкция для товара
+              </VBtn>
+            </div>
             <div class="d-flex gap-2 p-4">
               <VBtn
                 size="small"
@@ -298,5 +311,10 @@ onMounted(() => {
     v-if="isShowShopNumbers"
     :shop="props.shop"
     @close="isShowShopNumbers = false"
+  />
+  <InstructionsModal 
+    v-if="isShowInstructions"
+    :shop="props.shop"
+    @close="isShowInstructions = false"
   />
 </template>

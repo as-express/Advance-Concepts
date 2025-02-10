@@ -26,6 +26,7 @@ export default interface ITradeShopProduct {
   currentCommission: number
   dampingLevel?: string
   isFavourite: boolean
+  instructionText?: string
   installmentOrLoanPeriod: number
   paymentType: HalykPaymentType
 }
