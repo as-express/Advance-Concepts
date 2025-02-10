@@ -12,7 +12,7 @@
         Почему выбирают DEMETRA?
       </div>
       <div class="mt-2 text-secondary font-weight-semibold">
-        DEMETRA - это флагман, самый первый на рыaнке.<br>
+        DEMETRA - это флагман, самый первый на рынке.<br>
         Сервис создавался продавцами для продавцов.
       </div>
     </div>
