@@ -7,8 +7,10 @@ import KaspiReviewCreateModal from '@/views/components/kaspi-reviews/form.vue'
 import ShopNumberModal from '@/views/components/kaspi-reviews/shop-numbers.vue'
 import ConfirmationDialog from '@/views/components/ConfirmationDialog.vue'
 import InstructionsModal from '@/views/components/kaspi-reviews/instructions.vue'
+import { getUserData } from '@/app/router/utils'
 
 const { sendGet, sendPost } = senderRequest()
+const user = getUserData()
 const timeDelays = {
   'Без задержки': 1,
   '15 мин': 15,
@@ -224,7 +226,7 @@ onMounted(() => {
           <div
             class="w-100 py-2 d-flex align-center justify-center gap-1 flex-column"
           >
-            <div>
+            <div v-if="user.partnerId === 2481">
               <VBtn
                 size="small"
                 color="light-success"
