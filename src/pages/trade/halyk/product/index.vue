@@ -564,6 +564,17 @@ const updateShopProduct = (
       @update-filters="updateFilters"
       @clear-filter="clearFilter"
     />
+    <ShopProductPaymentModal
+      v-if="isShopProductPaymentDialogOpen"
+      :shop-id="selectedShopProduct.shopId"
+      :product-id="selectedShopProduct.productId"
+      :paymentType="selectedShopProduct.paymentType"
+      :product-name="selectedShopProduct.productName"
+      :installmentOrLoanPeriod="selectedShopProduct.installmentOrLoanPeriod"
+      @close="isShopProductPaymentDialogOpen = false"
+      @update="(paymentTypeVar: HalykPaymentType,
+    installmentOrLoanPeriodVar: number, productId: string) => updateShopProduct(installmentOrLoanPeriodVar, paymentTypeVar,productId)"
+    />
   </div>
   <div v-else-if="!isPreloader" class="justify-center h-100 align-center">
     <div class="text-center mt-8 flex flex-col items-center justify-center">
@@ -579,17 +590,6 @@ const updateShopProduct = (
         {{ $t('pages.shop.add-shop') }}
       </VBtn>
     </div>
-    <ShopProductPaymentModal
-      v-if="isShopProductPaymentDialogOpen"
-      :shop-id="selectedShopProduct.shopId"
-      :product-id="selectedShopProduct.productId"
-      :paymentType="selectedShopProduct.paymentType"
-      :product-name="selectedShopProduct.productName"
-      :installmentOrLoanPeriod="selectedShopProduct.installmentOrLoanPeriod"
-      @close="isShopProductPaymentDialogOpen = false"
-      @update="(paymentTypeVar: HalykPaymentType,
-    installmentOrLoanPeriodVar: number, productId: string) => updateShopProduct(installmentOrLoanPeriodVar, paymentTypeVar,productId)"
-    />
   </div>
   <PreloaderCircular v-else class="mt-8" />
 </template>
