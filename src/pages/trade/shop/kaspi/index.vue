@@ -574,7 +574,7 @@ const updateState = async () => {
                         <div class="textarea-container">
                           <span class="text-caption text-link" @click="openCategoryMarginDialog(row.id)">{{
                             $t('pages.common.edit')
-                          }}</span>
+                            }}</span>
                         </div>
                       </div>
                     </VTimelineItem>
