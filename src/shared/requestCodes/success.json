@@ -237,14 +237,19 @@
     "icon": "success",
     "text": "Можно увидеть в разделе KASPI отзывы"
   },
-  "SUCCESS_KASPI_REVIEW_INSTRUCTION_ADDED":{
+  "SUCCESS_KASPI_REVIEW_INSTRUCTION_ADDED": {
     "toast": true,
     "title": "Инструкция добавлена",
     "icon": "success"
   },
-  "SUCCESS_KASPI_REVIEW_INSTRUCTION_DELETED":{
+  "SUCCESS_KASPI_REVIEW_INSTRUCTION_DELETED": {
     "toast": true,
     "title": "Инструкция удалена",
+    "icon": "success"
+  },
+  "SUCCESS_SHOP_HALYK_UNLOADING_STARTED": {
+    "toast": true,
+    "title": "Выгрузка на почту началась успешно",
     "icon": "success"
   }
 }

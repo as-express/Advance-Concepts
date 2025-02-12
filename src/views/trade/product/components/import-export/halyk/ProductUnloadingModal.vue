@@ -22,6 +22,7 @@ const { sendGet, sendPostFormData } = senderRequest()
 
 const isPreloader = ref(false)
 const isDialogVisible = true
+const isPreloaderUnloading = ref(false)
 
 interface Emit {
   (e: 'close'): void
@@ -75,6 +76,17 @@ socket.on(`HALYK_SHOP_PRODUCT_UNLOADING_EVENT_${userData.partnerId}`, () => {
   fetchLast(true)
 })
 
+const triggerUnloading = async () => {
+  isPreloaderUnloading.value = true
+
+  const { requestStatus } = <RequestResult>(
+    await sendGet('/halyk/shop/trigger-unloading', {
+      id: props.shopId,
+    })
+  )
+
+  isPreloaderUnloading.value = false
+}
 // socket.on(`HALYK_SHOP_PRODUCT_IMPORT_EVENT_PROCESSING_${userData.partnerId}`, () => {
 //   fetchLast()
 // })
@@ -104,6 +116,25 @@ const resolveGlobalError = (error: string) => {
             $t('pages.product.import-products-unloading')
           }}</VCardTitle>
         </VCardItem>
+        <VDivider />
+        <VCardText>
+          После нажатия на кнопку «Получить выгрузку» HalykMarket отправит на
+          вашу почту файл с товарами вашего магазина. Загрузите его в форму
+          ниже, чтобы актуализировать города, точки продаж, остатки и цены.
+        </VCardText>
+        <VCardText
+          class="d-flex justify-start align-center flex-wrap gap-3 pt-5"
+        >
+          <VBtn
+            color="success"
+            :loading="isPreloaderUnloading ? 'success' : null"
+            load
+            variant="tonal"
+            @click="triggerUnloading"
+          >
+            Получить выгрузку
+          </VBtn>
+        </VCardText>
         <VDivider />
         <VCardText style="max-height: 350px">
           <DropZone
