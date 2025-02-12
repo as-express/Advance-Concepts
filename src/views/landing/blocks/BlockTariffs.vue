@@ -24,17 +24,17 @@ const prices = ref<Record<string, Array<string>>>({
   //   '50 000тг',
   // ],
   turbo: [
-    '10 000 ₸',
+    '15 000 ₸',
     '30 000 ₸',
     '35 000 ₸',
     '50 000 ₸',
     '80 000 ₸',
     '100 000 ₸',
     '20 000 ₸',
-    '50 000 ₸',
+    '20 000 ₸',
   ],
   turboPlus: [
-    '20 000 ₸',
+    '30 000 ₸',
 
     '60 000 ₸',
     '70 000 ₸',
@@ -42,7 +42,7 @@ const prices = ref<Record<string, Array<string>>>({
     '160 000 ₸',
     '200 000 ₸',
     '20 000 ₸',
-    '50 000 ₸',
+    '20 000 ₸',
 
     // '30 000 ₸',
     // '90 000 ₸',
@@ -70,9 +70,7 @@ const currentPrice = computed(() => {
 
     <div class="rounded-xl" cols="12" md="4">
       <div class="text-center" title="Speed">
-        <div
-          class="d-flex justify-evenly align-center rounded custom-color max-w-fit m-auto"
-        >
+        <div class="d-flex justify-evenly align-center rounded custom-color max-w-fit m-auto">
           <!-- <VCol cols="3">
             <VCardText class="d-flex flex-column align-center gap-4">
               <div class="text-h6">STANDARD</div>
@@ -97,12 +95,8 @@ const currentPrice = computed(() => {
               <div class="text-xl">TURBO</div>
               <div>
                 <label class="switch">
-                  <input
-                    type="checkbox"
-                    :disabled="mode === 'turbo'"
-                    :checked="mode === 'turbo'"
-                    @change="handleToggleChange('turbo')"
-                  />
+                  <input type="checkbox" :disabled="mode === 'turbo'" :checked="mode === 'turbo'"
+                    @change="handleToggleChange('turbo')" />
                   <span class="slider"></span>
                 </label>
                 <p>{{ isTurboOn ? 'ON' : 'OFF' }}</p>
@@ -114,12 +108,8 @@ const currentPrice = computed(() => {
               <div class="text-xl">TURBO+</div>
               <div>
                 <label class="switch">
-                  <input
-                    type="checkbox"
-                    :disabled="mode === 'turboPlus'"
-                    :checked="mode === 'turboPlus'"
-                    @change="handleToggleChange('turboPlus')"
-                  />
+                  <input type="checkbox" :disabled="mode === 'turboPlus'" :checked="mode === 'turboPlus'"
+                    @change="handleToggleChange('turboPlus')" />
                   <span class="slider"></span>
                 </label>
                 <p>{{ isTurboPlusOn ? 'ON' : 'OFF' }}</p>
@@ -131,9 +121,7 @@ const currentPrice = computed(() => {
     </div>
     <div class="text-center mt-2 mb-10">
       <div class="text-secondary font-weight-semibold text-success text-center">
-        <span v-if="mode === 'turbo'"
-          >Средняя скорость бота от 3 до 5 минут</span
-        >
+        <span v-if="mode === 'turbo'">Средняя скорость бота от 3 до 5 минут</span>
         <span v-else>Средняя скорость бота от 1 до 3 минут</span>
       </div>
     </div>
@@ -237,6 +225,7 @@ const currentPrice = computed(() => {
 .v-timeline-divider__inner-dot {
   background-color: rgb(var(--v-theme-surface)) !important;
 }
+
 .v-expansion-panel-title {
   font-weight: 500 !important;
 }
@@ -279,13 +268,14 @@ const currentPrice = computed(() => {
   border-radius: 50%;
 }
 
-input:checked + .slider {
+input:checked+.slider {
   background-color: #2196f3;
 }
 
-input:checked + .slider:before {
+input:checked+.slider:before {
   transform: translateX(20px);
 }
+
 .custom-color {
   background-color: rgb(var(--v-theme-surface)) !important;
 }
