@@ -18,7 +18,7 @@ import congoImg from '@/assets/images/illustrations/girl-presents.png'
           <VCardText class="d-flex justify-space-between">
             <div class="pt-6 pb-6 text-center text-lg-left">
               <h6 class="text-h6">
-                50 000 ₸/мес
+                20 000 ₸/мес
               </h6>
               <p class="mb-2 mt-2">
                 Начните пользоваться уже сейчас

@@ -7,6 +7,7 @@ import { isUserLoggedIn } from './utils'
 import routes from '~pages'
 import { canNavigate } from '@layouts/plugins/casl'
 import AnalyticsNewLanding from '@/views/landing/AnalyticsNewLanding.vue'
+import HalykLanding from '@/views/landing/HalykLanding.vue'
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
@@ -27,6 +28,10 @@ const router = createRouter({
       path: '/analytics-new',
       component: AnalyticsNewLanding,
     },
+    {
+      path: '/halyk',
+      component: HalykLanding,
+    },
     ...setupLayouts(routes),
   ],
   scrollBehavior() {
@@ -42,6 +47,7 @@ const toSkip = [
   '/analytics',
   '/kaspireviews',
   '/analytics-new',
+  '/halyk',
 ]
 
 router.beforeEach((to, _, next) => {

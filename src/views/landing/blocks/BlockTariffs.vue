@@ -208,7 +208,6 @@ const currentPrice = computed(() => {
       <VCol cols="12" md="4">
         <VCard title="АНАЛИТИКА">
           <VCardText class="d-flex flex-column align-center gap-4">
-            <div class="text-xl">Доступна скидка до 40%</div>
             <div class="text-secondary">{{ currentPrice[7] }}</div>
 
             <VBtn :to="{ name: 'register' }" class="pulse-btn-info mt-2">

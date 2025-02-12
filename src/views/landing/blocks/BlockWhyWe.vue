@@ -84,7 +84,7 @@
                 >
                   <VIcon
                     class="text-white"
-                    icon="tabler-circle-number-2"
+                    icon="tabler-circle-number-3"
                   />
                 </VAvatar>
                 <div class="font-weight-bold">
