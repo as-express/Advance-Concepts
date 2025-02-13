@@ -18,7 +18,7 @@ export default defineConfig({
 
     // https://github.com/vuetifyjs/vuetify-loader/tree/next/packages/vite-plugin
     vuetify({
-      styles: { configFile: 'src/app/styles/variables/_vuetify.scss'},
+      styles: { configFile: 'src/app/styles/variables/_vuetify.scss' },
     }),
     Pages({
       // ℹ️ We need three routes using single routes so we will ignore generating route for this SFC file
