@@ -258,35 +258,35 @@ setInterval(() => {
                                 <VIcon
                                   icon="tabler-star-filled"
                                   size="10"
-                                  color="error"
+                                  color="warning"
                                 />
                                 <VIcon
                                   :icon="`tabler-star${
                                     item.rating >= 2 ? '-filled' : ''
                                   }`"
                                   size="10"
-                                  color="error"
+                                  color="warning"
                                 />
                                 <VIcon
                                   :icon="`tabler-star${
                                     item.rating >= 3 ? '-filled' : ''
                                   }`"
                                   size="10"
-                                  color="error"
+                                  color="warning"
                                 />
                                 <VIcon
                                   :icon="`tabler-star${
                                     item.rating >= 4 ? '-filled' : ''
                                   }`"
                                   size="10"
-                                  color="error"
+                                  color="warning"
                                 />
                                 <VIcon
                                   :icon="`tabler-star${
                                     item.rating === 5 ? '-filled' : ''
                                   }`"
                                   size="10"
-                                  color="error"
+                                  color="warning"
                                 />
                               </div>
                               <span
@@ -298,7 +298,7 @@ setInterval(() => {
                             <Transition name="fade" mode="out-in">
                               <div
                                 :key="item.price"
-                                class="d-inline-block font-weight-semibold text-caption mt-1"
+                                class="d-inline-block font-weight-semibold text-caption mt-1 px-1"
                               >
                                 {{ formatNumber(item.price) }} ₸
                               </div>
@@ -322,7 +322,10 @@ setInterval(() => {
                                 }}</span>
                               </div>
                               <div v-if="item.pickup">
-                                Самовывоз {{ item.pickupText }}
+                                Самовывоз
+                                <span class="font-weight-bold">
+                                  {{ item.pickupText }}
+                                </span>
                               </div>
                             </div>
                           </div>
@@ -332,32 +335,44 @@ setInterval(() => {
                     <div class="phone-footer">
                       <div
                         style="left: 0; bottom: 0; background: white"
-                        class="position-absolute d-flex gap-2 justify-center w-100 pb-4 pt-4 border-t"
+                        class="position-absolute d-flex gap-2 justify-center w-100 pb-5 pt-5 border-t"
                       >
                         <VBtn
+                          variant="outlined"
                           rounded="0"
-                          color="success"
-                          class="pa-0 px-2 py-3"
+                          class="pa-0 px-2 py-2"
                           :to="{ name: 'register' }"
                           style="
                             height: unset;
-                            background: #afda6b !important;
+                            text-transform: inherit;
+                            border-radius: 8px !important;
+                            border-color: #0b6b3d;
+                          "
+                        >
+                          <span style="color: #0b6b3d" class="font-weight-bold"
+                            >В корзину</span
+                          >
+                        </VBtn>
+
+                        <VBtn
+                          rounded="0"
+                          color="success"
+                          class="pa-0 px-2 py-2"
+                          :to="{ name: 'register' }"
+                          style="
+                            height: unset;
+                            background: linear-gradient(
+                              to right,
+                              #2e8b57,
+                              #0b6b3d
+                            ) !important;
+
+                            border-radius: 8px !important;
                             text-transform: inherit;
                           "
                         >
-                          <span class="text-caption font-weight-semibold"
+                          <span class="font-weight-semibold"
                             >Оформить сейчас</span
-                          >
-                        </VBtn>
-                        <VBtn
-                          rounded="0"
-                          color="info"
-                          class="pa-0 px-2 py-3"
-                          :to="{ name: 'register' }"
-                          style="height: unset; text-transform: inherit"
-                        >
-                          <span class="text-caption font-weight-semibold"
-                            >Добавить в корзину</span
                           >
                         </VBtn>
                       </div>
@@ -396,9 +411,9 @@ setInterval(() => {
 }
 
 .seller-item button {
-  background: #0089d0 !important;
+  background: #2aa55c !important;
   box-shadow: none !important;
-  border-radius: 2px;
+  border-radius: 3px !important;
 }
 
 .delivery-info {
@@ -411,7 +426,10 @@ setInterval(() => {
   color: black;
 }
 .promo-price {
-  background: #f8d347;
+  color: #2aa55c;
+  font-weight: bold !important;
+  font-size: larger;
+  padding: 0 2px !important;
 }
 .text-minimal {
   font-size: 0.65rem !important;
@@ -419,7 +437,8 @@ setInterval(() => {
 
 .fade-enter-active,
 .fade-leave-active {
-  background-color: #e5ff61;
+  background-color: #8bc63fc4;
+  border-radius: 2px;
   -webkit-transition: background-color 300ms linear;
   -ms-transition: background-color 300ms linear;
   transition: background-color 300ms linear;

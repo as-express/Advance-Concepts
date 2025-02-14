@@ -13,9 +13,7 @@ import BlockReview from '@/views/landing/blocks/BlockReview.vue'
 </script>
 
 <template>
-  <div
-    class="layout-wrapper layout-nav-type-horizontal layout-content-width-boxed"
-  >
+  <div class="layout-wrapper layout-nav-type-horizontal layout-content-width-boxed">
     <LandingHeader />
 
     <BlockMain />
@@ -25,8 +23,6 @@ import BlockReview from '@/views/landing/blocks/BlockReview.vue'
       <BlockWork />
       <VDivider class="mt-16" />
       <BlockReview />
-      <VDivider class="mt-16" />
-      <BlockTariffs />
       <VDivider class="mt-16" />
       <BlockBeginners />
       <VDivider class="mt-16" />
