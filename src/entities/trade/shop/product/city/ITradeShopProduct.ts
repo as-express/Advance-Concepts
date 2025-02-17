@@ -1,4 +1,5 @@
 import type IProductCity from '@/entities/trade/shop/product/city/IProductCity'
+import { HalykPaymentType } from '@/shared/halyk'
 
 export default interface ITradeShopProduct {
   id: number
@@ -25,8 +26,10 @@ export default interface ITradeShopProduct {
   currentCommission: number
   dampingLevel?: string
   isFavourite: boolean
+  instructionText?: string
+  installmentOrLoanPeriod: number
+  paymentType: HalykPaymentType
 }
-
 
 export interface IHalykTradeShopProduct {
   id: number
@@ -54,5 +57,6 @@ export interface IHalykTradeShopProduct {
   dampingLevel?: string
   productCabinetId: string
   marketUrl: string
+  installmentOrLoanPeriod: number
+  paymentType: HalykPaymentType
 }
-

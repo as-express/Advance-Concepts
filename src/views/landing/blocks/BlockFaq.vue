@@ -16,7 +16,7 @@ const items = [
   },
   {
     question: 'Как быстро бот обновляет цены?',
-    answer: 'Бот обходит все Ваши товары раз в 5-10 минут и моментально отправляет запрос на KASPI с новой ценой.',
+    answer: 'Бот обходит все Ваши товары раз в 1-10 минут и моментально отправляет запрос на KASPI с новой ценой.',
   },
   {
     question: 'Если мои конкуренты тоже используют Вашу систему?',
@@ -65,10 +65,7 @@ const getPhone = () => {
     <div class="d-flex justify-center">
       <div style="max-width:800px">
         <VExpansionPanels>
-          <VExpansionPanel
-            v-for="item in items"
-            :key="item.question"
-          >
+          <VExpansionPanel v-for="item in items" :key="item.question">
             <VExpansionPanelTitle>
               <template #default="{ expanded }">
                 {{ item.question }}
@@ -94,36 +91,18 @@ const getPhone = () => {
 
       <!-- contacts -->
       <VRow class="mt-4">
-        <VCol
-          v-for="contact in contactUs"
-          :key="contact.icon"
-          sm="6"
-          cols="12"
-        >
-          <VCard
-            flat
-          >
+        <VCol v-for="contact in contactUs" :key="contact.icon" sm="6" cols="12">
+          <VCard flat>
             <VCardText>
-              <VAvatar
-                rounded
-                color="primary"
-                variant="tonal"
-                class="me-3"
-              >
+              <VAvatar rounded color="primary" variant="tonal" class="me-3">
                 <VIcon :icon="contact.icon" />
               </VAvatar>
             </VCardText>
             <VCardText>
-              <h6
-                v-if="contact.icon === 'tabler-mail'"
-                class="text-h6 mb-2"
-              >
+              <h6 v-if="contact.icon === 'tabler-mail'" class="text-h6 mb-2">
                 <a href="mailto:1@demetra.work">1@demetra.work</a>
               </h6>
-              <div
-                v-else
-                class="text-h6 mb-2"
-              >
+              <div v-else class="text-h6 mb-2">
                 <LandingPhone :phone="getPhone()"></LandingPhone>
               </div>
               <span>{{ contact.tagLine }}</span>
@@ -137,6 +116,6 @@ const getPhone = () => {
 
 <style lang="css">
 .v-theme--light .v-expansion-panel-title {
-  color: black!important;
+  color: black !important;
 }
 </style>

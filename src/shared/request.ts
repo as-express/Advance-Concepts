@@ -27,15 +27,15 @@ export default function senderRequest() {
   }
 
   const requestHandleMessage = (type: string, requestCode: string) => {
-    console.log(requestCode);
+    console.log(requestCode)
     if (requestCode === 'ERR_PERMISSION_DENIED')
-      return window.location.href = '/not-access'
+      return (window.location.href = '/not-access')
 
-    if (requestCode.includes('ERR_AUTH'))
-      return forcedLogout(requestCode)
+    if (requestCode.includes('ERR_AUTH')) return forcedLogout(requestCode)
 
     // @ts-expect-error
-    const message = type === 'OK' ? successCodes[requestCode] : errorCodes[requestCode]
+    const message =
+      type === 'OK' ? successCodes[requestCode] : errorCodes[requestCode]
 
     if (!message) {
       if (type === 'ERROR') {
@@ -44,15 +44,14 @@ export default function senderRequest() {
           title: 'Что-то пошло не так',
           text: 'Обратитесь к менеджеру',
           icon: 'error',
-        });
+        })
         return
       }
 
       return
     }
     let messagePosition = 'center'
-    if (message.toast)
-      messagePosition = 'top-right'
+    if (message.toast) messagePosition = 'top-right'
 
     const messageInfo = {
       target: '.v-application',
@@ -68,100 +67,106 @@ export default function senderRequest() {
     Swal.fire(messageInfo)
   }
 
-  const sendGet = (api: string, payload: any, microservice = 'default') => new Promise(resolve => {
-    const url = microservice === 'default' ? api : `${LEADERS_REVIEWS_URL}/${api}`
+  const sendGet = (api: string, payload: any, microservice = 'default') =>
+    new Promise((resolve) => {
+      const url =
+        microservice === 'default' ? api : `${LEADERS_REVIEWS_URL}/${api}`
 
-    axios
-      .get(url, {
-        params: payload,
+      axios
+        .get(url, {
+          params: payload,
 
-        paramsSerializer(params: string) {
-          return qs.stringify(params, { arrayFormat: 'brackets' })
-        },
-      })
-      .then(response => {
-        resolve({
-          requestStatus: true,
-          data: response.data?.data,
+          paramsSerializer(params: string) {
+            return qs.stringify(params, { arrayFormat: 'brackets' })
+          },
         })
-      })
-      .catch(errorCode => {
-        console.log(errorCode)
+        .then((response) => {
+          requestHandleMessage('OK', response.data.message)
+          resolve({
+            requestStatus: true,
+            data: response.data?.data,
+          })
+        })
+        .catch((errorCode) => {
+          console.log(errorCode)
 
-        requestHandleMessage('ERROR', errorCode)
-        resolve({
-          requestStatus: false,
-          errorCode,
+          requestHandleMessage('ERROR', errorCode)
+          resolve({
+            requestStatus: false,
+            errorCode,
+          })
         })
-      })
-  })
+    })
 
-  const sendPost = (api: string, payload: any, microservice = 'default') => new Promise(resolve => {
-    const url = microservice === 'default' ? api : `${API_URL_OMARKET}/${api}`
+  const sendPost = (api: string, payload: any, microservice = 'default') =>
+    new Promise((resolve) => {
+      const url = microservice === 'default' ? api : `${API_URL_OMARKET}/${api}`
 
-    axios
-      .post(url, payload)
-      .then(response => {
-        requestHandleMessage('OK', response.data.message)
-        resolve({
-          requestStatus: true,
-          data: response.data?.data,
+      axios
+        .post(url, payload)
+        .then((response) => {
+          requestHandleMessage('OK', response.data.message)
+          resolve({
+            requestStatus: true,
+            data: response.data?.data,
+          })
         })
-      })
-      .catch(errorCode => {
-        console.log(errorCode)
-        requestHandleMessage('ERROR', errorCode)
-        resolve({
-          requestStatus: false,
-          errorCode,
+        .catch((errorCode) => {
+          console.log(errorCode)
+          requestHandleMessage('ERROR', errorCode)
+          resolve({
+            requestStatus: false,
+            errorCode,
+          })
         })
-      })
-  })
+    })
 
-  const sendDelete = (api: string, payload: any, microservice = 'default') => new Promise(resolve => {
-    const url = microservice === 'default' ? api : `${API_URL_OMARKET}/${api}`
+  const sendDelete = (api: string, payload: any, microservice = 'default') =>
+    new Promise((resolve) => {
+      const url = microservice === 'default' ? api : `${API_URL_OMARKET}/${api}`
 
-    axios
-      .delete(url, { data: payload })
-      .then(response => {
-        requestHandleMessage('OK', response.data.message)
-        resolve({
-          requestStatus: true,
-          data: response.data?.data,
+      axios
+        .delete(url, { data: payload })
+        .then((response) => {
+          requestHandleMessage('OK', response.data.message)
+          resolve({
+            requestStatus: true,
+            data: response.data?.data,
+          })
         })
-      })
-      .catch(errorCode => {
-        console.log(errorCode)
-        requestHandleMessage('ERROR', errorCode)
-        resolve({
-          requestStatus: false,
-          errorCode,
+        .catch((errorCode) => {
+          console.log(errorCode)
+          requestHandleMessage('ERROR', errorCode)
+          resolve({
+            requestStatus: false,
+            errorCode,
+          })
         })
-      })
-  })
+    })
 
-  const sendPostFormData = (api: string, payload: any) => new Promise(resolve => {
-    axios
-      .post(api, payload, {
-        headers: {
-          'Content-Type': 'multipart/form-data',
-        },
-      })
-      .then(response => {
-        requestHandleMessage('OK', response.data.message)
-        resolve({
-          requestStatus: true,
-          data: response.data,
+  const sendPostFormData = (api: string, payload: any) =>
+    new Promise((resolve) => {
+      axios
+        .post(api, payload, {
+          headers: {
+            'Content-Type': 'multipart/form-data',
+          },
         })
-      })
-      .catch(errorCode => {
-        requestHandleMessage('ERROR', errorCode)
-        resolve({
-          requestStatus: false,
-          errorCode,
+        .then((response) => {
+          requestHandleMessage('OK', response.data.message)
+          resolve({
+            requestStatus: true,
+            data: response.data,
+          })
         })
-      })
-  })
+        .catch((errorCode) => {
+          requestHandleMessage('ERROR', errorCode)
+          resolve({
+            requestStatus: false,
+            errorCode,
+          })
+        })
+    })
 
   return {
     sendGet,

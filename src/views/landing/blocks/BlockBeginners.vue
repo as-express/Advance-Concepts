@@ -18,25 +18,18 @@ import congoImg from '@/assets/images/illustrations/girl-presents.png'
           <VCardText class="d-flex justify-space-between">
             <div class="pt-6 pb-6 text-center text-lg-left">
               <h3 class="text-h6">
-                До 20 товаров всего 10 000 ₸
+                До 20 товаров всего 15 000 ₸
               </h3>
               <p class="mb-2 mt-2">
                 Начинайте уверенно без лишних трат
               </p>
-              <VBtn
-                class="mt-4 pulse-btn-success"
-                color="success"
-                :to="{ name: 'register' }"
-              >
+              <VBtn class="mt-4 pulse-btn-success" color="success" :to="{ name: 'register' }">
                 Попробовать бесплатно
               </VBtn>
             </div>
           </VCardText>
           <div class="mr-8 d-sm-flex align-end pt-5 align-end h-100 d-none">
-            <VImg
-              :src="congoImg"
-              width="200"
-            />
+            <VImg :src="congoImg" width="200" />
           </div>
         </div>
       </VCard>

@@ -15,6 +15,7 @@ import ConfirmationDialog from '@/views/components/ConfirmationDialog.vue'
 import type { RequestResult } from '@/shared/request'
 import senderRequest from '@/shared/request'
 import { IHalykTradeShopProduct } from '@/entities/trade/shop/product/city/ITradeShopProduct'
+import { ISelectedShopProduct } from '@/pages/trade/halyk/product/index.vue'
 
 const props = defineProps<{
   product: IHalykTradeShopProduct
@@ -27,6 +28,7 @@ const emit = defineEmits<Emit>()
 
 interface Emit {
   (e: 'onDeleteShopProduct'): void
+  (e: 'selectShopProductEmit', payload: ISelectedShopProduct): void
 }
 
 const { sendPost } = senderRequest()
@@ -77,6 +79,10 @@ const gridClass = () => {
 
   if (store.selectedShop?.isOrdersFunctionOn) return 'shopProduct__grid__orders'
   return 'shopProduct__grid'
+}
+
+const openShopProductPayment = () => {
+  emit('selectShopProductEmit', props.product)
 }
 </script>
 
@@ -130,6 +136,21 @@ const gridClass = () => {
                 (value) => handleUpdateProduct('isBotEnabled', value)
               "
             />
+            <div
+              class="text-info d-flex gap-1 flex-wrap cursor-pointer"
+              style="font-size: 12px"
+              @click="openShopProductPayment"
+            >
+              <span v-if="product.paymentType === 'CART'"
+                >Мониторинг: Оплата картой</span
+              >
+              <span v-else-if="product.paymentType === 'CREDIT'">
+                Мониторинг: Кредит-{{ props.product.installmentOrLoanPeriod }}
+              </span>
+              <span v-else
+                >Рассрочка-{{ props.product.installmentOrLoanPeriod }}</span
+              >
+            </div>
             <div v-if="product.isSendQueue" class="text-warning text-sm mt-1">
               Применение цены...
             </div>
@@ -235,10 +256,10 @@ const gridClass = () => {
         />
       </div>
     </div>
+    <ConfirmationDialog
+      v-model:isDialogVisible="isDeleteProductWindow"
+      confirmation-msg="Вы хотите удалить этот товар?"
+      @confirm="deleteShopProduct"
+    />
   </VCard>
-  <ConfirmationDialog
-    v-model:isDialogVisible="isDeleteProductWindow"
-    confirmation-msg="Вы хотите удалить этот товар?"
-    @confirm="deleteShopProduct"
-  />
 </template>

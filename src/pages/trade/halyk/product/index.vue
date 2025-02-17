@@ -16,6 +16,7 @@ import type { ProductVisibleElements } from '@/views/trade/product/types'
 import { initProductVisibleElements } from '@/views/trade/product/types'
 import { TABLE_MODULE } from '@/shared/table/consts'
 import ProductImportModal from '@/views/trade/product/components/import-export/halyk/ProductImportModal.vue'
+import ProducUnloadingtImportModal from '@/views/trade/product/components/import-export/halyk/ProductUnloadingModal.vue'
 import ProductExportModal from '@/views/trade/product/components/import-export/halyk/ProductExportModal.vue'
 import ProductMarginExportModal from '@/views/trade/product/components/import-export/ProductMarginExportModal.vue'
 import ProductDetourModal from '@/views/trade/product/components/modal/halyk/ProductDetourModal.vue'
@@ -25,6 +26,16 @@ import ProductsSearchBar from '@/views/components/trade/halyk/ProductsSearchBar.
 import ProductCard from '@/views/components/trade/halyk/ProductCard.vue'
 import { useTradeProductStore } from '@/shared//TradeProduct/TradeProductStore'
 import PaginationWithInput from '@/@core/components/PaginationWithInput.vue'
+import ShopProductPaymentModal from '@/views/trade/shop/halyk/ShopProductPaymentModal.vue'
+import { HalykPaymentType } from '@/shared/halyk'
+
+export interface ISelectedShopProduct {
+  productId: string | null
+  shopId: number | null
+  installmentOrLoanPeriod: number | null
+  paymentType: HalykPaymentType | null
+  productName: string | null
+}
 
 const moduleName = TABLE_MODULE.HALYK_SHOP_PRODUCT
 const store = useTradeProductStore()
@@ -39,13 +50,21 @@ const isFirstLoadCompleted = ref(false)
 
 const isImportDialogOpen = ref(false)
 const isExportDialogOpen = ref(false)
+const isUnloadingDialogOpen = ref(false)
 const isExportMarginDialogOpen = ref(false)
 const isMassiveChangeDialogOpen = ref(false)
-const isPriceListDialogOpen = ref(false)
 
 const isProductFilterDrawerOpen = ref(false)
 const isPreloaderSendBatchUnsale = ref(false)
 const isPreloaderSendBatchEnableBot = ref(false)
+const isShopProductPaymentDialogOpen = ref(false)
+const selectedShopProduct = ref<ISelectedShopProduct>({
+  productId: null,
+  shopId: null,
+  installmentOrLoanPeriod: null,
+  paymentType: null,
+  productName: null,
+})
 
 const { sendPost, sendGet } = senderRequest()
 
@@ -249,6 +268,11 @@ const handleChangeShowAllShopProducts = (event: any) => {
     : localStorage.removeItem('ShopProduct-ShowAllShopsProducts')
 }
 
+const selectShopProduct = (payload: ISelectedShopProduct) => {
+  selectedShopProduct.value = payload
+  isShopProductPaymentDialogOpen.value = true
+}
+
 const gridClass = () => {
   if (store.selectedShop?.isUseXml) {
     if (store.selectedShop?.isOrdersFunctionOn) {
@@ -259,6 +283,14 @@ const gridClass = () => {
 
   if (store.selectedShop?.isOrdersFunctionOn) return 'shopProduct__grid__orders'
   return 'shopProduct__grid'
+}
+
+const updateShopProduct = (
+  installmentOrLoadPeriod: number,
+  paymentType: HalykPaymentType,
+  productId: string,
+) => {
+  store.updateProductMonitoring(productId, installmentOrLoadPeriod, paymentType)
 }
 </script>
 
@@ -394,6 +426,14 @@ const gridClass = () => {
                   <VIcon icon="tabler-database-import" class="mr-md-1" />
                   <span>Импорт</span>
                 </VBtn>
+                <VBtn
+                  color="success"
+                  size="small"
+                  @click="isUnloadingDialogOpen = true"
+                >
+                  <VIcon icon="tabler-database-import" class="mr-md-1" />
+                  <span>Выгрузка</span>
+                </VBtn>
               </div>
               <div class="d-flex flex-wrap gap-4 px-4 pb-3 align-center">
                 <VCheckboxBtn
@@ -477,6 +517,7 @@ const gridClass = () => {
                   :show-only-buyed-cities="showOnlyBuyedCities"
                   :show-all-shops-products="showAllShopsProducts"
                   @onDeleteShopProduct="fetchRows"
+                  @selectShopProductEmit="(payload: ISelectedShopProduct) => selectShopProduct(payload)"
                 />
               </VLazy>
 
@@ -508,6 +549,11 @@ const gridClass = () => {
       :shop-id="store.selectedShop?.id"
       @close="isImportDialogOpen = false"
     />
+    <ProducUnloadingtImportModal
+      v-if="isUnloadingDialogOpen"
+      :shop-id="store.selectedShop?.id"
+      @close="isUnloadingDialogOpen = false"
+    />
     <ProductExportModal
       v-if="isExportDialogOpen && store.selectedShop?.id"
       :shop-id="store.selectedShop?.id"
@@ -532,6 +578,17 @@ const gridClass = () => {
       :active-filter="activeFilter"
       @update-filters="updateFilters"
       @clear-filter="clearFilter"
+    />
+    <ShopProductPaymentModal
+      v-if="isShopProductPaymentDialogOpen"
+      :shop-id="selectedShopProduct.shopId"
+      :product-id="selectedShopProduct.productId"
+      :paymentType="selectedShopProduct.paymentType"
+      :product-name="selectedShopProduct.productName"
+      :installmentOrLoanPeriod="selectedShopProduct.installmentOrLoanPeriod"
+      @close="isShopProductPaymentDialogOpen = false"
+      @update="(paymentTypeVar: HalykPaymentType,
+    installmentOrLoanPeriodVar: number, productId: string) => updateShopProduct(installmentOrLoanPeriodVar, paymentTypeVar,productId)"
     />
   </div>
   <div v-else-if="!isPreloader" class="justify-center h-100 align-center">
