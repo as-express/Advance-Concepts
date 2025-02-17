@@ -8,13 +8,13 @@
     class="mb-12 pt-16"
   >
     <div class="text-center mb-16">
-      <div class="text-md-h4 text-h5 font-weight-bold">
+      <h2 class="text-md-h4 text-h5 font-weight-bold">
         Почему выбирают DEMETRA?
-      </div>
-      <div class="mt-2 text-secondary font-weight-semibold">
-        DEMETRA - это флагман, самый первый на рынке.<br>
+      </h2>
+      <h3 class="mt-2 text-secondary font-weight-semibold">
+        DEMETRA - это флагман, самый первый на рыaнке.<br>
         Сервис создавался продавцами для продавцов.
-      </div>
+      </h3>
     </div>
     <div class="d-flex justify-center">
       <div
@@ -35,9 +35,9 @@
                     icon="tabler-rocket"
                   />
                 </VAvatar>
-                <div class="font-weight-bold">
+                <h3 class="font-weight-bold">
                   Самая высокая скорость
-                </div>
+                </h3>
               </div>
             </template>
             <VDivider />
@@ -61,9 +61,9 @@
                     icon="tabler-heart"
                   />
                 </VAvatar>
-                <div class="font-weight-bold">
+                <h3 class="font-weight-bold">
                   С любовью для продавцов
-                </div>
+                </h3>
               </div>
             </template>
             <VDivider />
@@ -87,9 +87,9 @@
                     icon="tabler-circle-number-3"
                   />
                 </VAvatar>
-                <div class="font-weight-bold">
+                <h3 class="font-weight-bold">
                   3 года на рынке
-                </div>
+                </h3>
               </div>
             </template>
             <VDivider />
@@ -113,9 +113,9 @@
                     icon="tabler-user-heart"
                   />
                 </VAvatar>
-                <div class="font-weight-bold">
+                <h3 class="font-weight-bold">
                   Личный менеджер
-                </div>
+                </h3>
               </div>
             </template>
             <VDivider />
@@ -183,7 +183,7 @@
           </template>
           <VDivider />
           <VCardText>
-            <div>С Вами на связи Ваш личный менеджер</div>
+            <h3>С Вами на связи Ваш личный менеджер</h3>
             <div>Отзывчив в решение любого вопроса 🥰</div>
           </VCardText>
         </VCard>

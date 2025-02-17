@@ -146,22 +146,19 @@ setInterval(() => {
           md="6"
           class="d-flex flex-column justify-center gap-14 pl-lg-2"
         >
-          <div class="mt-14 mt-md-0">
-            <div
-              class="text-h6 text-md-h5 text-lg-h4 font-weight-bold mt-14 mt-md-0"
-            >
-              Поставим Ваш магазин на <span class="text-info">1 место</span
-              ><br />
-              и удержим Вас там
-            </div>
-          </div>
+        <div class="mt-14 mt-md-0">
+          <h1 class="text-h6 text-md-h5 text-lg-h4 font-weight-bold mt-14 mt-md-0">
+            Поставим Ваш магазин на <span class="text-info">1 место</span><br />
+            и удержим Вас там
+          </h1>
+        </div>
           <div class="d-flex flex-column gap-5">
             <div class="d-flex align-center">
               <VAvatar size="56" variant="outlined" color="info" class="mr-4">
                 <VIcon size="42" icon="tabler-rocket" class="text-info" />
               </VAvatar>
               <div>
-                <div class="font-weight-bold">Самая высокая скорость</div>
+                <h2 class="font-weight-bold">Самая высокая скорость</h2>
                 <span class="text-secondary text-sm font-weight-semibold"
                   >Обход товаров - параллельно каждую минуту</span
                 >
@@ -176,7 +173,7 @@ setInterval(() => {
                 />
               </VAvatar>
               <div>
-                <div class="font-weight-bold">Адаптивный шаг</div>
+                <h2 class="font-weight-bold">Адаптивный шаг</h2>
                 <span class="text-secondary text-sm font-weight-semibold"
                   >Бот подбирает шаг на основе конкурентов</span
                 >
@@ -187,7 +184,7 @@ setInterval(() => {
                 <VIcon size="42" icon="tabler-message" class="text-info" />
               </VAvatar>
               <div>
-                <div class="font-weight-bold">KASPI отзывы</div>
+                <h2 class="font-weight-bold">KASPI отзывы</h2>
                 <span class="text-secondary text-sm font-weight-semibold"
                   >Автоматизируйте обратную связь с вашим клиентом</span
                 >
@@ -198,7 +195,7 @@ setInterval(() => {
                 <VIcon size="42" icon="tabler-flame" class="text-info" />
               </VAvatar>
               <div>
-                <div class="font-weight-bold">Пробный период 3 дня</div>
+                <h2 class="font-weight-bold">Пробный период 3 дня</h2>
                 <span class="text-secondary text-sm font-weight-semibold"
                   >Попробуйте все прелести DEMETRA бесплатно</span
                 >

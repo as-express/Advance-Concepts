@@ -62,10 +62,10 @@ const currentPrice = computed(() => {
 <template>
   <section id="Tariffs" class="mb-12 pt-16">
     <div class="text-center mb-16">
-      <div class="text-md-h4 text-h5 font-weight-bold">Наши тарифы</div>
-      <div class="mt-2 text-secondary font-weight-semibold text-success">
+      <h2 class="text-md-h4 text-h5 font-weight-bold">Наши тарифы</h2>
+      <p class="mt-2 text-secondary font-weight-semibold text-success">
         Наши тарифы подойдут как для малых магазинов, так и для крупных
-      </div>
+      </p>
     </div>
 
     <div class="rounded-xl" cols="12" md="4">
@@ -92,7 +92,7 @@ const currentPrice = computed(() => {
 
           <VCol cols="3">
             <VCardText class="d-flex flex-column align-center gap-4">
-              <div class="text-xl">TURBO</div>
+              <h3 class="text-xl">TURBO</h3>
               <div>
                 <label class="switch">
                   <input type="checkbox" :disabled="mode === 'turbo'" :checked="mode === 'turbo'"
@@ -105,7 +105,7 @@ const currentPrice = computed(() => {
           </VCol>
           <VCol cols="3">
             <VCardText class="d-flex flex-column align-center gap-4">
-              <div class="text-xl">TURBO+</div>
+              <h3 class="text-xl">TURBO+</h3>
               <div>
                 <label class="switch">
                   <input type="checkbox" :disabled="mode === 'turboPlus'" :checked="mode === 'turboPlus'"
