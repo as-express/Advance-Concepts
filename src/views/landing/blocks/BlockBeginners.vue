@@ -5,21 +5,21 @@ import congoImg from '@/assets/images/illustrations/girl-presents.png'
 <template>
   <section class="mb-12">
     <div class="text-center mt-16 mb-16">
-      <div class="text-md-h4 text-h5 font-weight-bold">
+      <h2 class="text-md-h4 text-h5 font-weight-bold">
         Если Вы начинающий
-      </div>
-      <div class="mt-2 text-secondary font-weight-semibold">
+      </h2>
+      <p class="mt-2 text-secondary font-weight-semibold">
         Познать все тонкости продаж поможет DEMETRA!<br>
-      </div>
+      </p>
     </div>
     <div class="d-flex justify-center">
       <VCard>
         <div class="d-flex justify-space-between align-center w-100">
           <VCardText class="d-flex justify-space-between">
             <div class="pt-6 pb-6 text-center text-lg-left">
-              <h6 class="text-h6">
+              <h3 class="text-h6">
                 До 20 товаров всего 10 000 ₸
-              </h6>
+              </h3>
               <p class="mb-2 mt-2">
                 Начинайте уверенно без лишних трат
               </p>

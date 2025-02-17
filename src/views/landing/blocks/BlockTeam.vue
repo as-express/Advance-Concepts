@@ -29,12 +29,12 @@ fetchReviews();
     class="mb-12"
   >
     <div class="text-center mt-16 mb-16">
-      <div class="text-md-h4 text-h5 font-weight-bold">
+      <h2 class="text-md-h4 text-h5 font-weight-bold">
         Наша команда
-      </div>
-      <div class="mt-2 text-secondary font-weight-semibold">
+      </h2>
+      <p class="mt-2 text-secondary font-weight-semibold">
         Будем рады знакомству с Вами 😍
-      </div>
+      </p>
     </div>
     <div class="d-flex justify-center w-100">
       <div

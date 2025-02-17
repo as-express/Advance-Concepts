@@ -33,13 +33,13 @@ fetchReviews()
     class="mb-12 pt-16"
   >
     <div class="text-center mb-16">
-      <div class="text-md-h4 text-h5 font-weight-bold">
+      <h3 class="text-md-h4 text-h5 font-weight-bold">
         Отзывы
-      </div>
-      <div class="mt-2 text-secondary font-weight-semibold">
+      </h3>
+      <h4 class="mt-2 text-secondary font-weight-semibold">
         Реальные отзывы наших партнеров<br>
         В системе можно оставлять отзывы, которые публикуются здесь
-      </div>
+      </h4>
     </div>
 
     <VRow>
@@ -47,9 +47,9 @@ fetchReviews()
         cols="12"
         md="6"
       >
-        <div class="font-weight-semibold text-h6 mb-6">
+        <h3 class="font-weight-semibold text-h6 mb-6">
           О системе
-        </div>
+        </h3>
         <div v-if="!isPreloader">
           <VCard
             v-for="(review, key) in reviews"
@@ -94,9 +94,9 @@ fetchReviews()
         cols="12"
         md="6"
       >
-        <div class="font-weight-semibold text-h6 mb-6">
+        <h3 class="font-weight-semibold text-h6 mb-6">
           О менеджерах
-        </div>
+        </h3>
         <div v-if="!isPreloader">
           <VCard
             v-for="(review, key) in managerReviews"

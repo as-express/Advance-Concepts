@@ -55,12 +55,12 @@ const getPhone = () => {
 <template>
   <section class="mb-12 pt-16">
     <div class="text-center mb-16">
-      <div class="text-md-h4 text-h5 font-weight-bold">
+      <h2 class="text-md-h4 text-h5 font-weight-bold">
         Есть сомнения?
-      </div>
-      <div class="mt-2 text-secondary font-weight-semibold">
+      </h2>
+      <p class="mt-2 text-secondary font-weight-semibold">
         Отвечаем на все часто задаваемые вопросы
-      </div>
+      </p>
     </div>
     <div class="d-flex justify-center">
       <div style="max-width:800px">
@@ -85,9 +85,9 @@ const getPhone = () => {
       id="Contacts"
       class="text-center pt-15"
     >
-      <div class="text-md-h4 text-h5 font-weight-bold">
+      <h3 class="text-md-h4 text-h5 font-weight-bold">
         Остались вопросы?
-      </div>
+      </h3>
       <p class="mt-2 font-weight-semibold text-secondary">
         Если Вы не можете найти ответ в нашем FAQ, Вы можете связаться с нами.<br>Мы с радостью ответим Вам 🥰
       </p>

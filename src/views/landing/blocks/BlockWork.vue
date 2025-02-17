@@ -10,12 +10,12 @@ import pumaShoes from '@/assets/images/pages/puma-shoes.jpeg'
     class="lp-work mb-12 pt-16"
   >
     <div class="text-center mb-16">
-      <div class="text-md-h4 text-h5 font-weight-bold">
+      <h2 class="text-md-h4 text-h5 font-weight-bold">
         Как начать
-      </div>
-      <div class="mt-2 text-secondary font-weight-semibold">
+      </h2>
+      <h3 class="mt-2 text-secondary font-weight-semibold">
         Чтобы начать полноценную работу с DEMETRA, Вам понадобится всего 10 минут.
-      </div>
+      </h3>
     </div>
     <div class="d-flex justify-center">
       <div>
@@ -45,15 +45,15 @@ import pumaShoes from '@/assets/images/pages/puma-shoes.jpeg'
             <VCard>
               <VCardText>
                 <div class="d-flex justify-space-between">
-                  <h6 class="text-base font-weight-semibold mb-1 me-3">
+                  <h4 class="text-base font-weight-semibold mb-1 me-3">
                     Регистрируетесь
-                  </h6>
+                  </h4>
                 </div>
 
                 <!-- 👉 Content -->
-                <p class="mt-2 mb-1">
+                <h5 class="mt-2 mb-1">
                   <span>На Вашу эл. почту придет логин и пароль для входа</span>
-                </p>
+                </h5>
               </VCardText>
             </VCard>
           </VTimelineItem>
@@ -78,14 +78,14 @@ import pumaShoes from '@/assets/images/pages/puma-shoes.jpeg'
               <VCardText>
                 <!-- 👉 Header -->
                 <div class="d-flex justify-space-between">
-                  <h6 class="text-base font-weight-semibold mb-1">
+                  <h4 class="text-base font-weight-semibold mb-1">
                     Добавляете магазин
-                  </h6>
+                  </h4>
                 </div>
 
-                <p class="mt-2 mb-0">
+                <h5 class="mt-2 mb-0">
                   После добавления все Ваши товары отобразятся в DEMETRA.
-                </p>
+                </h5>
               </VCardText>
             </VCard>
           </VTimelineItem>
@@ -109,15 +109,15 @@ import pumaShoes from '@/assets/images/pages/puma-shoes.jpeg'
             <VCard>
               <VCardText>
                 <div class="d-flex justify-space-between">
-                  <h6 class="text-base font-weight-semibold mb-1 me-3">
+                  <h4 class="text-base font-weight-semibold mb-1 me-3">
                     Указываете минимальные цены
-                  </h6>
+                  </h4>
                 </div>
 
                 <!-- 👉 Content -->
-                <p class="mt-2 mb-0">
+                <h5 class="mt-2 mb-0">
                   <span>Устанавливаем минимальные цены, ниже которых бот не опустит.</span>
-                </p>
+                </h5>
               </VCardText>
             </VCard>
           </VTimelineItem>
@@ -142,13 +142,13 @@ import pumaShoes from '@/assets/images/pages/puma-shoes.jpeg'
               <VCardText>
                 <!-- 👉 Header -->
                 <div class="d-flex justify-space-between">
-                  <h6 class="mb-1 text-base font-weight-semibold">
+                  <h4 class="mb-1 text-base font-weight-semibold">
                     Бот ставит Ваши товары на 1 место
-                  </h6>
+                  </h4>
                 </div>
-                <p class="mt-2 mb-0">
+                <h5 class="mt-2 mb-0">
                   Бот анализирует конкурентов и опускает или поднимает цены.
-                </p>
+                </h5>
               </VCardText>
             </VCard>
           </VTimelineItem>
@@ -172,13 +172,13 @@ import pumaShoes from '@/assets/images/pages/puma-shoes.jpeg'
             <VCard>
               <VCardText>
                 <div class="d-flex justify-space-between">
-                  <h6 class="mb-1 text-base font-weight-semibold">
+                  <h4 class="mb-1 text-base font-weight-semibold">
                     Растут продажи - растёт доход!
-                  </h6>
+                  </h4>
                 </div>
-                <p class="mt-2 mb-0">
+                <h5 class="mt-2 mb-0">
                   А самое главное, появляется много свободного времени 🤩
-                </p>
+                </h5>
               </VCardText>
             </VCard>
           </VTimelineItem>
