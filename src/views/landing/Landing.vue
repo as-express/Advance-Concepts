@@ -40,13 +40,13 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe>`
       <VDivider class="mt-16" />
       <BlockWork />
       <VDivider class="mt-16" />
-      <BlockReview />
+      <!-- <BlockReview /> -->
       <VDivider class="mt-16" />
       <BlockTariffs />
       <VDivider class="mt-16" />
       <BlockBeginners />
       <VDivider class="mt-16" />
-      <BlockTeam />
+      <!-- <BlockTeam /> -->
       <VDivider class="mt-16" />
       <BlockFaq />
     </div>

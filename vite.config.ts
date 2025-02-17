@@ -9,6 +9,7 @@ import { defineConfig } from 'vite'
 import Pages from 'vite-plugin-pages'
 import Layouts from 'vite-plugin-vue-layouts'
 import vuetify from 'vite-plugin-vuetify'
+import prerender from 'vite-plugin-prerender'
 
 // https://vitejs.dev/config/
 export default defineConfig({
@@ -16,12 +17,10 @@ export default defineConfig({
     vue(),
     vueJsx(),
 
-    // https://github.com/vuetifyjs/vuetify-loader/tree/next/packages/vite-plugin
     vuetify({
       styles: { configFile: 'src/app/styles/variables/_vuetify.scss' },
     }),
     Pages({
-      // ℹ️ We need three routes using single routes so we will ignore generating route for this SFC file
       onRoutesGenerated: routes => [...routes],
     }),
     Layouts(),
@@ -41,6 +40,12 @@ export default defineConfig({
       ],
     }),
     DefineOptions(),
+
+    // 🔥 Добавляем Pre-Rendering
+    prerender({
+      staticDir: fileURLToPath(new URL('./dist', import.meta.url)), 
+      routes: ['/'], 
+    })
   ],
   define: { 'process.env': {} },
   resolve: {
