@@ -1232,13 +1232,13 @@ const deleteOldSku = async () => {
                                   {{ shop.isBigXml ? 'Да' : 'Нет' }}
                                 </button>
                               </div>
-                              <div class="mt-1 d-flex gap-2 flex-wrap">
+                              <!-- <div class="mt-1 d-flex gap-2 flex-wrap">
                                 <a
                                   class="text-link"
                                   @click="selectEntity(shop.id, 'syncOffer')"
                                   >Синхронизировать товар</a
                                 >
-                              </div>
+                              </div> -->
                               <div
                                 v-if="!shop.isUsedTestPeriodTurboPlus"
                                 class="mt-1 d-flex gap-2 flex-wrap"
@@ -1287,7 +1287,7 @@ const deleteOldSku = async () => {
                                   >Перезапустить синхронизацию</a
                                 >
                               </div>
-                              <div class="mt-1 d-flex gap-2 flex-wrap">
+                              <!-- <div class="mt-1 d-flex gap-2 flex-wrap">
                                 <div
                                   v-if="shop.discountType"
                                   class="text-no-wrap text-warning"
@@ -1302,8 +1302,8 @@ const deleteOldSku = async () => {
                                   @click="selectEntity(shop.id, 'shopDiscount')"
                                   >Настройка скидки</a
                                 >
-                              </div>
-                              <div class="mt-1 d-flex gap-2 flex-wrap">
+                              </div> -->
+                              <!-- <div class="mt-1 d-flex gap-2 flex-wrap">
                                 <a
                                   class="text-link"
                                   @click="
@@ -1315,7 +1315,7 @@ const deleteOldSku = async () => {
                                   "
                                   >Полный экспорт</a
                                 >
-                              </div>
+                              </div> -->
                               <div class="mt-1 d-flex gap-2 flex-wrap">
                                 <a
                                   class="text-link"
@@ -1325,7 +1325,7 @@ const deleteOldSku = async () => {
                                   >Очистить кэш</a
                                 >
                               </div>
-                              <div class="mt-1 d-flex gap-2 flex-wrap">
+                              <!-- <div class="mt-1 d-flex gap-2 flex-wrap">
                                 <a
                                   class="text-link"
                                   @click="
@@ -1337,7 +1337,7 @@ const deleteOldSku = async () => {
                                   "
                                   >Удалить сообщения в очереди</a
                                 >
-                              </div>
+                              </div> -->
                               <div class="mt-2 d-flex gap-2 flex-wrap">
                                 <div class="text-no-wrap">
                                   Товары с ботом:
