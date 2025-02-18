@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { useThemeConfig } from '@core/composable/useThemeConfig'
+import { useHead } from '@vueuse/head'
 
 const { syncInitialLoaderTheme, syncVuetifyThemeWithTheme: syncConfigThemeWithVuetifyTheme, isAppRtl } = useThemeConfig()
 
@@ -12,6 +13,19 @@ i18n.locale.value = locale;
 
 syncInitialLoaderTheme()
 syncConfigThemeWithVuetifyTheme()
+useHead({
+  title: 'DEMETRA - Бот для Каспи магазина',
+  meta: [
+    {
+      name: 'description',
+      content: 'Лучший бот для Каспи магазина, автоматическое опускание и поднятие цены. Автоматизация торговли на Каспи',
+    },
+    {
+      name: 'keywords',
+      content: 'каспи, каспий, магазин, бот, автоматизация, цены, demetra, деметра, bot',
+    },
+  ],
+})
 </script>
 
 <template>

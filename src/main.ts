@@ -16,16 +16,20 @@ import { createApp } from 'vue'
 import VueSweetalert2 from 'vue-sweetalert2'
 import 'sweetalert2/dist/sweetalert2.min.css'
 import mitt from 'mitt'
+import { createHead } from '@vueuse/head'
+
 
 loadFonts()
 
 // Create vue app
 const app = createApp(App)
+const head = createHead()
 
 // Use plugins
 app.use(vuetify)
 app.use(createPinia())
 app.use(router)
+app.use(head)
 app.use(layoutsPlugin)
 app.use(i18n)
 app.use(abilitiesPlugin, ability, {
