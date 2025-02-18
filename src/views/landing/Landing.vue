@@ -1,15 +1,14 @@
 <script setup lang="ts">
 import BlockMain from '@/views/landing/blocks/BlockMain.vue'
 import LandingHeader from '@/views/landing/components/LandingHeader.vue'
-import BlockTeam from '@/views/landing/blocks/BlockTeam.vue'
 import BlockWork from '@/views/landing/blocks/BlockWork.vue'
 import BlockFaq from '@/views/landing/blocks/BlockFaq.vue'
 import BlockWhyWe from '@/views/landing/blocks/BlockWhyWe.vue'
 import LandingFooter from '@/views/landing/components/LandingFooter.vue'
 import BlockBeginners from '@/views/landing/blocks/BlockBeginners.vue'
 import BlockTariffs from '@/views/landing/blocks/BlockTariffs.vue'
-import BlockReview from '@/views/landing/blocks/BlockReview.vue'
-
+const reviewIsLoaded = ref(false)
+const teamIsLoaded = ref(false)
 onMounted(() => {
   // Добавление скрипта Google Tag Manager в head
   const gtmScript = document.createElement('script')
@@ -26,12 +25,13 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 height="0" width="0" style="display:none;visibility:hidden"></iframe>`
   document.body.appendChild(gtmNoScript)
 })
+const BlockReview = defineAsyncComponent(() => import('@/views/landing/blocks/BlockReview.vue'))
+const BlockTeam = defineAsyncComponent(() => import('@/views/landing/blocks/BlockTeam.vue'))
+
 </script>
 
 <template>
-  <div
-    class="layout-wrapper layout-nav-type-horizontal layout-content-width-boxed"
-  >
+  <div class="layout-wrapper layout-nav-type-horizontal layout-content-width-boxed">
     <LandingHeader />
 
     <BlockMain />
@@ -40,13 +40,13 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe>`
       <VDivider class="mt-16" />
       <BlockWork />
       <VDivider class="mt-16" />
-      <!-- <BlockReview /> -->
+      <BlockReview v-model:reviewIsLoaded="reviewIsLoaded" />
       <VDivider class="mt-16" />
       <BlockTariffs />
       <VDivider class="mt-16" />
       <BlockBeginners />
       <VDivider class="mt-16" />
-      <!-- <BlockTeam /> -->
+      <BlockTeam v-model:teamIsLoaded="teamIsLoaded" />
       <VDivider class="mt-16" />
       <BlockFaq />
     </div>

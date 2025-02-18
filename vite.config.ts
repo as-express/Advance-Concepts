@@ -21,7 +21,7 @@ export default defineConfig({
       styles: { configFile: 'src/app/styles/variables/_vuetify.scss' },
     }),
     Pages({
-      onRoutesGenerated: routes => [...routes],
+      onRoutesGenerated: (routes) => [...routes],
     }),
     Layouts(),
     Components({
@@ -36,28 +36,39 @@ export default defineConfig({
       runtimeOnly: true,
       compositionOnly: true,
       include: [
-        fileURLToPath(new URL('./src/shared/plugins/i18n/locales/**', import.meta.url)),
+        fileURLToPath(
+          new URL('./src/shared/plugins/i18n/locales/**', import.meta.url),
+        ),
       ],
     }),
     DefineOptions(),
 
     // 🔥 Добавляем Pre-Rendering
     prerender({
-      staticDir: fileURLToPath(new URL('./dist', import.meta.url)), 
-      routes: ['/'], 
-    })
+      staticDir: fileURLToPath(new URL('./dist', import.meta.url)),
+      routes: ['/'],
+      renderAfterDocumentEvent: 'render-event',
+    }),
   ],
   define: { 'process.env': {} },
   resolve: {
     alias: {
       '@': fileURLToPath(new URL('./src', import.meta.url)),
-      '@themeConfig': fileURLToPath(new URL('./themeConfig.ts', import.meta.url)),
+      '@themeConfig': fileURLToPath(
+        new URL('./themeConfig.ts', import.meta.url),
+      ),
       '@core': fileURLToPath(new URL('./src/@core', import.meta.url)),
       '@layouts': fileURLToPath(new URL('./src/@layouts', import.meta.url)),
-      '@configured-variables': fileURLToPath(new URL('./src/app/styles/variables/_template.scss', import.meta.url)),
+      '@configured-variables': fileURLToPath(
+        new URL('./src/app/styles/variables/_template.scss', import.meta.url),
+      ),
       '@axios': fileURLToPath(new URL('./src/shared/axios', import.meta.url)),
-      '@validators': fileURLToPath(new URL('./src/@core/utils/validators', import.meta.url)),
-      'apexcharts': fileURLToPath(new URL('node_modules/apexcharts-clevision', import.meta.url)),
+      '@validators': fileURLToPath(
+        new URL('./src/@core/utils/validators', import.meta.url),
+      ),
+      apexcharts: fileURLToPath(
+        new URL('node_modules/apexcharts-clevision', import.meta.url),
+      ),
     },
   },
   build: {
