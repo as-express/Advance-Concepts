@@ -5,10 +5,7 @@ import pumaShoes from '@/assets/images/pages/puma-shoes.jpeg'
 </script>
 
 <template>
-  <section
-    id="Work"
-    class="lp-work mb-12 pt-16"
-  >
+  <section id="Work" class="lp-work mb-12 pt-16">
     <div class="text-center mb-16">
       <h2 class="text-md-h4 text-h5 font-weight-bold">
         Как начать
@@ -19,25 +16,12 @@ import pumaShoes from '@/assets/images/pages/puma-shoes.jpeg'
     </div>
     <div class="d-flex justify-center">
       <div>
-        <VTimeline
-          side="end"
-          align="start"
-          truncate-line="both"
-          density="compact"
-          class="v-timeline-density-compact"
-        >
-          <VTimelineItem
-            size="large"
-            fill-dot
-          >
+        <VTimeline side="end" align="start" truncate-line="both" density="compact" class="v-timeline-density-compact">
+          <VTimelineItem size="large" fill-dot>
             <template #icon>
               <div class="v-timeline-avatar-wrapper rounded-circle">
                 <VAvatar size="small">
-                  <VIcon
-                    size="30"
-                    icon="tabler-user-plus"
-                    color="secondary"
-                  />
+                  <VIcon size="30" icon="tabler-user-plus" color="secondary" />
                 </VAvatar>
               </div>
             </template>
@@ -51,25 +35,18 @@ import pumaShoes from '@/assets/images/pages/puma-shoes.jpeg'
                 </div>
 
                 <!-- 👉 Content -->
-                <h5 class="mt-2 mb-1">
+                <p class="mt-2 mb-1">
                   <span>На Вашу эл. почту придет логин и пароль для входа</span>
-                </h5>
+                </p>
               </VCardText>
             </VCard>
           </VTimelineItem>
 
-          <VTimelineItem
-            size="large"
-            fill-dot
-          >
+          <VTimelineItem size="large" fill-dot>
             <template #icon>
               <div class="v-timeline-avatar-wrapper rounded-circle">
                 <VAvatar size="small">
-                  <VIcon
-                    size="30"
-                    icon="tabler-building-store"
-                    color="primary"
-                  />
+                  <VIcon size="30" icon="tabler-building-store" color="primary" />
                 </VAvatar>
               </div>
             </template>
@@ -83,25 +60,18 @@ import pumaShoes from '@/assets/images/pages/puma-shoes.jpeg'
                   </h4>
                 </div>
 
-                <h5 class="mt-2 mb-0">
+                <p class="mt-2 mb-0">
                   После добавления все Ваши товары отобразятся в DEMETRA.
-                </h5>
+                </p>
               </VCardText>
             </VCard>
           </VTimelineItem>
 
-          <VTimelineItem
-            fill-dot
-            size="large"
-          >
+          <VTimelineItem fill-dot size="large">
             <template #icon>
               <div class="v-timeline-avatar-wrapper rounded-circle">
                 <VAvatar size="small">
-                  <VIcon
-                    size="30"
-                    icon="tabler-edit"
-                    color="error"
-                  />
+                  <VIcon size="30" icon="tabler-edit" color="error" />
                 </VAvatar>
               </div>
             </template>
@@ -115,25 +85,18 @@ import pumaShoes from '@/assets/images/pages/puma-shoes.jpeg'
                 </div>
 
                 <!-- 👉 Content -->
-                <h5 class="mt-2 mb-0">
+                <p class="mt-2 mb-0">
                   <span>Устанавливаем минимальные цены, ниже которых бот не опустит.</span>
-                </h5>
+                </p>
               </VCardText>
             </VCard>
           </VTimelineItem>
 
-          <VTimelineItem
-            size="large"
-            fill-dot
-          >
+          <VTimelineItem size="large" fill-dot>
             <template #icon>
               <div class="v-timeline-avatar-wrapper rounded-circle">
                 <VAvatar size="small">
-                  <VIcon
-                    size="30"
-                    icon="tabler-device-analytics"
-                    color="info"
-                  />
+                  <VIcon size="30" icon="tabler-device-analytics" color="info" />
                 </VAvatar>
               </div>
             </template>
@@ -146,25 +109,18 @@ import pumaShoes from '@/assets/images/pages/puma-shoes.jpeg'
                     Бот ставит Ваши товары на 1 место
                   </h4>
                 </div>
-                <h5 class="mt-2 mb-0">
+                <p class="mt-2 mb-0">
                   Бот анализирует конкурентов и опускает или поднимает цены.
-                </h5>
+                </p>
               </VCardText>
             </VCard>
           </VTimelineItem>
 
-          <VTimelineItem
-            size="large"
-            fill-dot
-          >
+          <VTimelineItem size="large" fill-dot>
             <template #icon>
               <div class="v-timeline-avatar-wrapper rounded-circle">
                 <VAvatar size="small">
-                  <VIcon
-                    size="30"
-                    icon="tabler-cash"
-                    color="success"
-                  />
+                  <VIcon size="30" icon="tabler-cash" color="success" />
                 </VAvatar>
               </div>
             </template>
@@ -176,9 +132,9 @@ import pumaShoes from '@/assets/images/pages/puma-shoes.jpeg'
                     Растут продажи - растёт доход!
                   </h4>
                 </div>
-                <h5 class="mt-2 mb-0">
+                <p class="mt-2 mb-0">
                   А самое главное, появляется много свободного времени 🤩
-                </h5>
+                </p>
               </VCardText>
             </VCard>
           </VTimelineItem>
@@ -186,12 +142,7 @@ import pumaShoes from '@/assets/images/pages/puma-shoes.jpeg'
       </div>
     </div>
     <div class="text-center mt-4">
-      <VBtn
-        class="mt-6 pulse-btn-info"
-        color="info"
-        size="large"
-        :to="{ name: 'register' }"
-      >
+      <VBtn class="mt-6 pulse-btn-info" color="info" size="large" :to="{ name: 'register' }">
         Начать бесплатно
       </VBtn>
     </div>
@@ -200,15 +151,15 @@ import pumaShoes from '@/assets/images/pages/puma-shoes.jpeg'
 
 <style lang="scss">
 .lp-work .v-timeline-divider__inner-dot {
-  background-color: rgb(var(--v-theme-surface))!important;
+  background-color: rgb(var(--v-theme-surface)) !important;
 }
+
 .lp-work .v-timeline-item__body {
-  padding-inline-start: 12px!important;
+  padding-inline-start: 12px !important;
 }
 
 .lp-work .v-avatar svg {
-  height:20px!important;
-  width:20px!important;
+  height: 20px !important;
+  width: 20px !important;
 }
 </style>
-

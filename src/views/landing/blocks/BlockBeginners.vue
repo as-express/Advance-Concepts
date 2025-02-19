@@ -24,7 +24,7 @@ import congoImg from '@/assets/images/illustrations/girl-presents.png'
                 Начинайте уверенно без лишних трат
               </p>
               <VBtn class="mt-4 pulse-btn-success" color="success" :to="{ name: 'register' }">
-                Попробовать бесплатно
+                Начать бесплатно
               </VBtn>
             </div>
           </VCardText>

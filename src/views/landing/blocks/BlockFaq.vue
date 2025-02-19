@@ -8,7 +8,7 @@ const items = [
   },
   {
     question: 'Мой магазин не заблокируют?',
-    answer: 'За 3 года работы ни одной блокировки. Бот имитирует действия человека.',
+    answer: 'За 3 года работы ни одной блокировки. Бот имитирует действия человека, цель которого увеличение продаж вашего магазина.',
   },
   {
     question: 'Мои данные никто не узнает?',
@@ -16,7 +16,7 @@ const items = [
   },
   {
     question: 'Как быстро бот обновляет цены?',
-    answer: 'Бот обходит все Ваши товары раз в 1-10 минут и моментально отправляет запрос на KASPI с новой ценой.',
+    answer: 'Bot обходит все Ваши товары раз в 1-10 минут и моментально отправляет запрос на KASPI с новой ценой.',
   },
   {
     question: 'Если мои конкуренты тоже используют Вашу систему?',
@@ -24,7 +24,7 @@ const items = [
   },
   {
     question: 'Если в течение тестового периода мне не понравится, должен ли я платить?',
-    answer: 'Это исключено! Но все же тестовый период абсолютно бесплатный.',
+    answer: 'Это исключено! Но все же тестовый период в Деметре абсолютно бесплатный.',
   },
   {
     question: 'Предоставляете закрывающие документы?',
@@ -43,6 +43,14 @@ const contactUs = [
     via: '1@demetra.work',
     tagLine: 'Отвечаем в рабочее время в течении 10 минут',
   },
+  {
+    icon: 'social-media',
+    iconTiktok: 'tabler-brand-tiktok',
+    iconYoutube: 'tabler-brand-youtube',
+    iconInstagram: 'tabler-brand-instagram',
+    via: 'Тестовый период 3 дня',
+    tagLine: 'Будьте в курсе всех новостей и акций',
+  }
 ]
 
 const getPhone = () => {
@@ -78,10 +86,7 @@ const getPhone = () => {
         </VExpansionPanels>
       </div>
     </div>
-    <div
-      id="Contacts"
-      class="text-center pt-15"
-    >
+    <div id="Contacts" class="text-center pt-15">
       <h3 class="text-md-h4 text-h5 font-weight-bold">
         Остались вопросы?
       </h3>
@@ -91,23 +96,47 @@ const getPhone = () => {
 
       <!-- contacts -->
       <VRow class="mt-4">
-        <VCol v-for="contact in contactUs" :key="contact.icon" sm="6" cols="12">
+        <VCol v-for="contact in contactUs" :key="contact.icon" sm="4" cols="12">
           <VCard flat>
             <VCardText>
-              <VAvatar rounded color="primary" variant="tonal" class="me-3">
-                <VIcon :icon="contact.icon" />
-              </VAvatar>
+              <div v-if="contact.icon !== 'social-media'">
+                <VAvatar rounded color="primary" variant="tonal" class="me-3">
+
+                  <VIcon :icon="contact.icon" />
+                </VAvatar>
+              </div>
+              <div v-else>
+                <VAvatar rounded color="primary" variant="tonal" class="me-3">
+                  <a href="https://www.instagram.com/demetra.systems" target="_blank">
+                    <VIcon :icon="contact.iconInstagram" />
+                  </a>
+                </VAvatar>
+                <VAvatar rounded color="primary" variant="tonal" class="me-3">
+                  <a href="https://www.tiktok.com/@demetra.systems" target="_blank">
+                    <VIcon :icon="contact.iconTiktok" />
+                  </a>
+                </VAvatar>
+                <VAvatar rounded color="primary" variant="tonal" class="me-3">
+                  <a href="https://www.youtube.com/@demetra8699" target="_blank">
+                    <VIcon :icon="contact.iconYoutube" />
+                  </a>
+                </VAvatar>
+              </div>
             </VCardText>
             <VCardText>
-              <h6 v-if="contact.icon === 'tabler-mail'" class="text-h6 mb-2">
+              <p v-if="contact.icon === 'tabler-mail'" class="text-h6 mb-2">
                 <a href="mailto:1@demetra.work">1@demetra.work</a>
-              </h6>
-              <div v-else class="text-h6 mb-2">
+              </p>
+              <p v-else-if="contact.icon === 'social-media'" class="text-h6 mb-2">
+                <a>Наши соц.сети</a>
+              </p>
+              <p v-else class="text-h6 mb-2">
                 <LandingPhone :phone="getPhone()"></LandingPhone>
-              </div>
+              </p>
               <span>{{ contact.tagLine }}</span>
             </VCardText>
           </VCard>
+
         </VCol>
       </VRow>
     </div>

@@ -6,9 +6,9 @@ const { syncInitialLoaderTheme, syncVuetifyThemeWithTheme: syncConfigThemeWithVu
 
 let locale = 'ru'
 
-if (localStorage.getItem('lang')) { locale = localStorage.getItem('lang') as string}
+if (localStorage.getItem('lang')) { locale = localStorage.getItem('lang') as string }
 let i18n = useI18n({ useScope: 'global' })
-  
+
 i18n.locale.value = locale;
 
 syncInitialLoaderTheme()
@@ -18,20 +18,29 @@ useHead({
   meta: [
     {
       name: 'description',
-      content: 'Лучший бот для Каспи магазина, автоматическое опускание и поднятие цены. Автоматизация торговли на Каспи',
+      content: 'Лучший бот для Каспи магазина, автоматическое опускание и поднятие цены. Автоматизация торговли на KASPI',
     },
     {
       name: 'keywords',
-      content: 'каспи, каспий, магазин, бот, автоматизация, цены, demetra, деметра, bot',
+      content: 'каспи, kaspi, поднятие, увеличение продаж, магазин, бот, bot, автоматизация, цены, demetra, деметра',
     },
   ],
 })
+const showLanding = ref(true);
+
+onMounted(() => {
+  // Если пользователь уже на сайте — убираем лендинг
+  if (window.location.pathname !== "/") {
+    showLanding.value = false;
+  }
+});
 </script>
 
 <template>
   <VLocaleProvider :rtl="isAppRtl">
     <VApp>
       <VMain>
+        <Landing v-if="showLanding" />
         <RouterView />
       </VMain>
     </VApp>
