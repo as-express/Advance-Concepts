@@ -141,17 +141,13 @@ setInterval(() => {
   <section class="auth-wrapper">
     <div class="layout-page-content pb-0 pt-0">
       <VRow no-gutters class="auth-wrapper">
-        <VCol
-          cols="12"
-          md="6"
-          class="d-flex flex-column justify-center gap-14 pl-lg-2"
-        >
-        <div class="mt-14 mt-md-0">
-          <h1 class="text-h6 text-md-h5 text-lg-h4 font-weight-bold mt-14 mt-md-0">
-            Поставим Ваш магазин на <span class="text-info">1 место</span><br />
-            и удержим Вас там
-          </h1>
-        </div>
+        <VCol cols="12" md="6" class="d-flex flex-column justify-center gap-14 pl-lg-2">
+          <div class="mt-14 mt-md-0">
+            <h1 class="text-h6 text-md-h5 text-lg-h4 font-weight-bold mt-14 mt-md-0">
+              Поставим Ваш магазин на <span class="text-info">1 место</span><br />
+              и удержим Вас там
+            </h1>
+          </div>
           <div class="d-flex flex-column gap-5">
             <div class="d-flex align-center">
               <VAvatar size="56" variant="outlined" color="info" class="mr-4">
@@ -159,24 +155,17 @@ setInterval(() => {
               </VAvatar>
               <div>
                 <h2 class="font-weight-bold">Самая высокая скорость</h2>
-                <span class="text-secondary text-sm font-weight-semibold"
-                  >Обход товаров - параллельно каждую минуту</span
-                >
+                <span class="text-secondary text-sm font-weight-semibold">Обход товаров - параллельно каждую
+                  минуту</span>
               </div>
             </div>
             <div class="d-flex align-center">
               <VAvatar size="56" variant="outlined" color="info" class="mr-4">
-                <VIcon
-                  size="42"
-                  :icon="`tabler-box-multiple-${adaptiveStepAmount}`"
-                  class="text-info"
-                />
+                <VIcon size="42" :icon="`tabler-box-multiple-${adaptiveStepAmount}`" class="text-info" />
               </VAvatar>
               <div>
                 <h2 class="font-weight-bold">Адаптивный шаг</h2>
-                <span class="text-secondary text-sm font-weight-semibold"
-                  >Бот подбирает шаг на основе конкурентов</span
-                >
+                <span class="text-secondary text-sm font-weight-semibold">Бот подбирает шаг на основе конкурентов</span>
               </div>
             </div>
             <div class="d-flex align-center">
@@ -185,9 +174,8 @@ setInterval(() => {
               </VAvatar>
               <div>
                 <h2 class="font-weight-bold">KASPI отзывы</h2>
-                <span class="text-secondary text-sm font-weight-semibold"
-                  >Автоматизируйте обратную связь с вашим клиентом</span
-                >
+                <span class="text-secondary text-sm font-weight-semibold">Автоматизируйте обратную связь с вашим
+                  клиентом</span>
               </div>
             </div>
             <div class="d-flex align-center">
@@ -196,21 +184,15 @@ setInterval(() => {
               </VAvatar>
               <div>
                 <h2 class="font-weight-bold">Пробный период 3 дня</h2>
-                <span class="text-secondary text-sm font-weight-semibold"
-                  >Попробуйте все прелести DEMETRA бесплатно</span
-                >
+                <span class="text-secondary text-sm font-weight-semibold">Попробуйте все прелести DEMETRA
+                  бесплатно</span>
               </div>
             </div>
           </div>
           <div>
             <div>
-              <VBtn
-                style="width: 300px"
-                class="pulse-btn-success"
-                color="success"
-                size="large"
-                :to="{ name: 'register' }"
-              >
+              <VBtn style="width: 300px" class="pulse-btn-success" color="success" size="large"
+                :to="{ name: 'register' }">
                 Попробовать бесплатно
               </VBtn>
             </div>
@@ -227,87 +209,42 @@ setInterval(() => {
           </div>
         </VCol>
         <VCol md="6" cols="12" class="d-flex">
-          <div
-            class="position-relative auth-bg rounded-lg w-100 mb-8 ms-0 d-flex align-center justify-center"
-          >
+          <div class="position-relative auth-bg rounded-lg w-100 mb-8 ms-0 d-flex align-center justify-center">
             <div class="phone-graphic">
               <div class="phone-case">
                 <div class="phone-container-outer">
                   <div class="phone-container-inner">
-                    <div
-                      class="pl-3 mb-3 mt-8 text-uppercase"
-                      style="color: black"
-                    >
+                    <div class="pl-3 mb-3 mt-8 text-uppercase" style="color: black">
                       Продавцы KASPI
                     </div>
                     <div class="phone-sellers">
-                      <div
-                        v-for="(item, index) in sellers"
-                        :key="index"
-                        class="seller-item pl-4 pt-3 pb-3 pr-3"
-                      >
+                      <div v-for="(item, index) in sellers" :key="index" class="seller-item pl-4 pt-3 pb-3 pr-3">
                         <div class="d-flex justify-space-between">
                           <div>
-                            <div
-                              class="seller-title d-flex gap-1 text-no-wrap align-center"
-                              :class="item.myShop ? 'font-weight-bold' : ''"
-                            >
+                            <div class="seller-title d-flex gap-1 text-no-wrap align-center"
+                              :class="item.myShop ? 'font-weight-bold' : ''">
                               {{ item.name }}
-                              <div
-                                v-for="(smile, indexSmile) in item.smiles"
-                                :key="indexSmile"
-                                class="smile-shaking"
-                              >
+                              <div v-for="(smile, indexSmile) in item.smiles" :key="indexSmile" class="smile-shaking">
                                 {{ smile }}
                               </div>
                             </div>
                             <div class="d-flex align-center">
                               <div class="seller-rating d-flex">
-                                <VIcon
-                                  icon="tabler-star-filled"
-                                  size="10"
-                                  color="error"
-                                />
-                                <VIcon
-                                  :icon="`tabler-star${
-                                    item.rating >= 2 ? '-filled' : ''
-                                  }`"
-                                  size="10"
-                                  color="error"
-                                />
-                                <VIcon
-                                  :icon="`tabler-star${
-                                    item.rating >= 3 ? '-filled' : ''
-                                  }`"
-                                  size="10"
-                                  color="error"
-                                />
-                                <VIcon
-                                  :icon="`tabler-star${
-                                    item.rating >= 4 ? '-filled' : ''
-                                  }`"
-                                  size="10"
-                                  color="error"
-                                />
-                                <VIcon
-                                  :icon="`tabler-star${
-                                    item.rating === 5 ? '-filled' : ''
-                                  }`"
-                                  size="10"
-                                  color="error"
-                                />
+                                <VIcon icon="tabler-star-filled" size="10" color="error" />
+                                <VIcon :icon="`tabler-star${item.rating >= 2 ? '-filled' : ''
+                                  }`" size="10" color="error" />
+                                <VIcon :icon="`tabler-star${item.rating >= 3 ? '-filled' : ''
+                                  }`" size="10" color="error" />
+                                <VIcon :icon="`tabler-star${item.rating >= 4 ? '-filled' : ''
+                                  }`" size="10" color="error" />
+                                <VIcon :icon="`tabler-star${item.rating === 5 ? '-filled' : ''
+                                  }`" size="10" color="error" />
                               </div>
-                              <span
-                                class="text-no-wrap ml-1 text-minimal"
-                                style="margin-top: 1px"
-                                >({{ item.reviews }} отзыва)</span
-                              >
+                              <span class="text-no-wrap ml-1 text-minimal" style="margin-top: 1px">({{ item.reviews }}
+                                отзыва)</span>
                             </div>
                             <Transition name="fade" mode="out-in">
-                              <div
-                                :key="item.price"
-                                class="d-inline-block font-weight-semibold text-caption mt-1"
-                              >
+                              <div :key="item.price" class="d-inline-block font-weight-semibold text-caption mt-1">
                                 {{ formatNumber(item.price) }} ₸
                               </div>
                             </Transition>
@@ -338,35 +275,18 @@ setInterval(() => {
                       </div>
                     </div>
                     <div class="phone-footer">
-                      <div
-                        style="left: 0; bottom: 0; background: white"
-                        class="position-absolute d-flex gap-2 justify-center w-100 pb-4 pt-4 border-t"
-                      >
-                        <VBtn
-                          rounded="0"
-                          color="success"
-                          class="pa-0 px-2 py-3"
-                          :to="{ name: 'register' }"
-                          style="
+                      <div style="left: 0; bottom: 0; background: white"
+                        class="position-absolute d-flex gap-2 justify-center w-100 pb-4 pt-4 border-t">
+                        <VBtn rounded="0" color="success" class="pa-0 px-2 py-3" :to="{ name: 'register' }" style="
                             height: unset;
                             background: #afda6b !important;
                             text-transform: inherit;
-                          "
-                        >
-                          <span class="text-caption font-weight-semibold"
-                            >Оформить сейчас</span
-                          >
+                          ">
+                          <span class="text-caption font-weight-semibold">Оформить сейчас</span>
                         </VBtn>
-                        <VBtn
-                          rounded="0"
-                          color="info"
-                          class="pa-0 px-2 py-3"
-                          :to="{ name: 'register' }"
-                          style="height: unset; text-transform: inherit"
-                        >
-                          <span class="text-caption font-weight-semibold"
-                            >Добавить в корзину</span
-                          >
+                        <VBtn rounded="0" color="info" class="pa-0 px-2 py-3" :to="{ name: 'register' }"
+                          style="height: unset; text-transform: inherit">
+                          <span class="text-caption font-weight-semibold">Добавить в корзину</span>
                         </VBtn>
                       </div>
                     </div>
@@ -387,16 +307,19 @@ setInterval(() => {
 .main-block {
   min-block-size: 100vh;
 }
+
 .sellers {
   width: 320px;
   overflow: hidden;
 }
+
 .seller-list {
   width: 310px;
   position: absolute;
   overflow: hidden;
   top: 0;
 }
+
 .seller-item {
   background: white;
   border-top: 1px solid #e5e5e5;
@@ -418,9 +341,11 @@ setInterval(() => {
   opacity: 1;
   color: black;
 }
+
 .promo-price {
   background: #f8d347;
 }
+
 .text-minimal {
   font-size: 0.65rem !important;
 }
@@ -432,23 +357,29 @@ setInterval(() => {
   -ms-transition: background-color 300ms linear;
   transition: background-color 300ms linear;
 }
+
 .smile-shaking {
   font-size: 1.2rem;
   animation: vertical-shaking 0.7s infinite;
 }
+
 @keyframes vertical-shaking {
   0% {
     transform: translateY(0);
   }
+
   25% {
     transform: translateY(2px);
   }
+
   50% {
     transform: translateY(-2px);
   }
+
   75% {
     transform: translateY(2px);
   }
+
   100% {
     transform: translateY(0);
   }
@@ -462,6 +393,7 @@ body {
   position: relative;
   width: 330px;
 }
+
 .phone-case {
   box-shadow: inset 3px 3px 8px #82dcff, inset 0 0 3px #082049,
     inset -3px -3px 8px 0px #002094, 6px 10px 15px #0000006b;
@@ -470,6 +402,7 @@ body {
   width: 330px;
   padding: 10px;
 }
+
 .phone-case:before {
   content: '';
   position: absolute;
@@ -482,6 +415,7 @@ body {
   border-bottom-left-radius: 5px;
   box-shadow: inset 4px 0px 2px #45b1ea;
 }
+
 .phone-case:after {
   content: '';
   position: absolute;
@@ -495,6 +429,7 @@ body {
   box-shadow: inset 1px 0 4px #052152, inset -2px 3px 5px #2c9fdc,
     10px 10px 15px #0000006b;
 }
+
 .phone-container-outer {
   position: relative;
   border: 1px solid #8f8f8f;
@@ -503,6 +438,7 @@ body {
     0 0 6px #1059a5;
   background-color: #000;
 }
+
 .phone-container-inner {
   position: relative;
   background: #fff;
@@ -511,6 +447,7 @@ body {
   overflow: hidden;
   height: 573px;
 }
+
 .phone-container-outer:after {
   content: '';
   position: absolute;
@@ -518,15 +455,14 @@ body {
   left: 0;
   width: 300px;
   height: 450px;
-  background: linear-gradient(
-    130deg,
-    rgba(255, 255, 255, 0.35) 0%,
-    rgba(255, 255, 255, 0.2) 25%,
-    rgba(255, 255, 255, 0) 25%
-  );
+  background: linear-gradient(130deg,
+      rgba(255, 255, 255, 0.35) 0%,
+      rgba(255, 255, 255, 0.2) 25%,
+      rgba(255, 255, 255, 0) 25%);
   z-index: 5;
   border-radius: 40px;
 }
+
 .phone-container-inner:before {
   content: '';
   position: absolute;
@@ -548,15 +484,18 @@ body {
     margin-top: 108px;
   }
 }
+
 @media (max-width: 959px) {
   .auth-bg {
     margin-top: 20px;
     background-color: transparent;
   }
+
   .phone-graphic {
     padding-top: 30px;
     padding-bottom: 30px;
   }
+
   .auth-footer-mask {
     display: none;
   }
