@@ -211,58 +211,28 @@ const closeDialog = () => {
         <th scope="col">Категория</th>
         <th scope="col">Бренд</th>
         <th scope="col">
-          <SortField
-            label="Цена"
-            field="price"
-            :sort-by="tableParams.sort.sortBy"
-            :desc="tableParams.sort.isSortDesc"
-            @sorted="sorted"
-          />
+          <SortField label="Цена" field="price" :sort-by="tableParams.sort.sortBy" :desc="tableParams.sort.isSortDesc"
+            @sorted="sorted" />
         </th>
         <th scope="col">
-          <SortField
-            label="Продавцы"
-            field="sellerCount"
-            :sort-by="tableParams.sort.sortBy"
-            :desc="tableParams.sort.isSortDesc"
-            @sorted="sorted"
-          />
+          <SortField label="Продавцы" field="sellerCount" :sort-by="tableParams.sort.sortBy"
+            :desc="tableParams.sort.isSortDesc" @sorted="sorted" />
         </th>
         <th scope="col">
-          <SortField
-            label="Продажи за 14 д."
-            field="orderCount"
-            :sort-by="tableParams.sort.sortBy"
-            :desc="tableParams.sort.isSortDesc"
-            @sorted="sorted"
-          />
+          <SortField label="Продажи за 14 д." field="orderCount" :sort-by="tableParams.sort.sortBy"
+            :desc="tableParams.sort.isSortDesc" @sorted="sorted" />
         </th>
         <th scope="col">
-          <SortField
-            label="Оборот за 14 д."
-            field="turnover"
-            :sort-by="tableParams.sort.sortBy"
-            :desc="tableParams.sort.isSortDesc"
-            @sorted="sorted"
-          />
+          <SortField label="Оборот за 14 д." field="turnover" :sort-by="tableParams.sort.sortBy"
+            :desc="tableParams.sort.isSortDesc" @sorted="sorted" />
         </th>
         <th scope="col">
-          <SortField
-            label="Отзывы"
-            field="reviewCount"
-            :sort-by="tableParams.sort.sortBy"
-            :desc="tableParams.sort.isSortDesc"
-            @sorted="sorted"
-          />
+          <SortField label="Отзывы" field="reviewCount" :sort-by="tableParams.sort.sortBy"
+            :desc="tableParams.sort.isSortDesc" @sorted="sorted" />
         </th>
         <th scope="col">
-          <SortField
-            label="Рейтинг"
-            field="rating"
-            :sort-by="tableParams.sort.sortBy"
-            :desc="tableParams.sort.isSortDesc"
-            @sorted="sorted"
-          />
+          <SortField label="Рейтинг" field="rating" :sort-by="tableParams.sort.sortBy"
+            :desc="tableParams.sort.isSortDesc" @sorted="sorted" />
         </th>
         <th scope="col">Подвязать карточку</th>
       </tr>
@@ -272,16 +242,11 @@ const closeDialog = () => {
         <td style="max-width: 280px">
           <div class="d-flex align-center">
             <div class="mr-3">
-              <VIcon
-                :color="isFavorite(row.id) ? '#FDD835' : 'primary'"
-                @click="
-                  isFavorite(row.id)
-                    ? deleteFavorite(row.id)
-                    : addFavorite(row.id)
-                "
-                class="clickable"
-                size="x-large"
-              >
+              <VIcon :color="isFavorite(row.id) ? '#FDD835' : 'primary'" @click="
+                isFavorite(row.id)
+                  ? deleteFavorite(row.id)
+                  : addFavorite(row.id)
+                " class="clickable" size="x-large">
                 {{ isFavorite(row.id) ? 'mdi-star' : 'mdi-star-outline' }}
               </VIcon>
             </div>
@@ -292,18 +257,14 @@ const closeDialog = () => {
             </div>
             <div>
               <div>
-                <a
-                  :href="`https://kaspi.kz/shop/p/p-${row.id}`"
-                  target="_blank"
-                  class="text-link font-weight-semibold"
-                >
+                <a :href="`https://kaspi.kz/shop/p/p-${row.id}`" target="_blank" class="text-link font-weight-semibold">
                   {{ row.name }}
                 </a>
                 <div class="text-caption mt-1 text-secondary">
                   <div>
                     {{ row.id }}
                   </div>
-                  <DateFormat :date="row.updated" />
+                  <!-- <DateFormat :date="row.updated" /> -->
                 </div>
               </div>
             </div>
@@ -327,14 +288,12 @@ const closeDialog = () => {
           <div v-else class="text-secondary">Неизвестен</div>
         </td>
         <td class="text-no-wrap">
-          <span v-if="row.sellerCount > 0"
-            >{{ formatNumber(row.price) }} ₸</span
-          >
+          <span v-if="row.sellerCount > 0">{{ formatNumber(row.price) }} ₸</span>
           <span v-else class="text-error">Нет продавцов</span>
-          <VBtn v-if="row.priceHistory" variant="text" color="primary" @click="getProductPriceHistory(row.id)"
+          <!-- <VBtn v-if="row.priceHistory" variant="text" color="primary" @click="getProductPriceHistory(row.id)"
             class="block pa-0 no-uppercase">
             История цен
-          </VBtn>
+          </VBtn> -->
         </td>
         <td class="text-sm">
           {{ row.sellerCount }}
@@ -353,191 +312,180 @@ const closeDialog = () => {
         </td>
         <td>
           <div class="d-flex justify-center aligh-center">
-            <VBtn
-              variant="tonal"
-              color="default"
-              icon="tabler-plus"
-              size="32"
-              class="rounded"
-              @click="chooseProduct(row)"
-            />
+            <VBtn variant="tonal" color="default" icon="tabler-plus" size="32" class="rounded"
+              @click="chooseProduct(row)" />
           </div>
         </td>
       </tr>
-      <AddProduct
-        :id="selectedProduct.id"
-        :name="selectedProduct.name"
-        :productId="selectedProduct.id"
-        :thumbnai-url="selectedProduct.thumbnailUrl"
-        :isOpenDialog="isAddProductOpenDialog"
-      />
+      <AddProduct :id="selectedProduct.id" :name="selectedProduct.name" :productId="selectedProduct.id"
+        :thumbnai-url="selectedProduct.thumbnailUrl" :isOpenDialog="isAddProductOpenDialog" />
     </tbody>
-      <VDialog v-model="isPriceHistoryOpen" max-width="640">
-        <VCard class='pa-3'>
-          <VCardActions class="sticky top-0 z-10">
-            <VBtn variant="elevated" color="primary" @click="closeDialog" class="ml-auto">
-              <VIcon>mdi-close</VIcon>
-            </VBtn>
-          </VCardActions>
-          <div v-if="!stats.length" class="text-center px-10 py-6">
-            Нет данных
+    <VDialog v-model="isPriceHistoryOpen" max-width="640">
+      <VCard class='pa-3'>
+        <VCardActions class="sticky top-0 z-10">
+          <VBtn variant="elevated" color="primary" @click="closeDialog" class="ml-auto">
+            <VIcon>mdi-close</VIcon>
+          </VBtn>
+        </VCardActions>
+        <div v-if="!stats.length" class="text-center px-10 py-6">
+          Нет данных
+        </div>
+        <div v-else class="d-flex flex-column">
+          <div>
+            <ApexCharts ref="chartRef" type="area" height="350" :options="chartOptions" :series="series" />
           </div>
-          <div v-else class="d-flex flex-column">
+          <div class="d-flex flex-no-wrap">
+            <VAvatar class="ma-3" rounded="0" size="75">
+              <VImg :src="dialogProductData.thumbnailUrl"></VImg>
+            </VAvatar>
             <div>
-              <ApexCharts ref="chartRef" type="area" height="350" :options="chartOptions" :series="series" />
-            </div>
-            <div class="d-flex flex-no-wrap">
-              <VAvatar class="ma-3" rounded="0" size="75">
-                <VImg :src="dialogProductData.thumbnailUrl"></VImg>
-              </VAvatar>
-              <div>
-                <a :href="`https://kaspi.kz/shop/p/p-${dialogProductData.id}`" target="_blank"
-                  class="text-link font-weight-semibold">
-                  {{ dialogProductData.name }}
-                </a>
-                <div class="text-caption mt-1 text-secondary">
-                  <div>
-                    {{ dialogProductData.id }}
-                  </div>
-                  <DateFormat :date="dialogProductData.updated" />
+              <a :href="`https://kaspi.kz/shop/p/p-${dialogProductData.id}`" target="_blank"
+                class="text-link font-weight-semibold">
+                {{ dialogProductData.name }}
+              </a>
+              <div class="text-caption mt-1 text-secondary">
+                <div>
+                  {{ dialogProductData.id }}
                 </div>
+                <DateFormat :date="dialogProductData.updated" />
               </div>
             </div>
-
-            <VRow no-gutters>
-              <VCol>
-                <div class="pa-2 ma-2">
-                  Категория
-                </div>
-              </VCol>
-              <VCol :cols="6" :md="4">
-                <div class="pa-2 ma-2">
-                  <div class="text-standart-theme">
-                    {{ dialogProductData.categoryName }}
-                  </div>
-                  <div class="mt-1 text-caption">
-                    {{ dialogProductData.categoryRootName }}
-                  </div>
-                  <div class="text-caption">
-                    Комиссия: {{ dialogProductData.commission }}% / {{ dialogProductData.commissionPromo }}%
-                  </div>
-                </div>
-              </VCol>
-            </VRow>
-
-            <VDivider />
-
-            <VRow no-gutters>
-              <VCol>
-                <div class="pa-2 ma-2">
-                  Бренд
-                </div>
-              </VCol>
-              <VCol :cols="6" :md="4">
-                <div class="pa-2 ma-2">
-                  <div v-if="dialogProductData.brandName" class="text-no-wrap">
-                    {{ dialogProductData.brandName }}
-                  </div>
-                  <div v-else class="text-secondary">
-                    Неизвестен
-                  </div>
-                </div>
-              </VCol>
-            </VRow>
-
-            <VDivider />
-
-            <VRow no-gutters>
-              <VCol>
-                <div class="pa-2 ma-2">
-                  Цена
-                </div>
-              </VCol>
-              <VCol :cols="6" :md="4">
-                <div class="pa-2 ma-2">
-                  <span v-if="dialogProductData.sellerCount > 0">{{ formatNumber(dialogProductData.price) }} ₸</span>
-                  <span v-else class="text-error">Нет продавцов</span>
-                </div>
-              </VCol>
-            </VRow>
-
-            <VDivider />
-
-            <VRow no-gutters>
-              <VCol>
-                <div class="pa-2 ma-2">
-                  Продавцы
-                </div>
-              </VCol>
-              <VCol :cols="6" :md="4">
-                <div class="pa-2 ma-2">
-                  {{ dialogProductData.sellerCount }}
-                </div>
-              </VCol>
-            </VRow>
-
-            <VDivider />
-
-            <VRow no-gutters>
-              <VCol>
-                <div class="pa-2 ma-2">
-                  Продажи за 14 д.
-                </div>
-              </VCol>
-              <VCol :cols="6" :md="4">
-                <div class="pa-2 ma-2">
-                  {{ dialogProductData.orderCount }}
-                </div>
-              </VCol>
-            </VRow>
-
-            <VDivider />
-
-            <VRow no-gutters>
-              <VCol>
-                <div class="pa-2 ma-2">
-                  Оборот за 14 д.
-                </div>
-              </VCol>
-              <VCol :cols="6" :md="4">
-                <div class="pa-2 ma-2">
-                  {{ formatNumber(dialogProductData.price * dialogProductData.orderCount) }} ₸
-                </div>
-              </VCol>
-            </VRow>
-
-            <VDivider />
-
-            <VRow no-gutters>
-              <VCol>
-                <div class="pa-2 ma-2">
-                  Отзывы
-                </div>
-              </VCol>
-              <VCol :cols="6" :md="4">
-                <div class="pa-2 ma-2">
-                  {{ dialogProductData.reviewCount }}
-                </div>
-              </VCol>
-            </VRow>
-
-            <VDivider />
-
-            <VRow no-gutters>
-              <VCol>
-                <div class="pa-2 ma-2">
-                  Рейтинг
-                </div>
-              </VCol>
-              <VCol :cols="6" :md="4">
-                <div class="pa-2 ma-2">
-                  <span>{{ dialogProductData.rating }}</span>
-                </div>
-              </VCol>
-            </VRow>
           </div>
-        </VCard>
-      </VDialog>
+
+          <VRow no-gutters>
+            <VCol>
+              <div class="pa-2 ma-2">
+                Категория
+              </div>
+            </VCol>
+            <VCol :cols="6" :md="4">
+              <div class="pa-2 ma-2">
+                <div class="text-standart-theme">
+                  {{ dialogProductData.categoryName }}
+                </div>
+                <div class="mt-1 text-caption">
+                  {{ dialogProductData.categoryRootName }}
+                </div>
+                <div class="text-caption">
+                  Комиссия: {{ dialogProductData.commission }}% / {{ dialogProductData.commissionPromo }}%
+                </div>
+              </div>
+            </VCol>
+          </VRow>
+
+          <VDivider />
+
+          <VRow no-gutters>
+            <VCol>
+              <div class="pa-2 ma-2">
+                Бренд
+              </div>
+            </VCol>
+            <VCol :cols="6" :md="4">
+              <div class="pa-2 ma-2">
+                <div v-if="dialogProductData.brandName" class="text-no-wrap">
+                  {{ dialogProductData.brandName }}
+                </div>
+                <div v-else class="text-secondary">
+                  Неизвестен
+                </div>
+              </div>
+            </VCol>
+          </VRow>
+
+          <VDivider />
+
+          <VRow no-gutters>
+            <VCol>
+              <div class="pa-2 ma-2">
+                Цена
+              </div>
+            </VCol>
+            <VCol :cols="6" :md="4">
+              <div class="pa-2 ma-2">
+                <span v-if="dialogProductData.sellerCount > 0">{{ formatNumber(dialogProductData.price) }} ₸</span>
+                <span v-else class="text-error">Нет продавцов</span>
+              </div>
+            </VCol>
+          </VRow>
+
+          <VDivider />
+
+          <VRow no-gutters>
+            <VCol>
+              <div class="pa-2 ma-2">
+                Продавцы
+              </div>
+            </VCol>
+            <VCol :cols="6" :md="4">
+              <div class="pa-2 ma-2">
+                {{ dialogProductData.sellerCount }}
+              </div>
+            </VCol>
+          </VRow>
+
+          <VDivider />
+
+          <VRow no-gutters>
+            <VCol>
+              <div class="pa-2 ma-2">
+                Продажи за 14 д.
+              </div>
+            </VCol>
+            <VCol :cols="6" :md="4">
+              <div class="pa-2 ma-2">
+                {{ dialogProductData.orderCount }}
+              </div>
+            </VCol>
+          </VRow>
+
+          <VDivider />
+
+          <VRow no-gutters>
+            <VCol>
+              <div class="pa-2 ma-2">
+                Оборот за 14 д.
+              </div>
+            </VCol>
+            <VCol :cols="6" :md="4">
+              <div class="pa-2 ma-2">
+                {{ formatNumber(dialogProductData.price * dialogProductData.orderCount) }} ₸
+              </div>
+            </VCol>
+          </VRow>
+
+          <VDivider />
+
+          <VRow no-gutters>
+            <VCol>
+              <div class="pa-2 ma-2">
+                Отзывы
+              </div>
+            </VCol>
+            <VCol :cols="6" :md="4">
+              <div class="pa-2 ma-2">
+                {{ dialogProductData.reviewCount }}
+              </div>
+            </VCol>
+          </VRow>
+
+          <VDivider />
+
+          <VRow no-gutters>
+            <VCol>
+              <div class="pa-2 ma-2">
+                Рейтинг
+              </div>
+            </VCol>
+            <VCol :cols="6" :md="4">
+              <div class="pa-2 ma-2">
+                <span>{{ dialogProductData.rating }}</span>
+              </div>
+            </VCol>
+          </VRow>
+        </div>
+      </VCard>
+    </VDialog>
   </VTable>
 </template>
 
