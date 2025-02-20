@@ -141,7 +141,7 @@ const handleReload = async () => {
             </VIcon>
           </div>
           <ProductImage :img="product.thumbnailUrl" />
-          <div class="ml-1">
+          <div class="ml-1 gap-1">
             <ProductTitle
               :id="product?.productId"
               :name="product?.productName"
@@ -182,17 +182,10 @@ const handleReload = async () => {
             <div v-if="product.isSendQueue" class="text-warning text-sm mt-1">
               Применение цены...
             </div>
-            <VBtn
-              v-if="!isReloading"
-              icon
-              variant="text"
-              size="small"
-              class="zeromargin"
-              :disabled="isReloading"
-              @click="handleReload"
+
+            <span v-if="!isReloading" @click="handleReload" class="cursor-pointer text-info"
+              >Пересинхронизировать</span
             >
-              <VIcon icon="tabler-refresh" size="20"> </VIcon>
-            </VBtn>
             <VProgressCircular
               v-else
               indeterminate
