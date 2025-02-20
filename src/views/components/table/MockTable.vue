@@ -64,14 +64,15 @@ onMounted(() => {
                   </div>
                   <div>
                     <div>
-                      <a :href="`https://kaspi.kz/shop/p/p-${row.id}`" target="_blank" class="text-link font-weight-semibold">
+                      <a :href="`https://kaspi.kz/shop/p/p-${row.id}`" target="_blank"
+                        class="text-link font-weight-semibold">
                         {{ row.name }}
                       </a>
                       <div class="text-caption mt-1 text-secondary">
                         <div>
                           {{ row.id }}
                         </div>
-                        <DateFormat :date="row.updated" />
+                        <!-- <DateFormat :date="row.updated" /> -->
                       </div>
                     </div>
                   </div>
@@ -133,13 +134,8 @@ onMounted(() => {
                       Активировать
                     </VBtn>
                   </div>
-                  <BuyAnalyticsModal
-                    v-if="isBuyAnalyticsDialogOpen"
-                    v-model:id="id"
-                    :totalPrice="totalPrice"
-                    @close="isBuyAnalyticsDialogOpen = false"
-                    @update-rows="fetchRows"
-                  />
+                  <BuyAnalyticsModal v-if="isBuyAnalyticsDialogOpen" v-model:id="id" :totalPrice="totalPrice"
+                    @close="isBuyAnalyticsDialogOpen = false" @update-rows="fetchRows" />
                 </div>
               </td>
             </tr>
