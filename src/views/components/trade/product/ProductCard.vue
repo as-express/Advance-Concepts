@@ -36,6 +36,7 @@ const store = useTradeProductStore()
 const isSelected = computed(() =>
   store.selectedProductIds.includes(props.product.productId),
 )
+const isReloading = ref(false)
 
 const handleUpdateProduct = (key: string, value: string | boolean) => {
   const tempProduct: ITradeShopProduct = { ...props.product }
@@ -95,6 +96,26 @@ const toggleFavourite = async (product: ITradeShopProduct) => {
   if (requestStatus) {
     product.isFavourite = isFavourite
   }
+}
+
+const handleReload = async () => {
+  isReloading.value = true
+
+  const { requestStatus, data } = <RequestResult>(
+    await sendPost('shop/product/one-product-sync', {
+      shopId: props.product.shopId,
+      sku: props.product.sku,
+      isOnSale: props.product.isOnSale,
+    })
+  )
+
+  if (requestStatus) {
+    if (data) {
+      props.product.productName = data.entity?.masterTitle
+    }
+  }
+
+  isReloading.value = false
 }
 </script>
 
@@ -161,6 +182,26 @@ const toggleFavourite = async (product: ITradeShopProduct) => {
             <div v-if="product.isSendQueue" class="text-warning text-sm mt-1">
               Применение цены...
             </div>
+            <VBtn
+              v-if="!isReloading"
+              icon
+              variant="text"
+              size="small"
+              class="zeromargin"
+              :disabled="isReloading"
+              @click="handleReload"
+            >
+              <VIcon icon="tabler-refresh" size="20"> </VIcon>
+            </VBtn>
+            <VProgressCircular
+              v-else
+              indeterminate
+              rounded
+              size="18"
+              width="2"
+              color="primary"
+              bg-color="primary"
+            />
           </div>
         </div>
         <div class="">
@@ -277,5 +318,11 @@ const toggleFavourite = async (product: ITradeShopProduct) => {
 
 .icon-not-favourite {
   color: #9e9e9e;
+}
+
+.zeromargin {
+  margin: 0 !important;
+  padding: 0 !important;
+  justify-content: start !important;
 }
 </style>

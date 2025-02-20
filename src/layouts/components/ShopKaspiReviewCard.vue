@@ -8,6 +8,7 @@ import ShopNumberModal from '@/views/components/kaspi-reviews/shop-numbers.vue'
 import ConfirmationDialog from '@/views/components/ConfirmationDialog.vue'
 import InstructionsModal from '@/views/components/kaspi-reviews/instructions.vue'
 import { getUserData } from '@/app/router/utils'
+import ConfirmationDialogWithLoader from '@/views/components/ConfirmationDialogWithLoader.vue'
 
 const { sendGet, sendPost } = senderRequest()
 const user = getUserData()
@@ -19,15 +20,15 @@ const timeDelays = {
   '4 часа': 240,
   '8 часов': 480,
   '12 часов': 720,
-  '24 часа': 1440
-};
+  '24 часа': 1440,
+}
 
 const messageIntervals = {
   '1 мин': 1,
   '5 мин': 5,
   '10 мин': 10,
   '15 мин': 15,
-  '30 мин': 30
+  '30 мин': 30,
 }
 
 const isStatsPreloader = ref(true)
@@ -42,6 +43,11 @@ const imageUrl = ref<null | string>(null)
 const isShowShopNumbers = ref(false)
 const selectedCompletedMessageDelay = ref(null)
 const selectedInteralForMessages = ref(null)
+const isDeleteWaitingMessagesDialogOpen = ref(false)
+const isPreloaderDeleteWaiting = ref(false)
+const dialogConfirmationDeleteWaitingMessagesWithPreloader = ref(
+  <InstanceType<typeof ConfirmationDialogWithLoader> | null>null,
+)
 
 interface Emit {
   (e: 'update'): void
@@ -86,7 +92,7 @@ const fetchShopStats = async () => {
 }
 
 const updateMessageDelayAndInterval = async () => {
-  isPreloader.value = true;
+  isPreloader.value = true
 
   await sendPost('shop/update-message-delay', {
     shopId: props.shop.id,
@@ -94,8 +100,7 @@ const updateMessageDelayAndInterval = async () => {
     completedMessageDelay: selectedCompletedMessageDelay.value,
   })
 
-  isPreloader.value = false;
-
+  isPreloader.value = false
 }
 
 const confirm = async (isConfirmed: boolean) => {
@@ -107,6 +112,21 @@ const confirm = async (isConfirmed: boolean) => {
   emit('update')
 
   isConfirmationDialogVisible.value = false
+}
+
+const deleteMessages = async (confirm: boolean) => {
+  if (!confirm) return
+
+  const { requestStatus, data } = <RequestResult>(
+    await sendPost('control/shop/delete-waiting-messages', {
+      shopId: props.shop.id,
+    })
+  )
+
+  if (dialogConfirmationDeleteWaitingMessagesWithPreloader.value)
+    dialogConfirmationDeleteWaitingMessagesWithPreloader.value.triggerFinishConfirm()
+
+  fetchShopStats()
 }
 
 const getQR = async () => {
@@ -201,11 +221,16 @@ onMounted(() => {
               variant="outlined"
               item-title="key"
               item-value="value"
-              :items="Object.entries(messageIntervals).map(([key, value]) => ({ key, value }))"
+              :items="
+                Object.entries(messageIntervals).map(([key, value]) => ({
+                  key,
+                  value,
+                }))
+              "
               v-model="selectedInteralForMessages"
               density="compact"
               @update:modelValue="updateMessageDelayAndInterval"
-              />
+            />
           </span>
         </div>
         <div class="border-b pb-2 mb-2 px-4 mt-2">
@@ -215,11 +240,16 @@ onMounted(() => {
               variant="outlined"
               item-title="key"
               item-value="value"
-              :items="Object.entries(timeDelays).map(([key, value]) => ({ key, value }))"
+              :items="
+                Object.entries(timeDelays).map(([key, value]) => ({
+                  key,
+                  value,
+                }))
+              "
               v-model="selectedCompletedMessageDelay"
               density="compact"
               @update:modelValue="updateMessageDelayAndInterval"
-              />
+            />
           </span>
         </div>
         <div class="d-flex justify-space-between mb-1 px-4">
@@ -232,8 +262,20 @@ onMounted(() => {
                 color="light-success"
                 @click="isShowInstructions = true"
               >
-                 Инструкция для товара
+                Инструкция для товара
               </VBtn>
+            </div>
+            <div>
+              <div class="d-flex flex-start gap-2">
+                <VBtn
+                  @click="isDeleteWaitingMessagesDialogOpen = true"
+                  size="small"
+                  color="error"
+                  :loading="isPreloaderDeleteWaiting"
+                >
+                  Удалить сообщения в очереди
+                </VBtn>
+              </div>
             </div>
             <div class="d-flex gap-2 p-4">
               <VBtn
@@ -312,9 +354,18 @@ onMounted(() => {
     :shop="props.shop"
     @close="isShowShopNumbers = false"
   />
-  <InstructionsModal 
+  <InstructionsModal
     v-if="isShowInstructions"
     :shop="props.shop"
     @close="isShowInstructions = false"
+  />
+  <ConfirmationDialogWithLoader
+    v-model:isDialogVisible="isDeleteWaitingMessagesDialogOpen"
+    confirmation-msg="Вы уверены что хотите удалить сообщения в очереди?"
+    additional-msg="Через некоторое время, появятся актуальные сообщения в очереди"
+    additional-color="warning"
+    btn-text="Удалить"
+    ref="dialogConfirmationDeleteWaitingMessagesWithPreloader"
+    @confirm="deleteMessages"
   />
 </template>
