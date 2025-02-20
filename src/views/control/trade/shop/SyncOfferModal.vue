@@ -6,7 +6,7 @@ import type { RequestResult } from '@/shared/request'
 import senderRequest from '@/shared/request'
 
 interface Props {
-  id: number
+  id: number | undefined
 }
 
 const props = defineProps<Props>()
@@ -55,7 +55,7 @@ const form = async () => {
 
   if (requestStatus) {
     formData.value.sku = ''
-    console.log(data)
+
     if( data.entity )product.value = data.entity
     else notFoundMessage.value = true;
   } 
@@ -84,7 +84,7 @@ const onSubmit = () => {
 
       <VCard>
         <VCardItem class="pb-5">
-          <VCardTitle>Принудительно синхронизировать товар</VCardTitle>
+          <VCardTitle>Точечно синхронизировать товар</VCardTitle>
         </VCardItem>
         <VDivider />
         <VCardText
@@ -99,7 +99,7 @@ const onSubmit = () => {
                 cols="12"
                 md="12"
               >
-                <VRadioGroup
+                <!-- <VRadioGroup
                   v-model="formData.isOnSale"
                   inline
                 >
@@ -109,7 +109,7 @@ const onSubmit = () => {
                     :label="radio.label"
                     :value="radio.value"
                   />
-                </VRadioGroup>
+                </VRadioGroup> -->
               </VCol>
               <VCol
                 cols="12"

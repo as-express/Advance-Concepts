@@ -26,6 +26,7 @@ import ProductCard from '@/views/components/trade/product/ProductCard.vue'
 import { useTradeProductStore } from '@/shared//TradeProduct/TradeProductStore'
 import PaginationWithInput from '@/@core/components/PaginationWithInput.vue'
 import PriceListModal from '@/views/trade/product/components/modal/PriceListModal.vue'
+import SyncOfferModal from '@/views/control/trade/shop/SyncOfferModal.vue'
 
 const moduleName = TABLE_MODULE.SHOP_PRODUCT
 const store = useTradeProductStore()
@@ -43,7 +44,7 @@ const isExportDialogOpen = ref(false)
 const isExportMarginDialogOpen = ref(false)
 const isMassiveChangeDialogOpen = ref(false)
 const isPriceListDialogOpen = ref(false)
-
+const isSyncOfferDialogOpen = ref(false)
 const isProductFilterDrawerOpen = ref(false)
 const isPreloaderSendBatchUnsale = ref(false)
 const isPreloaderSendBatchEnableBot = ref(false)
@@ -389,6 +390,13 @@ const gridClass = () => {
                   />
                   {{ $t('pages.product.disable-bot') }}
                 </VBtn>
+                <VBtn
+                  size="small"
+                  color="primary"
+                  @click="isSyncOfferDialogOpen = true"
+                >
+                  Точечная синхронизация
+                </VBtn>
                 <VCheckboxBtn
                   v-model="showOnlyBuyedCities"
                   :label="$t('pages.product.only-buyed-cities')"
@@ -441,7 +449,12 @@ const gridClass = () => {
                 </div>
                 <div class="shopProduct__headerInner" :class="gridClass()">
                   <div>{{ $t('pages.product.city-place') }}</div>
-                  <div v-if="store.selectedShop?.isUseXml || store.selectedShop?.isSendPreorder">
+                  <div
+                    v-if="
+                      store.selectedShop?.isUseXml ||
+                      store.selectedShop?.isSendPreorder
+                    "
+                  >
                     {{ $t('pages.product.preorder') }}
                   </div>
                   <div>{{ $t('pages.product.first-place') }}</div>
@@ -529,6 +542,12 @@ const gridClass = () => {
       :active-filter="activeFilter"
       @update-filters="updateFilters"
       @clear-filter="clearFilter"
+    />
+    <SyncOfferModal
+      v-if="isSyncOfferDialogOpen"
+      :id="store.selectedShop?.id!"
+      @close="isSyncOfferDialogOpen = false"
+      @update="isSyncOfferDialogOpen = false"
     />
   </div>
   <div v-else-if="!isPreloader" class="justify-center h-100 align-center">
