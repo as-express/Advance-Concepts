@@ -362,7 +362,6 @@ onMounted(() => {
   <ConfirmationDialogWithLoader
     v-model:isDialogVisible="isDeleteWaitingMessagesDialogOpen"
     confirmation-msg="Вы уверены что хотите удалить сообщения в очереди?"
-    additional-msg="Через некоторое время, появятся актуальные сообщения в очереди"
     additional-color="warning"
     btn-text="Удалить"
     ref="dialogConfirmationDeleteWaitingMessagesWithPreloader"
