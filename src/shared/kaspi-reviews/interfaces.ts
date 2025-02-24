@@ -36,7 +36,6 @@ export interface IKaspiReviewOrder {
     sentDate: Date
     status: MessageStatus
   }[]
-  isPostomat: boolean
 }
 
 export enum MessageTransport {
