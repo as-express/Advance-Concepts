@@ -182,19 +182,6 @@ const handleReload = async () => {
             <div v-if="product.isSendQueue" class="text-warning text-sm mt-1">
               Применение цены...
             </div>
-
-            <span v-if="!isReloading" @click="handleReload" class="cursor-pointer text-info"
-              >Пересинхронизировать</span
-            >
-            <VProgressCircular
-              v-else
-              indeterminate
-              rounded
-              size="18"
-              width="2"
-              color="primary"
-              bg-color="primary"
-            />
           </div>
         </div>
         <div class="">
