@@ -7,9 +7,14 @@ import DashboardOrdersSumStatistics from '@/views/dashboard/DashboardOrdersSumSt
 import DashboardProductsStatusStatistics from '../DashboardProductsStatusStatistics.vue'
 import senderRequest, { RequestResult } from '@/shared/request'
 import { useTradeProductStore } from '@/shared/TradeProduct/TradeProductStore'
+import { getLocalStorageArrayJSON } from '@/shared/auth/service'
 
 const { sendGet } = senderRequest()
 const store = useTradeProductStore()
+const accounts = ref(getLocalStorageArrayJSON('multipleAccounts'))
+const chartAccess = ref(accounts.value.some((account: any) => 
+  ['SUPERADMIN', 'ADMIN', 'MANAGER'].includes(account.role)
+));
 
 const fetchList = async () => {
   const { requestStatus, data } = <RequestResult>(
@@ -43,19 +48,19 @@ onMounted(async () => {
   </VRow>
   <VRow>
     <VCol cols="12" md="6">
-      <DashboardOrdersCountStatistics v-if="store.shops?.length" :shops="store.shops"/>
+      <DashboardOrdersCountStatistics v-if="chartAccess && store.shops?.length" :shops="store.shops"/>
     </VCol>
     <VCol cols="12" md="6">
-      <DashboardOrdersSumStatistics v-if="store.shops?.length" :shops="store.shops"/>
+      <DashboardOrdersSumStatistics v-if="chartAccess && store.shops?.length" :shops="store.shops"/>
     </VCol>
   </VRow>
 
   <VRow>
     <VCol cols="12" md="6">
-      <DashboardProductsStatusStatistics v-if="store.shops?.length" status="COMPLETED" :shops="store.shops"/>
+      <DashboardProductsStatusStatistics v-if="chartAccess && store.shops?.length" status="COMPLETED" :shops="store.shops"/>
     </VCol>
     <VCol cols="12" md="6">
-      <DashboardProductsStatusStatistics v-if="store.shops?.length" status="CANCELLED" :shops="store.shops"/>
+      <DashboardProductsStatusStatistics v-if="chartAccess && store.shops?.length" status="CANCELLED" :shops="store.shops"/>
     </VCol>
   </VRow>
   <VRow>
