@@ -180,7 +180,7 @@ onMounted(() => {
                   Рассылка по заказам
                 </VBtn>
             </div>
-            <div v-if="props.shop.id === 2986">
+            <div v-if="props.shop.id === 2986 || props.shop.id === 3261">
               <div class="d-flex gap-2">
                 <VBtn
                   @click="isOpenMassDispatchModal = true"
