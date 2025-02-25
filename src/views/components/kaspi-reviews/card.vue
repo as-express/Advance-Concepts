@@ -50,6 +50,13 @@ const message = props.message
         />
       </div>
     </div>
+    <div class="d-flex align-center gap-2 text-sm text-secondary mt-3">
+      <VIcon icon="tabler-receipt" size="18" class="text-primary" />
+      <b>Заказ:</b> {{ message.code }}
+
+      <VIcon icon="tabler-phone" size="18" class="text-primary" />
+      <b>Телефон:</b> {{ message.customerCellPhone }}
+    </div>
     <p
       class="mb-0 mt-2 font-weight-medium"
       v-html="message.text.replace(/%0A/g, '<br>').replace(/\n/g, '<br>')"

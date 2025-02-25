@@ -121,6 +121,7 @@ const apexOptions = computed(() => ({
   },
   xaxis: {
     categories: groupedData.value.map(item => item.id), 
+    tickAmount: 3,
     labels: {
       style: { colors: theme.value === 'dark' ? '#FFF' : '#000' },
       formatter: (value) => `${new Intl.NumberFormat('ru-RU').format(value)} ₸`,
@@ -139,13 +140,14 @@ const apexOptions = computed(() => ({
   tooltip: { 
     enabled: true, 
     theme: theme.value,
+    followCursor: false,  // Disable follow cursor to control positioning manually
     y: {
       formatter: (value, { dataPointIndex }) => {
         const item = groupedData.value[dataPointIndex];
         return item ? `Название: ${item.name} <br> Цена: ${new Intl.NumberFormat('ru-RU').format(item.price)} ₸ <br> Кол-во: ${item.count} <br> Итог: ${new Intl.NumberFormat('ru-RU').format(item.totalPrice)}` : value;
+      },
     },
-    },
-    },
+  }
 }));
 
 

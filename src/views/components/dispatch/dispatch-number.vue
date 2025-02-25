@@ -64,40 +64,53 @@ getPhones()
 </script>
 
 <template>
-  <VDialog v-model="isOpen" persistent width="600">
+  <VDialog v-model="isOpen" persistent width="500">
     <DialogCloseBtn @click="close" />
-    <VCard class="px-3 py-5">
-      <VCardTitle class="text-wrap">Выберите номер для рассылки</VCardTitle>
-      <div v-if="isPreloader" class="text-center pa-10">
-        <VProgressCircular indeterminate color="primary" />
-      </div>
-      <VCol v-else cols="12" md="12">
-        <VTable>
-          <tbody>
-            <tr v-for="item in phones" :key="item.phone">
-              <td>{{ item.phone }}</td>
-              <td>
-                <VBtn 
-                  :disabled="item.status === 'inactive' || item.isDispatchPhone" 
-                  :color="item.isDispatchPhone ? 'success' : 'primary'"
-                  @click="selectPhone(item.phone)"
-                >
-                  {{ item.isDispatchPhone ? 'Выбран' : 'Выбрать' }}
-                </VBtn>
-                <p 
-                  class="text-caption mt-1"
-                  :class="{
-                    'text-success': item.status === 'active',
-                    'text-error': item.status === 'inactive'
-                  }"
-                >
-                  {{ item.status === 'active' ? 'активен' : 'не активен' }}
-                </p>  
-              </td>
-            </tr>
-          </tbody>
-        </VTable>
-      </VCol>
-    </VCard>
+    <VCard class="px-5 py-6">
+  <VCardTitle class="text-wrap text-h6">Выберите номер для рассылки</VCardTitle>
+
+  <div v-if="isPreloader" class="text-center pa-10">
+    <VProgressCircular indeterminate color="primary" />
+  </div>
+
+  <VList v-else class="mt-3">
+    <VListItem 
+      v-for="item in phones" 
+      :key="item.phone" 
+      class="mb-2 pa-3 rounded-sm border"
+    >
+      <VRow class="align-center">
+        <!-- Phone & Status -->
+        <VCol>
+          <VListItemTitle class="font-weight-bold">
+            {{ item.phone }}
+          </VListItemTitle>
+          <VListItemSubtitle 
+            :class="{
+              'text-success': item.status === 'active',
+              'text-error': item.status === 'inactive'
+            }"
+          >
+            {{ item.status === 'active' ? 'Активен' : 'Не активен' }}
+          </VListItemSubtitle>
+        </VCol>
+
+        <!-- Button (kept on the right) -->
+        <VCol class="text-right">
+          <VBtn 
+            :disabled="item.status === 'inactive' || item.isDispatchPhone" 
+            :color="item.isDispatchPhone ? 'success' : 'primary'"
+            @click="selectPhone(item.phone)"
+          >
+            {{ item.isDispatchPhone ? 'Выбран' : 'Выбрать' }}
+          </VBtn>
+        </VCol>
+      </VRow>
+    </VListItem>
+  </VList>
+</VCard>
+
+
+
   </VDialog>
 </template>

@@ -1,0 +1,139 @@
+<script setup lang="ts">
+import {
+  IKaspiReviewOrder,
+  MessageStatus,
+  MessageTransport,
+} from '@/shared/kaspi-reviews/interfaces'
+import BaseFormatDate from '@/views/components/ui/BaseFormatDate.vue'
+
+const props = defineProps<{
+  message: IKaspiReviewOrder
+}>()
+
+const resolveStatus = (status: string) => {
+  if (status === 'COMPLETED') return { text: 'Выдан', color: 'success' }
+
+  if (status === 'CANCELLED') return { text: 'Отменен', color: 'secondary' }
+
+  if (status === 'ACCEPTED_BY_MERCHANT')
+    return { text: 'Принят', color: 'info' }
+
+  if (status === 'APPROVED_BY_BANK')
+    return { text: 'В обработке', color: 'warning' }
+
+  return { text: status, color: 'info' }
+}
+
+const message = props.message
+</script>
+
+<template>
+  <div class="px-4">
+    <div class="d-flex align-center gap-3">
+      <VAvatar
+        size="40"
+        variant="outlined"
+        :color="message.status === MessageStatus.SENT ? 'secondary' : 'primary'"
+      >
+        <VIcon icon="tabler-user" />
+      </VAvatar>
+
+      <div class="d-flex flex-column justify-center">
+        <div class="font-weight-bold">
+          {{ message.customerFirstName }} {{ message.customerLastName }}
+        </div>
+
+        <BaseFormatDate
+          v-if="message?.sentDate"
+          class="text-sm text-secondary"
+          :date="message.sentDate"
+        />
+        
+      </div>
+    </div>
+    <div class="d-flex align-center gap-2 text-sm text-secondary mt-2">
+      <VIcon icon="tabler-receipt" size="18" class="text-primary" />
+      <b>Заказ:</b> {{ message.code }}
+
+      <VIcon icon="tabler-phone" size="18" class="text-primary" />
+      <b>Телефон:</b> {{ message.customerCellPhone }}
+    </div>
+    <p
+      class="mb-0 mt-2 font-weight-medium"
+      v-html="message.text.replace(/%0A/g, '<br>').replace(/\n/g, '<br>')"
+    ></p>
+    <div class="mt-2 d-flex gap-2">
+      <VChip size="small" rounded v-if="!message?.sentDate" color="info">
+        В очереди
+      </VChip>
+      <VChip
+        size="small"
+        rounded
+        color="success"
+        v-else
+      >
+        Отправлен
+      </VChip>
+    </div>
+    <div
+      v-if="message.messages?.length > 1"
+      class="mt-4 text-info cursor-pointer-text"
+    >
+      <div v-if="!message.isShow" @click="message.isShow = true">
+        Показать больше
+      </div>
+      <div v-else @click="message.isShow = false">Свернуть</div>
+    </div>
+    <div v-if="message.isShow">
+      <div v-for="item in message.messages" class="box">
+        <div
+          :class="item.status === MessageStatus.SENT ? 'person-b' : 'person-a'"
+        >
+          <div
+            class="message mt-2"
+            :class="item.status === MessageStatus.SENT ? 'auth-bg' : 'auth-bg'"
+          >
+            {{ item.text.replace(/%0A/g, '\n') }}
+            <BaseFormatDate
+              v-if="item.sentDate"
+              class="text-sm text-secondary"
+              :date="item.sentDate"
+            />
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</template>
+
+<style lang="scss" scoped>
+.cursor-pointer-text:hover {
+  transition: 0.4s;
+  cursor: pointer;
+}
+.box {
+  width: 80%;
+  max-width: 400px;
+}
+.message {
+  width: calc(100% - 100px);
+  border-radius: 15px;
+  padding: 1em;
+}
+
+.person-a {
+  display: flex;
+  align-items: flex-end;
+}
+.person-b .message {
+  margin-left: 100px;
+  text-align: right;
+}
+.message svg {
+  height: 26px;
+  vertical-align: middle;
+}
+.last {
+  width: auto;
+}
+</style>
