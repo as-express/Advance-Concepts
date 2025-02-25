@@ -249,4 +249,11 @@ watch(theme, (newTheme) => {
     justify-content: center;
     align-items: center;
 }
+
+::v-deep(.apexcharts-xaxis text),
+::v-deep(.apexcharts-yaxis text) {
+  user-select: text !important;
+  pointer-events: all !important;
+  cursor: text;
+}
 </style>
