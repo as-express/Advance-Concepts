@@ -7,7 +7,7 @@ import {
 } from '@/shared/table/service'
 import { TABLE_MODULE } from '@/shared/table/consts'
 import senderRequest, { RequestResult } from '@/shared/request'
-import KaspiReviewCard from '@/views/components/kaspi-reviews/card.vue'
+import KaspiReviewCard from '@/views/components/dispatch/card.vue'
 import {
   IKaspiReviewOrder,
   MessageStatus,
