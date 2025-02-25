@@ -6,7 +6,7 @@ import BlockWork from '@/views/landing/blocks/BlockWork.vue'
 import BlockFaq from '@/views/landing/blocks/BlockFaq.vue'
 import HalykWhyWe from '@/views/landing/blocks-halyk/HalykWhyWe.vue'
 import LandingFooter from '@/views/landing/components/LandingFooter.vue'
-import BlockBeginners from '@/views/landing/blocks/BlockBeginners.vue'
+import BlockBeginners from '@/views/landing/blocks-halyk/BlockBeginners.vue'
 import BlockTariffs from '@/views/landing/blocks/BlockTariffs.vue'
 import BlockReview from '@/views/landing/blocks/BlockReview.vue'
 
