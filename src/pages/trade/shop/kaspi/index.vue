@@ -428,7 +428,7 @@ const updateState = async () => {
                           :payload="{ id: row.id }" type="switch" />
                       </div>
                     </VTimelineItem>
-                    <VTimelineItem v-if="[1106, 126, 3188].includes(row.id)" size="x-small" fill-dot>
+                    <VTimelineItem v-if="[1106, 126, 3188, 2320].includes(row.id)" size="x-small" fill-dot>
                       <template #icon>
                         <div class="v-timeline-avatar-wrapper rounded-circle">
                           <VAvatar size="x-small">
