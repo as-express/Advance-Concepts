@@ -140,7 +140,13 @@ const apexOptions = computed(() => ({
   tooltip: { 
     enabled: true, 
     theme: theme.value,
-    followCursor: false,  // Disable follow cursor to control positioning manually
+    followCursor: true,  // Disable follow cursor to control positioning manually
+    fixed: {
+      enabled: true,
+      position: 'topRight',
+      offsetX: 0,
+      offsetY: 0
+    },
     y: {
       formatter: (value, { dataPointIndex }) => {
         const item = groupedData.value[dataPointIndex];
