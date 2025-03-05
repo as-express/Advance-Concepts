@@ -73,6 +73,13 @@ watch(
   }
 )
 
+
+watch(() => props.shops, (newShops) => {
+  if (newShops.length) {
+    selectedShop.value = newShops[0];
+  }
+}, { immediate: true });
+
 const groupedData = computed(() => {
   if (!stats.value) return [];
 
