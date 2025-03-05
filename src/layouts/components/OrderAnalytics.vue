@@ -50,11 +50,22 @@ const chartOptions = ref({
   chart: {
     id: 'vuechart-example',
     type: 'area',
+    toolbar: {
+      show: false, 
+    },  
   },
   xaxis: {
     categories: <any>[],
     labels: {
       rotate: -45,
+      show: true,
+      style: {
+        colors: theme.value === 'dark' ? '#FFF' : '#000',
+      },
+    },
+  },
+  yaxis: {
+    labels: {
       show: true,
       style: {
         colors: theme.value === 'dark' ? '#FFF' : '#000',
@@ -225,7 +236,7 @@ const getStats = async () => {
 </script>
 
 <template>
-  <div class="pa-6">
+  <div class="px-6 pt-6">
     <VBtnToggle
       variant="outlined"
       density="compact"
@@ -245,108 +256,118 @@ const getStats = async () => {
     <VRow v-if="isPreloaderStats == false">
       <VCol cols="12" sm="6" md="2">
         <VCard
-          class="turnover-card py-4 px-2 d-flex flex-column justify-space-between"
+          class="pa-2 d-flex flex-column align-center text-center rounded-lg elevation-5 border-sm"
         >
-          <VCardTitle>
-            <div class="d-flex align-center gap-2">
-              <VIcon left>mdi-currency-usd</VIcon>Оборот
-            </div>
+          <VCardTitle class="d-flex align-center justify-center gap-2 text-h6">
+              <VIcon size="28" class="animate-icon">mdi-currency-usd</VIcon>
+              <span>Оборот</span>
             <VSpacer />
           </VCardTitle>
-          <VCardSubtitle class="d-flex justify-center">
-            <div class="text-2xl font-semibold">₸ {{ formatNumber(turnover) }}</div>
-          </VCardSubtitle>
+          <VCardText class="mt-3">
+            <div class="text-h5 font-weight-bold animate-text">
+              {{ formatNumber(turnover) }} ₸ 
+            </div>
+          </VCardText>
         </VCard>
       </VCol>
 
       <VCol cols="12" sm="6" md="2">
         <VCard
-          class="turnover-card py-4 px-2 d-flex flex-column justify-space-between"
+          class="pa-2 d-flex flex-column align-center text-center rounded-lg elevation-5 border-sm"
         >
-          <VCardTitle>
-            <div class="d-flex align-center gap-2">
-              <VIcon left>mdi-cart-outline</VIcon>Продажи
-            </div>
+          <VCardTitle class="d-flex align-center justify-center gap-2 text-h6">
+              <VIcon size="28" class="animate-icon">mdi-cart-outline</VIcon>
+              <span>Продажи</span>
             <VSpacer />
           </VCardTitle>
-          <VCardSubtitle class="d-flex justify-center">
-            <div class="text-2xl font-semibold">{{ ordersNumber }}</div>
-          </VCardSubtitle>
+          <VCardText class="mt-3">
+            <div class="text-h5 font-weight-bold animate-text">
+              {{ ordersNumber }}
+            </div>
+          </VCardText>
         </VCard>
       </VCol>
 
       <VCol cols="12" sm="6" md="2">
         <VCard
-          class="turnover-card py-4 px-2 d-flex flex-column justify-space-between"
+          class="pa-2 d-flex flex-column align-center text-center rounded-lg elevation-5 border-sm"
         >
-          <VCardTitle>
-            <div class="d-flex align-center gap-2">
-              <VIcon left>mdi-basket-outline</VIcon>Доставка
-            </div>
+          <VCardTitle class="d-flex align-center justify-center gap-2 text-h6">
+              <VIcon size="28" class="animate-icon">mdi-basket-outline</VIcon>
+              <span>Доставка</span>
             <VSpacer />
           </VCardTitle>
-          <VCardSubtitle class="d-flex justify-center">
-            <div class="text-2xl font-semibold">{{ deliveringOrders }}</div>
-          </VCardSubtitle>
+          <VCardText class="mt-3">
+            <div class="text-h5 font-weight-bold animate-text">
+              {{ deliveringOrders }}
+            </div>
+          </VCardText>
         </VCard>
       </VCol>
 
       <VCol cols="12" sm="6" md="2">
         <VCard
-          class="turnover-card py-4 px-2 d-flex flex-column justify-space-between"
+          class="pa-2 d-flex flex-column align-center text-center rounded-lg elevation-5 border-sm"
         >
-          <VCardTitle>
-            <div class="d-flex align-center gap-2">
-              <VIcon left>mdi-map-marker-outline</VIcon>Топ город
-            </div>
-            <VSpacer />
+          <VCardTitle class="d-flex align-center justify-center gap-2 text-h6">
+            <VIcon size="28" class="animate-icon">mdi-map-marker-outline</VIcon>
+            <span>Топ город</span>
           </VCardTitle>
-          <VCardSubtitle class="d-flex justify-center">
-            <div class="text-2xl font-semibold">{{ topCity }}</div>
-          </VCardSubtitle>
+
+          <VCardText class="mt-3">
+            <div class="text-h5 font-weight-bold animate-text">
+              {{ topCity }}
+            </div>
+          </VCardText>
         </VCard>
       </VCol>
 
       <VCol cols="12" sm="6" md="2">
         <VCard
-          class="turnover-card py-4 px-2 d-flex flex-column justify-space-between"
+          class="pa-2 d-flex flex-column align-center text-center rounded-lg elevation-5 border-sm"
         >
-          <VCardTitle>
-            <div class="d-flex align-center gap-2">
-              <VIcon left>mdi-cart-remove</VIcon>Отменено
-            </div>
-            <VSpacer />
+          <VCardTitle class="d-flex align-center justify-center gap-2 text-h6">
+            <VIcon size="30" class="transition-transform hover:scale-110 text-red-lighten-2 animate-icon">
+              mdi-cart-remove
+            </VIcon>
+            <span class="font-weight-medium text-high-emphasis">Отменено</span>
           </VCardTitle>
-          <VCardSubtitle class="d-flex justify-center">
-            <div class="text-2xl font-semibold">₸ {{ formatNumber(cancelledOrders) }}</div>
-          </VCardSubtitle>
+
+          <VCardText class="mt-3">
+            <div class="text-h5 font-weight-bold text-error">
+              {{ formatNumber(cancelledOrders) }} ₸
+            </div>
+          </VCardText>
         </VCard>
       </VCol>
+
+
       <VCol cols="12" sm="6" md="2">
         <VCard
-          class="turnover-card py-4 px-2 d-flex flex-column justify-space-between"
+          class="pa-2 d-flex flex-column align-center text-center rounded-lg elevation-5 border-sm"
         >
-          <VCardTitle>
-            <div class="d-flex align-center gap-2">
-              <VTooltip
-                location="top"
-                transition="scale-transition"
-                activator="parent"
-              >
-                Чтобы получать более правильные цифры <br />
-                укажите закупочную цену на всех товарах <br />
-              </VTooltip>
-              <VIcon left>mdi-cash-multiple</VIcon>Маржа
-            </div>
-            <VSpacer />
+          <VCardTitle class="d-flex align-center justify-center gap-2 text-h6">
+            <VTooltip
+              location="top"
+              transition="scale-transition"
+              activator="parent"
+            >
+              Чтобы получать более правильные цифры <br />
+              укажите закупочную цену на всех товарах <br />
+            </VTooltip>
+            <VIcon size="28" class="animate-icon">mdi-cash-multiple</VIcon>
+            <span>Маржа</span>
           </VCardTitle>
-          <VCardSubtitle class="d-flex justify-center">
-            <div class="text-2xl font-semibold">₸ {{ formatNumber(totalMargin) }}</div>
-          </VCardSubtitle>
+
+          <VCardText class="mt-3">
+            <div class="text-h5 font-weight-bold animate-text">
+              {{ formatNumber(totalMargin) }} ₸ 
+            </div>
+          </VCardText>
         </VCard>
       </VCol>
     </VRow>
-    <VCardTitle class="pa-6" />
+    <VCardTitle class="pt-3" />
     <div id="chart">
       <apexchart
         ref="chartRef"
@@ -359,4 +380,21 @@ const getStats = async () => {
   </div>
 </template>
 
-<style scoped lang="scss"></style>
+<style scoped lang="scss">
+.animate-icon {
+  transition: transform 0.3s ease-in-out;
+}
+.animate-icon:hover {
+  transform: scale(1.1);
+}
+
+.animate-text {
+  animation: fadeIn 0.5s ease-in-out;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(5px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+</style>
