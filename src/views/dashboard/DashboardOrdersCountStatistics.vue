@@ -74,6 +74,12 @@ watch(
   }
 )
 
+watch(() => props.shops, (newShops) => {
+  if (newShops.length) {
+    selectedShop.value = newShops[0];
+  }
+}, { immediate: true });
+
 const groupedData = computed(() => {
   if (!stats.value) return [];
 
@@ -257,7 +263,7 @@ watch(theme, (newTheme) => {
     </VBtnToggle>
   </div>
     <ApexCharts class="chart-hight" ref="chartRef" v-if="groupedData.length" type="bar" :options="apexOptions" :series="apexSeries" height="600px" />
-    <div v-else-if="!selectedShop.apiToken" class="loading-height">
+    <div v-else-if="!selectedShop?.apiToken" class="loading-height">
       <div class="text-center mt-8">
         <h2 class="mt-2">API ключ не добавлен</h2>
         <h3>Но это легко исправить 😉</h3>
