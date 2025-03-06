@@ -692,6 +692,12 @@ const resolveDeliveryType = (type: string, isIntercityDelivery: boolean) => {
                           ><span class="font-weight-bold mr-1">Адрес:</span>
                           {{ order.deliveryAddress }}</span
                         >
+                        <span v-if="order.deliveryPrice != null && order.status == 'COMPLETED'" class="mt-3"><span class="font-weight-bold mr-1">
+                          Стоимость доставки:
+                        </span>{{ order.deliveryPrice }} тенге</span>
+                        <span v-else class="mt-3"><span class="font-weight-bold mr-1">
+                          Стоимость доставки:
+                        </span>Заказ еще не доставлен</span>
                         <span class="mt-3 font-weight-bold"> Остатки: </span>
                         <VSimpleTable
                           v-if="shouldShowTable(order)"
