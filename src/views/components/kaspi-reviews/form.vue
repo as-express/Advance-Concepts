@@ -65,8 +65,18 @@ const placeholders = [
   },
   {
     placeholder: '{{ shopProductsLink }}',
-    title: 'Ссылка на товары',
+    title: 'Все товары магазина',
     dummy: `https://kaspi.kz/shop/search/?q=:allMerchants:${props.shop.uniqueId}`,
+  },
+  {
+    placeholder: '{{ products }}',
+    title: 'Товары заказа',
+    dummy: `Название товара, Количество: 1\nНазвание товара, Количество: 2 \nНазвание товара, Количество: 3`,
+  },
+  {
+    placeholder: '{{ orderId }}',
+    title: 'Номер заказа',
+    dummy: `123456787`,
   },
 ]
 
@@ -127,7 +137,7 @@ watch([text, type], ([newText, newType]) => {
       <VCol cols="12" md="12">
         <div class="app-textarea flex-grow-1" :class="$attrs.class">
           <VLabel class="mb-1 text-body-2 text-high-emphasis" text="Шаблон" />
-          <div class="d-flex gap-4">
+          <div class="d-flex gap-4 flex-wrap">
             <VChip
               size="small"
               rounded="0"
