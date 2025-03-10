@@ -76,7 +76,7 @@ const placeholders = [
   {
     placeholder: '{{ orderId }}',
     title: 'Номер заказа',
-    dummy: `https://kaspi.kz/shop/search/?q=:allMerchants:${props.shop.uniqueId}`,
+    dummy: `123456787`,
   },
 ]
 
