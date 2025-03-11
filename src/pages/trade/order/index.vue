@@ -269,9 +269,9 @@ const resolveDeliveryType = (type: string, isIntercityDelivery: boolean) => {
   <section>
     <VRow>
       <VCol cols="12">
-        <VCard title="Заказы">
+        <VCard title="Аналитика заказов">
           <VCard>
-            <div class="pa-4">
+            <div class="px-4">
               <VBtnToggle
                 v-model="selectedShopId"
                 mandatory
@@ -295,7 +295,7 @@ const resolveDeliveryType = (type: string, isIntercityDelivery: boolean) => {
           </VCard>
           <VDivider />
           <div v-show="apiToken">
-            <VCard class="mt-5">
+            <VCard>
               <OrderAnalytics :shop-id="selectedShopId" />
             </VCard>
           </div>
