@@ -15,6 +15,7 @@ import AppDateTimePicker from '@/@core/components/AppDateTimePicker.vue'
 import OrderAnalytics from '@/layouts/components/OrderAnalytics.vue'
 import sliderBar1 from '@/assets/images/illustrations/sitting-girl-with-laptop.png'
 import ApiKeyModal from '@/views/trade/shop/ApiKeyModal.vue'
+import KaspiLogo from '@/assets/images/logos/kaspi_logo.png'
 
 const { formatNumber, formatDate, formatPhone } = formatUtils()
 
@@ -269,35 +270,37 @@ const resolveDeliveryType = (type: string, isIntercityDelivery: boolean) => {
   <section>
     <VRow>
       <VCol cols="12">
-        <VCard title="Аналитика заказов">
-          <VCard>
-            <div class="px-4">
-              <VBtnToggle
-                v-model="selectedShopId"
-                mandatory
-                divided
-                class="h-max overflow-x-scroll md:overflow-x-hidden"
-                color="primary"
-                variant="outlined"
+        <VCard>
+          <VCardTitle class="d-flex align-center gap-2">
+            <VAvatar size="32">
+              <VImg :src="KaspiLogo" alt="Kaspi" />
+            </VAvatar>
+            Аналитика заказов
+          </VCardTitle>
+          <div class="px-6 pt-3">
+            <VBtnToggle
+              v-model="selectedShopId"
+              mandatory
+              divided
+              class="h-max overflow-x-scroll md:overflow-x-hidden"
+              color="primary"
+              variant="outlined"
+            >
+              <VBtn
+                v-for="(shop, key) in shops"
+                :key="key"
+                size="small"
+                :value="shop.id"
+                style="height: 30px"
+                @click="selectShop(shop.id)"
               >
-                <VBtn
-                  v-for="(shop, key) in shops"
-                  :key="key"
-                  size="small"
-                  :value="shop.id"
-                  style="height: 30px"
-                  @click="selectShop(shop.id)"
-                >
-                  {{ shop.name }}
-                </VBtn>
-              </VBtnToggle>
-            </div>
-          </VCard>
+                {{ shop.name }}
+              </VBtn>
+            </VBtnToggle>
+          </div>
           <VDivider />
           <div v-show="apiToken">
-            <VCard>
-              <OrderAnalytics :shop-id="selectedShopId" />
-            </VCard>
+            <OrderAnalytics :shop-id="selectedShopId" />
           </div>
           <VDivider />
           <div v-if="apiToken">

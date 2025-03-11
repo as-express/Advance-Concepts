@@ -50,10 +50,19 @@ const chartOptions = ref({
   chart: {
     id: 'vuechart-example',
     type: 'area',
+    stacked: true,
     toolbar: {
-      show: false, 
-    },  
+      show: false,
+    },
   },
+  fill: {
+  type: 'solid',
+  },
+  stroke: {
+    curve: 'smooth',
+    width: 3,
+  },
+
   xaxis: {
     categories: <any>[],
     labels: {
@@ -76,8 +85,15 @@ const chartOptions = ref({
     enabled: true,
     theme: theme.value,
   },
+  legend: {
+    position: 'bottom',
+    labels: {
+      colors: theme.value === 'dark' ? '#FFF' : '#000',
+    },
+  },
   series: series.value,
-})
+});
+
 
 const props = defineProps<{
   shopId: number | null
@@ -91,111 +107,91 @@ watch(theme, (newTheme) => {
   chartOptions.value.tooltip.theme = newTheme
   chartOptions.value.xaxis.labels.style.colors =
     newTheme === 'dark' ? '#FFF' : '#000'
+  chartOptions.value.yaxis.labels.style.colors =
+    newTheme === 'dark' ? '#FFF' : '#000'
+
+  chartOptions.value.tooltip.theme = newTheme;
+
   if (chartRef.value) {
     chartRef.value.updateOptions({...chartOptions.value, series: series.value})
   }
 })
 
-const groupSalesData = (salesData: any) => {
-  const parsedData = salesData.map((date) => new Date(date))
-  const now = new Date()
-  let groupedData = []
+const statusMapping = {
+  ACCEPTED_BY_MERCHANT: { label: 'Принятые', color: '#3399ff' }, // Medium-Light Blue
+  APPROVED_BY_BANK: { label: 'Принятые', color: '#3399ff' }, // Medium-Light Blue
+  CANCELLING: { label: 'В процессе отмены', color: '#FFBF00' }, // Medium-Light Yellow
+  COMPLETED: { label: 'Завершенные', color: '#4caf50' }, // Medium Green
+  CANCELLED: { label: 'Отмененные', color: '#ff6666' }, // Medium-Light Red
+};
 
-  if (selected.value === 'today') {
-    const todayStart = startOfDay(now)
-    const todayEnd = endOfDay(now)
-    const hours = eachHourOfInterval({ start: todayStart, end: todayEnd })
 
-    groupedData = hours.map((hour) => ({
-      hour: format(hour, 'HH:mm'),
-      count: parsedData.filter(
-        (date) => isSameDay(date, hour) && date.getHours() === hour.getHours(),
-      ).length,
-    }))
-  } else if (selected.value === 'yesterday') {
-    const yesterdayStart = startOfDay(subDays(now, 1))
-    const yesterdayEnd = endOfDay(subDays(now, 1))
-    const hours = eachHourOfInterval({
-      start: yesterdayStart,
-      end: yesterdayEnd,
-    })
+const groupSalesData = (salesData) => {
+  const now = new Date();
+  let groupedData = new Map();
+  let categories = [];
 
-    groupedData = hours.map((hour) => ({
-      hour: format(hour, 'HH:mm'),
-      count: parsedData.filter(
-        (date) => isSameDay(date, hour) && date.getHours() === hour.getHours(),
-      ).length,
-    }))
+  if (selected.value === 'today' || selected.value === 'yesterday') {
+    categories = Array.from({ length: 24 }, (_, i) => `${String(i).padStart(2, '0')}:00`);
   } else if (selected.value === 'week') {
-    const weekStart = startOfDay(subDays(now, 6))
-    const weekEnd = endOfDay(now)
-    const days = eachDayOfInterval({ start: weekStart, end: weekEnd })
-
-    groupedData = days.map((day) => ({
-      day: format(day, 'EEEE', { locale: ru }),
-      count: parsedData.filter((date) => isSameDay(date, day)).length,
-    }))
+    categories = ['Понедельник', 'Вторник', 'Среда', 'Четверг', 'Пятница', 'Суббота', 'Воскресенье'];
   } else if (selected.value === 'month') {
-    const monthStart = startOfDay(subDays(now, 30))
-    const monthEnd = endOfDay(now)
-    const daysInMonth = eachDayOfInterval({ start: monthStart, end: monthEnd })
-
-    groupedData = daysInMonth.map((day) => ({
-      date: format(day, 'd', { locale: ru }),
-      month: format(day, 'MMMM', { locale: ru }),
-      count: parsedData.filter((date) => isSameDay(date, day)).length,
-    }))
-
-    const chartCategories = groupedData.map(
-      (item) => `${item.date} ${item.month}`,
-    )
-
-    const xCategories = chartCategories.map((category, index) =>
-      index % 4 === 0 ? category : '',
-    )
-
-    const chartData = groupedData.map((item) => item.count)
-
-    series.value[0].data = chartData
-
-    chartOptions.value.xaxis.categories = xCategories
-
-    if (chartRef.value) {
-      chartRef.value.updateOptions({
-        xaxis: {
-          categories: xCategories,
-        },
-        series: series.value,
-      })
-    }
-    return
+    const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1);
+    const endOfMonth = new Date(now.getFullYear(), now.getMonth() + 1, 0);
+    categories = Array.from({ length: endOfMonth.getDate() }, (_, i) =>
+      format(new Date(startOfMonth.setDate(i + 1)), 'd MMMM', { locale: ru })
+    );
   }
 
-  const chartCategories = groupedData.map(
-    (item) =>
-      item[
-        selected.value === 'today' || selected.value === 'yesterday'
-          ? 'hour'
-          : selected.value === 'week'
-          ? 'day'
-          : 'date'
-      ],
-  )
+  categories.forEach((category) => groupedData.set(category, {}));
 
-  const chartData = groupedData.map((item) => item.count)
+  salesData.forEach((order) => {
+    const orderDate = new Date(order.creation_date);
+    let category = '';
 
-  series.value[0].data = chartData
-  chartOptions.value.xaxis.categories = chartCategories
+    if (selected.value === 'today' || selected.value === 'yesterday') {
+      category = format(orderDate, 'HH:00');
+    } else if (selected.value === 'week') {
+      category = format(orderDate, 'EEEE', { locale: ru });
+      category = category.charAt(0).toUpperCase() + category.slice(1);
+    } else if (selected.value === 'month') {
+      category = format(orderDate, 'd MMMM', { locale: ru });
+    }
+
+    if (groupedData.has(category)) {
+      const categoryData = groupedData.get(category);
+      if (!categoryData) return;
+
+      let mappedStatus = statusMapping[order.status]?.label || order.status;
+
+      if (!categoryData[mappedStatus]) {
+        categoryData[mappedStatus] = 0;
+      }
+      categoryData[mappedStatus] += 1;
+    }
+  });
+
+  const seriesData = [];
+  const uniqueLabels = new Set(Object.values(statusMapping).map((s) => s.label));
+
+  uniqueLabels.forEach((label) => {
+    seriesData.push({
+      name: label,
+      data: categories.map((category) => groupedData.get(category)?.[label] || 0),
+      color: Object.values(statusMapping).find((s) => s.label === label)?.color || '#ccc',
+    });
+  });
+
+  series.value = seriesData;
+  chartOptions.value.xaxis.categories = categories;
 
   if (chartRef.value) {
     chartRef.value.updateOptions({
-      xaxis: {
-        categories: chartCategories,
-      },
+      xaxis: { categories },
       series: series.value,
-    })
+    });
   }
-}
+};
 
 watch(selected, () => {
   getStats()
@@ -236,23 +232,23 @@ const getStats = async () => {
 </script>
 
 <template>
-  <div class="px-6 pt-6">
-    <VBtnToggle
-      variant="outlined"
-      density="compact"
-      class="auth-bg"
-      divided
-      color="primary"
-      v-model="selected"
-      mandatory
-    >
-      <VBtn value="today">Сегодня</VBtn>
-      <VBtn value="yesterday">Вчера</VBtn>
-      <VBtn value="week">Неделя</VBtn>
-      <VBtn value="month">Месяц</VBtn>
-    </VBtnToggle>
-  </div>
   <div class="d-flex pa-6 flex-column">
+    <div class="pb-3">
+      <VBtnToggle
+        variant="outlined"
+        density="compact"
+        class="auth-bg overflow-x-auto flex-nowrap"
+        divided
+        color="primary"
+        v-model="selected"
+        mandatory
+      >
+        <VBtn value="today">Сегодня</VBtn>
+        <VBtn value="yesterday">Вчера</VBtn>
+        <VBtn value="week">Неделя</VBtn>
+        <VBtn value="month">Месяц</VBtn>
+      </VBtnToggle>
+    </div>
     <VRow v-if="isPreloaderStats == false">
       <VCol cols="12" sm="6" md="2">
         <VCard
@@ -367,7 +363,6 @@ const getStats = async () => {
         </VCard>
       </VCol>
     </VRow>
-    <VCardTitle class="pt-3" />
     <div id="chart">
       <apexchart
         ref="chartRef"
