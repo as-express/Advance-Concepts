@@ -249,7 +249,7 @@ watch(theme, (newTheme) => {
     <VBtnToggle
     variant="outlined"
       density="compact"
-      class="auto bg d-flex justify-center flex-wrap"
+      class="auth-bg overflow-x-auto flex-nowrap"
       divided
       color="primary"
       v-model="selected"

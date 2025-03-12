@@ -27,6 +27,7 @@ import { useTradeProductStore } from '@/shared//TradeProduct/TradeProductStore'
 import PaginationWithInput from '@/@core/components/PaginationWithInput.vue'
 import PriceListModal from '@/views/trade/product/components/modal/PriceListModal.vue'
 import SyncOfferModal from '@/views/control/trade/shop/SyncOfferModal.vue'
+import KaspiLogo from '@/assets/images/logos/kaspi_logo.png'
 
 const moduleName = TABLE_MODULE.SHOP_PRODUCT
 const store = useTradeProductStore()
@@ -273,7 +274,13 @@ const gridClass = () => {
         <VRow>
           <VCol cols="12" lg="12">
             <VCard>
-              <div class="pa-4">
+              <VCardTitle class="d-flex align-center gap-2">
+                <VAvatar size="32">
+                  <VImg :src="KaspiLogo" alt="Kaspi" />
+                </VAvatar>
+                Товары Kaspi
+              </VCardTitle>
+              <div class="px-4 pt-4">
                 <VBtnToggle
                   mandatory
                   divided

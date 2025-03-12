@@ -17,6 +17,7 @@ import ShopFreezing from '@/views/trade/shop/ShopFreezing.vue'
 import ShopBlocked from '@/views/trade/shop/ShopBlocked.vue'
 import ShopIgnoreModal from '@/views/trade/shop/ShopIgnoreModal.vue'
 import ShopUpdateCategoryMarginAllStyleModal from '@/views/trade/shop/ShopUpdateCategoryMarginModal.vue'
+import KaspiLogo from '@/assets/images/logos/kaspi_logo.png'
 
 const isConfirmDeleteDialogOpen = ref(false)
 const isConfirmEnableXmlDialogOpen = ref(false)
@@ -154,7 +155,12 @@ const updateState = async () => {
         <VCard>
           <!-- 👉 Filters -->
           <div class="d-flex flex-wrap gap-4 pa-3 align-center">
-            <div class="v-card-title">Магазины {{ getTypeTitle() }}</div>
+            <VCardTitle class="d-flex align-center gap-2">
+            <VAvatar size="32">
+              <VImg :src="KaspiLogo" alt="Kaspi" />
+            </VAvatar>
+            Магазины {{ getTypeTitle() }}
+            </VCardTitle>
             <VSpacer />
             <VBtn v-if="1 == 3" icon="tabler-flag-filled" variant="text" color="info" size="small" />
             <VBtn prepend-icon="tabler-plus" variant="outlined" color="success"

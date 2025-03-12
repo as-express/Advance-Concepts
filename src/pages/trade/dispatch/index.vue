@@ -3,6 +3,7 @@ import senderRequest, { RequestResult } from '@/shared/request'
 import ShopDispatchCard from '@/views/components/dispatch/shop-dispatch-card.vue'
 import KaspiDispatchList from '@/views/components/dispatch/list-dispatch.vue'
 import { MessageStatus } from '@/shared/kaspi-reviews/interfaces'
+import KaspiLogo from '@/assets/images/logos/kaspi_logo.png'
 
 const { sendGet } = senderRequest()
 
@@ -39,13 +40,12 @@ getShops()
     <VRow>
       <VCol>
         <VCard>
-          <div
-            class="d-flex justify-space-between flex-wrap gap-4 pa-3 align-center"
-          >
-            <div class="v-card-title wr">
-              Рассылка по заказам KASPI - кастомная рассылка по вашим выданным заказам до 30 дней
-            </div>
-          </div>
+          <VCardTitle class="d-flex align-center gap-2">
+            <VAvatar size="32">
+              <VImg :src="KaspiLogo" alt="Kaspi" />
+            </VAvatar>
+            Рассылка по заказам KASPI - кастомная рассылка по вашим выданным заказам до 30 дней
+          </VCardTitle>
         </VCard>
       </VCol>
     </VRow>
