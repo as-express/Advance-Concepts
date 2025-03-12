@@ -209,12 +209,11 @@ watch(theme, (newTheme) => {
           <VBtn class="auth-bg" :value="shop">{{ shop.name }}</VBtn>
         </template>
       </VBtnToggle>
-      <br>             
       <div class="d-flex justify-center pb-3 text-h5">Топ по {{ props.status === 'COMPLETED' ? 'выручке' : 'отказам'}}</div>
       <VBtnToggle
         variant="outlined"
         density="compact"
-        class="auth-bg overflow-x-auto flex-nowrap"
+        class="overflow-x-auto flex-nowrap d-flex justify-center"
         divided
         color="primary"
         v-model="selected"
@@ -227,7 +226,7 @@ watch(theme, (newTheme) => {
         <VBtn class="auth-bg" border="sm" value="year">Год</VBtn>
       </VBtnToggle>
     </div>
-    <ApexCharts class="chart-hight" ref="chartRef" v-if="stats.length" type="bar" :options="apexOptions" :series="apexSeries" height="600px" />
+    <ApexCharts class="chart-hight" ref="chartRef" v-if="stats.length" type="bar" :options="apexOptions" :series="apexSeries" height="350px" />
     <div v-else-if="!selectedShop.apiToken" class="loading-height">
       <div class="text-center mt-8">
         <h2 class="mt-2">API ключ не добавлен</h2>
@@ -259,7 +258,7 @@ watch(theme, (newTheme) => {
 
 <style scoped>
 .loading-height{
-    height: 600px;
+    height: 350px;
     display: flex;
     justify-content: center;
     align-items: center;

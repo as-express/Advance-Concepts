@@ -179,7 +179,7 @@ const apexOptions = computed(() => ({
     },
 
     legend: {
-        position: 'top',
+        position: 'bottom',
         labels: {
             colors: theme.value === 'dark' ? '#FFF' : '#000',
         },
@@ -259,7 +259,7 @@ watch(theme, (newTheme) => {
     <VBtnToggle
       variant="outlined"
       density="compact"
-      class="auth-bg overflow-x-auto flex-nowrap"
+      class="overflow-x-auto flex-nowrap d-flex justify-center"
       divided
       color="primary"
       v-model="selected"
@@ -272,7 +272,7 @@ watch(theme, (newTheme) => {
       <VBtn class="auth-bg" border="sm" value="year">Год</VBtn>
     </VBtnToggle>
   </div>
-    <ApexCharts ref="chartRef" v-if="groupedData.length" type="bar" :options="apexOptions" :series="apexSeries"  height="600px"/>
+    <ApexCharts ref="chartRef" v-if="groupedData.length" type="bar" :options="apexOptions" :series="apexSeries"  height="350px"/>
     <div v-else-if="!selectedShop.apiToken" class="loading-height">
       <div class="text-center mt-8">
         <h2 class="mt-2">API ключ не добавлен</h2>
@@ -304,7 +304,7 @@ watch(theme, (newTheme) => {
 
 <style scoped>
 .loading-height{
-    height: 600px;
+    height: 350px;
     display: flex;
     justify-content: center;
     align-items: center;
