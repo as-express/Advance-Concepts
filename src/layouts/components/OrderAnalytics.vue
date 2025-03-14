@@ -134,7 +134,13 @@ const groupSalesData = (salesData) => {
   if (selected.value === 'today' || selected.value === 'yesterday') {
     categories = Array.from({ length: 24 }, (_, i) => `${String(i).padStart(2, '0')}:00`);
   } else if (selected.value === 'week') {
-    categories = ['Понедельник', 'Вторник', 'Среда', 'Четверг', 'Пятница', 'Суббота', 'Воскресенье'];
+    const weekStart = startOfDay(subDays(now, 6))
+     const weekEnd = endOfDay(now)
+     const days = eachDayOfInterval({ start: weekStart, end: weekEnd })
+     categories = days.map((day) => {
+      const formattedDay = format(day, 'EEEE', { locale: ru });
+      return formattedDay.charAt(0).toUpperCase() + formattedDay.slice(1);
+    });    
   } else if (selected.value === 'month') {
     const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1);
     const endOfMonth = new Date(now.getFullYear(), now.getMonth() + 1, 0);
