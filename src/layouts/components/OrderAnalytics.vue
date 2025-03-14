@@ -135,9 +135,9 @@ const groupSalesData = (salesData) => {
     categories = Array.from({ length: 24 }, (_, i) => `${String(i).padStart(2, '0')}:00`);
   } else if (selected.value === 'week') {
     const weekStart = startOfDay(subDays(now, 6))
-     const weekEnd = endOfDay(now)
-     const days = eachDayOfInterval({ start: weekStart, end: weekEnd })
-     categories = days.map((day) => {
+    const weekEnd = endOfDay(now)
+    const days = eachDayOfInterval({ start: weekStart, end: weekEnd })
+    categories = days.map((day) => {
       const formattedDay = format(day, 'EEEE', { locale: ru });
       return formattedDay.charAt(0).toUpperCase() + formattedDay.slice(1);
     });    
