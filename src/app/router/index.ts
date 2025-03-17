@@ -8,6 +8,7 @@ import routes from '~pages'
 import { canNavigate } from '@layouts/plugins/casl'
 import AnalyticsNewLanding from '@/views/landing/AnalyticsNewLanding.vue'
 import HalykLanding from '@/views/landing/HalykLanding.vue'
+import Blog from '@/views/blog/Blog.vue'
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
@@ -15,6 +16,10 @@ const router = createRouter({
     {
       path: '/',
       component: Landing,
+    },
+    {
+      path: '/blog',
+      component: Blog,
     },
     {
       path: '/analytics',
@@ -48,6 +53,10 @@ const toSkip = [
   '/kaspireviews',
   '/analytics-new',
   '/halyk',
+  '/blog',
+  '/post/1',
+  '/post/2',
+  '/post/3',
 ]
 
 router.beforeEach((to, _, next) => {
