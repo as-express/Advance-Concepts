@@ -54,6 +54,14 @@ const blogs = ref([
         excerpt: "Автоматическое сообщение о поступлении заказа в ячейку постомата.",
         image: "https://lsm.kz/static/images/cdb49132-_IK_9349.jpg",
     },
+    {
+        id: 4,
+        title: "Аналитика Товаров",
+        author: "DEMETRA SYSTEMS",
+        date: "",
+        excerpt: "Аналитика товаров в KASPI на основе различных метрик.",
+        image: "https://www.moysklad.kz/upload/iblock/735/4nnn7xh18fzpjvejrflopcr5cbdciz20/690x400_kaspi_kz.png",
+    },
 ]);
 </script>
 

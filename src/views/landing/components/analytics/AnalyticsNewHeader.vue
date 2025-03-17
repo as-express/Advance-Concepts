@@ -37,10 +37,12 @@ const pushTo = (page: string, elementId?: string) => {
     <div class="layout-navbar" style="block-size: 76px">
       <div class="navbar-content-container">
         <div class="app-logo d-flex align-center pt-3 pb-3">
+          <a :href="`https://demetra.systems`" >
           <VNodeRenderer :nodes="currentTheme === 'dark'
             ? themeConfig.app.logo
             : themeConfig.app.logoLight
             " />
+          </a>
         </div>
         <div class="ml-12 gap-8 d-none d-lg-flex">
           <Menu as="div" class="relative inline-block text-left">
