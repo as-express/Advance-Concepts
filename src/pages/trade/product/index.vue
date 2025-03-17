@@ -186,7 +186,7 @@ const massiveChange = () => {
 const selectAll = () => {
   if (!isSelectedAll.value)
     store.setSelectedProducts(
-      store.products.map((product) => product.productId),
+      store.products.map((product) => product?.productId),
     )
   else store.setSelectedProducts([])
 }
