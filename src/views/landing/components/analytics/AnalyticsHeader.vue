@@ -40,8 +40,8 @@ const pushTo = (page: string, elementId?: string) => {
     <div class="layout-navbar" style="block-size: 76px">
       <div class="navbar-content-container">
         <div class="app-logo d-flex align-center pt-3 pb-3">
-          <a :href="`https://demetra.systems`" >
-          <VNodeRenderer :nodes="currentTheme === 'dark'
+          <a @click.prevent="$router.push('/')">
+            <VNodeRenderer :nodes="currentTheme === 'dark'
             ? themeConfig.app.logo
             : themeConfig.app.logoLight
             " />
