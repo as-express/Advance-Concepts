@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import BlockMain from '@/views/landing/blocks-halyk/BlockMain.vue'
-import LandingHeader from '@/views/landing/components/LandingHeader.vue'
+import HalykHeader from '@/views/landing/components/halyk/HalykHeader.vue'
 import BlockTeam from '@/views/landing/blocks/BlockTeam.vue'
 import BlockWork from '@/views/landing/blocks/BlockWork.vue'
 import BlockFaq from '@/views/landing/blocks/BlockFaq.vue'
@@ -14,7 +14,7 @@ import BlockReview from '@/views/landing/blocks/BlockReview.vue'
 
 <template>
   <div class="layout-wrapper layout-nav-type-horizontal layout-content-width-boxed">
-    <LandingHeader />
+    <HalykHeader />
 
     <BlockMain />
     <div class="layout-page-content">

@@ -40,10 +40,12 @@ const pushTo = (page: string, elementId?: string) => {
     <div class="layout-navbar" style="block-size: 76px">
       <div class="navbar-content-container">
         <div class="app-logo d-flex align-center pt-3 pb-3">
-          <VNodeRenderer :nodes="currentTheme === 'dark'
+          <a @click.prevent="$router.push('/')">
+            <VNodeRenderer :nodes="currentTheme === 'dark'
             ? themeConfig.app.logo
             : themeConfig.app.logoLight
             " />
+          </a>
         </div>
         <div class="ml-12 gap-8 d-none d-lg-flex">
           <Menu as="div" class="relative inline-block text-left">
@@ -101,6 +103,9 @@ const pushTo = (page: string, elementId?: string) => {
           <div class="text-standart-theme cursor-pointer" @click="scrollTo('Contacts')">
             Контакты
           </div>
+          <div class="text-standart-theme cursor-pointer" @click="$router.push('/blog')">
+            Наш блог
+          </div>
         </div>
         <VSpacer />
         <NavbarThemeSwitcher />
@@ -130,6 +135,18 @@ const pushTo = (page: string, elementId?: string) => {
         </div>
         <div class="text-standart-theme cursor-pointer" @click="scrollTo('Contacts')">
           Контакты
+        </div>
+        <div class="text-standart-theme cursor-pointer" @click="pushTo('/analytics')">
+          Аналитика
+        </div>
+        <div class="text-standart-theme cursor-pointer" @click="pushTo('/kaspireviews')">
+          KASPI отзывы
+        </div>
+        <div class="text-standart-theme cursor-pointer" @click="pushTo('/halyk')">
+          Halyk
+        </div>
+        <div class="text-standart-theme cursor-pointer" @click="$router.push('/blog')">
+          Наш блог
         </div>
       </div>
       <div class="d-sm-none d-flex justify-center mt-4 mb-1">
