@@ -8,6 +8,7 @@ import EntityNotFound from '@/views/components/ui/view/EntityNotFound.vue'
 import ProductImage from '@/views/trade/product/components/ProductImage.vue'
 import { useTradeProductStore } from '@/shared//TradeProduct/TradeProductStore'
 import PreloaderCircular from '@/views/components/ui/PreloaderCircular.vue'
+import { getUserData } from '@/app/router/utils'
 const isFormValid = ref(false)
 const refForm = ref<VForm>()
 
@@ -16,6 +17,7 @@ const isSendForm = ref(false)
 const selectedShopId = ref(0)
 const currentRouter = useRouter()
 const store = useTradeProductStore()
+const user = getUserData()
 
 const { sendPost, sendGet } = senderRequest()
 
@@ -42,6 +44,7 @@ const sku = ref('')
 const selectedUniqueIdString = ref('')
 
 const fetchList = async () => {
+  if(user.role === 'SUPERADMIN' || user.role === 'MANAGER') return
   isPreloader.value = true
   const { requestStatus, data } = <RequestResult>(
     await sendGet('shop/get-list', {})
