@@ -50,7 +50,8 @@ const removeTag = (index) => {
   syncProductTags.value.splice(index, 1);
 };
 
-const sendToBackend = async () => {
+const syncProducts = async () => {
+  if(!syncProductTags.value.length) return
   isPreloader.value = true
   const { requestStatus, data } = <RequestResult> await sendPost('product-analytics/sync-products', {productIds: syncProductTags.value})
   if (requestStatus) {
@@ -240,9 +241,8 @@ const selectTopCategory = (topCategory) => {
         </VSlideGroup>
           <VCardText v-if="user.role === 'SUPERADMIN' || user.role === 'MANAGER'">
             <VRow no-gutters>
-              <VCol cols="5">
+              <VCol cols="12" md="4" class="mb-2">
                 <VTextField
-                  max-width="500px"
                   v-model="syncProductTag"
                   label="Синхронизация товара"
                   placeholder="Напишите productId и Enter"
@@ -253,24 +253,26 @@ const selectTopCategory = (topCategory) => {
                 ></VTextField>
               </VCol>
 
-              <VCol class="ml-3" cols="auto">
-                <VBtn variant="outlined" color="primary" @click="sendToBackend">Синхронизировать</VBtn>
-              </VCol>
-            </VRow>
+              <VRow  no-gutters>
+                <VCol>
+                  <VChipGroup>
+                    <VChip
+                      v-for="(tag, index) in syncProductTags"
+                      :key="index"
+                      closable
+                      @click:close="removeTag(index)"
+                      class="mr-1"
+                    >
+                      {{ tag }}
+                    </VChip>
+                  </VChipGroup>
+                </VCol>
+              </VRow>
 
-            <VRow  no-gutters>
-              <VCol>
-                <VChipGroup>
-                  <VChip
-                    v-for="(tag, index) in syncProductTags"
-                    :key="index"
-                    closable
-                    @click:close="removeTag(index)"
-                    class="mr-1"
-                  >
-                    {{ tag }}
-                  </VChip>
-                </VChipGroup>
+              <VCol cols="12" md="auto" class="text-start text-md-left">
+                <VBtn block md="auto" variant="outlined" color="primary" @click="syncProducts">
+                  Синхронизировать
+                </VBtn>
               </VCol>
             </VRow>
           </VCardText>
