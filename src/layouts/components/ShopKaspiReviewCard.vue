@@ -256,7 +256,7 @@ onMounted(() => {
           <div
             class="w-100 py-2 d-flex align-center justify-center gap-1 flex-column"
           >
-            <div v-if="user.partnerId === 2068 || user.partnerId === 1789">
+            <div v-if="[2068, 1789, 1619].includes(user.partnerId)" class="mb-2">
               <VBtn
                 size="small"
                 color="light-success"
