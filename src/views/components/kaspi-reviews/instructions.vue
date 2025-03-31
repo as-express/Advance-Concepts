@@ -18,6 +18,7 @@ import { TABLE_MODULE } from '@/shared/table/consts'
 import ProductsSearchBar from '@/views/components/trade/product/ProductsSearchBar.vue'
 import { useTradeProductStore } from '@/shared//TradeProduct/TradeProductStore'
 import PaginationWithInput from '@/@core/components/PaginationWithInput.vue'
+import IShop from '@/entities/trade/shop/IShop'
 
 const moduleName = TABLE_MODULE.KASPI_REVIEW_INSTRUCTIONS
 const store = useTradeProductStore()
@@ -62,6 +63,9 @@ const close = () => {
   emit('close')
 }
 
+const props = defineProps<{
+  shop: IShop;
+}>()
 const tableParams = reactive(getTableParams(moduleName, filter))
 const searchQuery = computed({
   get: () => tableParams.search,
@@ -117,7 +121,7 @@ const fetchRows = async () => {
   saveTableParams(moduleName, tableParams)
 
   const { requestStatus, data } = <RequestResult>(
-    await sendGet('shop/product/get-list-instructions', { ...tableParams, shopId: -1 })
+    await sendGet('shop/product/get-list-instructions', { ...tableParams, shopId: props.shop.id })
   )
 
   if (requestStatus) {
