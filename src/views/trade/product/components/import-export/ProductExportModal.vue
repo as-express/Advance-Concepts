@@ -42,10 +42,10 @@ const calculateCanExport = (lastExport) => {
 
 const fetchBrands = async () => {
   const { requestStatus, data } = <RequestResult>(
-    await sendGet('/shop/product/export-brands', { shopId: +props.shopId })
+    await sendGet('/shop/product/export-brands', { shopId: props.shopId })
   )
 
-  if (requestStatus) brandList.value = data?.data
+  if (requestStatus || data) brandList.value = data?.data
 }
 
 const fetchList = async () => {
