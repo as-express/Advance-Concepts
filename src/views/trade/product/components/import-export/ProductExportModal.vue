@@ -45,7 +45,7 @@ const fetchBrands = async () => {
     await sendGet('/shop/product/export-brands', { shopId: +props.shopId })
   )
 
-  if (requestStatus) brandList.value = data
+  if (requestStatus) brandList.value = data?.data
 }
 
 const fetchList = async () => {
