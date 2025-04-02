@@ -58,17 +58,15 @@ const getProductMaster = async (productId: string) => {
   const { requestStatus, data } = <RequestResult>(
     await sendGet('shop-kaspi-product/get-product-master-from-kaspi', {
       shopId: selectedShopId.value,
-      productId: query.value,
+      productId: selectedProductId.value,
     })
   )
-
   if (requestStatus) {
     const findIndex = productList.value.findIndex(
       (product: any) => product.id === productId,
     )
 
     selectedProduct.value = productList.value[findIndex]
-
     shopData.value = data.shopData
     sku.value = data.shopData[0].sku
     stage.value = 2
@@ -82,7 +80,7 @@ const sendForm = async () => {
   const { requestStatus, data } = <RequestResult>(
     await sendPost('shop-kaspi-product/form', {
       shopId: selectedShopId.value,
-      productId: query.value,
+      productId: selectedProductId.value,
       sku: sku.value,
       shopData: shopData.value,
     })
@@ -212,13 +210,13 @@ const back = () => {
               @submit.prevent="onSubmit"
             >
               <div class="d-flex align-center">
-                <ProductImage :img="selectedProduct.thumbnailUrl" />
+                <ProductImage :img="selectedProduct?.previewImages[0]?.large" />
                 <div class="text-sm">
                   <a
                     :href="`https://kaspi.kz/shop/p/p-${selectedProduct.id}`"
                     class="text-link"
                     target="_blank"
-                    >{{ selectedProduct.name }}</a
+                    >{{ selectedProduct.title }}</a
                   >
                   <div class="text-secondary mt-1">
                     {{ selectedProduct.id }}
