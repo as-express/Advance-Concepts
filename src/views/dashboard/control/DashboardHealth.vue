@@ -1,212 +1,332 @@
 <script lang="ts" setup>
+import { ref } from 'vue'
 import type { RequestResult } from '@/shared/request'
 import senderRequest from '@/shared/request'
 import PreloaderCircular from '@/views/components/ui/PreloaderCircular.vue'
 
-const { sendGet, sendPost } = senderRequest()
+const { sendGet } = senderRequest()
 
-const isPreloader = ref(true)
-const heartColor = ref('success')
+const isPreloader = ref(false)
+const selectedService = ref<'kaspi' | 'halyk' | 'reviews'>('kaspi')
 
-const groupList = ref([])
+const kaspiHeaders = [
+    {
+      align: 'start',
+      key: 'time',
+      sortable: false,
+      title: 'Время',
+    },
+    {
+      align: 'start',
+      key: 'AUTH_KASPI_SHOP',
+      sortable: false,
+      title: 'Авторизация',
+    },
+    {
+      align: 'start',
+      key: 'PARTNER_BALANCE',
+      sortable: false,
+      title: 'Баланс партнёра',
+    },
+    {
+      align: 'start',
+      key: 'UPDATE_OFFER_TURBO_SHOP',
+      sortable: false,
+      title: 'Turbo',
+    },
+    {
+      align: 'start',
+      key: 'UPDATE_OFFER_TURBO_PLUS_SHOP',
+      sortable: false,
+      title: 'Turbo+',
+    },
+    {
+      align: 'start',
+      key: 'UPDATE_OFFER_CUSTOM_SHOP',
+      sortable: false,
+      title: 'Кастом обход',
+    },
+    {
+      align: 'start',
+      key: 'SYNC_SHOP_PRODUCT',
+      sortable: false,
+      title: 'Синхронизация товаров',
+    },
+    {
+      align: 'start',
+      key: 'SCHEDULER_SYNC_SHOP_PRODUCT',
+      sortable: false,
+      title: 'Планировщик синхронизации',
+    },
+    {
+      align: 'start',
+      key: 'BUILING_XML_15_FILE',
+      sortable: false,
+      title: 'Генерация XML 15',
+    }
+    ,
+    {
+      align: 'start',
+      key: 'SENDING_XML_15_FILE',
+      sortable: false,
+      title: 'Отправка XML 15',
+    },
+]
 
-// Определение цвета сердца в зависимости от ошибок
-const findError = (services: any) => {
-  const findErrorIndex = services.findIndex((item: any) => item.errorCount > 0)
-  if (findErrorIndex !== -1) {
-    heartColor.value = 'error'
-    return true
+const reviewsHeaders = [
+    {
+      align: 'start',
+      sortable: false,
+      title: 'Магазины',
+    },
+    {
+      align: 'start',
+      sortable: false,
+      title: 'Отправленные сообщения',
+    },
+    {
+      align: 'start',
+      sortable: false,
+      title: 'Заказы',
+    },
+    {
+      align: 'start',
+      sortable: false,
+      title: 'Сгенерированные сообщения',
+    },
+]
+
+const halykHeaders = [
+    {
+      align: 'start',
+      sortable: false,
+      title: 'Авторизация',
+    },
+    {
+      align: 'start',
+      sortable: false,
+      title: 'Обход',
+    },
+    {
+      align: 'start',
+      sortable: false,
+      title: 'Баланс партнёра',
+    },
+    {
+      align: 'start',
+      sortable: false,
+      title: 'Синхронизация',
+    },
+    {
+      align: 'start',
+      sortable: false,
+      title: 'XML 15',
+    },
+]
+
+const kaspiState = ref(
+    [
+        {
+            time: '2025-04-02 12:00:00',
+            AUTH_KASPI_SHOP: 159,
+            PARTNER_BALANCE: 6,
+            UPDATE_OFFER_TURBO_SHOP: 24,
+            UPDATE_OFFER_TURBO_PLUS_SHOP: 4,
+            UPDATE_OFFER_CUSTOM_SHOP: 1,
+            SYNC_SHOP_PRODUCT: 0,
+            SCHEDULER_SYNC_SHOP_PRODUCT: 0,
+            BUILING_XML_15_FILE: 0,
+            SENDING_XML_15_FILE: 0,
+        },
+        {
+            time: '2025-04-02 12:00:00',
+            AUTH_KASPI_SHOP: 159,
+            PARTNER_BALANCE: 6,
+            UPDATE_OFFER_TURBO_SHOP: 24,
+            UPDATE_OFFER_TURBO_PLUS_SHOP: 4,
+            UPDATE_OFFER_CUSTOM_SHOP: 1,
+            SYNC_SHOP_PRODUCT: 0,
+            SCHEDULER_SYNC_SHOP_PRODUCT: 0,
+            BUILING_XML_15_FILE: 0,
+            SENDING_XML_15_FILE: 0,
+        },
+    ]    
+)
+
+const halykState = ref(
+    [
+        {
+            time: '2025-04-02 12:00:00',
+            AUTH_KASPI_SHOP: 159,
+            PARTNER_BALANCE: 6,
+            UPDATE_OFFER_TURBO_SHOP: 24,
+            UPDATE_OFFER_TURBO_PLUS_SHOP: 4,
+            UPDATE_OFFER_CUSTOM_SHOP: 1,
+            SYNC_SHOP_PRODUCT: 0,
+            SCHEDULER_SYNC_SHOP_PRODUCT: 0,
+            BUILING_XML_15_FILE: 0,
+            SENDING_XML_15_FILE: 0,
+        },
+        {
+            time: '',
+            AUTH_KASPI_SHOP: 159,
+            PARTNER_BALANCE: 6,
+            UPDATE_OFFER_TURBO_SHOP: 24,
+            UPDATE_OFFER_TURBO_PLUS_SHOP: 4,
+            UPDATE_OFFER_CUSTOM_SHOP: 1,
+            SYNC_SHOP_PRODUCT: 0,
+            SCHEDULER_SYNC_SHOP_PRODUCT: 0,
+            BUILING_XML_15_FILE: 0,
+            SENDING_XML_15_FILE: 0,
+        },
+    ]    
+)
+
+const reviewsState = ref(
+    [
+        {
+            time: '',
+            AUTH_KASPI_SHOP: 159,
+            PARTNER_BALANCE: 6,
+            UPDATE_OFFER_TURBO_SHOP: 24,
+            UPDATE_OFFER_TURBO_PLUS_SHOP: 4,
+            UPDATE_OFFER_CUSTOM_SHOP: 1,
+            SYNC_SHOP_PRODUCT: 0,
+            SCHEDULER_SYNC_SHOP_PRODUCT: 0,
+            BUILING_XML_15_FILE: 0,
+            SENDING_XML_15_FILE: 0,
+        },
+        {
+            time: '2025-04-02 12:00:00',
+            AUTH_KASPI_SHOP: 159,
+            PARTNER_BALANCE: 6,
+            UPDATE_OFFER_TURBO_SHOP: 24,
+            UPDATE_OFFER_TURBO_PLUS_SHOP: 4,
+            UPDATE_OFFER_CUSTOM_SHOP: 1,
+            SYNC_SHOP_PRODUCT: 0,
+            SCHEDULER_SYNC_SHOP_PRODUCT: 0,
+            BUILING_XML_15_FILE: 0,
+            SENDING_XML_15_FILE: 0,
+        },
+    ]    
+)
+
+
+const formatTime = (value: any): string => {
+  const numberValue = Number(value);
+
+  if (isNaN(numberValue) || value === '' || value === undefined) {
+    return '?';
   }
-  return false
-}
 
-// Получение данных
+  return (numberValue / 60).toFixed(1);
+};
+
 const fetch = async () => {
-  isPreloader.value = true
+//   isPreloader.value = true
 
-  const { requestStatus, data } = <RequestResult>(
-    await sendGet('control/stats/get-farm-stats', {})
-  )
-  if (requestStatus) groupList.value = data.list
+//   const { requestStatus, data } = <RequestResult>(
+//     await sendGet(`control/stats/get-detour`, { type: selectedTariff.value })
+//   )
 
-  isPreloader.value = false
+//   if (requestStatus) state.value = data
+
+//   isPreloader.value = false
 }
 
-fetch()
-
-const resolveColor = (errorCount: number) => {
-  return errorCount > 0 ? 'text-error' : 'text-success'
-}
-
-// Очистка ошибок для отдельного сервиса
-const clearServiceErrors = async (id: string) => {
-  const { requestStatus } = <RequestResult>(
-    await sendPost('health/clear-service-errors', { id })
-  )
-  if (requestStatus) {
-    heartColor.value = 'success'
-    fetch()
-  }
-}
-
-// Очистка ошибок для всех сервисов
-const clearServicesErrors = async () => {
-  const { requestStatus } = <RequestResult>(
-    await sendPost('health/clear-services-errors', {})
-  )
-  if (requestStatus) {
-    heartColor.value = 'success'
-    fetch()
-  }
-}
-
-// Колонки - имена объектов
-const columns = computed(() => groupList.value.map((item) => item.name))
-
-// Функция для преобразования времени в интервал
-const formatTimeInterval = (date: string) => {
-  const createdDate = new Date(date)
-  const startHour = createdDate.getHours() - 1
-  const endHour = createdDate.getHours()
-  return {
-    interval: `${startHour}:00-${endHour}:00`,
-    timestamp: createdDate.getTime(), // Для сортировки используем timestamp
-  }
-}
-
-// Получение всех уникальных интервалов времени с сортировкой
-const times = computed(() => {
-  const allTimes = groupList.value.flatMap((item) =>
-    item.array.map((el) => formatTimeInterval(el.createdDate)),
-  )
-
-  // Убираем дубликаты по интервалу времени и сортируем по timestamp
-  const uniqueTimes = [
-    ...new Map(allTimes.map((item) => [item.interval, item])).values(),
-  ]
-
-  return uniqueTimes
-    .sort((a, b) => b.timestamp - a.timestamp)
-    .map((item) => item.interval)
+watch(selectedService, () => {
+  fetch()
 })
 
-// Функция для получения successCount по имени и времени
-const getSuccessCount = (name: any, time: any) => {
-  const item = groupList.value.find((item) => item.name === name)
-  if (item) {
-    const arrayItem = item.array.find(
-      (el) => formatTimeInterval(el.createdDate).interval === time,
-    )
-    return arrayItem ? arrayItem.successCount : null
-  }
-  return null
-}
-
-// Функция для подсчета суммы successCount для времени
-const getTotalSuccessCount = (time: any) => {
-  return columns.value.reduce((sum, name) => {
-    const count = getSuccessCount(name, time)
-    return sum + (count || 0)
-  }, 0)
-}
+fetch()
 </script>
 
 <template>
-  <VCard class="pb-2">
-    <VCardText class="pb-3">
-      <h6
-        class="text-lg text-no-wrap font-weight-semibold d-flex align-center gap-3"
-      >
-        <VIcon icon="tabler-heart-filled" :color="heartColor" />
-        Здоровье DEMETRA
-      </h6>
-    </VCardText>
+  <VCard>
+    <h6
+      class="text-lg text-no-wrap font-weight-semibold d-flex align-center gap-3 justify-center mt-4"
+    >
+      <VIcon icon="tabler-heart-filled" color="success" />
+      Здоровье системы
+    </h6>
+    <VTabs v-model="selectedService" background-color="primary" grow>
+      <VTab value="kaspi">Kaspi</VTab>
+      <VTab value="halyk">Halyk</VTab>
+      <VTab value="reviews">Отзывник</VTab>
+    </VTabs>
 
-    <div v-if="!isPreloader">
-      <div class="table-container">
-        <table class="custom-table">
-          <thead>
-            <tr>
-              <th>Время</th>
-              <th v-for="name in columns" :key="name">{{ name }}</th>
-              <th>Итого</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr v-for="(time, index) in times" :key="index">
-              <td>{{ time }}</td>
-              <td v-for="name in columns" :key="name">
-                {{
-                  (getSuccessCount(name, time) / 3600).toFixed(0) + '/c' || '-'
-                }}
-              </td>
-              <td>
-                {{ (getTotalSuccessCount(time) / 3600).toFixed(0) + '/c' }}
-              </td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-    </div>
-    <div v-else class="pa-6">
-      <PreloaderCircular />
-    </div>
+    <VRow no-gutters>
+      <VCol cols="12" md="12">
+        <VCardText>
+          <div v-if="!isPreloader && selectedService === 'kaspi'">
+            <VTable>
+                <thead>
+                  <tr>
+                    <th v-for="header in kaspiHeaders" :key="header.key">
+                      {{ header.title }}
+                    </th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr v-for="(item, index) in kaspiState" :key="index">
+                    <td v-for="header in kaspiHeaders" :key="header.key">
+                      {{ item[header.key] }}
+                    </td>
+                  </tr>
+                </tbody>
+            </VTable>
+          </div>
+          <div v-else-if="!isPreloader && selectedService === 'halyk'">
+            <VTable>
+                <thead>
+                  <tr>
+                    <th v-for="header in kaspiHeaders" :key="header.key">
+                      {{ header.title }}
+                    </th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr v-for="(item, index) in halykState" :key="index">
+                    <td v-for="header in kaspiHeaders" :key="header.key">
+                      {{ item[header.key] }}
+                    </td>
+                  </tr>
+                </tbody>
+            </VTable>
+          </div>
+          <div v-else-if="!isPreloader && selectedService === 'reviews'">
+            <VTable>
+                <thead>
+                  <tr>
+                    <th v-for="header in kaspiHeaders" :key="header.key">
+                      {{ header.title }}
+                    </th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr v-for="(item, index) in reviewsState" :key="index">
+                    <td v-for="header in kaspiHeaders" :key="header.key">
+                      {{ item[header.key] }}
+                    </td>
+                  </tr>
+                </tbody>
+            </VTable>
+          </div>
+          <div v-else-if="isPreloader" class="pa-6">
+            <PreloaderCircular />
+          </div>
+          <div v-else class="mt-4 text-secondary">Данных ещё нет, ожидайте</div>
+        </VCardText>
+      </VCol>
+    </VRow>
   </VCard>
 </template>
 
-<style lang="css">
-.v-expansion-panel__shadow {
-  box-shadow: unset !important;
+<style lang="scss" scoped>
+.v-timeline-avatar-wrapper {
+  background-color: rgb(var(--v-theme-background));
 }
-.table-container {
-  width: 100%;
-  overflow-x: auto;
-}
-
-.custom-table {
-  width: 100%;
-  border-collapse: collapse;
-  border: 1px solid;
-  border-color: rgb(var(--v-theme-surface)) !important;
-  font-size: 14px;
-}
-
-.custom-table th,
-.custom-table td {
-  border: 1px solid;
-  border-color: rgb(var(--v-theme-secondary)) !important;
-  padding: 8px 12px;
-  text-align: center;
-}
-
-.custom-table th {
-  background-color: rgb(var(--v-theme-surface)) !important;
-  font-weight: bold;
-}
-
-.custom-table td:first-child {
-  /* font-weight: bold;
-  color: rgb(var(--v-theme-primary)) !important;
-  text-align: left; */
-  cursor: pointer;
-}
-
-/* .custom-table tbody tr:hover {
-  background-color: rgb(var(--v-theme-white)) !important;
-} */
-
-@media screen and (max-width: 600px) {
-  .custom-table {
-    font-size: 12px;
-  }
-
-  .custom-table th,
-  .custom-table td {
-    padding: 6px 8px;
-  }
-
-  .table-container {
-    overflow-x: auto;
-  }
+.v-timeline--vertical.v-timeline {
+  grid-row-gap: 14px;
 }
 </style>
