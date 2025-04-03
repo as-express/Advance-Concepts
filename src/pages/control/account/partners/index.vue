@@ -8,6 +8,7 @@ import ConfirmationDialogWithLoader from '@/views/components/ConfirmationDialogW
 import SyncOfferModal from '@/views/control/trade/shop/SyncOfferModal.vue'
 import BatchChangeBotEnabled from '@/views/control/trade/shop/BatchChangeBotModal.vue'
 import ShopDiscountModal from '@/views/control/trade/shop/ShopDiscountModal.vue'
+import DiagnosticModal from '@/views/trade/shop/DiagnosticModal.vue'
 import PartnerBalanceModal from '@/views/account/partner/PartnerBalanceModal.vue'
 import PartnerCommentsModal from '@/views/account/partner/PartnerCommentsModal.vue'
 import FormPartnerCommentDrawer from '@/views/account/partner/FormPartnerCommentDrawer.vue'
@@ -92,8 +93,10 @@ const isHalykShopPlanDialogOpen = ref(false)
 const isConfirmRestartBot = ref(false)
 const isConfirmRestartSync = ref(false)
 const selectedShopId = ref()
+const selectedShop = ref()
 const isChangePaymentDialogOpen = ref()
 const isDeleteOldSkuOpen = ref(false)
+const isDiagnosticPartnerDialogOpen = ref(false)
 const isFullSyncOn = ref()
 const isFullSyncVisible = ref(false)
 const isFullExportDialogVisible = ref(false)
@@ -459,6 +462,13 @@ const triggerDeleteOldSku = (shopId: number) => {
   isDeleteOldSkuOpen.value = true
 
   selectedShopId.value = shopId
+}
+
+const triggerHealthPartner = (shopId: number, shop: any) => {
+  isDiagnosticPartnerDialogOpen.value = true;
+  console.log(shop);
+  selectedShopId.value = shopId;
+  selectedShop.value = shop;
 }
 
 const resolveStatus = (
@@ -1270,6 +1280,14 @@ const deleteOldSku = async () => {
                               <div class="mt-1 d-flex gap-2 flex-wrap">
                                 <a
                                   class="text-link"
+                                  @click="triggerHealthPartner(shop.id, shop)"
+                                  >Диагностировать магазин</a
+                                >
+                              </div>
+
+                              <div class="mt-1 d-flex gap-2 flex-wrap">
+                                <a
+                                  class="text-link"
                                   @click="
                                     () => {
                                       selectedId = shop.id
@@ -1892,6 +1910,13 @@ const deleteOldSku = async () => {
       v-model:isDialogVisible="isDeleteOldSkuOpen"
       confirmation-msg="Удалить старые товары?"
       @confirm="deleteOldSku"
+    />
+    <DiagnosticModal
+      v-if="isDiagnosticPartnerDialogOpen"
+      :shop-id="selectedShopId"
+      :shop="selectedShop"
+      @close="isDiagnosticPartnerDialogOpen = false"
+      @update="fetchRows"
     />
     <ShopQuantityModal
       v-if="isShopQunatityDialogOpen"
