@@ -31,6 +31,26 @@
                 <VChip :color="data.mainCity ? 'success' : 'error'">{{ data.mainCity ?? 'Не указан' }}</VChip>
               </VListItemTitle>
             </VListItem>
+            <VListItem>
+              <VListItemTitle>KASPI отзывы: 
+                <VChip :color="props.shop.isKaspiReviewsOn ? 'success' : 'error'">{{ props.shop.isKaspiReviewsOn ? 'Активен' : 'Не активен' }}</VChip>
+              </VListItemTitle>
+            </VListItem>
+            <VListItem v-if="props.shop.isKaspiReviewsOn">
+              <VListItemTitle>Синхронизирвоано новых заказов за последний час: 
+                <VChip :color="'info'">{{ data.newSyncedOrdersCount		 }}</VChip>
+              </VListItemTitle>
+            </VListItem>
+            <VListItem v-if="props.shop.isKaspiReviewsOn">
+              <VListItemTitle>Сгенерировано сообщений за последний час: 
+                <VChip :color="'info'">{{ data.generatedMessagesCount	 }}</VChip>
+              </VListItemTitle>
+            </VListItem>
+            <VListItem v-if="props.shop.isKaspiReviewsOn">
+              <VListItemTitle>Отправлено сообщений за последний час: 
+                <VChip :color="'info'">{{ data.sentMessagesCount	 }}</VChip>
+              </VListItemTitle>
+            </VListItem>
             <VDivider />
             <VListItem v-for="(value, key) in filteredStatuses" :key="key">
               <VListItemTitle>{{ statusLabels[key] }}  
