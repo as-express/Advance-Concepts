@@ -16,16 +16,10 @@ import DashboardHealth from '@/views/dashboard/control/DashboardHealth.vue'
     <VCol cols="12" md="12">
       <DashBoardTurnoverGraph />
     </VCol>
-    <VCol cols="12" md="12">
-      <DashboardFarmStats />
-    </VCol>
     <VCol cols="12" md="6">
       <VRow>
         <VCol cols="12" md="12">
           <DashboardDemetra />
-        </VCol>
-        <VCol cols="12" md="12">
-          <DashboardHealth />
         </VCol>
         <VCol
           cols="12"
@@ -47,6 +41,12 @@ import DashboardHealth from '@/views/dashboard/control/DashboardHealth.vue'
           <DashboardProductAnalytics />
         </VCol>
       </VRow>
+    </VCol>
+    <VCol cols="12" md="12">
+      <DashboardHealth />
+    </VCol>
+    <VCol cols="12" md="12">
+      <DashboardFarmStats />
     </VCol>
   </VRow>
 </template>
