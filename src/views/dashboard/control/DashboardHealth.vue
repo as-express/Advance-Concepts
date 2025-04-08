@@ -1,212 +1,224 @@
 <script lang="ts" setup>
+import { ref, computed, watch } from 'vue'
 import type { RequestResult } from '@/shared/request'
 import senderRequest from '@/shared/request'
 import PreloaderCircular from '@/views/components/ui/PreloaderCircular.vue'
 
-const { sendGet, sendPost } = senderRequest()
+const { sendGet } = senderRequest()
 
-const isPreloader = ref(true)
-const heartColor = ref('success')
+const isPreloader = ref(false)
+const selectedService = ref<'KASPI' | 'HALYK' | 'KASPI_REVIEWS'>('KASPI')
 
-const groupList = ref([])
+const kaspiState = ref<any[]>([])
+const halykState = ref<any[]>([])
+const kaspiReviewsState = ref<any[]>([])
 
-// Определение цвета сердца в зависимости от ошибок
-const findError = (services: any) => {
-  const findErrorIndex = services.findIndex((item: any) => item.errorCount > 0)
-  if (findErrorIndex !== -1) {
-    heartColor.value = 'error'
-    return true
-  }
-  return false
-}
-
-// Получение данных
 const fetch = async () => {
   isPreloader.value = true
-
   const { requestStatus, data } = <RequestResult>(
-    await sendGet('control/stats/get-farm-stats', {})
+    await sendGet(`control/stats/get-health-stats`, {
+      type: selectedService.value,
+    })
   )
-  if (requestStatus) groupList.value = data.list
-
+  if (requestStatus) {
+    switch (selectedService.value) {
+      case 'KASPI_REVIEWS':
+        kaspiReviewsState.value = data.list
+        break
+      case 'HALYK':
+        halykState.value = data.list
+        break
+      case 'KASPI':
+        kaspiState.value = data.list
+        break
+    }
+  }
   isPreloader.value = false
 }
 
+watch(selectedService, fetch)
 fetch()
 
-const resolveColor = (errorCount: number) => {
-  return errorCount > 0 ? 'text-error' : 'text-success'
+const formatCreatedDate = (date: string): string => {
+  const original = new Date(date)
+  original.setHours(original.getHours() - 1)
+
+  const fromHour = original.getHours().toString().padStart(2, '0')
+  const toHour = (original.getHours() + 1).toString().padStart(2, '0')
+
+  return `${fromHour}:00-${toHour}:00`
 }
 
-// Очистка ошибок для отдельного сервиса
-const clearServiceErrors = async (id: string) => {
-  const { requestStatus } = <RequestResult>(
-    await sendPost('health/clear-service-errors', { id })
-  )
-  if (requestStatus) {
-    heartColor.value = 'success'
-    fetch()
+const isWithinLast10Hours = (date: string): boolean => {
+  const now = new Date()
+  const target = new Date(date)
+  return now.getTime() - target.getTime() <= 13 * 60 * 60 * 1000
+}
+
+const formatStat = (stat: any) => {
+  if (stat.type === 'STATUS') {
+    return stat.count === 0 ? 'Неполадки' : 'Работает'
   }
+  return stat.count
 }
 
-// Очистка ошибок для всех сервисов
-const clearServicesErrors = async () => {
-  const { requestStatus } = <RequestResult>(
-    await sendPost('health/clear-services-errors', {})
-  )
-  if (requestStatus) {
-    heartColor.value = 'success'
-    fetch()
-  }
-}
+const timeIntervals = computed(() => {
+  const state =
+    selectedService.value === 'KASPI'
+      ? kaspiState.value
+      : selectedService.value === 'HALYK'
+      ? halykState.value
+      : kaspiReviewsState.value
 
-// Колонки - имена объектов
-const columns = computed(() => groupList.value.map((item) => item.name))
+  const uniqueTimes = new Set<string>()
 
-// Функция для преобразования времени в интервал
-const formatTimeInterval = (date: string) => {
-  const createdDate = new Date(date)
-  const startHour = createdDate.getHours() - 1
-  const endHour = createdDate.getHours()
-  return {
-    interval: `${startHour}:00-${endHour}:00`,
-    timestamp: createdDate.getTime(), // Для сортировки используем timestamp
-  }
-}
+  state.forEach((item) => {
+    item.stats.forEach((stat: any) => {
+      if (isWithinLast10Hours(stat.createdDate)) {
+        uniqueTimes.add(formatCreatedDate(stat.createdDate))
+      }
+    })
+  })
 
-// Получение всех уникальных интервалов времени с сортировкой
-const times = computed(() => {
-  const allTimes = groupList.value.flatMap((item) =>
-    item.array.map((el) => formatTimeInterval(el.createdDate)),
-  )
-
-  // Убираем дубликаты по интервалу времени и сортируем по timestamp
-  const uniqueTimes = [
-    ...new Map(allTimes.map((item) => [item.interval, item])).values(),
-  ]
-
-  return uniqueTimes
-    .sort((a, b) => b.timestamp - a.timestamp)
-    .map((item) => item.interval)
+  return Array.from(uniqueTimes).sort()
 })
 
-// Функция для получения successCount по имени и времени
-const getSuccessCount = (name: any, time: any) => {
-  const item = groupList.value.find((item) => item.name === name)
-  if (item) {
-    const arrayItem = item.array.find(
-      (el) => formatTimeInterval(el.createdDate).interval === time,
-    )
-    return arrayItem ? arrayItem.successCount : null
-  }
-  return null
-}
+const headers = computed(() => {
+  return [
+    { title: 'Название', key: 'description' },
+    ...timeIntervals.value.map((time) => ({
+      title: time,
+      key: time,
+    })),
+  ]
+})
 
-// Функция для подсчета суммы successCount для времени
-const getTotalSuccessCount = (time: any) => {
-  return columns.value.reduce((sum, name) => {
-    const count = getSuccessCount(name, time)
-    return sum + (count || 0)
-  }, 0)
-}
+const tableData = computed(() => {
+  const state =
+    selectedService.value === 'KASPI'
+      ? kaspiState.value
+      : selectedService.value === 'HALYK'
+      ? halykState.value
+      : kaspiReviewsState.value
+
+  return state.map((item: any) => {
+    const row: any = { description: item.description }
+
+    item.stats.forEach((stat: any) => {
+      const timeKey = formatCreatedDate(stat.createdDate)
+      if (timeIntervals.value.includes(timeKey)) {
+        row[timeKey] = formatStat(stat)
+      }
+    })
+
+    timeIntervals.value.forEach((time) => {
+      if (!(time in row)) {
+        row[time] = '-'
+      }
+    })
+
+    return row
+  })
+})
 </script>
 
 <template>
-  <VCard class="pb-2">
-    <VCardText class="pb-3">
-      <h6
-        class="text-lg text-no-wrap font-weight-semibold d-flex align-center gap-3"
-      >
-        <VIcon icon="tabler-heart-filled" :color="heartColor" />
-        Здоровье DEMETRA
-      </h6>
-    </VCardText>
+  <VCard>
+    <h6
+      class="text-lg text-no-wrap font-weight-semibold d-flex align-center gap-3 justify-center mt-4"
+    >
+      <VIcon icon="tabler-heart-filled" color="success" />
+      Здоровье системы
+    </h6>
 
-    <div v-if="!isPreloader">
-      <div class="table-container">
-        <table class="custom-table">
-          <thead>
-            <tr>
-              <th>Время</th>
-              <th v-for="name in columns" :key="name">{{ name }}</th>
-              <th>Итого</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr v-for="(time, index) in times" :key="index">
-              <td>{{ time }}</td>
-              <td v-for="name in columns" :key="name">
-                {{
-                  (getSuccessCount(name, time) / 3600).toFixed(0) + '/c' || '-'
-                }}
-              </td>
-              <td>
-                {{ (getTotalSuccessCount(time) / 3600).toFixed(0) + '/c' }}
-              </td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-    </div>
-    <div v-else class="pa-6">
-      <PreloaderCircular />
-    </div>
+    <VTabs v-model="selectedService" background-color="primary" grow>
+      <VTab value="KASPI">Kaspi</VTab>
+      <VTab value="HALYK">Halyk</VTab>
+      <VTab value="KASPI_REVIEWS">Отзывник</VTab>
+    </VTabs>
+
+    <VRow no-gutters>
+      <VCol cols="12" md="12">
+        <VCardText>
+          <div v-if="!isPreloader && tableData.length">
+            <VTable>
+              <thead>
+                <tr>
+                  <th v-for="header in headers" :key="header.key">
+                    {{ header.title }}
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr v-for="(row, index) in tableData" :key="index">
+                  <td v-for="header in headers" :key="header.key">
+                    <span
+                      v-if="row[header.key] === 'Неполадки'"
+                      class="text-error"
+                    >
+                      {{ row[header.key] }}
+                      <VIcon size="20" icon="tabler-x" class="animate-cloud" />
+                    </span>
+                    <span
+                      v-else-if="row[header.key] === 'Работает'"
+                      class="text-success"
+                    >
+                      {{ row[header.key] }}
+                      <VIcon icon="tabler-check" class="animate-flash" />
+                    </span>
+                    <span v-else>
+                      {{ row[header.key] }}
+                    </span>
+                  </td>
+                </tr>
+              </tbody>
+            </VTable>
+          </div>
+          <div v-else-if="isPreloader" class="pa-6">
+            <PreloaderCircular />
+          </div>
+          <div v-else class="mt-4 text-secondary">Данных ещё нет</div>
+        </VCardText>
+      </VCol>
+    </VRow>
   </VCard>
 </template>
 
-<style lang="css">
-.v-expansion-panel__shadow {
-  box-shadow: unset !important;
+<style lang="scss" scoped>
+.v-timeline-avatar-wrapper {
+  background-color: rgb(var(--v-theme-background));
 }
-.table-container {
-  width: 100%;
-  overflow-x: auto;
-}
-
-.custom-table {
-  width: 100%;
-  border-collapse: collapse;
-  border: 1px solid;
-  border-color: rgb(var(--v-theme-surface)) !important;
-  font-size: 14px;
+.v-timeline--vertical.v-timeline {
+  grid-row-gap: 14px;
 }
 
-.custom-table th,
-.custom-table td {
-  border: 1px solid;
-  border-color: rgb(var(--v-theme-secondary)) !important;
-  padding: 8px 12px;
-  text-align: center;
-}
-
-.custom-table th {
-  background-color: rgb(var(--v-theme-surface)) !important;
-  font-weight: bold;
-}
-
-.custom-table td:first-child {
-  /* font-weight: bold;
-  color: rgb(var(--v-theme-primary)) !important;
-  text-align: left; */
-  cursor: pointer;
-}
-
-/* .custom-table tbody tr:hover {
-  background-color: rgb(var(--v-theme-white)) !important;
-} */
-
-@media screen and (max-width: 600px) {
-  .custom-table {
-    font-size: 12px;
+@keyframes cloudMove {
+  0% {
+    transform: translateX(0);
   }
-
-  .custom-table th,
-  .custom-table td {
-    padding: 6px 8px;
+  50% {
+    transform: translateX(5px);
   }
-
-  .table-container {
-    overflow-x: auto;
+  100% {
+    transform: translateX(0);
   }
+}
+
+.animate-cloud {
+  animation: cloudMove 1s infinite;
+}
+
+@keyframes flashBlink {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.5;
+  }
+}
+
+.animate-flash {
+  animation: flashBlink 0.8s infinite;
 }
 </style>
