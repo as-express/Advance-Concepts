@@ -72,6 +72,14 @@ export default [
     subject: 'Marketplace',
     action: 'MarketplaceKaspiCategoryCommissionForm',
   },
+  {
+    title: 'nav.commissions-halyk',
+    label: 'Комиссии HALYK',
+    icon: { icon: 'tabler-message-2-check' },
+    to: 'control-marketplace-halyk-category-commission',
+    subject: 'Marketplace',
+    action: 'MarketplaceKaspiCategoryCommissionForm',
+  },
   { heading: 'Медиа' },
   {
     title: 'FAQ',

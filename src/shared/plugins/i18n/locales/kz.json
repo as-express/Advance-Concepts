@@ -16,6 +16,7 @@
     "leftovers": "Қалдықтар ",
     "discount": "Жеңілдіктер ",
     "commissions-kaspi": "KASPI комиссиялары ",
+    "commissions-halyk": "HALYK комиссиялары ",
     "ads": "Жарнамалар ",
     "reviews": "DEMETRA туралы пікірлер ",
     "manager-reviews": "Менеджерлер туралы пікірлер ",
@@ -24,7 +25,6 @@
     "kaspi": "KASPI",
     "reviewsKaspi": "Пікірлер KASPI",
     "analytics-orders": "Тапсырыс аналитикасы ",
-    "reviewsKaspi": "Пікірлер KASPI",
     "dispatch": "Тарату"
   },
   "dashboard": "Бақылау тақтасы ",
