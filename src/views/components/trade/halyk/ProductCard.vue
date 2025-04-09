@@ -158,10 +158,10 @@ const openShopProductPayment = () => {
         </div>
         <div class="">
           <ProductCategoryInfo
-            :commission="product.commission"
-            :commission-promo="product.commissionPromo"
+            :commission="product.commission?.acquiring"
+            :commission-promo="product.commission?.acquiring"
             :product-weight="product.weight"
-            :delivery-price="product.deliveryPrice"
+            :delivery-price="product.commission?.deliveryPriceIntercity"
             :promo="product?.isPromo"
           />
           <div class="d-flex justify-end align-center gap-3 mt-2">

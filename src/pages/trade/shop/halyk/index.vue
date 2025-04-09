@@ -494,6 +494,76 @@ const updatePaymentType = (
                           <VAvatar size="x-small">
                             <VIcon
                               size="16"
+                              icon="tabler-percentage"
+                              color="secondary"
+                            />
+                          </VAvatar>
+                          <VTooltip
+                            location="top"
+                            transition="scale-transition"
+                            activator="parent"
+                          >
+                            {{ $t('pages.shop.margin-percent-tooltip') }}<br />
+                            {{ $t('pages.shop.margin-percent-tooltip-2') }}
+                          </VTooltip>
+                        </div>
+                      </template>
+
+                      <div class="d-flex justify-space-between text-subtitle-2">
+                        <span class="font-weight-regular">
+                          {{ $t('pages.shop.margin-minus-percent') }}
+                        </span>
+                        <InputEditable
+                          v-model:value="row.minusPercentMargin"
+                          append=" %"
+                          format="number"
+                          field="minusPercentMargin"
+                          api="halyk/shop/update-option"
+                          :payload="{ id: row.id }"
+                          not-visible-append-null
+                        />
+                      </div>
+                    </VTimelineItem>
+                    <VTimelineItem size="x-small" fill-dot>
+                      <template #icon>
+                        <div class="v-timeline-avatar-wrapper rounded-circle">
+                          <VAvatar size="x-small">
+                            <VIcon
+                              size="16"
+                              icon="tabler-plus-minus"
+                              color="secondary"
+                            />
+                          </VAvatar>
+                          <VTooltip
+                            location="top"
+                            transition="scale-transition"
+                            activator="parent"
+                          >
+                            {{ $t('pages.shop.kaspi-delivery-tooltip') }} <br />
+                            {{ $t('pages.shop.kaspi-delivery-tooltip-2') }}
+                          </VTooltip>
+                        </div>
+                      </template>
+
+                      <div class="d-flex justify-space-between text-subtitle-2">
+                        <span class="font-weight-regular">
+                          {{ $t('pages.shop.margin-for-delivery') }}<br />
+                        </span>
+                        <SwitchEditable
+                          v-model:value="row.isUseMarginDelivery"
+                          api="halyk/shop/update-option"
+                          field="isUseMarginDelivery"
+                          :payload="{ id: row.id }"
+                          type="switch"
+                        />
+                      </div>
+                    </VTimelineItem>
+                    <VTimelineItem size="x-small" fill-dot>
+                      <template #icon>
+                        <div class="v-timeline-avatar-wrapper rounded-circle">
+                          <VAvatar size="x-small">
+                            <VIcon
+                              size="16"
                               icon="tabler-calendar"
                               color="secondary"
                             />

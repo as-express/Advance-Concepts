@@ -1,10 +1,10 @@
 <script setup lang="ts">
 import type IProductCity from '@/entities/trade/shop/product/city/IProductCity'
-import type ITradeShopProduct from '@/entities/trade/shop/product/city/ITradeShopProduct'
+import type IHalykTradeShopProduct from '@/entities/trade/shop/product/city/ITradeShopProduct'
 import type IPoint from '@/entities/trade/shop/product/city/IPoint'
 import SwitchEditable from '@/views/components/editable/SwitchEditable.vue'
 import InputEditable from '@/views/components/editable/InputEditable.vue'
-import MarginSpan from '@/views/components/editable/MarginSpan.vue'
+import MarginSpan from '@/views/components/editable/halyk/MarginSpan.vue'
 import { modifyCommission, resolvePosition } from '@/views/trade/product/consts'
 import formatUtils from '@/shared/format.utils'
 import { useTradeProductStore } from '@/shared//TradeProduct/TradeProductStore'
@@ -13,7 +13,7 @@ import CityPointsModal from '@/views/trade/product/components/modal/halyk/CityPo
 const props = defineProps<{
   productCity: IProductCity
   indexProductCity: number
-  product: ITradeShopProduct
+  product: IHalykTradeShopProduct
   isRestProduct: boolean
 }>()
 
@@ -207,14 +207,16 @@ const openCityPointsModal = (
         <MarginSpan
           :price="props.productCity.price"
           :prov-price="props.productCity.provPrice"
-          :commission="
-            modifyCommission(
-              product?.isPromo ? product?.commissionPromo : product?.commission,
-              store.shopById(product.shopId)?.discountCommission || 0,
-            ) || 0
+          :installment-or-loan-period="
+            product.installmentOrLoanPeriod ||
+            store.shopById(product.shopId)?.installmentOrLoanPeriod
           "
+          :payment-type="
+            product.paymentType || store.shopById(product.shopId)?.paymentType
+          "
+          :commission="product.commission"
           :delivery-price="
-            product?.deliveryPrice +
+            product.commission?.deliveryPriceIntercity +
               (store.shopById(product.shopId)?.intercityDeliveryPrice || 0) || 0
           "
           :minus-percent-margin="
@@ -254,14 +256,16 @@ const openCityPointsModal = (
         <MarginSpan
           :price="props.productCity.minPrice"
           :prov-price="props.productCity.provPrice"
-          :commission="
-            modifyCommission(
-              product?.isPromo ? product?.commissionPromo : product?.commission,
-              store.shopById(product.shopId)?.discountCommission || 0,
-            )
+          :installment-or-loan-period="
+            product.installmentOrLoanPeriod ||
+            store.shopById(product.shopId)?.installmentOrLoanPeriod
           "
+          :payment-type="
+            product.paymentType || store.shopById(product.shopId)?.paymentType
+          "
+          :commission="product.commission"
           :delivery-price="
-            product?.deliveryPrice +
+            product.commission?.deliveryPriceIntercity +
               (store.shopById(product.shopId)?.intercityDeliveryPrice || 0) || 0
           "
           :minus-percent-margin="
