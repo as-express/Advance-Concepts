@@ -52,13 +52,14 @@ const search = async () => {
   isPreloader.value = false
 }
 
-const getProductMaster = async (productId: string) => {
+const getProductMaster = async (productId: string, hasVariants: boolean) => {
   isPreloaderSelect.value = true
 
   const { requestStatus, data } = <RequestResult>(
     await sendGet('shop-kaspi-product/get-product-master-from-kaspi', {
       shopId: selectedShopId.value,
       productId: selectedProductId.value,
+      hasVariants: hasVariants,
     })
   )
   if (requestStatus) {
@@ -69,6 +70,7 @@ const getProductMaster = async (productId: string) => {
     selectedProduct.value = productList.value[findIndex]
     shopData.value = data.shopData
     sku.value = data.shopData[0].sku
+    if(data.hasVariants) selectedProduct.value.id = data?.variants?.matrix[0]?.productCode
     stage.value = 2
   }
   isPreloaderSelect.value = false
@@ -97,10 +99,13 @@ const onSubmit = () => {
   })
 }
 
-const selectProduct = async (productId: string) => {
-  selectedProductId.value = productId
+const selectProduct = async (product: {
+  id: string
+  hasVariants: boolean
+}) => {
+  selectedProductId.value = product.id
 
-  return getProductMaster(productId)
+  return getProductMaster(product.id, product.hasVariants)
 }
 
 const selectShop = (data: { id: number; selected: boolean }) => {
