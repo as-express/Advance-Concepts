@@ -80,6 +80,7 @@ const filter = {
   minPrice: [],
   category: [],
   brand: [],
+  isIncorrectMonitoring: [],
 }
 
 const tableParams = reactive(getTableParams(moduleName, filter))
