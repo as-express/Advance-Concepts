@@ -44,8 +44,19 @@ export interface IHalykTradeShopProduct {
   rating: number
   reviewCount: number
   categoryName: string
-  commission: number
-  commissionPromo: number
+  commission: {
+    acquiring: number
+    commissionInstallment3: number
+    commissionInstallment6: number
+    commissionInstallment12: number
+    commissionInstallment18: number
+    commissionInstallment24: number
+    comissionCredit6: number
+    comissionCredit12: number
+    comissionCredit24: number
+    deliveryPriceLocal: number
+    deliveryPriceIntercity: number
+  }
   brandName: string
   comment: null | string
   deliveryPrice: number
@@ -53,7 +64,6 @@ export interface IHalykTradeShopProduct {
   isSendQueue: boolean
   detourTime: null | string
   isPromo: boolean
-  currentCommission: number
   dampingLevel?: string
   productCabinetId: string
   marketUrl: string

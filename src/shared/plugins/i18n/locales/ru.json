@@ -17,6 +17,7 @@
     "leftovers": "Остатки ",
     "promotion": "Акции ",
     "commissions-kaspi": "Комиссии KASPI ",
+    "commissions-halyk": "Комиссии HALYK ",
     "ads": "Объявления ",
     "reviews": "Отзывы о DEMETRA ",
     "manager-reviews": "Отзывы о менеджерах ",
@@ -24,7 +25,6 @@
     "venues": "Площадки",
     "reviewsKaspi": "Отзывы KASPI",
     "analytics-orders": "Аналитика заказов ",
-    "reviewsKaspi": "Отзывы KASPI",
     "dispatch": "Рассылка"
   },
   "pages": {
