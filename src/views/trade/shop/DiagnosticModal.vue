@@ -109,6 +109,12 @@
                 <VChip :color="'info'">{{ data.sentMessagesCount }}</VChip>
               </VListItemTitle>
             </VListItem>
+            <VListItem v-if="props.shop.isKaspiReviewsOn">
+              <VListItemTitle
+                >Подвязанный номер:
+                <VChip :color="'info'">{{ data.isActiveNumber ? 'Авторизован' : 'Не авторизован' }}</VChip>
+              </VListItemTitle>
+            </VListItem>
             <VDivider />
             <VListItem v-for="(value, key) in filteredStatuses" :key="key">
               <VListItemTitle
@@ -165,7 +171,6 @@ import PreloaderCircular from '@/views/components/ui/PreloaderCircular.vue'
 import type { RequestResult } from '@/shared/request'
 import senderRequest from '@/shared/request'
 import formatUtils from '@/shared/format.utils'
-
 
 const { formatDate } = formatUtils()
 
