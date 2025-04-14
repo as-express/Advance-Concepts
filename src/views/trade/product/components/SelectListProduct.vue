@@ -18,7 +18,7 @@ interface Emit {
 }
 
 const select = () => {
-  emit('select', props.product.id)
+  emit('select', props.product)
 }
 </script>
 

@@ -36,6 +36,8 @@ const globalPrice = ref(null)
 const isAllPoints = ref(false)
 const refPoints = ref([])
 const sku = ref('')
+const productVariants = ref<any[]>([])
+const selectedVariantProductId = ref('')
 
 const search = async () => {
   isSearch.value = true
@@ -52,13 +54,14 @@ const search = async () => {
   isPreloader.value = false
 }
 
-const getProductMaster = async (productId: string) => {
+const getProductMaster = async (productId: string, hasVariants: boolean) => {
   isPreloaderSelect.value = true
 
   const { requestStatus, data } = <RequestResult>(
     await sendGet('shop-kaspi-product/get-product-master-from-kaspi', {
       shopId: selectedShopId.value,
       productId: selectedProductId.value,
+      hasVariants: hasVariants,
     })
   )
   if (requestStatus) {
@@ -69,6 +72,12 @@ const getProductMaster = async (productId: string) => {
     selectedProduct.value = productList.value[findIndex]
     shopData.value = data.shopData
     sku.value = data.shopData[0].sku
+    if (data.hasVariants) {
+      productVariants.value = data.variants.matrix
+      selectedVariantProductId.value = data.variants.matrix[0]?.productCode
+      selectedProduct.value.id = selectedVariantProductId.value
+    }
+
     stage.value = 2
   }
   isPreloaderSelect.value = false
@@ -97,10 +106,10 @@ const onSubmit = () => {
   })
 }
 
-const selectProduct = async (productId: string) => {
-  selectedProductId.value = productId
+const selectProduct = async (product: { id: string; hasVariants: boolean }) => {
+  selectedProductId.value = product.id
 
-  return getProductMaster(productId)
+  return getProductMaster(product.id, product.hasVariants)
 }
 
 const selectShop = (data: { id: number; selected: boolean }) => {
@@ -117,12 +126,33 @@ const change = (field: string, value: any) => {
   })
 }
 
+const getRusSize = (variant: any) => {
+  return (
+    variant.characteristic?.values?.find((v: any) => v.dimension === 'RUS')
+      ?.value || '-'
+  )
+}
+
+const getIntSize = (variant: any) => {
+  return (
+    variant.characteristic?.values?.find((v: any) => v.dimension === 'INT')
+      ?.value || '-'
+  )
+}
+
 watch(isAllPoints, () => {
   change('available', isAllPoints.value)
 })
 
 watch(globalPrice, () => {
   change('price', globalPrice.value)
+})
+
+watch(selectedVariantProductId, (newId) => {
+  if (newId) {
+    selectedProductId.value = newId
+    selectedProduct.value.id = newId
+  }
 })
 
 const back = () => {
@@ -232,6 +262,38 @@ const back = () => {
                   :rules="[requiredValidator]"
                 />
               </div>
+              <div v-if="productVariants.length" class="mt-6">
+                <div class="text-subtitle-1 mb-2">Выберите вариацию:</div>
+                <VRow>
+                  <VCol
+                    v-for="(variant, index) in productVariants"
+                    :key="variant.productCode"
+                    cols="12"
+                    sm="6"
+                    md="4"
+                  >
+                    <VCard
+                      class="custom-option"
+                      :class="{
+                        active:
+                          selectedVariantProductId === variant.productCode,
+                      }"
+                      @click="selectedVariantProductId = variant.productCode"
+                      style="cursor: pointer"
+                    >
+                      <VCardText class="text-center">
+                        <div class="font-weight-medium text-lg">
+                          {{ getRusSize(variant) }} / {{ getIntSize(variant) }}
+                        </div>
+                        <div class="text-secondary text-sm mt-1">
+                          Код товара: {{ variant.productCode }}
+                        </div>
+                      </VCardText>
+                    </VCard>
+                  </VCol>
+                </VRow>
+              </div>
+
               <div class="mt-6">
                 <VTable class="border" style="border-bottom: 0 !important">
                   <thead>
