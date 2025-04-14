@@ -91,7 +91,9 @@ const isShopPlanDialogOpen = ref(false)
 const isHalykShopSpeedDialogOpen = ref(false)
 const isHalykShopPlanDialogOpen = ref(false)
 const isConfirmRestartBot = ref(false)
+const isConfirmRestartBotHalyk = ref(false)
 const isConfirmRestartSync = ref(false)
+const isConfirmRestartSyncHalyk = ref(false)
 const selectedShopId = ref()
 const selectedShop = ref()
 const isChangePaymentDialogOpen = ref()
@@ -109,9 +111,18 @@ const dialogConfirmationWithPreloader = ref<InstanceType<
   typeof ConfirmationDialogWithLoader
 > | null>(null)
 
+const dialogConfirmationWithPreloaderHalykSync = ref<InstanceType<
+  typeof ConfirmationDialogWithLoader
+> | null>(null)
+
 const dialogConfirmationWithPreloader1 = ref<InstanceType<
   typeof ConfirmationDialogWithLoader
 > | null>(null)
+
+const dialogConfirmationWithPreloaderHalyk = ref<InstanceType<
+  typeof ConfirmationDialogWithLoader
+> | null>(null)
+
 
 const dialogConfirmationFullExportWithPreloader = ref<InstanceType<
   typeof ConfirmationDialogWithLoader
@@ -293,6 +304,24 @@ const confirmRestartBot = async (confirm: boolean) => {
   if (requestStatus) emit('update')
 }
 
+const confirmRestartBotHalyk = async (confirm: boolean) => {
+  if (!confirm) return
+
+  const { requestStatus, data } = <RequestResult>(
+    await sendPost('halyk/shop/product/change-bot-status-all-products', {
+      shopId: selectedShopId.value,
+      isBotEnabled: true,
+      reloadBot: true,
+      isOnSale: true,
+    })
+  )
+
+  if (dialogConfirmationWithPreloaderHalyk.value)
+    dialogConfirmationWithPreloaderHalyk.value.triggerFinishConfirm()
+
+  if (requestStatus) emit('update')
+}
+
 const cleanCache = async (confirm: boolean) => {
   if (!confirm) return
 
@@ -334,6 +363,19 @@ const confirmRestartSync = async (confirm: boolean) => {
 
   if (dialogConfirmationWithPreloader.value)
     dialogConfirmationWithPreloader.value.triggerFinishConfirm()
+}
+
+const confirmRestartSyncHalyk = async (confirm: boolean) => {
+  if (!confirm) return
+
+  const { requestStatus, data } = <RequestResult>(
+    await sendPost('halyk/control/shop/restart-sync', {
+      shopId: selectedShopId.value,
+    })
+  )
+
+  if (dialogConfirmationWithPreloaderHalykSync.value)
+    dialogConfirmationWithPreloaderHalykSync.value.triggerFinishConfirm()
 }
 
 const acceptPartner = async (confirm: boolean) => {
@@ -452,8 +494,20 @@ const triggerRestartBot = (shopId: number) => {
   selectedShopId.value = shopId
 }
 
+const triggerRestartBotHalyk = (shopId: number) => {
+  isConfirmRestartBotHalyk.value = true
+
+  selectedShopId.value = shopId
+}
+
 const triggerRestartSync = (shopId: number) => {
   isConfirmRestartSync.value = true
+
+  selectedShopId.value = shopId
+}
+
+const triggerRestartSyncHalyk = (shopId: number) => {
+  isConfirmRestartSyncHalyk.value = true
 
   selectedShopId.value = shopId
 }
@@ -1500,6 +1554,7 @@ const deleteOldSku = async () => {
                                 </div>
                               </div>
                             </div>
+                            <!-- halyk part -->
                             <div v-else>
                               <div class="text-standart-theme d-flex gap-2">
                                 <div>#{{ shop.id }} {{ shop.name }}</div>
@@ -1546,6 +1601,20 @@ const deleteOldSku = async () => {
                                 >
                                   {{ shop.isSyncOn ? 'Включена' : 'Выключена' }}
                                 </button>
+                              </div>
+                              <div class="mt-1 d-flex gap-2 flex-wrap">
+                                <a
+                                  class="text-link"
+                                  @click="triggerRestartBotHalyk(shop.id)"
+                                  >Перезапустить бота</a
+                                >
+                              </div>
+                              <div class="mt-1 d-flex gap-2 flex-wrap">
+                                <a
+                                  class="text-link"
+                                  @click="triggerRestartSyncHalyk(shop.id)"
+                                  >Перезапустить синхронизацию</a
+                                >
                               </div>
                               <div class="mt-2 d-flex gap-2 flex-wrap">
                                 <div class="text-no-wrap">
@@ -1870,12 +1939,28 @@ const deleteOldSku = async () => {
       @confirm="confirmRestartBot"
     />
     <ConfirmationDialogWithLoader
+      v-model:isDialogVisible="isConfirmRestartBotHalyk"
+      confirmation-msg="Вы уверены что хотите перезапустить бота halyk?"
+      additional-msg="Не пользуйтесь этой функцией слишком часто"
+      additional-color="warning"
+      ref="dialogConfirmationWithPreloaderHalyk"
+      @confirm="confirmRestartBotHalyk"
+    />
+    <ConfirmationDialogWithLoader
       v-model:isDialogVisible="isConfirmRestartSync"
       confirmation-msg="Вы уверены что хотите перезапустить синхронизацию?"
       additional-msg="Синхронизация происходит автоматически каждые полчаса"
       additional-color="warning"
       ref="dialogConfirmationWithPreloader"
       @confirm="confirmRestartSync"
+    />
+    <ConfirmationDialogWithLoader
+      v-model:isDialogVisible="isConfirmRestartSyncHalyk"
+      confirmation-msg="Вы уверены что хотите перезапустить синхронизацию?"
+      additional-msg="Синхронизация происходит автоматически каждые полчаса"
+      additional-color="warning"
+      ref="dialogConfirmationWithPreloaderHalykSync"
+      @confirm="confirmRestartSyncHalyk"
     />
     <ConfirmationDialogWithLoader
       v-model:isDialogVisible="isCleanCacheDialogOpen"
