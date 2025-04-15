@@ -1038,7 +1038,7 @@ const updatePaymentType = (
                           >
                         </div>
                       </div> </VTimelineItem
-                    >z
+                    >
                   </VTimeline>
                 </VCardText>
               </div>
