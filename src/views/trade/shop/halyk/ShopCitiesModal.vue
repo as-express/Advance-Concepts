@@ -3,12 +3,11 @@ import DialogCloseBtn from '@core/components/DialogCloseBtn.vue'
 import PreloaderCircular from '@/views/components/ui/PreloaderCircular.vue'
 import type { RequestResult } from '@/shared/request'
 import senderRequest from '@/shared/request'
-import formatUtils from '@/shared/format.utils'
 import ConfirmationDialog from '@/views/components/ConfirmationDialog.vue'
 
 const props = defineProps<Props>()
 const emit = defineEmits<Emit>()
-const { formatNumber } = formatUtils()
+
 interface Props {
   id: number
 }
@@ -24,6 +23,8 @@ const { sendGet, sendPost } = senderRequest()
 
 interface Emit {
   (e: 'close'): void
+  (e: 'boughtCities'): void
+  (e: 'changeBoughtCities', data: boolean): void
 }
 
 const cityList = ref([])
@@ -81,7 +82,10 @@ const confirmBuyCity = async (isConfirm: boolean) => {
     })
   )
 
-  if (requestStatus) await fetchList()
+  if (requestStatus) {
+    await fetchList()
+    emit('changeBoughtCities', true)
+  }
 }
 
 const confirmDisableCity = async (isConfirm: boolean) => {
@@ -95,7 +99,10 @@ const confirmDisableCity = async (isConfirm: boolean) => {
     })
   )
 
-  if (requestStatus) await fetchList()
+  if (requestStatus) {
+    await fetchList()
+    emit('changeBoughtCities', false)
+  }
 }
 
 const changeMainCity = async (
@@ -146,6 +153,7 @@ const batchEnableCity = async () => {
   if (requestStatus) {
     isPreloaderSendBatch.value = false
     await fetchList()
+    emit('boughtCities')
   }
 }
 </script>

@@ -59,6 +59,18 @@ const resolveDiscountType = (type: string) => {
 
   return '₸'
 }
+
+const boughCities = () => {
+  props.shop.cityPaidQuantity = props.shop.cityQuantity
+}
+
+const changeBoughtCitiesCount = (isBought: boolean) => {
+  if (isBought) {
+    props.shop.cityPaidQuantity = +props.shop.cityPaidQuantity + 1
+  } else {
+    props.shop.cityPaidQuantity = +props.shop.cityPaidQuantity - 1
+  }
+}
 </script>
 
 <template>
@@ -284,6 +296,8 @@ const resolveDiscountType = (type: string) => {
       v-if="isCitiesDialogOpen"
       :id="props.shop.id"
       @close="isCitiesDialogOpen = false"
+      @bought-cities="boughCities"
+      @change-bought-cities="changeBoughtCitiesCount"
     />
     <ShopPlanModal
       v-if="isShopPlanDialogOpen"

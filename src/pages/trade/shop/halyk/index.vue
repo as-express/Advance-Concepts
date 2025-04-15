@@ -697,6 +697,42 @@ const updatePaymentType = (
                         />
                       </div>
                     </VTimelineItem>
+                    <VTimelineItem size="x-small" fill-dot>
+                      <template #icon>
+                        <div class="v-timeline-avatar-wrapper rounded-circle">
+                          <VAvatar size="x-small">
+                            <VIcon
+                              size="16"
+                              icon="tabler-send"
+                              color="secondary"
+                            />
+                          </VAvatar>
+                          <VTooltip
+                            location="top"
+                            transition="scale-transition"
+                            activator="parent"
+                            class="d-flex justify-space-between text-subtitle-2"
+                          >
+                            <span class="font-weight-regular">
+                              {{ $t('pages.shop.fast-update-offer-tooltip') }}
+                            </span>
+                          </VTooltip>
+                        </div>
+                      </template>
+
+                      <div class="d-flex justify-space-between text-subtitle-2">
+                        <span class="font-weight-regular">
+                          {{ $t('pages.shop.fast-update-offer') }}
+                        </span>
+                        <SwitchEditable
+                          v-model:value="row.isFastSending"
+                          api="halyk/shop/update-option"
+                          field="isFastSending"
+                          :payload="{ id: row.id }"
+                          type="switch"
+                        />
+                      </div>
+                    </VTimelineItem>
                   </VTimeline>
                 </VCardText>
               </div>
@@ -1001,8 +1037,8 @@ const updatePaymentType = (
                             }}</a
                           >
                         </div>
-                      </div>
-                    </VTimelineItem>
+                      </div> </VTimelineItem
+                    >z
                   </VTimeline>
                 </VCardText>
               </div>
