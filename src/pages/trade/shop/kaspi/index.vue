@@ -280,7 +280,7 @@ const updateState = async () => {
                         <span class="font-weight-regular">
                           {{ $t('pages.shop.margin-minus-percent') }}
                         </span>
-                        <InputEditable v-model:value="row.minusPercentMargin" append=" %" format="number"
+                        <InputEditable v-model:value="row.minusPercentMargin" append=" %" format="float"
                           field="minusPercentMargin" api="shop/update-option" :payload="{ id: row.id }"
                           not-visible-append-null />
                       </div>
