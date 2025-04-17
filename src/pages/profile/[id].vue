@@ -2,6 +2,7 @@
 import UserBioPanel from '@/views/account/profile/UserBioPanel.vue'
 import UserTabOverview from '@/views/account/profile/UserTabOverview.vue'
 import UserTabSecurity from '@/views/account/profile/UserTabSecurity.vue'
+import ManagerPlan from '@/views/account/profile/plan/ManagerPlan.vue'
 import { getUserData } from '@/app/router/utils'
 import { useI18n } from 'vue-i18n'
 
@@ -23,8 +24,7 @@ const partnerTabs = [
 ]
 
 const getTabsByRole = (role: string) => {
-  if (role === 'PARTNER' || role === 'EMPLOYEE')
-    return partnerTabs
+  if (role === 'PARTNER' || role === 'EMPLOYEE') return partnerTabs
 
   return tabs
 }
@@ -44,15 +44,29 @@ const getTabsByRole = (role: string) => {
         </VTab>
       </VTabs>
 
-      <VWindow v-model="userTab" class="mt-6 disable-tab-transition" :touch="false">
-        <VWindowItem v-if="userData.role === 'PARTNER' || userData.role === 'EMPLOYEE'">
-          <UserTabOverview :referal-percent="userData.referalPercent" :role="userData.role" :user-id="userData.id" />
+      <VWindow
+        v-model="userTab"
+        class="mt-6 disable-tab-transition"
+        :touch="false"
+      >
+        <VWindowItem
+          v-if="userData.role === 'PARTNER' || userData.role === 'EMPLOYEE'"
+        >
+          <UserTabOverview
+            :referal-percent="userData.referalPercent"
+            :role="userData.role"
+            :user-id="userData.id"
+          />
         </VWindowItem>
         {{ $t('') }}
         <VWindowItem>
           <UserTabSecurity />
         </VWindowItem>
       </VWindow>
+    </VCol>
+
+    <VCol v-if="userData.role === 'MANAGER'" cols="12">
+      <ManagerPlan :user-id="userData.id" :role="userData.role" />
     </VCol>
   </VRow>
 </template>
