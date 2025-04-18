@@ -3,6 +3,7 @@ import { ref, onMounted, computed } from 'vue'
 import senderRequest from '@/shared/request'
 import type { RequestResult } from '@/shared/request'
 import FormManagerPlanDialog from '@/views/components/manager/FormPlanDialog.vue'
+import { getUserData } from '@/app/router/utils'
 
 const props = defineProps<{
   userId: number
@@ -19,6 +20,8 @@ const nowTime = now.getTime()
 const formManagerPlanDialog = ref<InstanceType<
   typeof FormManagerPlanDialog
 > | null>(null)
+
+const userData = ref(getUserData())
 
 const getBarHeight = (total: number, plan: number) => {
   if (plan === 0) return '0%'
@@ -145,7 +148,7 @@ onMounted(() => {
   <VRow>
     <VCol cols="12">
       <VCard v-if="managerPlanData && managerPlanData.plans.length > 0">
-        <VCardTitle>
+        <VCardTitle v-if="userData.role === 'MANAGER'">
           <VBtn @click="openFormDialog" color="light-primary" size="small">
             Добавить план продаж</VBtn
           >
@@ -396,7 +399,7 @@ onMounted(() => {
         </VCardText>
       </VCard>
       <VCard v-else>
-        <VCardTitle>
+        <VCardTitle v-if="userData.role === 'MANAGER'">
           <VBtn @click="openFormDialog" color="light-primary" size="small">
             Добавить план продаж</VBtn
           >

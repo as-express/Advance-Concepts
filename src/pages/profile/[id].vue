@@ -6,6 +6,7 @@ import ManagerPlan from '@/views/account/profile/plan/ManagerPlan.vue'
 import { getUserData } from '@/app/router/utils'
 import { useI18n } from 'vue-i18n'
 import senderRequest, { RequestResult } from '@/shared/request'
+import { ref, onMounted, computed } from 'vue'
 
 const { t } = useI18n()
 
@@ -49,22 +50,24 @@ const fetchList = async () => {
   isPreloader.value = false
 }
 
-fetchList()
+onMounted(fetchList)
 
 const getTabsByRole = (role: string) => {
   if (role === 'PARTNER' || role === 'EMPLOYEE') return partnerTabs
 
   return tabs
 }
+
+const currentManagerId = computed(() => selectedManagerId.value)
 </script>
 
 <template>
   <VRow v-if="userData">
-    <VCol cols="12" md="5" lg="4">
+    <VCol cols="12" md="5" lg="4" key="user-bio-panel">
       <UserBioPanel :user-data="userData" />
     </VCol>
 
-    <VCol cols="12" md="7" lg="8">
+    <VCol cols="12" md="7" lg="8" key="user-tabs-col">
       <VTabs v-model="userTab">
         <VTab v-for="tab in getTabsByRole(userData.role)" :key="tab.icon">
           <VIcon :size="18" :icon="tab.icon" class="me-1" />
@@ -72,50 +75,41 @@ const getTabsByRole = (role: string) => {
         </VTab>
       </VTabs>
 
-      <VWindow
-        v-model="userTab"
-        class="mt-6 disable-tab-transition"
-        :touch="false"
-      >
-        <VWindowItem
-          v-if="userData.role === 'PARTNER' || userData.role === 'EMPLOYEE'"
-        >
-          <UserTabOverview
-            :referal-percent="userData.referalPercent"
-            :role="userData.role"
-            :user-id="userData.id"
-          />
-        </VWindowItem>
-        <VWindowItem>
-          <UserTabSecurity />
-        </VWindowItem>
-      </VWindow>
+      <div class="mt-6">
+        <UserTabOverview
+          v-if="userData.role === 'PARTNER' || userData.role === 'EMPLOYEE' && userTab === null"
+          :referal-percent="userData.referalPercent"
+          :role="userData.role"
+          :user-id="userData.id"
+          key="overview-tab"
+        />
+        <UserTabSecurity v-if="userTab !== null" key="security-tab" />
+      </div>
     </VCol>
-    <VCol v-if="userData.role === 'MANAGER'" cols="12">
-      <!-- Если есть право ManagerPlanForm, показываем табы менеджеров -->
+    <VCol
+      v-if="['MANAGER', 'ADMIN', 'SUPERADMIN'].includes(userData.role)"
+      cols="12"
+      key="manager-col"
+    >
       <template
         v-if="$can('ManagerPlanForm', 'ManagerPlan') && managerList.length > 0"
       >
-      <VCard>
-        <VTabs v-model="selectedManagerId">
-          <VTab v-for="tab in managerList" :key="tab.id" :value="tab.id">
-            <span>{{ tab.name }}</span>
-          </VTab>
-        </VTabs>
+        <VCard>
+          <VTabs v-model="selectedManagerId">
+            <VTab v-for="tab in managerList" :key="tab.id" :value="tab.id">
+              <span>{{ tab.name }}</span>
+            </VTab>
+          </VTabs>
 
-        <VWindow
-          v-model="selectedManagerId"
-          class="mt-4 disable-tab-transition"
-          :touch="false"
-        >
-          <VWindowItem
-            v-for="manager in managerList"
-            :key="manager.id"
-            :value="manager.id"
-          >
-            <ManagerPlan :user-id="manager.id" :role="userData.role" />
-          </VWindowItem>
-        </VWindow>
+          <div class="mt-4">
+            <ManagerPlan
+              v-for="manager in managerList"
+              :key="manager.id"
+              :user-id="manager.id"
+              :role="userData.role"
+              v-show="currentManagerId === manager.id"
+            />
+          </div>
         </VCard>
       </template>
 
@@ -123,6 +117,7 @@ const getTabsByRole = (role: string) => {
         v-else-if="!$can('ManagerPlanForm', 'ManagerPlan')"
         :user-id="userData.id"
         :role="userData.role"
+        key="single-manager-plan"
       />
     </VCol>
   </VRow>
