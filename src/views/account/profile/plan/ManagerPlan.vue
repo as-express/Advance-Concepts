@@ -2,6 +2,7 @@
 import { ref, onMounted, computed } from 'vue'
 import senderRequest from '@/shared/request'
 import type { RequestResult } from '@/shared/request'
+import FormManagerPlanDialog from '@/views/components/manager/FormPlanDialog.vue'
 
 const props = defineProps<{
   userId: number
@@ -15,6 +16,9 @@ const loading = ref(false)
 const selectedPlan = ref<any | null>(null)
 const now = new Date()
 const nowTime = now.getTime()
+const formManagerPlanDialog = ref<InstanceType<
+  typeof FormManagerPlanDialog
+> | null>(null)
 
 const getBarHeight = (total: number, plan: number) => {
   if (plan === 0) return '0%'
@@ -65,7 +69,8 @@ const isFutureWeek = (week: any) => {
 const monthNewPlan = computed(
   () =>
     selectedPlan.value?.weekPlans.reduce(
-      (sum, week) => sum + week.newPaymentPlan,
+      (sum: number, week: { newPaymentPlan: number }) =>
+        sum + week.newPaymentPlan,
       0,
     ) || 0,
 )
@@ -73,7 +78,8 @@ const monthNewPlan = computed(
 const monthNewActual = computed(
   () =>
     selectedPlan.value?.weekPlans.reduce(
-      (sum, week) => sum + week.newPaymentsTotal,
+      (sum: number, week: { newPaymentsTotal: number }) =>
+        sum + week.newPaymentsTotal,
       0,
     ) || 0,
 )
@@ -81,7 +87,8 @@ const monthNewActual = computed(
 const monthOldPlan = computed(
   () =>
     selectedPlan.value?.weekPlans.reduce(
-      (sum, week) => sum + week.oldPaymentsPlan,
+      (sum: number, week: { oldPaymentsPlan: number }) =>
+        sum + week.oldPaymentsPlan,
       0,
     ) || 0,
 )
@@ -89,32 +96,44 @@ const monthOldPlan = computed(
 const monthOldActual = computed(
   () =>
     selectedPlan.value?.weekPlans.reduce(
-      (sum, week) => sum + week.oldPaymentsTotal,
+      (sum: number, week: { oldPaymentsTotal: number }) =>
+        sum + week.oldPaymentsTotal,
       0,
     ) || 0,
 )
 
-const calculatePercentageWithOver = (total, plan) => {
+const calculatePercentageWithOver = (total: number, plan: number) => {
   if (plan === 0) return '0'
   const percentage = (total / plan) * 100
   return Math.round(percentage)
 }
 
-const calculateOver = (total, plan) => {
+const calculateOver = (total: number, plan: number) => {
   if (plan === 0) return 0
   return Math.max(Math.round((total / plan) * 100 - 100), 0)
 }
 
-const formatNumber = (num) => {
+const formatNumber = (num: number) => {
   return new Intl.NumberFormat('ru-RU').format(num)
 }
 
-const getProgressEmoji = (total, plan) => {
+const getProgressEmoji = (total: number, plan: number) => {
   const percentage = calculatePercentage(total, plan)
   if (plan === 0) return ''
   if (percentage < 80) return '🏃'
   if (percentage >= 100) return '🏆'
   return '👍'
+}
+
+const openFormDialog = () => {
+  if (formManagerPlanDialog.value) {
+    formManagerPlanDialog.value.openHistoryDialog()
+  }
+}
+const closeFormDialog = () => {
+  if (formManagerPlanDialog.value) {
+    formManagerPlanDialog.value.closeHistoryDialog()
+  }
 }
 
 onMounted(() => {
@@ -127,7 +146,17 @@ onMounted(() => {
     <VCol cols="12">
       <VCard v-if="managerPlanData && managerPlanData.plans.length > 0">
         <VCardTitle>
-          План по менеджеру: <strong>{{ managerPlanData.managerName }}</strong>
+          <VBtn @click="openFormDialog" color="light-primary" size="small">
+            Добавить план продаж</VBtn
+          >
+        </VCardTitle>
+        <VCardTitle>
+          <div class="d-flex gap-4 align-center">
+            <div>
+              План по менеджеру:
+              <strong>{{ managerPlanData.managerName }}</strong>
+            </div>
+          </div>
         </VCardTitle>
 
         <div>
@@ -366,7 +395,22 @@ onMounted(() => {
           </div>
         </VCardText>
       </VCard>
+      <VCard v-else>
+        <VCardTitle>
+          <VBtn @click="openFormDialog" color="light-primary" size="small">
+            Добавить план продаж</VBtn
+          >
+        </VCardTitle>
+        <VCardText class="mt-4"
+          ><strong>Пока нет созданных планов продаж</strong></VCardText
+        >
+      </VCard>
     </VCol>
+    <FormManagerPlanDialog
+      :manager-id="props.userId"
+      @fetchList="getManagerStats"
+      ref="formManagerPlanDialog"
+    />
   </VRow>
 </template>
 
