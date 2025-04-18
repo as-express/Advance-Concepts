@@ -23,26 +23,25 @@ const isDialogVisible = ref(true)
 const isPreloader = ref(true)
 const isPreloaderForm = ref(false)
 
-const {
-  sendGet,
-  sendPost,
-} = senderRequest()
+const { sendGet, sendPost } = senderRequest()
 
 const selectedWalletId = ref(null)
 const sum = ref(null)
 const isBonus = ref(false)
+const isNewPayment = ref(false)
 const comment = ref('')
 const walletList = ref([])
 
 const fetchList = async () => {
   isPreloader.value = true
 
-  const { requestStatus, data } = <RequestResult> await sendGet('/control/finance/wallet/get-list', {})
+  const { requestStatus, data } = <RequestResult>(
+    await sendGet('/control/finance/wallet/get-list', {})
+  )
   if (requestStatus) {
     const { list } = data
 
-    if (list)
-      walletList.value = list
+    if (list) walletList.value = list
   }
   isPreloader.value = false
 }
@@ -58,13 +57,16 @@ const refVForm = ref<VForm>()
 const sendForm = async () => {
   isPreloaderForm.value = true
 
-  const { requestStatus } = <RequestResult> await sendPost('/control/finance/transaction/refill-partner-balance', {
-    walletId: selectedWalletId.value,
-    sum: sum.value,
-    isBonus: isBonus.value,
-    comment: comment.value,
-    transactionPartnerId: props.id,
-  })
+  const { requestStatus } = <RequestResult>(
+    await sendPost('/control/finance/transaction/refill-partner-balance', {
+      walletId: selectedWalletId.value,
+      sum: sum.value,
+      isBonus: isBonus.value,
+      isNewPayment: isNewPayment.value,
+      comment: comment.value,
+      transactionPartnerId: props.id,
+    })
+  )
 
   if (requestStatus) {
     emit('updateRows')
@@ -75,11 +77,9 @@ const sendForm = async () => {
 }
 
 const onSubmit = () => {
-  refVForm.value?.validate()
-    .then(({ valid: isValid }) => {
-      if (isValid)
-        return sendForm()
-    })
+  refVForm.value?.validate().then(({ valid: isValid }) => {
+    if (isValid) return sendForm()
+  })
 }
 </script>
 
@@ -91,11 +91,8 @@ const onSubmit = () => {
     max-width="600"
     :content-class="'overflow-auto'"
   >
-    <DialogCloseBtn @click="close" class="dialog-close-btn"/>
-    <VForm
-      ref="refVForm"
-      @submit.prevent="onSubmit"
-    >
+    <DialogCloseBtn @click="close" class="dialog-close-btn" />
+    <VForm ref="refVForm" @submit.prevent="onSubmit">
       <VCard>
         <VCardItem class="pb-5">
           <VCardTitle>Пополнение баланса</VCardTitle>
@@ -118,10 +115,7 @@ const onSubmit = () => {
                   :class="selectedWalletId === wallet.id ? 'active' : ''"
                   @click="selectedWalletId = wallet.id"
                 >
-                  <VRadio
-                    inline
-                    :value="wallet.id"
-                  />
+                  <VRadio inline :value="wallet.id" />
                   <div class="w-100">
                     <div class="d-flex justify-space-between">
                       <h5 class="text-base font-weight-medium">
@@ -147,10 +141,7 @@ const onSubmit = () => {
                 color="error"
                 label="Является компенсацией / корректировкой"
               />
-              <div
-                v-if="isBonus"
-                class="mt-2"
-              >
+              <div v-if="isBonus" class="mt-2">
                 <p>Обоснование</p>
                 <VTextField
                   v-model="comment"
@@ -159,12 +150,14 @@ const onSubmit = () => {
                   :rules="[requiredValidator]"
                 />
               </div>
+              <VCheckbox
+                v-model="isNewPayment"
+                color="success"
+                label="Новая оплата"
+              />
             </VCol>
           </VRow>
-          <PreloaderCircular
-            v-else
-            class="pa-4"
-          />
+          <PreloaderCircular v-else class="pa-4" />
         </VCardText>
 
         <VDivider />
@@ -173,15 +166,8 @@ const onSubmit = () => {
           v-if="!isPreloader"
           class="d-flex justify-end flex-wrap gap-3 pt-5"
         >
-          <SubmitBtn
-            btn-text="Пополнить"
-            :preloader="isPreloaderForm"
-          />
-          <VBtn
-            color="secondary"
-            variant="tonal"
-            @click="close"
-          >
+          <SubmitBtn btn-text="Пополнить" :preloader="isPreloaderForm" />
+          <VBtn color="secondary" variant="tonal" @click="close">
             Закрыть
           </VBtn>
         </VCardText>
@@ -198,7 +184,7 @@ const onSubmit = () => {
 }
 
 .dialog-close-btn {
-  margin-right: 10px; 
+  margin-right: 10px;
   margin-top: 10px;
 }
 
