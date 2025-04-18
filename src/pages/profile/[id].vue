@@ -28,10 +28,8 @@ const partnerTabs = [
 ]
 
 const managerList = ref([])
-const managerTabs = ref([])
-
 const fetchList = async () => {
-  if (userData.value.role !== 'MANAGER') return
+  if (!['MANAGER', 'ADMIN', 'SUPERADMIN'].includes(userData.value.role)) return
 
   isPreloader.value = true
 
@@ -77,7 +75,10 @@ const currentManagerId = computed(() => selectedManagerId.value)
 
       <div class="mt-6">
         <UserTabOverview
-          v-if="userData.role === 'PARTNER' || userData.role === 'EMPLOYEE' && userTab === null"
+          v-if="
+            userData.role === 'PARTNER' ||
+            (userData.role === 'EMPLOYEE' && userTab === null)
+          "
           :referal-percent="userData.referalPercent"
           :role="userData.role"
           :user-id="userData.id"
@@ -114,7 +115,9 @@ const currentManagerId = computed(() => selectedManagerId.value)
       </template>
 
       <ManagerPlan
-        v-else-if="!$can('ManagerPlanForm', 'ManagerPlan')"
+        v-else-if="
+          !$can('ManagerPlanForm', 'ManagerPlan') && userData.role === 'MANAGER'
+        "
         :user-id="userData.id"
         :role="userData.role"
         key="single-manager-plan"

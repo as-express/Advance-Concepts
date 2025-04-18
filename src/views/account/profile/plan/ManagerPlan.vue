@@ -148,7 +148,12 @@ onMounted(() => {
   <VRow>
     <VCol cols="12">
       <VCard v-if="managerPlanData && managerPlanData.plans.length > 0">
-        <VCardTitle v-if="userData.role === 'MANAGER'">
+        <VCardTitle
+          v-if="
+            $can('ManagerPlanForm', 'ManagerPlan') &&
+            userData.role === 'MANAGER'
+          "
+        >
           <VBtn @click="openFormDialog" color="light-primary" size="small">
             Добавить план продаж</VBtn
           >
@@ -399,7 +404,12 @@ onMounted(() => {
         </VCardText>
       </VCard>
       <VCard v-else>
-        <VCardTitle v-if="userData.role === 'MANAGER'">
+        <VCardTitle
+          v-if="
+            $can('ManagerPlanForm', 'ManagerPlan') &&
+            userData.role === 'MANAGER'
+          "
+        >
           <VBtn @click="openFormDialog" color="light-primary" size="small">
             Добавить план продаж</VBtn
           >
