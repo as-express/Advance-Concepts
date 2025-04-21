@@ -112,7 +112,9 @@
             <VListItem v-if="props.shop.isKaspiReviewsOn">
               <VListItemTitle
                 >Подвязанный номер:
-                <VChip :color="'info'">{{ data.isActiveNumber ? 'Авторизован' : 'Не авторизован' }}</VChip>
+                <VChip :color="'info'">{{
+                  data.isActiveNumber ? 'Авторизован' : 'Не авторизован'
+                }}</VChip>
               </VListItemTitle>
             </VListItem>
             <VDivider />
@@ -138,7 +140,7 @@
                   style="text-decoration: none"
                 >
                   <VChip color="info" class="ml-2 cursor-pointer" label>
-                    {{ data.externalXmlLink }}
+                    Ссылка
                   </VChip>
                 </a>
               </VListItemTitle>
