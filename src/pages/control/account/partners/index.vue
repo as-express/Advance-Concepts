@@ -103,6 +103,7 @@ const isFullSyncOn = ref()
 const isFullSyncVisible = ref(false)
 const isFullExportDialogVisible = ref(false)
 const isCleanCacheDialogOpen = ref(false)
+const isCleanCacheDialogOpenHalyk = ref(false)
 const isDeleteWaitingMessagesDialogOpen = ref(false)
 
 const selectedPartnerId = ref()
@@ -129,6 +130,9 @@ const dialogConfirmationFullExportWithPreloader = ref<InstanceType<
 > | null>(null)
 
 const dialogConfirmationCacheCleanWithPreloader = ref(
+  <InstanceType<typeof ConfirmationDialogWithLoader> | null>null,
+)
+const dialogConfirmationCacheCleanWithPreloaderHalyk = ref(
   <InstanceType<typeof ConfirmationDialogWithLoader> | null>null,
 )
 
@@ -246,6 +250,7 @@ const selectEntity = (
     isHalykShopSpeedDialogOpen.value = true
   else if (type === 'halykShopPlanModal') isHalykShopPlanDialogOpen.value = true
   else if (type === 'cleanCache') isCleanCacheDialogOpen.value = true
+  else if (type === 'cleanCacheHalyk') isCleanCacheDialogOpenHalyk.value = true
   else if (type === 'deleteWaitingMessages')
     isDeleteWaitingMessagesDialogOpen.value = true
   else isConfirmAcceptDialogOpen.value = true
@@ -333,6 +338,21 @@ const cleanCache = async (confirm: boolean) => {
 
   if (dialogConfirmationCacheCleanWithPreloader.value)
     dialogConfirmationCacheCleanWithPreloader.value.triggerFinishConfirm()
+
+  if (requestStatus) emit('update')
+}
+
+const cleanCacheHalyk = async (confirm: boolean) => {
+  if (!confirm) return
+
+  const { requestStatus, data } = <RequestResult>(
+    await sendPost('halyk/control/shop/clean-cache', {
+      shopId: +selectedId.value,
+    })
+  )
+
+  if (dialogConfirmationCacheCleanWithPreloaderHalyk.value)
+    dialogConfirmationCacheCleanWithPreloaderHalyk.value.triggerFinishConfirm()
 
   if (requestStatus) emit('update')
 }
@@ -1616,6 +1636,15 @@ const deleteOldSku = async () => {
                                   >Перезапустить синхронизацию</a
                                 >
                               </div>
+                              <div class="mt-1 d-flex gap-2 flex-wrap">
+                                <a
+                                  class="text-link"
+                                  @click="
+                                    selectEntity(shop.id, 'cleanCacheHalyk', row.id)
+                                  "
+                                  >Очистить кэш</a
+                                >
+                              </div>
                               <div class="mt-2 d-flex gap-2 flex-wrap">
                                 <div class="text-no-wrap">
                                   Товары с ботом:
@@ -1970,6 +1999,15 @@ const deleteOldSku = async () => {
       btn-text="Очистить"
       ref="dialogConfirmationCacheCleanWithPreloader"
       @confirm="cleanCache"
+    />
+    <ConfirmationDialogWithLoader
+      v-model:isDialogVisible="isCleanCacheDialogOpenHalyk"
+      confirmation-msg="Вы уверены что хотите очистить кэш?"
+      additional-msg="Боту понадобится время, чтобы выставить уровни демпинга на товары"
+      additional-color="warning"
+      btn-text="Очистить"
+      ref="dialogConfirmationCacheCleanWithPreloaderHalyk"
+      @confirm="cleanCacheHalyk"
     />
     <ConfirmationDialogWithLoader
       v-model:isDialogVisible="isDeleteWaitingMessagesDialogOpen"
