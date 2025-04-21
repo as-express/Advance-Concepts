@@ -4,6 +4,7 @@ import senderRequest from '@/shared/request'
 import type { RequestResult } from '@/shared/request'
 import FormManagerPlanDialog from '@/views/components/manager/FormPlanDialog.vue'
 import { getUserData } from '@/app/router/utils'
+import formatUtils from '@/shared/format.utils'
 
 const props = defineProps<{
   userId: number
@@ -116,9 +117,7 @@ const calculateOver = (total: number, plan: number) => {
   return Math.max(Math.round((total / plan) * 100 - 100), 0)
 }
 
-const formatNumber = (num: number) => {
-  return new Intl.NumberFormat('ru-RU').format(num)
-}
+const { formatDecimalNumber } = formatUtils()
 
 const getProgressEmoji = (total: number, plan: number) => {
   const percentage = calculatePercentage(total, plan)
@@ -193,22 +192,22 @@ onMounted(() => {
             <div class="stats-row">
               <div class="stat-item">
                 <span class="stat-label">Новые (план):</span>
-                <span class="stat-value">{{ formatNumber(monthNewPlan) }}</span>
+                <span class="stat-value">{{ formatDecimalNumber(monthNewPlan) }}</span>
               </div>
               <div class="stat-item">
                 <span class="stat-label">Новые (факт):</span>
                 <span class="stat-value text-success">{{
-                  formatNumber(monthNewActual)
+                  formatDecimalNumber(monthNewActual)
                 }}</span>
               </div>
               <div class="stat-item">
                 <span class="stat-label">Старые (план):</span>
-                <span class="stat-value">{{ formatNumber(monthOldPlan) }}</span>
+                <span class="stat-value">{{ formatDecimalNumber(monthOldPlan) }}</span>
               </div>
               <div class="stat-item">
                 <span class="stat-label">Старые (факт):</span>
                 <span class="stat-value text-success">{{
-                  formatNumber(monthOldActual)
+                  formatDecimalNumber(monthOldActual)
                 }}</span>
               </div>
             </div>
@@ -282,9 +281,9 @@ onMounted(() => {
                         </div>
                       </div>
                     </template>
-                    <span>План: {{ formatNumber(week.newPaymentPlan) }}</span
+                    <span>План: {{ formatDecimalNumber(week.newPaymentPlan) }}</span
                     ><br />
-                    <span>Факт: {{ formatNumber(week.newPaymentsTotal) }}</span
+                    <span>Факт: {{ formatDecimalNumber(week.newPaymentsTotal) }}</span
                     ><br />
                     <span
                       v-if="
@@ -349,9 +348,9 @@ onMounted(() => {
                         </div>
                       </div>
                     </template>
-                    <span>План: {{ formatNumber(week.oldPaymentsPlan) }}</span
+                    <span>План: {{ formatDecimalNumber(week.oldPaymentsPlan) }}</span
                     ><br />
-                    <span>Факт: {{ formatNumber(week.oldPaymentsTotal) }}</span
+                    <span>Факт: {{ formatDecimalNumber(week.oldPaymentsTotal) }}</span
                     ><br />
                     <span
                       v-if="
