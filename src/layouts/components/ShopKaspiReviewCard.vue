@@ -44,8 +44,13 @@ const isShowShopNumbers = ref(false)
 const selectedCompletedMessageDelay = ref(null)
 const selectedInteralForMessages = ref(null)
 const isDeleteWaitingMessagesDialogOpen = ref(false)
+const isDeleteWaitingMessagesWithStatusDialog = ref(false)
+const selectedMessageStatusToUpdate = ref()
 const isPreloaderDeleteWaiting = ref(false)
 const dialogConfirmationDeleteWaitingMessagesWithPreloader = ref(
+  <InstanceType<typeof ConfirmationDialogWithLoader> | null>null,
+)
+const dialogConfirmationDeleteWaitingMessagesWithStatusPreloader = ref(
   <InstanceType<typeof ConfirmationDialogWithLoader> | null>null,
 )
 const orderStatuses = ref([]);
@@ -140,6 +145,22 @@ const deleteMessages = async (confirm: boolean) => {
   fetchShopStats()
 }
 
+const deleteMessagesWithStatus = async (confirm: boolean) => {
+  if (!confirm) return
+
+  const { requestStatus, data } = <RequestResult>(
+    await sendPost('control/shop/delete-waiting-messages-with-status', {
+      shopId: props.shop.id,
+      status: selectedMessageStatusToUpdate.value,
+    })
+  )
+
+  if (dialogConfirmationDeleteWaitingMessagesWithStatusPreloader.value)
+  dialogConfirmationDeleteWaitingMessagesWithStatusPreloader.value.triggerFinishConfirm()
+
+  fetchShopStats()
+}
+
 const handleMessageStatusPermission = async (value, isChecked) => {
   isPreloader.value = true
 
@@ -153,6 +174,8 @@ const handleMessageStatusPermission = async (value, isChecked) => {
       orderStatuses.value.push(value)
     }
   } else {
+    isDeleteWaitingMessagesWithStatusDialog.value = true
+    selectedMessageStatusToUpdate.value = value
     await sendPost('control/shop/update-messages-statuses', {
       shopId: props.shop.id,
       allowedStatus: value,
@@ -417,5 +440,13 @@ onMounted(() => {
     btn-text="Удалить"
     ref="dialogConfirmationDeleteWaitingMessagesWithPreloader"
     @confirm="deleteMessages"
+  />
+  <ConfirmationDialogWithLoader
+    v-model:isDialogVisible="isDeleteWaitingMessagesWithStatusDialog"
+    confirmation-msg="Хотите удалить сообщения с этим статусом в очереди?"
+    additional-color="warning"
+    btn-text="Удалить"
+    ref="dialogConfirmationDeleteWaitingMessagesWithStatusPreloader"
+    @confirm="deleteMessagesWithStatus"
   />
 </template>
