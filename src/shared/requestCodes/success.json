@@ -237,6 +237,11 @@
     "icon": "success",
     "text": "Можно увидеть в разделе KASPI отзывы"
   },
+  "SUCCESS_UPDATED_MESSAGE_STATUS_PERMISSION": {
+    "toast": true,
+    "title": "Разрешение для статуса сообщения успешно обновлено",
+    "icon": "success"
+  },
   "SUCCESS_KASPI_REVIEW_INSTRUCTION_ADDED": {
     "toast": true,
     "title": "Инструкция добавлена",
