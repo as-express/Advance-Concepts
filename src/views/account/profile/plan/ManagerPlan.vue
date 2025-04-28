@@ -72,11 +72,7 @@ const isFutureWeek = (week: any) => {
 
 const monthNewPlan = computed(
   () =>
-    selectedPlan.value?.weekPlans.reduce(
-      (sum: number, week: { newPaymentPlan: number }) =>
-        sum + week.newPaymentPlan,
-      0,
-    ) || 0,
+    selectedPlan.value?.newPaymentPlan || 0,
 )
 
 const monthNewActual = computed(
@@ -90,11 +86,7 @@ const monthNewActual = computed(
 
 const monthOldPlan = computed(
   () =>
-    selectedPlan.value?.weekPlans.reduce(
-      (sum: number, week: { oldPaymentsPlan: number }) =>
-        sum + week.oldPaymentsPlan,
-      0,
-    ) || 0,
+    selectedPlan.value?.oldPaymentsPlan || 0,
 )
 
 const monthOldActual = computed(
