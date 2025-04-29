@@ -44,7 +44,9 @@ getShops()
             <VAvatar size="32">
               <VImg :src="KaspiLogo" alt="Kaspi" />
             </VAvatar>
-            Отзывы KASPI - автоматизируют процесс обратной связи с вашим
+            <span class="text-wrap">
+              Отзывы KASPI - автоматизируют процесс обратной связи с вашим
+            </span>
             </VCardTitle>
         </VCard>
       </VCol>
