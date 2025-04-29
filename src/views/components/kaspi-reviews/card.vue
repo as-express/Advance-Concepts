@@ -13,7 +13,7 @@ const props = defineProps<{
 const resolveStatus = (status: string) => {
   if (status === 'COMPLETED') return { text: 'Выдан', color: 'success' }
 
-  if (status === 'CANCELLED') return { text: 'Отменен', color: 'secondary' }
+  if (status === 'CANCELLED') return { text: 'Отменен', color: 'error' }
 
   if (status === 'ACCEPTED_BY_MERCHANT')
     return { text: 'Принят', color: 'info' }
@@ -58,7 +58,7 @@ const message = props.message
       <b>Телефон:</b> {{ message.customerCellPhone }}
     </div>
     <p
-      class="mb-0 mt-2 font-weight-medium"
+      class="auth-bg mt-2 pa-3 font-weight-medium rounded-lg"
       v-html="message.text.replace(/%0A/g, '<br>').replace(/\n/g, '<br>')"
     ></p>
     <div class="mt-2 d-flex gap-2">
@@ -83,7 +83,7 @@ const message = props.message
       <div v-else @click="message.isShow = false">Свернуть</div>
     </div>
     <div v-if="message.isShow">
-      <div v-for="item in message.messages" class="box">
+      <div v-for="item in message.messages" class="">
         <div
           :class="item.status === MessageStatus.SENT ? 'person-b' : 'person-a'"
         >
@@ -91,12 +91,15 @@ const message = props.message
             class="message mt-2"
             :class="item.status === MessageStatus.SENT ? 'auth-bg' : 'auth-bg'"
           >
-            {{ item.text.replace(/%0A/g, '\n') }}
+          <p
+            v-html="item.text.replace(/%0A/g, '<br>').replace(/\n/g, '<br>')"
+          ></p>
             <BaseFormatDate
               v-if="item.sentDate"
               class="text-sm text-secondary"
               :date="item.sentDate"
             />
+            <div class="text-sm text-secondary" v-else>⏳ Сообщение ожидает отправки...</div>
           </div>
         </div>
       </div>
@@ -146,7 +149,7 @@ const message = props.message
 }
 .person-b .message {
   margin-left: 100px;
-  text-align: right;
+  text-align: left;
 }
 .message svg {
   height: 26px;
