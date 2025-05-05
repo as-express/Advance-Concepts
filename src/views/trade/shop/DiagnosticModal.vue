@@ -51,11 +51,11 @@
               </VListItemTitle>
             </VListItem>
 
-            <VListItem v-if="data.isUseXml15">
+            <VListItem v-if="data.isUseXml">
               <VListItemTitle
-                >Последняя отправка XML 15:
+                >Последняя отправка XML:
                 <VChip color="info"
-                  >{{ data.lastSentXml15 ? data.lastSentXml15 : 'Давно' }}
+                  >{{ data.lastSentXml ? formatNumberToDate(data.lastSentXml)  : 'Давно' }}
                 </VChip>
               </VListItemTitle>
             </VListItem>
@@ -226,6 +226,18 @@ const updateFunctions = async () => {
     emit('update')
   }
   isPreloader.value = false
+}
+
+const formatNumberToDate = (timestamp: string) => {
+  const date = new Date(parseInt(timestamp));
+
+  return date.toLocaleString('ru-RU', {
+    day: '2-digit',
+    month: '2-digit',
+    year: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+  });
 }
 updateFunctions()
 </script>
