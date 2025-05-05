@@ -56,6 +56,7 @@ const filter = {
   city: [],
   offerStatus: [],
   botStatus: [],
+  marginStatus: [],
   marginType: [],
   downPrice: [],
   upPrice: [],
