@@ -1,5 +1,4 @@
 <script lang="ts" setup>
-import { VForm } from 'vuetify/components'
 import DialogCloseBtn from '@core/components/DialogCloseBtn.vue'
 import SubmitBtn from '@/views/components/ui/buttons/SubmitBtn.vue'
 import type { RequestResult } from '@/shared/request'
@@ -11,8 +10,19 @@ interface Props {
 
 const props = defineProps<Props>()
 const emit = defineEmits<Emit>()
-const notFoundMessage = ref(false)
-
+const tableParams = {
+    search: "",
+    filter: {},
+    pagination: {
+        perPage: 1,
+        currentPage: 1
+    },
+    sort: {
+        sortBy: "id",
+        isSortDesc: true
+    },
+    shopId: props.id
+}
 const { sendGet, sendPost } = senderRequest()
 
 interface Emit {
@@ -20,10 +30,15 @@ interface Emit {
   (e: 'update'): void
 }
 
-const refVForm = ref<VForm>()
 const product = ref(null)
 const isPreloader = ref(false)
 const isDialogVisible = true
+const searchText = ref('') 
+
+watch(searchText, (val) => {
+  tableParams.search = val
+  if (val) searchProducts()
+})
 
 
 const formData = ref({
@@ -46,28 +61,48 @@ const IS_ONSALE_TYPE = [
 const close = () => emit('close')
 
 const form = async () => {
-  notFoundMessage.value = false;
+  if(!product.value) return
   isPreloader.value = true
   const {requestStatus, data} = <RequestResult> await sendPost('shop/product/one-product-sync', {
     shopId: props.id,
-    ...formData.value,
+    sku: product.value.sku,
+    isOnSale: product.value.isOnSale
   })
 
   if (requestStatus) {
-    formData.value.sku = ''
-
-    if( data.entity )product.value = data.entity
-    else notFoundMessage.value = true;
+    tableParams.search = ''
+    product.value = null
+    searchText.value = ''
   } 
   isPreloader.value = false
 }
 
 const onSubmit = () => {
-  refVForm.value?.validate()
-    .then(({ valid: isValid }) => {
-      if (isValid)
-        form()
-    })
+  if(product.value && product.value.sku){
+    form()
+  }
+}
+
+
+const searchProducts = async () => {
+  isPreloader.value = true
+
+
+  const { requestStatus, data } = <RequestResult>(
+    await sendGet('shop/product/get-list', { ...tableParams })
+  )
+
+  if (requestStatus) {
+    product.value = data.list[0]
+  }
+
+  isPreloader.value = false
+}
+
+const handleClearSearch = () => {
+  searchText.value = ''
+  tableParams.search = ''
+  product.value = null
 }
 
 </script>
@@ -84,64 +119,80 @@ const onSubmit = () => {
 
       <VCard>
         <VCardItem class="pb-5">
-          <VCardTitle>Точечно синхронизировать товар</VCardTitle>
+          <VCardTitle class="text-wrap">Точечно синхронизировать товар</VCardTitle>
         </VCardItem>
         <VDivider />
         <VCardText
           style="max-height: 350px;"
         >
-          <VForm
-            ref="refVForm"
-            @submit.prevent="onSubmit"
-          >
-            <VRow>
-              <VCol
-                cols="12"
-                md="12"
-              >
-                <!-- <VRadioGroup
-                  v-model="formData.isOnSale"
-                  inline
-                >
-                  <VRadio
-                    v-for="radio in IS_ONSALE_TYPE"
-                    :key="radio.label"
-                    :label="radio.label"
-                    :value="radio.value"
-                  />
-                </VRadioGroup> -->
-              </VCol>
-              <VCol
-                cols="12"
-                md="12"
-              >
-                <VTextField
-                  v-model="formData.sku"
-                  label="SKU - артикул"
-                />
-              </VCol>
-              <VCol
-                cols="12"
-                md="12"
-                class="d-flex gap-4"
-              >
-                <SubmitBtn :preloader="isPreloader" btn-text="Синхронизировать" />
-              </VCol>
-            </VRow>
-          </VForm>
+          <VRow>
+            <VCol
+              cols="12"
+              md="12"
+            >
+              <VTextField
+                v-model="searchText"
+                prepend-inner-icon="tabler-search"
+                placeholder="Поиск по названию, артикулу, категории, бренду"
+                clearable
+                @click:clear="handleClearSearch"
+              />
+            </VCol>
+          </VRow>
         </VCardText>
         <VDivider />
-        <VCard  v-if="product" class="flex flex-col gap-1 my-3 mx-4 rounded border border-slate-500 py-2 px-4">
-            <div > Артикул: <b>{{ product.sku }}</b></div>
-            <div > Название: <b>{{ product.masterTitle }}</b></div>
-            <div > Продукт ID: <b>{{ product.productId }}</b></div>
-            <div :class="product.isOnSale? 'text-green-400': 'text-red-400'"> {{ product.isOnSale? "на продаже": "в архиве"}}</div>  
+        <VCard
+          v-if="product"
+          class="my-3 mx-4 rounded border border-slate-300 py-3 px-4"
+        >
+          <div class="flex items-start gap-3">
+            <VImg
+              :src="product.thumbnailUrl"
+              alt="Product Thumbnail"
+              width="60"
+              height="60"
+              class="rounded-sm border"
+              cover
+            />
+            <div class="flex flex-col text-sm w-full">
+              <div class="text-xs text-gray-500 text-wrap">Артикул: <b>{{ product.sku }}</b></div>
+              <div class="truncate text-wrap">Название: <b>{{ product.productName }}</b></div>
+              <div class="text-wrap">Бренд: <b>{{ product.brandName }}</b></div>
+
+              <div>
+                <div class="text-wrap">Product ID: <b>{{ product.productId }}</b></div>
+              </div>
+
+              <div
+                :class="product.isOnSale ? 'text-green-600' : 'text-red-500'"
+                class="font-medium mt-1"
+              >
+                {{ product.isOnSale ? "в продаже" : "в архиве" }}
+              </div>
+             
+            </div>
+          </div>
+          <VRow>
+                <VCol
+                  cols="12"
+                  md="6"
+                  class="mt-2"
+                >
+                  <SubmitBtn @click="onSubmit" :preloader="isPreloader" btn-text="Синхронизировать" />
+                </VCol>
+              </VRow>
         </VCard>
-        <div class="text-red-400 w-full text-center my-3" v-if="notFoundMessage"> Не найдено </div>
+        <div
+          v-else
+          class="my-3 mx-4 min-h-[150px] border border-dashed border-gray-300 rounded"
+        >
+        <div v-if="isPreloader" class="text-center pa-10">
+          <VProgressCircular indeterminate color="primary" />
+        </div>
+        </div>
         <VDivider />
 
         <VCardText
-          v-if="!isPreloader"
           class="d-flex justify-end"
         >
           <VBtn
