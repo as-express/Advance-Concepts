@@ -44,7 +44,9 @@ getShops()
             <VAvatar size="32">
               <VImg :src="KaspiLogo" alt="Kaspi" />
             </VAvatar>
-            Рассылка по заказам KASPI - кастомная рассылка по вашим выданным заказам до 30 дней
+            <span class="text-wrap">
+              Рассылка по заказам KASPI - выбирайте нужные заказы и мгновенно отправляйте клиентам сообщения
+            </span>
           </VCardTitle>
         </VCard>
       </VCol>

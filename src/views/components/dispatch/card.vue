@@ -59,7 +59,7 @@ const message = props.message
       <b>Телефон:</b> {{ message.customerCellPhone }}
     </div>
     <p
-      class="mb-0 mt-2 font-weight-medium"
+      class="auth-bg mt-2 pa-3 font-weight-medium rounded-lg"
       v-html="message.text.replace(/%0A/g, '<br>').replace(/\n/g, '<br>')"
     ></p>
     <div class="mt-2 d-flex gap-2">

@@ -44,10 +44,25 @@ const isShowShopNumbers = ref(false)
 const selectedCompletedMessageDelay = ref(null)
 const selectedInteralForMessages = ref(null)
 const isDeleteWaitingMessagesDialogOpen = ref(false)
+const isDeleteWaitingMessagesWithStatusDialog = ref(false)
+const selectedMessageStatusToUpdate = ref()
 const isPreloaderDeleteWaiting = ref(false)
 const dialogConfirmationDeleteWaitingMessagesWithPreloader = ref(
   <InstanceType<typeof ConfirmationDialogWithLoader> | null>null,
 )
+const dialogConfirmationDeleteWaitingMessagesWithStatusPreloader = ref(
+  <InstanceType<typeof ConfirmationDialogWithLoader> | null>null,
+)
+const orderStatuses = ref([]);
+
+const statuses = ref([
+  { label: 'Новые', value: 'NEW' },
+  { label: 'Отмененные', value: 'CANCELLED' },
+  { label: 'Завершенные', value: 'COMPLETED' },
+  { label: 'Postomat', value: 'POSTOMAT' },
+  { label: 'Express', value: 'EXPRESS' },
+])
+
 
 interface Emit {
   (e: 'update'): void
@@ -86,6 +101,7 @@ const fetchShopStats = async () => {
     stats.value = data
     selectedCompletedMessageDelay.value = data.completedMessageDelay
     selectedInteralForMessages.value = data.messageInterval
+    orderStatuses.value = data.allowedStatuses
   }
 
   isStatsPreloader.value = false
@@ -127,6 +143,48 @@ const deleteMessages = async (confirm: boolean) => {
     dialogConfirmationDeleteWaitingMessagesWithPreloader.value.triggerFinishConfirm()
 
   fetchShopStats()
+}
+
+const deleteMessagesWithStatus = async (confirm: boolean) => {
+  if (!confirm) return
+
+  const { requestStatus, data } = <RequestResult>(
+    await sendPost('control/shop/delete-waiting-messages-with-status', {
+      shopId: props.shop.id,
+      status: selectedMessageStatusToUpdate.value,
+    })
+  )
+
+  if (dialogConfirmationDeleteWaitingMessagesWithStatusPreloader.value)
+  dialogConfirmationDeleteWaitingMessagesWithStatusPreloader.value.triggerFinishConfirm()
+
+  fetchShopStats()
+}
+
+const handleMessageStatusPermission = async (value, isChecked) => {
+  isPreloader.value = true
+
+  if (isChecked) {
+    if (!orderStatuses.value.includes(value)) {
+      await sendPost('control/shop/update-messages-statuses', {
+        shopId: props.shop.id,
+        allowedStatus: value,
+        mode: 'add'
+      })
+      orderStatuses.value.push(value)
+    }
+  } else {
+    isDeleteWaitingMessagesWithStatusDialog.value = true
+    selectedMessageStatusToUpdate.value = value
+    await sendPost('control/shop/update-messages-statuses', {
+      shopId: props.shop.id,
+      allowedStatus: value,
+      mode: 'remove'
+    })
+    orderStatuses.value = orderStatuses.value.filter(v => v !== value)
+  }
+
+  isPreloader.value = false
 }
 
 const getQR = async () => {
@@ -252,6 +310,22 @@ onMounted(() => {
             />
           </span>
         </div>
+        <div class="d-flex flex-column align-end px-5 py-2 border-b">
+          <p class="d-flex justify-center w-100">Отправка сообщений по статусам</p>
+          <div
+            v-for="status in statuses"
+            :key="status.value"
+            class="d-flex justify-space-between align-center w-100"
+          >
+            <span>{{ status.label }}</span>
+            <VSwitch
+              :model-value="orderStatuses.includes(status.value)"
+              @update:modelValue="(checked) => handleMessageStatusPermission(status.value, checked)"
+              color="primary"
+              hide-details
+            />
+          </div>
+        </div>
         <div class="d-flex justify-space-between mb-1 px-4">
           <div
             class="w-100 py-2 d-flex align-center justify-center gap-1 flex-column"
@@ -366,5 +440,13 @@ onMounted(() => {
     btn-text="Удалить"
     ref="dialogConfirmationDeleteWaitingMessagesWithPreloader"
     @confirm="deleteMessages"
+  />
+  <ConfirmationDialogWithLoader
+    v-model:isDialogVisible="isDeleteWaitingMessagesWithStatusDialog"
+    confirmation-msg="Хотите удалить сообщения с этим статусом в очереди?"
+    additional-color="warning"
+    btn-text="Удалить"
+    ref="dialogConfirmationDeleteWaitingMessagesWithStatusPreloader"
+    @confirm="deleteMessagesWithStatus"
   />
 </template>
