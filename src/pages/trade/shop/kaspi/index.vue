@@ -18,10 +18,14 @@ import ShopBlocked from '@/views/trade/shop/ShopBlocked.vue'
 import ShopIgnoreModal from '@/views/trade/shop/ShopIgnoreModal.vue'
 import ShopUpdateCategoryMarginAllStyleModal from '@/views/trade/shop/ShopUpdateCategoryMarginModal.vue'
 import KaspiLogo from '@/assets/images/logos/kaspi_logo.png'
+import BotTimingSettingModal from '@/views/trade/shop/BotTimingSettingModal.vue'
 
 const isConfirmDeleteDialogOpen = ref(false)
 const isConfirmEnableXmlDialogOpen = ref(false)
 const isShopIgnoreDialogOpen = ref(false)
+const isShopBotTimingDialogOpen = ref(false)
+const botStartTime = ref<string | null>(null)
+const botEndTime = ref<string | null>(null)
 
 const preloader = ref(true)
 const rows: Ref<any[]> = ref([])
@@ -53,6 +57,17 @@ const selectedId = ref(0)
 const selectEntity = (id: number, event: string) => {
   selectedId.value = id
   if (event === 'shopIgnore') isShopIgnoreDialogOpen.value = true
+}
+
+const openBotTimingDialog = (
+  shopId: number,
+  botStartTimeVar: string | null,
+  botEndTimeVar: string | null,
+) => {
+  selectedId.value = shopId
+  botStartTime.value = botStartTimeVar
+  botEndTime.value = botEndTimeVar
+  isShopBotTimingDialogOpen.value = true
 }
 
 const deleteEntity = (id: number) => {
@@ -128,6 +143,19 @@ const updateShopStatus = () => {
 const updateState = async () => {
   await fetchRows()
 }
+
+const formatTime = (time: string | null | undefined) => {
+  if (!time || time === '00:00:00' || time === '00:00') {
+    return '00:00'
+  }
+  const parts = time.split(':')
+  if (parts.length >= 2) {
+    const hours = parts[0]
+    const minutes = parts[1]
+    return `${hours}:${minutes}`
+  }
+  return time // Если формат неожиданный, возвращаем как есть
+}
 </script>
 
 <template>
@@ -144,8 +172,12 @@ const updateState = async () => {
         <h3>
           {{ $t('pages.shop.we-can-fix-it') }}
         </h3>
-        <VBtn prepend-icon="tabler-plus" class="mt-6" variant="tonal"
-          :to="{ name: 'trade-shop-form-kaspi-id', params: { id: 'new' } }">
+        <VBtn
+          prepend-icon="tabler-plus"
+          class="mt-6"
+          variant="tonal"
+          :to="{ name: 'trade-shop-form-kaspi-id', params: { id: 'new' } }"
+        >
           {{ $t('pages.shop.add-shop') }}
         </VBtn>
       </div>
@@ -156,15 +188,25 @@ const updateState = async () => {
           <!-- 👉 Filters -->
           <div class="d-flex flex-wrap gap-4 pa-3 align-center">
             <VCardTitle class="d-flex align-center gap-2">
-            <VAvatar size="32">
-              <VImg :src="KaspiLogo" alt="Kaspi" />
-            </VAvatar>
-            Магазины {{ getTypeTitle() }}
+              <VAvatar size="32">
+                <VImg :src="KaspiLogo" alt="Kaspi" />
+              </VAvatar>
+              Магазины {{ getTypeTitle() }}
             </VCardTitle>
             <VSpacer />
-            <VBtn v-if="1 == 3" icon="tabler-flag-filled" variant="text" color="info" size="small" />
-            <VBtn prepend-icon="tabler-plus" variant="outlined" color="success"
-              :to="{ name: 'trade-shop-form-kaspi-id', params: { id: 'new' } }">
+            <VBtn
+              v-if="1 == 3"
+              icon="tabler-flag-filled"
+              variant="text"
+              color="info"
+              size="small"
+            />
+            <VBtn
+              prepend-icon="tabler-plus"
+              variant="outlined"
+              color="success"
+              :to="{ name: 'trade-shop-form-kaspi-id', params: { id: 'new' } }"
+            >
               {{ $t('pages.common.add') }}
             </VBtn>
           </div>
@@ -178,8 +220,11 @@ const updateState = async () => {
                 <TableAvatar :size="50" :img="row.logo" icon="building-store" />
                 <div>
                   <div class="d-flex align-center">
-                    <a :href="`https://kaspi.kz/shop/info/merchant/${row.uniqueId}/address-tab/`" target="_blank"
-                      class="text-link font-weight-semibold">
+                    <a
+                      :href="`https://kaspi.kz/shop/info/merchant/${row.uniqueId}/address-tab/`"
+                      target="_blank"
+                      class="text-link font-weight-semibold"
+                    >
                       {{ row.name }}
                     </a>
                   </div>
@@ -187,21 +232,38 @@ const updateState = async () => {
                   <div class="d-flex gap-2 mt-1 text-sm">
                     <div>ID: {{ row.id }}</div>
                     <span v-if="row.isUseXml">/</span>
-                    <a v-if="row.isUseXml" :href="`${API_URL}/shop/xml/get-xml/${row.id}/${row.uniqueId}`"
-                      target="_blank" class="text-primary">
+                    <a
+                      v-if="row.isUseXml"
+                      :href="`${API_URL}/shop/xml/get-xml/${row.id}/${row.uniqueId}`"
+                      target="_blank"
+                      class="text-primary"
+                    >
                       {{ $t('pages.common.link') }}
-                      XML</a>
+                      XML</a
+                    >
                   </div>
                 </div>
               </div>
               <div>
-                <VBtn icon size="x-small" variant="plain" color="default" :to="{
-                  name: 'trade-shop-form-kaspi-id',
-                  params: { id: row.id },
-                }">
+                <VBtn
+                  icon
+                  size="x-small"
+                  variant="plain"
+                  color="default"
+                  :to="{
+                    name: 'trade-shop-form-kaspi-id',
+                    params: { id: row.id },
+                  }"
+                >
                   <VIcon size="22" icon="tabler-pencil" />
                 </VBtn>
-                <VBtn icon size="x-small" variant="plain" color="default" @click="deleteEntity(row.id)">
+                <VBtn
+                  icon
+                  size="x-small"
+                  variant="plain"
+                  color="default"
+                  @click="deleteEntity(row.id)"
+                >
                   <VIcon size="22" icon="tabler-trash" />
                 </VBtn>
               </div>
@@ -209,10 +271,17 @@ const updateState = async () => {
           </VCardText>
 
           <div class="position-relative">
-            <ShopFreezing v-if="row.planFreezing" :id="row.id" @update="fetchRows" />
+            <ShopFreezing
+              v-if="row.planFreezing"
+              :id="row.id"
+              @update="fetchRows"
+            />
             <ShopBlocked v-else-if="row.isBlocked" />
-            <ShopExternalAuthStatusError v-else-if="!row.isExternalAuthStatus" :auth-type="row.authType"
-              @change="changeExternalAuth(row.id)" />
+            <ShopExternalAuthStatusError
+              v-else-if="!row.isExternalAuthStatus"
+              :auth-type="row.authType"
+              @change="changeExternalAuth(row.id)"
+            />
             <div class="d-flex flex-wrap">
               <div class="shopConfig">
                 <VCardText>
@@ -222,12 +291,21 @@ const updateState = async () => {
                   <p class="text-sm pt-1 text-warning">
                     {{ $t('pages.ui.tooltip-title') }}
                   </p>
-                  <VTimeline align="start" justify="center" truncate-line="both" density="compact">
+                  <VTimeline
+                    align="start"
+                    justify="center"
+                    truncate-line="both"
+                    density="compact"
+                  >
                     <VTimelineItem v-if="row.isUseXml" size="x-small" fill-dot>
                       <template #icon>
                         <div class="v-timeline-avatar-wrapper rounded-circle">
                           <VAvatar size="x-small">
-                            <VIcon size="16" icon="tabler-hourglass-high" color="secondary" />
+                            <VIcon
+                              size="16"
+                              icon="tabler-hourglass-high"
+                              color="secondary"
+                            />
                           </VAvatar>
                         </div>
                       </template>
@@ -236,17 +314,28 @@ const updateState = async () => {
                         <span class="font-weight-regular">
                           {{ $t('pages.words.pre-order') }}
                         </span>
-                        <StatusBoolean :status="row.isAllowedPreOrder" :enabled-text="$t('pages.shop.allowed-kaspi')"
-                          variant="text" />
+                        <StatusBoolean
+                          :status="row.isAllowedPreOrder"
+                          :enabled-text="$t('pages.shop.allowed-kaspi')"
+                          variant="text"
+                        />
                       </div>
                     </VTimelineItem>
                     <VTimelineItem size="x-small" fill-dot>
                       <template #icon>
                         <div class="v-timeline-avatar-wrapper rounded-circle">
                           <VAvatar size="x-small">
-                            <VIcon size="16" icon="tabler-package-export" color="secondary" />
+                            <VIcon
+                              size="16"
+                              icon="tabler-package-export"
+                              color="secondary"
+                            />
                           </VAvatar>
-                          <VTooltip location="top" transition="scale-transition" activator="parent">
+                          <VTooltip
+                            location="top"
+                            transition="scale-transition"
+                            activator="parent"
+                          >
                             {{ $t('pages.shop.key-partner-fixed') }}
                             <br />
                             {{ $t('pages.shop.if-key-partner-give-price') }}
@@ -258,18 +347,32 @@ const updateState = async () => {
                         <span class="font-weight-regular">
                           {{ $t('pages.shop.delivery-price') }}
                         </span>
-                        <InputEditable v-model:value="row.intercityDeliveryPrice" append=" ₸" format="number"
-                          field="intercityDeliveryPrice" api="shop/update-option" :payload="{ id: row.id }"
-                          not-visible-append-null />
+                        <InputEditable
+                          v-model:value="row.intercityDeliveryPrice"
+                          append=" ₸"
+                          format="number"
+                          field="intercityDeliveryPrice"
+                          api="shop/update-option"
+                          :payload="{ id: row.id }"
+                          not-visible-append-null
+                        />
                       </div>
                     </VTimelineItem>
                     <VTimelineItem size="x-small" fill-dot>
                       <template #icon>
                         <div class="v-timeline-avatar-wrapper rounded-circle">
                           <VAvatar size="x-small">
-                            <VIcon size="16" icon="tabler-percentage" color="secondary" />
+                            <VIcon
+                              size="16"
+                              icon="tabler-percentage"
+                              color="secondary"
+                            />
                           </VAvatar>
-                          <VTooltip location="top" transition="scale-transition" activator="parent">
+                          <VTooltip
+                            location="top"
+                            transition="scale-transition"
+                            activator="parent"
+                          >
                             {{ $t('pages.shop.margin-percent-tooltip') }}<br />
                             {{ $t('pages.shop.margin-percent-tooltip-2') }}
                           </VTooltip>
@@ -280,18 +383,32 @@ const updateState = async () => {
                         <span class="font-weight-regular">
                           {{ $t('pages.shop.margin-minus-percent') }}
                         </span>
-                        <InputEditable v-model:value="row.minusPercentMargin" append=" %" format="float"
-                          field="minusPercentMargin" api="shop/update-option" :payload="{ id: row.id }"
-                          not-visible-append-null />
+                        <InputEditable
+                          v-model:value="row.minusPercentMargin"
+                          append=" %"
+                          format="float"
+                          field="minusPercentMargin"
+                          api="shop/update-option"
+                          :payload="{ id: row.id }"
+                          not-visible-append-null
+                        />
                       </div>
                     </VTimelineItem>
                     <VTimelineItem size="x-small" fill-dot>
                       <template #icon>
                         <div class="v-timeline-avatar-wrapper rounded-circle">
                           <VAvatar size="x-small">
-                            <VIcon size="16" icon="tabler-plus-minus" color="secondary" />
+                            <VIcon
+                              size="16"
+                              icon="tabler-plus-minus"
+                              color="secondary"
+                            />
                           </VAvatar>
-                          <VTooltip location="top" transition="scale-transition" activator="parent">
+                          <VTooltip
+                            location="top"
+                            transition="scale-transition"
+                            activator="parent"
+                          >
                             {{ $t('pages.shop.kaspi-delivery-tooltip') }} <br />
                             {{ $t('pages.shop.kaspi-delivery-tooltip-2') }}
                           </VTooltip>
@@ -302,17 +419,30 @@ const updateState = async () => {
                         <span class="font-weight-regular">
                           {{ $t('pages.shop.margin-for-delivery') }}<br />
                         </span>
-                        <SwitchEditable v-model:value="row.isUseMarginDelivery" api="shop/update-option"
-                          field="isUseMarginDelivery" :payload="{ id: row.id }" type="switch" />
+                        <SwitchEditable
+                          v-model:value="row.isUseMarginDelivery"
+                          api="shop/update-option"
+                          field="isUseMarginDelivery"
+                          :payload="{ id: row.id }"
+                          type="switch"
+                        />
                       </div>
                     </VTimelineItem>
                     <VTimelineItem size="x-small" fill-dot>
                       <template #icon>
                         <div class="v-timeline-avatar-wrapper rounded-circle">
                           <VAvatar size="x-small">
-                            <VIcon size="16" icon="tabler-discount-2" color="secondary" />
+                            <VIcon
+                              size="16"
+                              icon="tabler-discount-2"
+                              color="secondary"
+                            />
                           </VAvatar>
-                          <VTooltip location="top" transition="scale-transition" activator="parent">
+                          <VTooltip
+                            location="top"
+                            transition="scale-transition"
+                            activator="parent"
+                          >
                             {{
                               $t(
                                 'pages.shop.key-partner-commission-discount-tooltip',
@@ -332,18 +462,36 @@ const updateState = async () => {
                         <span class="font-weight-regular">
                           {{ $t('pages.shop.discount-commission') }}
                         </span>
-                        <InputEditable v-model:value="row.discountCommission" append=" %" format="number"
-                          field="discountCommission" api="shop/update-option" :payload="{ id: row.id }"
-                          not-visible-append-null />
+                        <InputEditable
+                          v-model:value="row.discountCommission"
+                          append=" %"
+                          format="number"
+                          field="discountCommission"
+                          api="shop/update-option"
+                          :payload="{ id: row.id }"
+                          not-visible-append-null
+                        />
                       </div>
                     </VTimelineItem>
-                    <VTimelineItem v-if="row.isExternalParseOn" size="x-small" fill-dot>
+                    <VTimelineItem
+                      v-if="row.isExternalParseOn"
+                      size="x-small"
+                      fill-dot
+                    >
                       <template #icon>
                         <div class="v-timeline-avatar-wrapper rounded-circle">
                           <VAvatar size="x-small">
-                            <VIcon size="16" icon="tabler-plus" color="secondary" />
+                            <VIcon
+                              size="16"
+                              icon="tabler-plus"
+                              color="secondary"
+                            />
                           </VAvatar>
-                          <VTooltip location="top" transition="scale-transition" activator="parent">
+                          <VTooltip
+                            location="top"
+                            transition="scale-transition"
+                            activator="parent"
+                          >
                             {{
                               $t(
                                 'pages.shop.key-partner-commission-discount-tooltip',
@@ -362,15 +510,26 @@ const updateState = async () => {
                         <span class="font-weight-regular">
                           Надбавка над закуп. ценой
                         </span>
-                        <InputEditable v-model:value="row.margin" append=" %" format="number" field="margin"
-                          api="shop/update-field" :payload="{ id: row.id }" not-visible-append-null />
+                        <InputEditable
+                          v-model:value="row.margin"
+                          append=" %"
+                          format="number"
+                          field="margin"
+                          api="shop/update-field"
+                          :payload="{ id: row.id }"
+                          not-visible-append-null
+                        />
                       </div>
                     </VTimelineItem>
                     <VTimelineItem size="x-small" fill-dot>
                       <template #icon>
                         <div class="v-timeline-avatar-wrapper rounded-circle">
                           <VAvatar size="x-small">
-                            <VIcon size="16" icon="tabler-calendar" color="secondary" />
+                            <VIcon
+                              size="16"
+                              icon="tabler-calendar"
+                              color="secondary"
+                            />
                           </VAvatar>
                         </div>
                       </template>
@@ -382,15 +541,26 @@ const updateState = async () => {
                         <DateFormat disabled-time-ago :date="row.created" />
                       </div>
                     </VTimelineItem>
-                    <ConfirmationDialog v-model:isDialogVisible="isConfirmEnableXmlDialogOpen"
-                      confirmation-msg="Вы уверены, что хотите изменить настройку XML?" @confirm="isUseXmlConfirm" />
+                    <ConfirmationDialog
+                      v-model:isDialogVisible="isConfirmEnableXmlDialogOpen"
+                      confirmation-msg="Вы уверены, что хотите изменить настройку XML?"
+                      @confirm="isUseXmlConfirm"
+                    />
                     <VTimelineItem size="x-small" fill-dot>
                       <template #icon>
                         <div class="v-timeline-avatar-wrapper rounded-circle">
                           <VAvatar size="x-small">
-                            <VIcon size="16" icon="tabler-arrows-transfer-up" color="secondary" />
+                            <VIcon
+                              size="16"
+                              icon="tabler-arrows-transfer-up"
+                              color="secondary"
+                            />
                           </VAvatar>
-                          <VTooltip location="top" transition="scale-transition" activator="parent">
+                          <VTooltip
+                            location="top"
+                            transition="scale-transition"
+                            activator="parent"
+                          >
                             {{ $t('pages.shop.preorder-tooltip') }}<br />
                             {{ $t('pages.shop.preorder-tooltip-1') }}<br />
                             {{ $t('pages.shop.preorder-tooltip-2') }}<br />
@@ -403,21 +573,35 @@ const updateState = async () => {
                         <span class="font-weight-regular">
                           {{ $t('pages.shop.xml-exchange') }}
                         </span>
-                        <SwitchEditable v-model:value="row.isUseXml" api="shop/update-option" field="isUseXml"
+                        <SwitchEditable
+                          v-model:value="row.isUseXml"
+                          api="shop/update-option"
+                          field="isUseXml"
                           additional-message="Если вы не знаете как работает эта функция, свяжитесь с менеджером"
                           additional-message-cancel="Если вы не знаете как работает эта функция, свяжитесь с менеджером"
                           confirmation-message="Вы уверены что хотите включить XML?"
-                          confirmation-message-cancel="Вы уверены что хотите отключить XML?" :payload="{ id: row.id }"
-                          type="switch-confirm" @update:state="updateState" />
+                          confirmation-message-cancel="Вы уверены что хотите отключить XML?"
+                          :payload="{ id: row.id }"
+                          type="switch-confirm"
+                          @update:state="updateState"
+                        />
                       </div>
                     </VTimelineItem>
                     <VTimelineItem v-if="row.isUseXml" size="x-small" fill-dot>
                       <template #icon>
                         <div class="v-timeline-avatar-wrapper rounded-circle">
                           <VAvatar size="x-small">
-                            <VIcon size="16" icon="tabler-arrows-transfer-up" color="secondary" />
+                            <VIcon
+                              size="16"
+                              icon="tabler-arrows-transfer-up"
+                              color="secondary"
+                            />
                           </VAvatar>
-                          <VTooltip location="top" transition="scale-transition" activator="parent">
+                          <VTooltip
+                            location="top"
+                            transition="scale-transition"
+                            activator="parent"
+                          >
                             {{ $t('pages.shop.preorder-tooltip') }}<br />
                             {{ $t('pages.shop.preorder-tooltip-1') }}<br />
                             {{ $t('pages.shop.preorder-tooltip-2') }}<br />
@@ -430,17 +614,34 @@ const updateState = async () => {
                         <span class="font-weight-regular">
                           {{ $t('pages.shop.xml-exchange-15') }}
                         </span>
-                        <SwitchEditable v-model:value="row.isUseXml15" api="shop/update-option" field="isUseXml15"
-                          :payload="{ id: row.id }" type="switch" />
+                        <SwitchEditable
+                          v-model:value="row.isUseXml15"
+                          api="shop/update-option"
+                          field="isUseXml15"
+                          :payload="{ id: row.id }"
+                          type="switch"
+                        />
                       </div>
                     </VTimelineItem>
-                    <VTimelineItem v-if="[1106, 126, 3188, 2320, 3232].includes(row.id)" size="x-small" fill-dot>
+                    <VTimelineItem
+                      v-if="[1106, 126, 3188, 2320, 3232].includes(row.id)"
+                      size="x-small"
+                      fill-dot
+                    >
                       <template #icon>
                         <div class="v-timeline-avatar-wrapper rounded-circle">
                           <VAvatar size="x-small">
-                            <VIcon size="16" icon="tabler-reorder" color="secondary" />
+                            <VIcon
+                              size="16"
+                              icon="tabler-reorder"
+                              color="secondary"
+                            />
                           </VAvatar>
-                          <VTooltip location="top" transition="scale-transition" activator="parent">
+                          <VTooltip
+                            location="top"
+                            transition="scale-transition"
+                            activator="parent"
+                          >
                             При обновлении цен будут сохраняться<br />
                             установленные предзаказы<br />
                           </VTooltip>
@@ -451,18 +652,35 @@ const updateState = async () => {
                         <span class="font-weight-regular">
                           Отправка цен с предзаказом
                         </span>
-                        <SwitchEditable v-model:value="row.isSendPreorder" api="shop/update-option"
-                          field="isSendPreorder" :payload="{ id: row.id }" type="switch" />
+                        <SwitchEditable
+                          v-model:value="row.isSendPreorder"
+                          api="shop/update-option"
+                          field="isSendPreorder"
+                          :payload="{ id: row.id }"
+                          type="switch"
+                        />
                       </div>
                     </VTimelineItem>
-                    <VTimelineItem v-if="row.externalXmlLink" size="x-small" fill-dot>
+                    <VTimelineItem
+                      v-if="row.externalXmlLink"
+                      size="x-small"
+                      fill-dot
+                    >
                       <template #icon>
                         <div class="v-timeline-avatar-wrapper rounded-circle">
                           <VAvatar size="x-small">
-                            <VIcon size="16" icon="tabler-check" color="secondary" />
+                            <VIcon
+                              size="16"
+                              icon="tabler-check"
+                              color="secondary"
+                            />
                           </VAvatar>
-                          <VTooltip location="top" transition="scale-transition" activator="parent"
-                            class="d-flex justify-space-between text-subtitle-2">
+                          <VTooltip
+                            location="top"
+                            transition="scale-transition"
+                            activator="parent"
+                            class="d-flex justify-space-between text-subtitle-2"
+                          >
                             <span class="font-weight-regular">
                               Автоматически выключится спустя одну синхронизацию
                             </span>
@@ -474,18 +692,32 @@ const updateState = async () => {
                         <span class="font-weight-regular">
                           Подтягивать цену с 1С
                         </span>
-                        <SwitchEditable v-model:value="row.externalXmlPrice" api="shop/update-option"
-                          field="externalXmlPrice" :payload="{ id: row.id }" type="switch" @update="updateShopStatus" />
+                        <SwitchEditable
+                          v-model:value="row.externalXmlPrice"
+                          api="shop/update-option"
+                          field="externalXmlPrice"
+                          :payload="{ id: row.id }"
+                          type="switch"
+                          @update="updateShopStatus"
+                        />
                       </div>
                     </VTimelineItem>
                     <VTimelineItem size="x-small" fill-dot>
                       <template #icon>
                         <div class="v-timeline-avatar-wrapper rounded-circle">
                           <VAvatar size="x-small">
-                            <VIcon size="16" icon="tabler-check" color="secondary" />
+                            <VIcon
+                              size="16"
+                              icon="tabler-check"
+                              color="secondary"
+                            />
                           </VAvatar>
-                          <VTooltip location="top" transition="scale-transition" activator="parent"
-                            class="d-flex justify-space-between text-subtitle-2">
+                          <VTooltip
+                            location="top"
+                            transition="scale-transition"
+                            activator="parent"
+                            class="d-flex justify-space-between text-subtitle-2"
+                          >
                             <!--TODO Нужно чтобы это предложение переходил на вторую строку,а не длинным как в одной строке-->
                             <span class="font-weight-regular">
                               {{ $t('pages.shop.use-timely') }}
@@ -502,69 +734,134 @@ const updateState = async () => {
                               : $t('pages.words.not-active')
                           }}
                         </span>
-                        <SwitchEditable v-model:value="row.isActive" api="shop/update-option" field="status"
-                          :payload="{ id: row.id }" type="switch" @update="updateShopStatus" />
+                        <SwitchEditable
+                          v-model:value="row.isActive"
+                          api="shop/update-option"
+                          field="status"
+                          :payload="{ id: row.id }"
+                          type="switch"
+                          @update="updateShopStatus"
+                        />
                       </div>
                     </VTimelineItem>
 
-                    <VTimelineItem v-if="row.id == 245 || row.id == 246" size="x-small" fill-dot>
+                    <VTimelineItem
+                      v-if="row.id == 245 || row.id == 246"
+                      size="x-small"
+                      fill-dot
+                    >
                       <template #icon>
                         <div class="v-timeline-avatar-wrapper rounded-circle">
                           <VAvatar size="x-small">
-                            <VIcon size="16" icon="tabler-arrow-bar-up" color="secondary" />
+                            <VIcon
+                              size="16"
+                              icon="tabler-arrow-bar-up"
+                              color="secondary"
+                            />
                           </VAvatar>
                         </div>
                       </template>
                       <div class="d-flex justify-space-between text-subtitle-2">
                         <span class="font-weight-regular"> Маржа </span>
-                        <InputEditable v-model:value="row.margin" append=" %" field="margin" format="number"
-                          api="shop/margin" :payload="{ shopId: row.id }" not-visible-append-null
-                          :disabled="!$can('KaspiShopBot', 'KaspiShop')" />
+                        <InputEditable
+                          v-model:value="row.margin"
+                          append=" %"
+                          field="margin"
+                          format="number"
+                          api="shop/margin"
+                          :payload="{ shopId: row.id }"
+                          not-visible-append-null
+                          :disabled="!$can('KaspiShopBot', 'KaspiShop')"
+                        />
                       </div>
                     </VTimelineItem>
 
-                    <VTimelineItem v-if="row.id == 245 || row.id == 246" size="x-small" fill-dot>
+                    <VTimelineItem
+                      v-if="row.id == 245 || row.id == 246"
+                      size="x-small"
+                      fill-dot
+                    >
                       <template #icon>
                         <div class="v-timeline-avatar-wrapper rounded-circle">
                           <VAvatar size="x-small">
-                            <VIcon size="16" icon="tabler-arrow-bar-to-down" color="secondary" />
+                            <VIcon
+                              size="16"
+                              icon="tabler-arrow-bar-to-down"
+                              color="secondary"
+                            />
                           </VAvatar>
                         </div>
                       </template>
 
                       <div class="d-flex justify-space-between text-subtitle-2">
                         <span class="font-weight-regular"> Мин маржа </span>
-                        <InputEditable v-model:value="row.minMargin" append=" %" field="minMargin" format="number"
-                          api="shop/min-margin" :payload="{ shopId: row.id }" not-visible-append-null
-                          :disabled="!$can('KaspiShopBot', 'KaspiShop')" />
+                        <InputEditable
+                          v-model:value="row.minMargin"
+                          append=" %"
+                          field="minMargin"
+                          format="number"
+                          api="shop/min-margin"
+                          :payload="{ shopId: row.id }"
+                          not-visible-append-null
+                          :disabled="!$can('KaspiShopBot', 'KaspiShop')"
+                        />
                       </div>
                     </VTimelineItem>
 
-                    <VTimelineItem v-if="row.id == 245 || row.id == 246" size="x-small" fill-dot>
+                    <VTimelineItem
+                      v-if="row.id == 245 || row.id == 246"
+                      size="x-small"
+                      fill-dot
+                    >
                       <template #icon>
                         <div class="v-timeline-avatar-wrapper rounded-circle">
                           <VAvatar size="x-small">
-                            <VIcon size="16" icon="tabler-arrow-bar-to-down" color="secondary" />
+                            <VIcon
+                              size="16"
+                              icon="tabler-arrow-bar-to-down"
+                              color="secondary"
+                            />
                           </VAvatar>
                         </div>
                       </template>
 
                       <div class="d-flex justify-space-between text-subtitle-2">
-                        <span class="font-weight-regular"> Маржа для товаров стоимостью до 5000 тенге</span>
-                        <InputEditable v-model:value="row.lowCostMargin" append=" %" field="lowCostMargin"
-                          format="number" api="shop/update-option" :payload="{ id: row.id }" not-visible-append-null
-                          :disabled="!$can('KaspiShopBot', 'KaspiShop')" />
+                        <span class="font-weight-regular">
+                          Маржа для товаров стоимостью до 5000 тенге</span
+                        >
+                        <InputEditable
+                          v-model:value="row.lowCostMargin"
+                          append=" %"
+                          field="lowCostMargin"
+                          format="number"
+                          api="shop/update-option"
+                          :payload="{ id: row.id }"
+                          not-visible-append-null
+                          :disabled="!$can('KaspiShopBot', 'KaspiShop')"
+                        />
                       </div>
                     </VTimelineItem>
 
-                    <VTimelineItem v-if="row.id == 245 || row.id == 246" size="x-small" fill-dot>
+                    <VTimelineItem
+                      v-if="row.id == 245 || row.id == 246"
+                      size="x-small"
+                      fill-dot
+                    >
                       <template #icon>
                         <div class="v-timeline-avatar-wrapper rounded-circle">
                           <VAvatar size="x-small">
-                            <VIcon size="16" icon="tabler-category" color="secondary" />
+                            <VIcon
+                              size="16"
+                              icon="tabler-category"
+                              color="secondary"
+                            />
                           </VAvatar>
-                          <VTooltip location="top" transition="scale-transition" activator="parent"
-                            class="d-flex justify-space-between text-subtitle-2">
+                          <VTooltip
+                            location="top"
+                            transition="scale-transition"
+                            activator="parent"
+                            class="d-flex justify-space-between text-subtitle-2"
+                          >
                             <span class="font-weight-regular">
                               {{ $t('pages.shop.use-timely') }}
                             </span>
@@ -578,9 +875,11 @@ const updateState = async () => {
                         </span>
 
                         <div class="textarea-container">
-                          <span class="text-caption text-link" @click="openCategoryMarginDialog(row.id)">{{
-                            $t('pages.common.edit')
-                            }}</span>
+                          <span
+                            class="text-caption text-link"
+                            @click="openCategoryMarginDialog(row.id)"
+                            >{{ $t('pages.common.edit') }}</span
+                          >
                         </div>
                       </div>
                     </VTimelineItem>
@@ -600,14 +899,27 @@ const updateState = async () => {
                         : '&nbsp;'
                     }}
                   </p>
-                  <VTimeline align="start" justify="center" truncate-line="both" density="compact">
+                  <VTimeline
+                    align="start"
+                    justify="center"
+                    truncate-line="both"
+                    density="compact"
+                  >
                     <VTimelineItem size="x-small" fill-dot>
                       <template #icon>
                         <div class="v-timeline-avatar-wrapper rounded-circle">
                           <VAvatar size="x-small">
-                            <VIcon size="16" icon="tabler-building-community" color="secondary" />
+                            <VIcon
+                              size="16"
+                              icon="tabler-building-community"
+                              color="secondary"
+                            />
                           </VAvatar>
-                          <VTooltip location="top" transition="scale-transition" activator="parent">
+                          <VTooltip
+                            location="top"
+                            transition="scale-transition"
+                            activator="parent"
+                          >
                             {{ $t('pages.shop.inactive-city-tooltip') }}<br />
                             {{ $t('pages.shop.inactive-city-tooltip-1') }}
                           </VTooltip>
@@ -624,9 +936,17 @@ const updateState = async () => {
                       <template #icon>
                         <div class="v-timeline-avatar-wrapper rounded-circle">
                           <VAvatar size="x-small">
-                            <VIcon size="16" icon="tabler-arrow-down" color="error" />
+                            <VIcon
+                              size="16"
+                              icon="tabler-arrow-down"
+                              color="error"
+                            />
                           </VAvatar>
-                          <VTooltip location="top" transition="scale-transition" activator="parent">
+                          <VTooltip
+                            location="top"
+                            transition="scale-transition"
+                            activator="parent"
+                          >
                             {{ $t('pages.shop.bot-will-lower-price-tooltip') }}
                           </VTooltip>
                         </div>
@@ -636,17 +956,31 @@ const updateState = async () => {
                         <span class="font-weight-regular">
                           {{ $t('pages.shop.autolower-price') }}
                         </span>
-                        <SwitchEditable v-model:value="row.isBotDown" api="shop/update-option" field="isBotDown"
-                          :payload="{ id: row.id }" type="switch" :disabled="!$can('KaspiShopBot', 'KaspiShop')" />
+                        <SwitchEditable
+                          v-model:value="row.isBotDown"
+                          api="shop/update-option"
+                          field="isBotDown"
+                          :payload="{ id: row.id }"
+                          type="switch"
+                          :disabled="!$can('KaspiShopBot', 'KaspiShop')"
+                        />
                       </div>
                     </VTimelineItem>
                     <VTimelineItem size="x-small" fill-dot>
                       <template #icon>
                         <div class="v-timeline-avatar-wrapper rounded-circle">
                           <VAvatar size="x-small">
-                            <VIcon size="16" icon="tabler-arrow-up" color="success" />
+                            <VIcon
+                              size="16"
+                              icon="tabler-arrow-up"
+                              color="success"
+                            />
                           </VAvatar>
-                          <VTooltip location="top" transition="scale-transition" activator="parent">
+                          <VTooltip
+                            location="top"
+                            transition="scale-transition"
+                            activator="parent"
+                          >
                             {{ $t('pages.shop.bot-will-up-price-tooltip') }}
                           </VTooltip>
                         </div>
@@ -656,17 +990,31 @@ const updateState = async () => {
                         <span class="font-weight-regular">
                           {{ $t('pages.shop.autoup-price') }}
                         </span>
-                        <SwitchEditable v-model:value="row.isBotUp" api="shop/update-option" field="isBotUp"
-                          :payload="{ id: row.id }" type="switch" :disabled="!$can('KaspiShopBot', 'KaspiShop')" />
+                        <SwitchEditable
+                          v-model:value="row.isBotUp"
+                          api="shop/update-option"
+                          field="isBotUp"
+                          :payload="{ id: row.id }"
+                          type="switch"
+                          :disabled="!$can('KaspiShopBot', 'KaspiShop')"
+                        />
                       </div>
                     </VTimelineItem>
                     <VTimelineItem size="x-small" fill-dot>
                       <template #icon>
                         <div class="v-timeline-avatar-wrapper rounded-circle">
                           <VAvatar size="x-small">
-                            <VIcon size="16" icon="tabler-current-location" color="secondary" />
+                            <VIcon
+                              size="16"
+                              icon="tabler-current-location"
+                              color="secondary"
+                            />
                           </VAvatar>
-                          <VTooltip location="top" transition="scale-transition" activator="parent">
+                          <VTooltip
+                            location="top"
+                            transition="scale-transition"
+                            activator="parent"
+                          >
                             {{ $t('pages.shop.first-price-tooltip') }}<br />
                             {{ $t('pages.shop.first-price-tooltip-1') }}<br />
                             {{ $t('pages.shop.first-price-tooltip-2') }}
@@ -678,18 +1026,35 @@ const updateState = async () => {
                         <span class="font-weight-regular">
                           {{ $t('pages.shop.till-min-price') }}
                         </span>
-                        <SwitchEditable v-model:value="row.isPushToMinPrice" api="shop/update-option"
-                          field="isPushToMinPrice" :payload="{ id: row.id }" type="switch"
-                          :disabled="!$can('KaspiShopBot', 'KaspiShop')" />
+                        <SwitchEditable
+                          v-model:value="row.isPushToMinPrice"
+                          api="shop/update-option"
+                          field="isPushToMinPrice"
+                          :payload="{ id: row.id }"
+                          type="switch"
+                          :disabled="!$can('KaspiShopBot', 'KaspiShop')"
+                        />
                       </div>
                     </VTimelineItem>
-                    <VTimelineItem v-if="!row.adaptiveStep" size="x-small" fill-dot>
+                    <VTimelineItem
+                      v-if="!row.adaptiveStep"
+                      size="x-small"
+                      fill-dot
+                    >
                       <template #icon>
                         <div class="v-timeline-avatar-wrapper rounded-circle">
                           <VAvatar size="x-small">
-                            <VIcon size="16" icon="tabler-shoe" color="secondary" />
+                            <VIcon
+                              size="16"
+                              icon="tabler-shoe"
+                              color="secondary"
+                            />
                           </VAvatar>
-                          <VTooltip location="top" transition="scale-transition" activator="parent">
+                          <VTooltip
+                            location="top"
+                            transition="scale-transition"
+                            activator="parent"
+                          >
                             {{ $t('pages.shop.till-min-price-tooltip') }}<br />
                             {{ $t('pages.shop.till-min-price-tooltip-1') }}
                           </VTooltip>
@@ -700,18 +1065,33 @@ const updateState = async () => {
                         <span class="font-weight-regular">
                           {{ $t('pages.shop.bot-step') }}
                         </span>
-                        <InputEditable v-model:value="row.botStep" append=" ₸" field="botStep" format="number"
-                          api="shop/update-option" :payload="{ id: row.id }" not-visible-append-null
-                          :disabled="!$can('KaspiShopBot', 'KaspiShop')" />
+                        <InputEditable
+                          v-model:value="row.botStep"
+                          append=" ₸"
+                          field="botStep"
+                          format="number"
+                          api="shop/update-option"
+                          :payload="{ id: row.id }"
+                          not-visible-append-null
+                          :disabled="!$can('KaspiShopBot', 'KaspiShop')"
+                        />
                       </div>
                     </VTimelineItem>
                     <VTimelineItem size="x-small" fill-dot>
                       <template #icon>
                         <div class="v-timeline-avatar-wrapper rounded-circle">
                           <VAvatar size="x-small">
-                            <VIcon size="16" icon="tabler-truck" color="warning" />
+                            <VIcon
+                              size="16"
+                              icon="tabler-truck"
+                              color="warning"
+                            />
                           </VAvatar>
-                          <VTooltip location="top" transition="scale-transition" activator="parent">
+                          <VTooltip
+                            location="top"
+                            transition="scale-transition"
+                            activator="parent"
+                          >
                             {{ $t('pages.shop.intercity-delivery-tooltip')
                             }}<br />
                             {{ $t('pages.shop.intercity-delivery-tooltip-1') }}
@@ -723,22 +1103,35 @@ const updateState = async () => {
                         <span class="font-weight-regular">
                           {{ $t('pages.shop.intercity-delivery') }}
                         </span>
-                        <SwitchEditable v-model:value="row.isIgnoreIntercityDelivery" api="shop/update-option"
-                          field="isIgnoreIntercityDelivery" :payload="{ id: row.id }"
+                        <SwitchEditable
+                          v-model:value="row.isIgnoreIntercityDelivery"
+                          api="shop/update-option"
+                          field="isIgnoreIntercityDelivery"
+                          :payload="{ id: row.id }"
                           additional-message="Если вы не знаете как работает эта функция, свяжитесь с менеджером"
                           additional-message-cancel="Если вы не знаете как работает эта функция, свяжитесь с менеджером"
                           confirmation-message="Вы уверены что хотите включить функцию 'Не демпинговать межгород'?"
                           confirmation-message-cancel="Вы уверены что хотите отключить функцию 'Не демпинговать межгород'?"
-                          type="switch-confirm" :disabled="!$can('KaspiShopBot', 'KaspiShop')" />
+                          type="switch-confirm"
+                          :disabled="!$can('KaspiShopBot', 'KaspiShop')"
+                        />
                       </div>
                     </VTimelineItem>
                     <VTimelineItem size="x-small" fill-dot>
                       <template #icon>
                         <div class="v-timeline-avatar-wrapper rounded-circle">
                           <VAvatar size="x-small">
-                            <VIcon size="16" icon="tabler-alert-hexagon-off" color="error" />
+                            <VIcon
+                              size="16"
+                              icon="tabler-alert-hexagon-off"
+                              color="error"
+                            />
                           </VAvatar>
-                          <VTooltip location="top" transition="scale-transition" activator="parent">
+                          <VTooltip
+                            location="top"
+                            transition="scale-transition"
+                            activator="parent"
+                          >
                             {{ $t('pages.shop.use-id-shopcompet') }}
                           </VTooltip>
                         </div>
@@ -749,8 +1142,66 @@ const updateState = async () => {
                           {{ $t('pages.shop.dont-outrun-shops') }}
                         </span>
                         <div>
-                          <a class="text-link" @click="selectEntity(row.id, 'shopIgnore')">{{ row.ignoreShopCount }}
-                            шт</a>
+                          <a
+                            class="text-link"
+                            @click="selectEntity(row.id, 'shopIgnore')"
+                            >{{ row.ignoreShopCount }} шт</a
+                          >
+                        </div>
+                      </div>
+                    </VTimelineItem>
+                    <VTimelineItem size="x-small" fill-dot>
+                      <template #icon>
+                        <div class="v-timeline-avatar-wrapper rounded-circle">
+                          <VAvatar size="x-small">
+                            <VIcon
+                              size="16"
+                              icon="tabler-clock"
+                              color="secondary"
+                            />
+                          </VAvatar>
+                          <VTooltip
+                            location="top"
+                            transition="scale-transition"
+                            activator="parent"
+                          >
+                            {{ $t('pages.shop.bot-timing-setting-tooltip') }}
+                          </VTooltip>
+                        </div>
+                      </template>
+
+                      <div class="d-flex justify-space-between text-subtitle-2">
+                        <span class="font-weight-regular">
+                          {{ $t('pages.shop.bot-timing-settings') }}
+                        </span>
+                        <div>
+                          <a
+                            class="text-link"
+                            @click="
+                              openBotTimingDialog(
+                                row.id,
+                                row.botStartTime,
+                                row.botEndTime,
+                              )
+                            "
+                          >
+                            <template
+                              v-if="
+                                !row.botStartTime ||
+                                !row.botEndTime ||
+                                row.botStartTime === '00:00:00' ||
+                                row.botEndTime === '00:00:00' ||
+                                row.botStartTime === '0' ||
+                                row.botEndTime === '0'
+                              "
+                            >
+                              {{ $t('pages.shop.bot-timing-all-day') }}
+                            </template>
+                            <template v-else>
+                              {{ formatTime(row.botStartTime) }} -
+                              {{ formatTime(row.botEndTime) }}
+                            </template>
+                          </a>
                         </div>
                       </div>
                     </VTimelineItem>
@@ -779,16 +1230,39 @@ const updateState = async () => {
         </VCard>
       </VCol>
     </VRow>
-    <ConfirmationDialog v-model:isDialogVisible="isConfirmDeleteDialogOpen"
+    <ConfirmationDialog
+      v-model:isDialogVisible="isConfirmDeleteDialogOpen"
       :confirmation-msg="$t('pages.shop.delete-shop-confirmation-title')"
-      :additional-msg="$t('pages.shop.delete-shop-confirmation-body')" additional-color="error"
-      @confirm="deleteConfirm" />
-    <ShopUpdateCategoryMarginAllStyleModal v-if="isCategoryMarginDialogOpen" :shop-id="shopForEditCategoryMargin"
-      :on-edit="editCategoryMarginTextarea" :cancel-category-margin-textarea="cancelCategoryMarginTextarea"
+      :additional-msg="$t('pages.shop.delete-shop-confirmation-body')"
+      additional-color="error"
+      @confirm="deleteConfirm"
+    />
+    <ShopUpdateCategoryMarginAllStyleModal
+      v-if="isCategoryMarginDialogOpen"
+      :shop-id="shopForEditCategoryMargin"
+      :on-edit="editCategoryMarginTextarea"
+      :cancel-category-margin-textarea="cancelCategoryMarginTextarea"
       :on-blur-category-margin-textarea="onBlurCategoryMarginTextarea"
       :on-focus-category-margin-textarea="onFocusCategoryMarginTextarea"
-      :is-focused-textarea="isFocusedCategoryMarginTextarea" @close="isCategoryMarginDialogOpen = false" />
-    <ShopIgnoreModal v-if="isShopIgnoreDialogOpen" :id="selectedId" @close="isShopIgnoreDialogOpen = false" />
+      :is-focused-textarea="isFocusedCategoryMarginTextarea"
+      @close="isCategoryMarginDialogOpen = false"
+    />
+    <ShopIgnoreModal
+      v-if="isShopIgnoreDialogOpen"
+      :id="selectedId"
+      @close="isShopIgnoreDialogOpen = false"
+    />
+    <BotTimingSettingModal
+      v-if="isShopBotTimingDialogOpen"
+      :id="selectedId"
+      :bot-start-time="botStartTime"
+      :bot-end-time="botEndTime"
+      @update="async () => {
+        isShopBotTimingDialogOpen = false
+        await fetchRows()
+      }"
+      @close="isShopBotTimingDialogOpen = false"
+    />
   </section>
 
   <div v-else class="text-center pa-10">
