@@ -166,9 +166,23 @@ const openBotSettingModal = () => {
               style="font-size: 12px"
               @click="openBotSettingModal"
             >
-              <span v-if="product.botStartTime && product.botEndTime">
-                {{ product?.botStartTime?.substring(0, 5) }} -
-                {{ product?.botEndTime?.substring(0, 5) }}
+              <span
+                v-if="
+                  (product.botStartTime ||
+                    store.shopById(product.shopId)?.botStartTime) &&
+                  (product.botEndTime ||
+                    store.shopById(product.shopId)?.botEndTime)
+                "
+              >
+                {{
+                  product?.botStartTime?.substring(0, 5) ||
+                  store.shopById(product.shopId)?.botStartTime?.substring(0, 5)
+                }}
+                -
+                {{
+                  product?.botEndTime?.substring(0, 5) ||
+                  store.shopById(product.shopId)?.botEndTime?.substring(0, 5)
+                }}
               </span>
               <span v-else>Круглосуточно</span>
             </div>

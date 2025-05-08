@@ -13,4 +13,6 @@ export default interface IShop {
   isOrdersFunctionOn: boolean
   isKaspiReviewsOn: boolean
   isSendPreorder: boolean
+  botStartTime: string | null
+  botEndTime: string | null
 }
