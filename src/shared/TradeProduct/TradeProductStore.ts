@@ -77,7 +77,7 @@ export const useTradeProductStore = defineStore('tradeProductStore', () => {
   }
 
   // PRODUCTS
-  const setProducts = (listProducts: ITradeShopProduct[]) =>
+  const setProducts = (listProducts: ITradeShopProduct[]) =>  
     (products.value = listProducts)
 
   const getProducts = () => products.value
@@ -85,7 +85,7 @@ export const useTradeProductStore = defineStore('tradeProductStore', () => {
   const updateProduct = (product: ITradeShopProduct) => {
     for (let i = 0; i < products.value.length; i++)
       if (products.value[i].id === product.id)
-        products.value[i] = { ...product }
+        products.value[i] = { ...products.value[i], ...product }
   }
 
   // PRODUCT CITY

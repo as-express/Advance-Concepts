@@ -6,7 +6,6 @@ import ProductTitle from '@/views/trade/product/components/ProductTitle.vue'
 import RestProducts from '@/views/components/trade/product/RestProducts.vue'
 import ProductCardCityRow from '@/views/components/trade/product/ProductCardCityRow.vue'
 import ProductCardCityRowMassive from '@/views/components/trade/product/ProductCardCityRowMassive.vue'
-
 import SwitchEditable from '@/views/components/editable/SwitchEditable.vue'
 import ProductComment from '@/views/trade/product/components/ProductComment.vue'
 import ProductCategoryInfo from '@/views/trade/product/components/ProductCategoryInfo.vue'
@@ -27,6 +26,7 @@ const emit = defineEmits<Emit>()
 
 interface Emit {
   (e: 'onDeleteShopProduct'): void
+  (e: 'openBotTimeModal', product: ITradeShopProduct): void
 }
 
 const { sendPost } = senderRequest()
@@ -36,7 +36,6 @@ const store = useTradeProductStore()
 const isSelected = computed(() =>
   store.selectedProductIds.includes(props.product.productId),
 )
-const isReloading = ref(false)
 
 const handleUpdateProduct = (key: string, value: string | boolean) => {
   const tempProduct: ITradeShopProduct = { ...props.product }
@@ -79,9 +78,7 @@ const gridClass = () => {
   if (store.selectedShop?.isOrdersFunctionOn) return 'shopProduct__grid__orders'
   return 'shopProduct__grid'
 }
-const iconColor = computed(() => {
-  return props.product.isFavourite ? 'gold' : 'secondary'
-})
+
 const toggleFavourite = async (product: ITradeShopProduct) => {
   const isFavourite = !product.isFavourite
 
@@ -98,24 +95,8 @@ const toggleFavourite = async (product: ITradeShopProduct) => {
   }
 }
 
-const handleReload = async () => {
-  isReloading.value = true
-
-  const { requestStatus, data } = <RequestResult>(
-    await sendPost('shop/product/one-product-sync', {
-      shopId: props.product.shopId,
-      sku: props.product.sku,
-      isOnSale: props.product.isOnSale,
-    })
-  )
-
-  if (requestStatus) {
-    if (data) {
-      props.product.productName = data.entity?.masterTitle
-    }
-  }
-
-  isReloading.value = false
+const openBotSettingModal = () => {
+  emit('openBotTimeModal', props.product)
 }
 </script>
 
@@ -179,6 +160,18 @@ const handleReload = async () => {
                 (value) => handleUpdateProduct('isBotEnabled', value)
               "
             />
+            <div
+              v-if="product.isBotEnabled"
+              class="text-info d-flex gap-1 flex-wrap cursor-pointer"
+              style="font-size: 12px"
+              @click="openBotSettingModal"
+            >
+              <span v-if="product.botStartTime && product.botEndTime">
+                {{ product?.botStartTime?.substring(0, 5) }} -
+                {{ product?.botEndTime?.substring(0, 5) }}
+              </span>
+              <span v-else>Круглосуточно</span>
+            </div>
             <div v-if="product.isSendQueue" class="text-warning text-sm mt-1">
               Применение цены...
             </div>

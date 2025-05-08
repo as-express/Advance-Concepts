@@ -29,6 +29,8 @@ export default interface ITradeShopProduct {
   instructionText?: string
   installmentOrLoanPeriod: number
   paymentType: HalykPaymentType
+  botStartTime: string | null
+  botEndTime: string | null
 }
 
 export interface IHalykTradeShopProduct {
@@ -69,4 +71,10 @@ export interface IHalykTradeShopProduct {
   marketUrl: string
   installmentOrLoanPeriod: number
   paymentType: HalykPaymentType
+}
+
+export default interface IUpdateProduct {
+  id: number
+  botStartTime: string | null
+  botEndTime: string | null
 }

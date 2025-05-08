@@ -28,6 +28,9 @@ import PaginationWithInput from '@/@core/components/PaginationWithInput.vue'
 import PriceListModal from '@/views/trade/product/components/modal/PriceListModal.vue'
 import SyncOfferModal from '@/views/control/trade/shop/SyncOfferModal.vue'
 import KaspiLogo from '@/assets/images/logos/kaspi_logo.png'
+import ShopProductBotTimingSettingModal from '@/views/trade/shop/ShopProductBotTimingSettingModal.vue'
+import ITradeShopProduct from '@/entities/trade/shop/product/city/ITradeShopProduct'
+import type IUpdateProduct from '@/entities/trade/shop/product/city/ITradeShopProduct'
 
 const moduleName = TABLE_MODULE.SHOP_PRODUCT
 const store = useTradeProductStore()
@@ -49,6 +52,9 @@ const isSyncOfferDialogOpen = ref(false)
 const isProductFilterDrawerOpen = ref(false)
 const isPreloaderSendBatchUnsale = ref(false)
 const isPreloaderSendBatchEnableBot = ref(false)
+const isBotTimeDialogOpen = ref(false)
+
+const selectedProduct = ref()
 
 const { sendPost, sendGet } = senderRequest()
 
@@ -265,6 +271,15 @@ const gridClass = () => {
 
   if (store.selectedShop?.isOrdersFunctionOn) return 'shopProduct__grid__orders'
   return 'shopProduct__grid'
+}
+
+const openBotTimeSettingModal = (productVar: ITradeShopProduct) => {
+  selectedProduct.value = productVar
+  isBotTimeDialogOpen.value = true
+}
+
+const updateRow = (payload: IUpdateProduct) => {
+  store.updateProduct(payload)
 }
 </script>
 
@@ -490,6 +505,7 @@ const gridClass = () => {
                   :show-only-buyed-cities="showOnlyBuyedCities"
                   :show-all-shops-products="showAllShopsProducts"
                   @onDeleteShopProduct="fetchRows"
+                  @openBotTimeModal="(product:  ITradeShopProduct) => openBotTimeSettingModal(product)"
                 />
               </VLazy>
 
@@ -556,6 +572,15 @@ const gridClass = () => {
       :id="store.selectedShop?.id!"
       @close="isSyncOfferDialogOpen = false"
       @update="isSyncOfferDialogOpen = false"
+    />
+    <ShopProductBotTimingSettingModal
+      v-if="isBotTimeDialogOpen"
+      :shop-product-id="selectedProduct.id"
+      :name="selectedProduct.productName"
+      :bot-start-time="selectedProduct.botStartTime"
+      :bot-end-time="selectedProduct.botEndTime"
+      @close="isBotTimeDialogOpen = false"
+      @update="(payload:IUpdateProduct ) => updateRow(payload)"
     />
   </div>
   <div v-else-if="!isPreloader" class="justify-center h-100 align-center">
