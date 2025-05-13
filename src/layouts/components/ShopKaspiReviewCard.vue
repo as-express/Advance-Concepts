@@ -272,7 +272,7 @@ onMounted(() => {
             >
           </div>
         </div>
-        <div class="border-b pb-2 mb-2 px-4 mt-2">
+        <div v-if="props.shop.isTestPeriodKaspiReview || props.shop.isKaspiReviewsOn" class="border-b pb-2 mb-2 px-4 mt-2">
           <span>
             <VSelect
               label="Интервал отправки сообщений"
@@ -291,7 +291,7 @@ onMounted(() => {
             />
           </span>
         </div>
-        <div class="border-b pb-2 mb-2 px-4 mt-2">
+        <div v-if="props.shop.isTestPeriodKaspiReview || props.shop.isKaspiReviewsOn" class="border-b pb-2 mb-2 px-4 mt-2">
           <span>
             <VSelect
               label="Задержка для выданных заказов"
@@ -310,7 +310,7 @@ onMounted(() => {
             />
           </span>
         </div>
-        <div class="d-flex flex-column align-end px-5 py-2 border-b">
+        <div v-if="props.shop.isTestPeriodKaspiReview || props.shop.isKaspiReviewsOn" class="d-flex flex-column align-end px-5 py-2 border-b">
           <p class="d-flex justify-center w-100">Отправка сообщений по статусам</p>
           <div
             v-for="status in statuses"
@@ -340,7 +340,7 @@ onMounted(() => {
               </VBtn>
             </div>
             <div>
-              <div class="d-flex flex-start gap-2">
+              <div v-if="props.shop.isTestPeriodKaspiReview || props.shop.isKaspiReviewsOn" class="d-flex flex-start gap-2">
                 <VBtn
                   @click="isDeleteWaitingMessagesDialogOpen = true"
                   size="small"
@@ -351,7 +351,7 @@ onMounted(() => {
                 </VBtn>
               </div>
             </div>
-            <div class="d-flex gap-2 p-4">
+            <div v-if="props.shop.isTestPeriodKaspiReview || props.shop.isKaspiReviewsOn" class="d-flex gap-2 p-4">
               <VBtn
                 size="small"
                 color="light-info"
@@ -381,7 +381,7 @@ onMounted(() => {
                 Активировать Тестовый период
               </VBtn>
             </div>
-            <div>
+            <div v-if="props.shop.isTestPeriodKaspiReview || props.shop.isKaspiReviewsOn">
               <div class="d-flex gap-2">
                 <VBtn
                   @click="getQR"
