@@ -30,6 +30,7 @@ import {
   saveTableParams,
 } from '@/shared/table/service'
 import RefuseReason from '@/views/components/editable/RefuseReason.vue'
+import { useAbortController } from '@/composables/useAbortController'
 
 const emit = defineEmits<Emit>()
 
@@ -105,6 +106,7 @@ const isFullExportDialogVisible = ref(false)
 const isCleanCacheDialogOpen = ref(false)
 const isCleanCacheDialogOpenHalyk = ref(false)
 const isDeleteWaitingMessagesDialogOpen = ref(false)
+const { handleNewRequest } = useAbortController('partnerSearch')
 
 const selectedPartnerId = ref()
 
@@ -123,7 +125,6 @@ const dialogConfirmationWithPreloader1 = ref<InstanceType<
 const dialogConfirmationWithPreloaderHalyk = ref<InstanceType<
   typeof ConfirmationDialogWithLoader
 > | null>(null)
-
 
 const dialogConfirmationFullExportWithPreloader = ref<InstanceType<
   typeof ConfirmationDialogWithLoader
@@ -172,8 +173,10 @@ const fetchRows = async () => {
 
   isPreloader.value = true
 
+  const signal = handleNewRequest()
+
   const { requestStatus, data } = <RequestResult>(
-    await sendGet('control/partner/get-list', tableParams)
+    await sendGet('control/partner/get-list', tableParams, 'default', signal)
   )
 
   if (requestStatus) {
@@ -539,10 +542,10 @@ const triggerDeleteOldSku = (shopId: number) => {
 }
 
 const triggerHealthPartner = (shopId: number, shop: any) => {
-  isDiagnosticPartnerDialogOpen.value = true;
-  console.log(shop);
-  selectedShopId.value = shopId;
-  selectedShop.value = shop;
+  isDiagnosticPartnerDialogOpen.value = true
+  console.log(shop)
+  selectedShopId.value = shopId
+  selectedShop.value = shop
 }
 
 const resolveStatus = (
@@ -1640,7 +1643,11 @@ const deleteOldSku = async () => {
                                 <a
                                   class="text-link"
                                   @click="
-                                    selectEntity(shop.id, 'cleanCacheHalyk', row.id)
+                                    selectEntity(
+                                      shop.id,
+                                      'cleanCacheHalyk',
+                                      row.id,
+                                    )
                                   "
                                   >Очистить кэш</a
                                 >

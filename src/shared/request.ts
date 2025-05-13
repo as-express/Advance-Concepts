@@ -67,7 +67,12 @@ export default function senderRequest() {
     Swal.fire(messageInfo)
   }
 
-  const sendGet = (api: string, payload: any, microservice = 'default') =>
+  const sendGet = (
+    api: string,
+    payload: any,
+    microservice = 'default',
+    signal: AbortSignal | undefined = undefined,
+  ) =>
     new Promise((resolve) => {
       const url =
         microservice === 'default' ? api : `${LEADERS_REVIEWS_URL}/${api}`
@@ -75,7 +80,7 @@ export default function senderRequest() {
       axios
         .get(url, {
           params: payload,
-
+          signal: signal,
           paramsSerializer(params: string) {
             return qs.stringify(params, { arrayFormat: 'brackets' })
           },
@@ -88,7 +93,11 @@ export default function senderRequest() {
           })
         })
         .catch((errorCode) => {
-          console.log(errorCode)
+          if (errorCode === 'CANCEL_REQUEST') {
+            console.log('Запрос отменен пользователем')
+            resolve({ requestStatus: false, data: null })
+            return
+          }
 
           requestHandleMessage('ERROR', errorCode)
           resolve({
