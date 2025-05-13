@@ -94,7 +94,6 @@ export default function senderRequest() {
         })
         .catch((errorCode) => {
           if (errorCode === 'CANCEL_REQUEST') {
-            console.log('Запрос отменен пользователем')
             resolve({ requestStatus: false, data: null })
             return
           }

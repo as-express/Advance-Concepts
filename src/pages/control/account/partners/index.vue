@@ -543,7 +543,7 @@ const triggerDeleteOldSku = (shopId: number) => {
 
 const triggerHealthPartner = (shopId: number, shop: any) => {
   isDiagnosticPartnerDialogOpen.value = true
-  console.log(shop)
+
   selectedShopId.value = shopId
   selectedShop.value = shop
 }
