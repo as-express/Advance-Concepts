@@ -16,6 +16,7 @@ import OrderAnalytics from '@/layouts/components/OrderAnalytics.vue'
 import sliderBar1 from '@/assets/images/illustrations/sitting-girl-with-laptop.png'
 import ApiKeyModal from '@/views/trade/shop/ApiKeyModal.vue'
 import KaspiLogo from '@/assets/images/logos/kaspi_logo.png'
+import OrderWaybillModal from '@/views/trade/shop/OrderWaybillModal.vue'
 
 const { formatNumber, formatDate, formatPhone } = formatUtils()
 
@@ -57,6 +58,7 @@ const selectedShopId = ref<number | null>(null)
 const dateRange = ref()
 const isApikeyDialogVisible = ref(false)
 const apiToken = computed(() => selectedShop.value?.apiToken || null)
+const isOrderWaybillDialogVisible = ref(false)
 
 const dateFrom = ref()
 const dateTo = ref()
@@ -351,6 +353,7 @@ const resolveDeliveryType = (type: string, isIntercityDelivery: boolean) => {
                 {{ item.name }}
               </VBtn>
             </VCardText>
+            <VCardText class="d-flex gap-5 align-center flex-wrap"><VBtn @click="isOrderWaybillDialogVisible = true">Накладные</VBtn></VCardText>
           </div>
         </VCard>
       </VCol>
@@ -802,6 +805,12 @@ const resolveDeliveryType = (type: string, isIntercityDelivery: boolean) => {
         </div>
       </VCol>
     </VRow>
+    <OrderWaybillModal
+      v-if="isOrderWaybillDialogVisible"
+      :shop-id="selectedShopId"
+      :orders="selectedOrdersForInvoice"
+      @close="isOrderWaybillDialogVisible = false"
+    />
     <ApiKeyModal
       v-if="isApikeyDialogVisible"
       :shop-name="selectedShop?.name"

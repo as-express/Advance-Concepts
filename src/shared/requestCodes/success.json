@@ -242,6 +242,11 @@
     "title": "Разрешение для статуса сообщения успешно обновлено",
     "icon": "success"
   },
+  "SUCCESS_MERGE_WAYBILLS": {
+    "toast": true,
+    "title": "Формирование накладных успешно запущено",
+    "icon": "success"
+  },
   "SUCCESS_KASPI_REVIEW_INSTRUCTION_ADDED": {
     "toast": true,
     "title": "Инструкция добавлена",
