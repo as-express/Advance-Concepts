@@ -22,6 +22,7 @@ const getErrorCode = (error: any, response: any) => {
   if (!response) {
     if (!navigator.onLine) errorCode = 'ERR_NETWORK'
     else if (error.request === undefined) errorCode = 'CANCEL_REQUEST'
+    else if (error?.message === 'canceled') errorCode = 'CANCEL_REQUEST'
     else errorCode = 'ERR_SERVER_NOT_RESPONDING'
   }
   else if (response.status === 500) errorCode = 'ERR_INTERNAL_SERVER_ERROR'
