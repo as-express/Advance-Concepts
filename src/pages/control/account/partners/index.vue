@@ -32,7 +32,6 @@ import {
 import RefuseReason from '@/views/components/editable/RefuseReason.vue'
 import ShopExternalXmlModal from '@/views/trade/product/components/ShopExternalXmlIntegration.vue'
 
-
 const emit = defineEmits<Emit>()
 
 const { formatNumber, formatDate, formatPhone } = formatUtils()
@@ -125,7 +124,6 @@ const dialogConfirmationWithPreloader1 = ref<InstanceType<
 const dialogConfirmationWithPreloaderHalyk = ref<InstanceType<
   typeof ConfirmationDialogWithLoader
 > | null>(null)
-
 
 const dialogConfirmationFullExportWithPreloader = ref<InstanceType<
   typeof ConfirmationDialogWithLoader
@@ -528,10 +526,10 @@ const triggerExternalXml = (shopId: number) => {
 }
 
 const triggerHealthPartner = (shopId: number, shop: any) => {
-  isDiagnosticPartnerDialogOpen.value = true;
-  console.log(shop);
-  selectedShopId.value = shopId;
-  selectedShop.value = shop;
+  isDiagnosticPartnerDialogOpen.value = true
+  console.log(shop)
+  selectedShopId.value = shopId
+  selectedShop.value = shop
 }
 
 const resolveStatus = (
@@ -1922,7 +1920,7 @@ const deleteOldSku = async () => {
       @close="isShopSpeedDialogOpen = false"
       @update="fetchRows"
     />
-     <ShopExternalXmlModal
+    <ShopExternalXmlModal
       v-if="isXmlIntegrationDialogOpen && selectedShopId"
       :shop-id="selectedShopId"
       @close="isXmlIntegrationDialogOpen = false"
@@ -2053,6 +2051,7 @@ const deleteOldSku = async () => {
 .v-timeline-avatar-wrapper {
   background-color: rgb(var(--v-theme-background));
 }
+
 .v-timeline--vertical.v-timeline {
   grid-row-gap: 14px;
 }

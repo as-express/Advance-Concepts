@@ -34,7 +34,10 @@ const totalPages = ref(1)
 const fetchList = async () => {
   isPreloader.value = true
   const { requestStatus, data } = <RequestResult>(
-    await sendGet('/shop/get-external-xml-uploads', { shopId: props.shopId, pagination: { currentPage: currentPage.value, perPage: 10 } })
+    await sendGet('/shop/get-external-xml-uploads', {
+      shopId: props.shopId,
+      pagination: { currentPage: currentPage.value, perPage: 10 },
+    })
   )
 
   if (requestStatus) {
@@ -44,13 +47,11 @@ const fetchList = async () => {
   }
 }
 
-
 watch(currentPage, () => {
-  console.log(currentPage.value);
+  console.log(currentPage.value)
   fetchList()
 })
 fetchList()
-
 </script>
 
 <template>
@@ -67,9 +68,13 @@ fetchList()
             <thead>
               <tr>
                 <th class="font-weight-bold text-subtitle-2">Файл</th>
-                <th class="font-weight-bold text-subtitle-2">Общее количество</th>
+                <th class="font-weight-bold text-subtitle-2">
+                  Общее количество
+                </th>
                 <th class="font-weight-bold text-subtitle-2">На продаже</th>
-                <th class="font-weight-bold text-subtitle-2">Снято с продажи</th>
+                <th class="font-weight-bold text-subtitle-2">
+                  Снято с продажи
+                </th>
                 <th class="font-weight-bold text-subtitle-2">Дата</th>
               </tr>
             </thead>
@@ -96,16 +101,16 @@ fetchList()
             </tbody>
           </VTable>
         </div>
-        
+
         <div class="w-100" style="height: 48px">
           <PreloaderCircular v-if="isPreloader" class="pa-4" />
         </div>
         <VPagination
-            v-model="currentPage"
-            size="small"
-            :total-visible="5"
-            :length="totalPages"
-          />
+          v-model="currentPage"
+          size="small"
+          :total-visible="5"
+          :length="totalPages"
+        />
         <VCardText class="d-flex justify-end align-center flex-wrap gap-3 pt-5">
           <VBtn color="secondary" variant="tonal" @click="close">
             {{ $t('pages.words.close') }}
