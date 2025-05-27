@@ -25,7 +25,6 @@ const product = ref(null)
 const isPreloader = ref(false)
 const isDialogVisible = true
 
-
 const formData = ref({
   id: null,
   isOnSale: true,
@@ -55,7 +54,6 @@ const form = async () => {
 
   if (requestStatus) {
     formData.value.sku = ''
-
     if( data.entity )product.value = data.entity
     else notFoundMessage.value = true;
   } 
@@ -69,7 +67,6 @@ const onSubmit = () => {
         form()
     })
 }
-
 </script>
 
 <template>
@@ -90,7 +87,7 @@ const onSubmit = () => {
         <VCardText
           style="max-height: 350px;"
         >
-          <VForm
+        <VForm
             ref="refVForm"
             @submit.prevent="onSubmit"
           >
@@ -138,6 +135,7 @@ const onSubmit = () => {
             <div :class="product.isOnSale? 'text-green-400': 'text-red-400'"> {{ product.isOnSale? "на продаже": "в архиве"}}</div>  
         </VCard>
         <div class="text-red-400 w-full text-center my-3" v-if="notFoundMessage"> Не найдено </div>
+        
         <VDivider />
 
         <VCardText

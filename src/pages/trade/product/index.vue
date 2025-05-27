@@ -29,6 +29,7 @@ import PaginationWithInput from '@/@core/components/PaginationWithInput.vue'
 import PriceListModal from '@/views/trade/product/components/modal/PriceListModal.vue'
 import SyncOfferModal from '@/views/control/trade/shop/SyncOfferModal.vue'
 import KaspiLogo from '@/assets/images/logos/kaspi_logo.png'
+import { useAbortController } from '@/composables/useAbortController'
 
 const moduleName = TABLE_MODULE.SHOP_PRODUCT
 const store = useTradeProductStore()
@@ -51,6 +52,7 @@ const isSyncOfferDialogOpen = ref(false)
 const isProductFilterDrawerOpen = ref(false)
 const isPreloaderSendBatchUnsale = ref(false)
 const isPreloaderSendBatchEnableBot = ref(false)
+const { handleNewRequest } = useAbortController('productSearch')
 
 const { sendPost, sendGet } = senderRequest()
 
@@ -58,6 +60,7 @@ const filter = {
   city: [],
   offerStatus: [],
   botStatus: [],
+  marginStatus: [],
   marginType: [],
   downPrice: [],
   upPrice: [],
@@ -123,8 +126,15 @@ const fetchRows = async () => {
   oldCurrentPage.value = tableParams.pagination.currentPage
   saveTableParams(moduleName, tableParams)
 
+  const signal = handleNewRequest()
+
   const { requestStatus, data } = <RequestResult>(
-    await sendGet('shop/product/get-list', { ...tableParams })
+    await sendGet(
+      'shop/product/get-list',
+      { ...tableParams },
+      'default',
+      signal,
+    )
   )
 
   if (requestStatus) {

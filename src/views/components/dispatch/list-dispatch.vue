@@ -103,14 +103,16 @@ const filterMessagesType = (typeVar: MessageStatus) => {
   <VCard>
     <VTabs v-model="currentTab">
       <VTab
-        :color="!type || type === MessageStatus.SENT ? 'primary' : 'default'"
+        :color="!type || type === MessageStatus.SENT ? 'primary' : 'grey-lighten-1'"
         @click="filterMessagesType(MessageStatus.SENT)"
+        class="flex-grow-1 text-subtitle-1 font-weight-semibold"
       >
         Отправленные
       </VTab>
       <VTab
-        :color="type === MessageStatus.WAITING ? 'primary' : 'secondary'"
+        :color="type === MessageStatus.WAITING ? 'primary' : 'grey-lighten-1'"
         @click="filterMessagesType(MessageStatus.WAITING)"
+        class="flex-grow-1 text-subtitle-1 font-weight-semibold"
       >
         В очереди
       </VTab>

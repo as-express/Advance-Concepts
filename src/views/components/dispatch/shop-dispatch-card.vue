@@ -192,7 +192,7 @@ onMounted(() => {
               </div>
             </div>
             <div>
-              <div class="d-flex gap-2">
+              <div v-if="props.shop.isTestPeriodKaspiReview || props.shop.isKaspiReviewsOn" class="d-flex gap-2">
                 <VBtn
                   @click="getQR"
                   size="small"

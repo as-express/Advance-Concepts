@@ -9,6 +9,7 @@ import { canNavigate } from '@layouts/plugins/casl'
 import AnalyticsNewLanding from '@/views/landing/AnalyticsNewLanding.vue'
 import HalykLanding from '@/views/landing/HalykLanding.vue'
 import Blog from '@/views/blog/Blog.vue'
+import ShopProducts from '@/views/shop/index.vue'
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
@@ -37,6 +38,10 @@ const router = createRouter({
       path: '/halyk',
       component: HalykLanding,
     },
+    {
+      path: '/shop',
+      component: ShopProducts,
+    },
     ...setupLayouts(routes),
   ],
   scrollBehavior() {
@@ -54,6 +59,7 @@ const toSkip = [
   '/analytics-new',
   '/halyk',
   '/blog',
+  '/shop',
   '/post/1',
   '/post/2',
   '/post/3',
@@ -64,11 +70,12 @@ router.beforeEach((to, _, next) => {
   if (toSkip.includes(to.path)) return next()
 
   const isLoggedIn = isUserLoggedIn()
-  if (!isLoggedIn && !to.meta.notRequireAuth)
+  if (!isLoggedIn && !to.meta.notRequireAuth) {
     return next({
       name: 'login',
       query: { to: to.name !== 'index' ? to.fullPath : undefined },
     })
+  }
 
   if (
     !canNavigate(to) &&

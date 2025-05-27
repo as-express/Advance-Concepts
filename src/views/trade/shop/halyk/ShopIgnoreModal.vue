@@ -104,7 +104,7 @@ const fetchDelete = async (id: number) => {
             <VTextField
               v-model="merchantId"
               label="ID"
-              hint="Укажите ID магазина на KASPI"
+              hint="Укажите ID магазина на HALYK"
               persistent-hint
               :rules="[requiredValidator]"
             />

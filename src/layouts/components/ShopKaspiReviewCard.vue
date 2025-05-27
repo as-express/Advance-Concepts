@@ -19,7 +19,8 @@ const timeDelays = {
   '2 часа': 120,
   '4 часа': 240,
   '8 часов': 480,
-  '12 часов': 720,
+  // '12 часов': 720,
+  '16 часов': 960,
   '24 часа': 1440,
 }
 
@@ -44,10 +45,25 @@ const isShowShopNumbers = ref(false)
 const selectedCompletedMessageDelay = ref(null)
 const selectedInteralForMessages = ref(null)
 const isDeleteWaitingMessagesDialogOpen = ref(false)
+const isDeleteWaitingMessagesWithStatusDialog = ref(false)
+const selectedMessageStatusToUpdate = ref()
 const isPreloaderDeleteWaiting = ref(false)
 const dialogConfirmationDeleteWaitingMessagesWithPreloader = ref(
   <InstanceType<typeof ConfirmationDialogWithLoader> | null>null,
 )
+const dialogConfirmationDeleteWaitingMessagesWithStatusPreloader = ref(
+  <InstanceType<typeof ConfirmationDialogWithLoader> | null>null,
+)
+const orderStatuses = ref([]);
+
+const statuses = ref([
+  { label: 'Новые', value: 'NEW' },
+  { label: 'Отмененные', value: 'CANCELLED' },
+  { label: 'Завершенные', value: 'COMPLETED' },
+  { label: 'Postomat', value: 'POSTOMAT' },
+  { label: 'Express', value: 'EXPRESS' },
+])
+
 
 interface Emit {
   (e: 'update'): void
@@ -86,6 +102,7 @@ const fetchShopStats = async () => {
     stats.value = data
     selectedCompletedMessageDelay.value = data.completedMessageDelay
     selectedInteralForMessages.value = data.messageInterval
+    orderStatuses.value = data.allowedStatuses
   }
 
   isStatsPreloader.value = false
@@ -127,6 +144,48 @@ const deleteMessages = async (confirm: boolean) => {
     dialogConfirmationDeleteWaitingMessagesWithPreloader.value.triggerFinishConfirm()
 
   fetchShopStats()
+}
+
+const deleteMessagesWithStatus = async (confirm: boolean) => {
+  if (!confirm) return
+
+  const { requestStatus, data } = <RequestResult>(
+    await sendPost('control/shop/delete-waiting-messages-with-status', {
+      shopId: props.shop.id,
+      status: selectedMessageStatusToUpdate.value,
+    })
+  )
+
+  if (dialogConfirmationDeleteWaitingMessagesWithStatusPreloader.value)
+  dialogConfirmationDeleteWaitingMessagesWithStatusPreloader.value.triggerFinishConfirm()
+
+  fetchShopStats()
+}
+
+const handleMessageStatusPermission = async (value, isChecked) => {
+  isPreloader.value = true
+
+  if (isChecked) {
+    if (!orderStatuses.value.includes(value)) {
+      await sendPost('control/shop/update-messages-statuses', {
+        shopId: props.shop.id,
+        allowedStatus: value,
+        mode: 'add'
+      })
+      orderStatuses.value.push(value)
+    }
+  } else {
+    isDeleteWaitingMessagesWithStatusDialog.value = true
+    selectedMessageStatusToUpdate.value = value
+    await sendPost('control/shop/update-messages-statuses', {
+      shopId: props.shop.id,
+      allowedStatus: value,
+      mode: 'remove'
+    })
+    orderStatuses.value = orderStatuses.value.filter(v => v !== value)
+  }
+
+  isPreloader.value = false
 }
 
 const getQR = async () => {
@@ -214,7 +273,7 @@ onMounted(() => {
             >
           </div>
         </div>
-        <div class="border-b pb-2 mb-2 px-4 mt-2">
+        <div v-if="props.shop.isTestPeriodKaspiReview || props.shop.isKaspiReviewsOn" class="border-b pb-2 mb-2 px-4 mt-2">
           <span>
             <VSelect
               label="Интервал отправки сообщений"
@@ -233,7 +292,7 @@ onMounted(() => {
             />
           </span>
         </div>
-        <div class="border-b pb-2 mb-2 px-4 mt-2">
+        <div v-if="props.shop.isTestPeriodKaspiReview || props.shop.isKaspiReviewsOn" class="border-b pb-2 mb-2 px-4 mt-2">
           <span>
             <VSelect
               label="Задержка для выданных заказов"
@@ -252,11 +311,27 @@ onMounted(() => {
             />
           </span>
         </div>
+        <div v-if="props.shop.isTestPeriodKaspiReview || props.shop.isKaspiReviewsOn" class="d-flex flex-column align-end px-5 py-2 border-b">
+          <p class="d-flex justify-center w-100">Отправка сообщений по статусам</p>
+          <div
+            v-for="status in statuses"
+            :key="status.value"
+            class="d-flex justify-space-between align-center w-100"
+          >
+            <span>{{ status.label }}</span>
+            <VSwitch
+              :model-value="orderStatuses.includes(status.value)"
+              @update:modelValue="(checked) => handleMessageStatusPermission(status.value, checked)"
+              color="primary"
+              hide-details
+            />
+          </div>
+        </div>
         <div class="d-flex justify-space-between mb-1 px-4">
           <div
             class="w-100 py-2 d-flex align-center justify-center gap-1 flex-column"
           >
-            <div v-if="[2068, 1789, 1619].includes(user.partnerId)" class="mb-2">
+            <div v-if="[2068, 1789, 1619, 1528].includes(user.partnerId)" class="mb-2">
               <VBtn
                 size="small"
                 color="light-success"
@@ -266,7 +341,7 @@ onMounted(() => {
               </VBtn>
             </div>
             <div>
-              <div class="d-flex flex-start gap-2">
+              <div v-if="props.shop.isTestPeriodKaspiReview || props.shop.isKaspiReviewsOn" class="d-flex flex-start gap-2">
                 <VBtn
                   @click="isDeleteWaitingMessagesDialogOpen = true"
                   size="small"
@@ -277,7 +352,7 @@ onMounted(() => {
                 </VBtn>
               </div>
             </div>
-            <div class="d-flex gap-2 p-4">
+            <div v-if="props.shop.isTestPeriodKaspiReview || props.shop.isKaspiReviewsOn" class="d-flex gap-2 p-4">
               <VBtn
                 size="small"
                 color="light-info"
@@ -366,5 +441,13 @@ onMounted(() => {
     btn-text="Удалить"
     ref="dialogConfirmationDeleteWaitingMessagesWithPreloader"
     @confirm="deleteMessages"
+  />
+  <ConfirmationDialogWithLoader
+    v-model:isDialogVisible="isDeleteWaitingMessagesWithStatusDialog"
+    confirmation-msg="Хотите удалить сообщения с этим статусом в очереди?"
+    additional-color="warning"
+    btn-text="Удалить"
+    ref="dialogConfirmationDeleteWaitingMessagesWithStatusPreloader"
+    @confirm="deleteMessagesWithStatus"
   />
 </template>

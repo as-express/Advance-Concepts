@@ -27,6 +27,33 @@ export default function formatUtils() {
     return 'Некорректное число'
   }
 
+  const formatDecimalNumber = (number: any) => {
+    if (!number) return 0
+    number = Number(number)
+
+    const decimal = 0
+    const separator = ' '
+    const decpoint = '.'
+    const formatString = '#'
+
+    let r = parseFloat(number)
+
+    const exp10 = 10 ** decimal
+
+    r = Math.round(r * exp10) / exp10
+
+    const rr = Number(r).toFixed(decimal).toString().split('.')
+
+    const b = rr[0].replace(
+      /(\d{1,3}(?=(\d{3})+(?:\.\d|\b)))/g,
+      `$1${separator}`,
+    )
+
+    r = rr[1] ? b + decpoint + rr[1] : b
+
+    return formatString.replace('#', String(r))
+  }
+
   const numberFixed = (profit: number, decimal: number) => {
     return profit.toFixed(decimal)
   }
@@ -76,5 +103,6 @@ export default function formatUtils() {
     formatPhone,
     formatHumanMonth,
     formatHumanGraduation,
+    formatDecimalNumber,
   }
 }
