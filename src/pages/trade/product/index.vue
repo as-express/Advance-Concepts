@@ -43,7 +43,7 @@ const isFirstLoadCompleted = ref(false)
 
 const isImportDialogOpen = ref(false)
 const isExportDialogOpen = ref(false)
-const isXmlIntegrationDialogOpen = ref(false)
+// const isXmlIntegrationDialogOpen = ref(false)
 const isExportMarginDialogOpen = ref(false)
 const isMassiveChangeDialogOpen = ref(false)
 const isPriceListDialogOpen = ref(false)
@@ -332,7 +332,7 @@ const gridClass = () => {
                   <VIcon icon="tabler-database-export" class="mr-md-1" />
                   <span>Экспорт</span>
                 </VBtn>
-                <VBtn
+                <!-- <VBtn
                   v-if="store.selectedShop && store.selectedShop.externalXmlLink"
                   color="secondary"
                   size="small"
@@ -340,7 +340,7 @@ const gridClass = () => {
                 >
                   <VIcon icon="tabler-database-export" class="mr-md-1" />
                   <span>Интеграция XML</span> 
-                </VBtn>
+                </VBtn> -->
                 <VBtn
                   color="secondary"
                   size="small"
@@ -542,11 +542,11 @@ const gridClass = () => {
       @close="isExportDialogOpen = false"
     />
     
-    <ShopExternalXmlModal
+    <!-- <ShopExternalXmlModal
       v-if="isXmlIntegrationDialogOpen && store.selectedShop?.id"
       :shop-id="store.selectedShop?.id"
       @close="isXmlIntegrationDialogOpen = false"
-    />
+    /> -->
     <ProductMarginExportModal
       v-if="isExportMarginDialogOpen && store.selectedShop?.id"
       :shop-id="store.selectedShop?.id"

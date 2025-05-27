@@ -13,5 +13,5 @@ export default interface IShop {
   isOrdersFunctionOn: boolean
   isKaspiReviewsOn: boolean
   isSendPreorder: boolean
-  externalXmlLink: string
+  externalXmlLink?: string
 }

@@ -30,6 +30,8 @@ import {
   saveTableParams,
 } from '@/shared/table/service'
 import RefuseReason from '@/views/components/editable/RefuseReason.vue'
+import ShopExternalXmlModal from '@/views/trade/product/components/ShopExternalXmlIntegration.vue'
+
 
 const emit = defineEmits<Emit>()
 
@@ -104,6 +106,7 @@ const isFullSyncVisible = ref(false)
 const isFullExportDialogVisible = ref(false)
 const isCleanCacheDialogOpen = ref(false)
 const isDeleteWaitingMessagesDialogOpen = ref(false)
+const isXmlIntegrationDialogOpen = ref(false)
 
 const selectedPartnerId = ref()
 
@@ -514,6 +517,12 @@ const triggerRestartSyncHalyk = (shopId: number) => {
 
 const triggerDeleteOldSku = (shopId: number) => {
   isDeleteOldSkuOpen.value = true
+
+  selectedShopId.value = shopId
+}
+
+const triggerExternalXml = (shopId: number) => {
+  isXmlIntegrationDialogOpen.value = true
 
   selectedShopId.value = shopId
 }
@@ -1334,6 +1343,13 @@ const deleteOldSku = async () => {
                               <div class="mt-1 d-flex gap-2 flex-wrap">
                                 <a
                                   class="text-link"
+                                  @click="triggerExternalXml(shop.id)"
+                                  >История загрузок стороннего XML</a
+                                >
+                              </div>
+                              <div class="mt-1 d-flex gap-2 flex-wrap">
+                                <a
+                                  class="text-link"
                                   @click="triggerHealthPartner(shop.id, shop)"
                                   >Диагностировать магазин</a
                                 >
@@ -1905,6 +1921,11 @@ const deleteOldSku = async () => {
       type="manager"
       @close="isShopSpeedDialogOpen = false"
       @update="fetchRows"
+    />
+     <ShopExternalXmlModal
+      v-if="isXmlIntegrationDialogOpen && selectedShopId"
+      :shop-id="selectedShopId"
+      @close="isXmlIntegrationDialogOpen = false"
     />
     <HalykShopPlanModal
       v-if="isHalykShopPlanDialogOpen"
