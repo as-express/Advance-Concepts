@@ -9,6 +9,7 @@ import type IProductCity from '@/entities/trade/shop/product/city/IProductCity'
 import type IShopCIty from '@/entities/trade/shop/city/IShopCity'
 import type IShop from '@/entities/trade/shop/IShop'
 import { HalykPaymentType } from '../halyk'
+import { IShopOfferPlan } from '../shop/shop'
 
 export const useTradeProductStore = defineStore('tradeProductStore', () => {
   const { sendPost, sendGet } = senderRequest()
@@ -21,6 +22,7 @@ export const useTradeProductStore = defineStore('tradeProductStore', () => {
   const selectedProductIds = ref<string[]>([])
   const restProducts = ref<ITradeShopProduct[]>([])
   const isHalykProductDetourDialogOpen = ref(false)
+  const offerPlan = ref<IShopOfferPlan | null>(null) // in case of refactoring move to new store like kaspi-analytics store
 
   const detourInfoPayload = ref<any>({
     shopId: null,
@@ -37,6 +39,14 @@ export const useTradeProductStore = defineStore('tradeProductStore', () => {
   })
 
   // SHOPS
+  const getShopOfferPlan = async (shopId: number) => {
+    const { requestStatus, data } = <RequestResult>(
+      await sendGet('product-analytics/offer-plan/get-list', { id: shopId })
+    )
+
+    if (requestStatus) offerPlan.value = data.entity
+  }
+
   const setSelectedShop = (shop: IShop) => (selectedShop.value = shop)
 
   const setShops = (listShops: IShop[]) => (shops.value = listShops)
@@ -313,5 +323,7 @@ export const useTradeProductStore = defineStore('tradeProductStore', () => {
 
     filterBuyed,
     resolveOfferStatus,
+    getShopOfferPlan,
+    offerPlan
   }
 })
