@@ -5,10 +5,12 @@ import ProductTitle from '@/views/trade/product/components/ProductTitle.vue'
 import senderRequest, { RequestResult } from '@/shared/request'
 import { getUserData } from '@/app/router/utils'
 import { useTradeProductStore } from '@/shared/TradeProduct/TradeProductStore'
+import { isPartner } from '@/shared/auth/service'
 
 const isDialogVisible = ref(false)
 const { sendPost } = senderRequest()
 const userData = getUserData()
+const isUserPartner = isPartner(userData)
 
 const newRating = ref<number | null>(null)
 const newComment = ref<string>('')
@@ -46,11 +48,26 @@ const showFeedbackForm = computed(() => {
   )
 })
 
-const openDialog = () => {
+const openDialog = async () => {
   isDialogVisible.value = true
   if (showFeedbackForm.value) {
     newRating.value = props.offerPlan?.rating || null
     newComment.value = props.offerPlan?.comment || ''
+  }
+
+  if (!props.offerPlan || props.offerPlan.isSeen) return
+
+  if (isUserPartner) {
+    const { requestStatus, data } = <RequestResult>(
+      await sendPost('/product-analytics/offer-plan/update', {
+        id: props.offerPlan.id,
+        isSeen: true,
+      })
+    )
+
+    if (requestStatus) {
+      await store.getShopOfferPlan(props.offerPlan.shopId)
+    }
   }
 }
 
@@ -130,6 +147,7 @@ defineExpose({
                 hover
                 color="warning"
                 size="large"
+                :disabled="!isUserPartner"
               />
             </div>
             <VTextarea
@@ -138,6 +156,7 @@ defineExpose({
               rows="3"
               clearable
               variant="outlined"
+              :disabled="!isUserPartner"
             />
           </VCardText>
           <VCardActions class="justify-end px-4 pb-2">

@@ -99,7 +99,7 @@ const fetchRows = async () => {
   }
 
   isPreloader.value = true
-
+  store.getShopOfferPlan(tableParams.shopId)
   const { requestStatus, data } = <RequestResult>(
     await sendGet('order/get-list', tableParams)
   )
@@ -111,7 +111,6 @@ const fetchRows = async () => {
     totalRows.value = total
   }
   isPreloader.value = false
-  await store.getShopOfferPlan(tableParams.shopId)
 }
 
 fetchRows()
@@ -304,7 +303,7 @@ const resolveDeliveryType = (type: string, isIntercityDelivery: boolean) => {
           </div>
           <VDivider />
           <div v-show="apiToken">
-            <OrderAnalytics :shop-id="selectedShopId" :offer-plan="offerPlan"/>
+            <OrderAnalytics :shop-id="selectedShopId" :offer-plan="offerPlan" />
           </div>
           <VDivider />
           <div v-if="apiToken">

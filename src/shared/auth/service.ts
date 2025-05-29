@@ -1,10 +1,9 @@
 import { TABLE_MODULE } from '@/shared/table/consts'
 import type { RequestResult } from '@/shared/request'
 import senderRequest from '@/shared/request'
+import { IUser, IUserPermission } from './user'
 
-const {
-  sendPost,
-} = senderRequest()
+const { sendPost } = senderRequest()
 
 export function getLocalStorageArrayJSON(item: string) {
   const local = localStorage.getItem(item)
@@ -22,7 +21,7 @@ export function logout() {
 export function clearAllTableModuleParams() {
   const tableModules = Object.keys(TABLE_MODULE)
 
-  tableModules.forEach(module => {
+  tableModules.forEach((module) => {
     localStorage.removeItem(`${module}_TABLE_PARAMS`)
   })
 }
@@ -34,13 +33,17 @@ export function saveLoginData(user: any, permission: any) {
 
 export function addMultipleAccount() {
   const localCurrentProfile = localStorage.getItem('userData')
-  const currentProfile = localCurrentProfile ? JSON.parse(localCurrentProfile) : null
+  const currentProfile = localCurrentProfile
+    ? JSON.parse(localCurrentProfile)
+    : null
 
   if (currentProfile) {
     const localAccounts = localStorage.getItem('multipleAccounts')
     const accounts = localAccounts ? JSON.parse(localAccounts) : []
 
-    const findAccount = accounts.findIndex((account: any) => account.userId === currentProfile.id)
+    const findAccount = accounts.findIndex(
+      (account: any) => account.userId === currentProfile.id,
+    )
     if (findAccount === -1) {
       accounts.push({
         userId: currentProfile.id,
@@ -58,9 +61,11 @@ export function addMultipleAccount() {
 }
 
 export const multipleLogin = async (userId: number) => {
-  const { requestStatus, data } = <RequestResult> await sendPost('control/user/multiple-login', {
-    userId,
-  })
+  const { requestStatus, data } = <RequestResult>(
+    await sendPost('control/user/multiple-login', {
+      userId,
+    })
+  )
 
   clearAllTableModuleParams()
   if (requestStatus) {
@@ -72,4 +77,12 @@ export const multipleLogin = async (userId: number) => {
       window.location.href = '/dashboard'
     }, 1000)
   }
+}
+
+export const isPartner = (user: IUser): boolean => {
+  const hasPartnerReadPermission = user.permissions.findIndex(
+    (permission: IUserPermission) => permission.action === 'PartnerRead', //such action may have only managers,admin and superadmins
+  )
+
+  return hasPartnerReadPermission === -1 ? true : false
 }
