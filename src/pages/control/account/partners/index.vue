@@ -30,6 +30,7 @@ import {
   saveTableParams,
 } from '@/shared/table/service'
 import RefuseReason from '@/views/components/editable/RefuseReason.vue'
+import ShopExternalXmlModal from '@/views/trade/product/components/ShopExternalXmlIntegration.vue'
 import { useAbortController } from '@/composables/useAbortController'
 
 const emit = defineEmits<Emit>()
@@ -106,7 +107,9 @@ const isFullExportDialogVisible = ref(false)
 const isCleanCacheDialogOpen = ref(false)
 const isCleanCacheDialogOpenHalyk = ref(false)
 const isDeleteWaitingMessagesDialogOpen = ref(false)
+const isXmlIntegrationDialogOpen = ref(false)
 const { handleNewRequest } = useAbortController('partnerSearch')
+
 
 const selectedPartnerId = ref()
 
@@ -541,9 +544,15 @@ const triggerDeleteOldSku = (shopId: number) => {
   selectedShopId.value = shopId
 }
 
+const triggerExternalXml = (shopId: number) => {
+  isXmlIntegrationDialogOpen.value = true
+
+  selectedShopId.value = shopId
+}
+
 const triggerHealthPartner = (shopId: number, shop: any) => {
   isDiagnosticPartnerDialogOpen.value = true
-
+  console.log(shop)
   selectedShopId.value = shopId
   selectedShop.value = shop
 }
@@ -1357,6 +1366,13 @@ const deleteOldSku = async () => {
                               <div class="mt-1 d-flex gap-2 flex-wrap">
                                 <a
                                   class="text-link"
+                                  @click="triggerExternalXml(shop.id)"
+                                  >История загрузок стороннего XML</a
+                                >
+                              </div>
+                              <div class="mt-1 d-flex gap-2 flex-wrap">
+                                <a
+                                  class="text-link"
                                   @click="triggerHealthPartner(shop.id, shop)"
                                   >Диагностировать магазин</a
                                 >
@@ -1942,6 +1958,11 @@ const deleteOldSku = async () => {
       @close="isShopSpeedDialogOpen = false"
       @update="fetchRows"
     />
+    <ShopExternalXmlModal
+      v-if="isXmlIntegrationDialogOpen && selectedShopId"
+      :shop-id="selectedShopId"
+      @close="isXmlIntegrationDialogOpen = false"
+    />
     <HalykShopPlanModal
       v-if="isHalykShopPlanDialogOpen"
       :id="selectedId"
@@ -2077,6 +2098,7 @@ const deleteOldSku = async () => {
 .v-timeline-avatar-wrapper {
   background-color: rgb(var(--v-theme-background));
 }
+
 .v-timeline--vertical.v-timeline {
   grid-row-gap: 14px;
 }
