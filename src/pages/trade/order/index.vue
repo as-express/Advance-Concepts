@@ -16,6 +16,7 @@ import OrderAnalytics from '@/layouts/components/OrderAnalytics.vue'
 import sliderBar1 from '@/assets/images/illustrations/sitting-girl-with-laptop.png'
 import ApiKeyModal from '@/views/trade/shop/ApiKeyModal.vue'
 import KaspiLogo from '@/assets/images/logos/kaspi_logo.png'
+import { useTradeProductStore } from '@/shared/TradeProduct/TradeProductStore'
 
 const { formatNumber, formatDate, formatPhone } = formatUtils()
 
@@ -57,6 +58,8 @@ const selectedShopId = ref<number | null>(null)
 const dateRange = ref()
 const isApikeyDialogVisible = ref(false)
 const apiToken = computed(() => selectedShop.value?.apiToken || null)
+const store = useTradeProductStore()
+const offerPlan = computed(() => store.offerPlan)
 
 const dateFrom = ref()
 const dateTo = ref()
@@ -96,7 +99,7 @@ const fetchRows = async () => {
   }
 
   isPreloader.value = true
-
+  store.getShopOfferPlan(tableParams.shopId)
   const { requestStatus, data } = <RequestResult>(
     await sendGet('order/get-list', tableParams)
   )
@@ -300,7 +303,7 @@ const resolveDeliveryType = (type: string, isIntercityDelivery: boolean) => {
           </div>
           <VDivider />
           <div v-show="apiToken">
-            <OrderAnalytics :shop-id="selectedShopId" />
+            <OrderAnalytics :shop-id="selectedShopId" :offer-plan="offerPlan" />
           </div>
           <VDivider />
           <div v-if="apiToken">
@@ -695,12 +698,21 @@ const resolveDeliveryType = (type: string, isIntercityDelivery: boolean) => {
                           ><span class="font-weight-bold mr-1">Адрес:</span>
                           {{ order.deliveryAddress }}</span
                         >
-                        <span v-if="order.deliveryPrice != null && order.status == 'COMPLETED'" class="mt-3"><span class="font-weight-bold mr-1">
-                          Стоимость доставки:
-                        </span>{{ order.deliveryPrice }} тенге</span>
-                        <span v-else class="mt-3"><span class="font-weight-bold mr-1">
-                          Стоимость доставки:
-                        </span>Заказ еще не доставлен</span>
+                        <span
+                          v-if="
+                            order.deliveryPrice != null &&
+                            order.status == 'COMPLETED'
+                          "
+                          class="mt-3"
+                          ><span class="font-weight-bold mr-1">
+                            Стоимость доставки: </span
+                          >{{ order.deliveryPrice }} тенге</span
+                        >
+                        <span v-else class="mt-3"
+                          ><span class="font-weight-bold mr-1">
+                            Стоимость доставки: </span
+                          >Заказ еще не доставлен</span
+                        >
                         <span class="mt-3 font-weight-bold"> Остатки: </span>
                         <VSimpleTable
                           v-if="shouldShowTable(order)"
