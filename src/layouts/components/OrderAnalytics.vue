@@ -284,7 +284,7 @@ const getOfferPlanText = (): string => {
       <VBtn
         v-if="props.offerPlan"
         size="small"
-        color="success"
+        :color="props.offerPlan?.isSeen === false ? 'success' : 'secondary'"
         variant="flat"
         class="ml-4"
         @click="openAnalyticsCollectionModal"
@@ -321,7 +321,7 @@ const getOfferPlanText = (): string => {
           </VCardTitle>
           <VCardText class="mt-3">
             <div class="text-h5 font-weight-bold animate-text">
-              {{ ordersNumber }}
+              {{ ordersNumber || 0 }}
             </div>
           </VCardText>
         </VCard>
@@ -338,7 +338,7 @@ const getOfferPlanText = (): string => {
           </VCardTitle>
           <VCardText class="mt-3">
             <div class="text-h5 font-weight-bold animate-text">
-              {{ deliveringOrders }}
+              {{ deliveringOrders || 0 }}
             </div>
           </VCardText>
         </VCard>
@@ -355,7 +355,7 @@ const getOfferPlanText = (): string => {
 
           <VCardText class="mt-3">
             <div class="text-h5 font-weight-bold animate-text">
-              {{ topCity }}
+              {{ topCity || '-' }}
             </div>
           </VCardText>
         </VCard>
