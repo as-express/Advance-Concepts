@@ -287,6 +287,7 @@ const getOfferPlanText = (): string => {
         :color="props.offerPlan?.isSeen === false ? 'success' : 'secondary'"
         variant="flat"
         class="ml-4"
+        :class="props.offerPlan?.isSeen === false ? 'pulse-btn-success' : ''"
         @click="openAnalyticsCollectionModal"
       >
         {{ getOfferPlanText() }}
