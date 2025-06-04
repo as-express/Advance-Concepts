@@ -59,9 +59,10 @@ const selectedShopId = ref<number | null>(null)
 const dateRange = ref()
 const isApikeyDialogVisible = ref(false)
 const apiToken = computed(() => selectedShop.value?.apiToken || null)
-
+const isOrderWaybillDialogVisible = ref(false)
 const dateFrom = ref()
 const dateTo = ref()
+const store = useTradeProductStore()
 
 const { sendGet, sendPost } = senderRequest()
 
@@ -353,7 +354,11 @@ const resolveDeliveryType = (type: string, isIntercityDelivery: boolean) => {
                 {{ item.name }}
               </VBtn>
             </VCardText>
-            <VCardText class="d-flex gap-5 align-center flex-wrap"><VBtn @click="isOrderWaybillDialogVisible = true">Накладные</VBtn></VCardText>
+            <VCardText class="d-flex gap-5 align-center flex-wrap"
+              ><VBtn @click="isOrderWaybillDialogVisible = true"
+                >Накладные</VBtn
+              ></VCardText
+            >
           </div>
         </VCard>
       </VCol>
