@@ -135,14 +135,7 @@ const onSubmit = () => {
             <div :class="product.isOnSale? 'text-green-400': 'text-red-400'"> {{ product.isOnSale? "на продаже": "в архиве"}}</div>  
         </VCard>
         <div class="text-red-400 w-full text-center my-3" v-if="notFoundMessage"> Не найдено </div>
-        <div
-          v-else
-          class="my-3 mx-4 min-h-[150px] border border-dashed border-gray-300 rounded"
-        >
-        <div v-if="isPreloader" class="text-center pa-10">
-          <VProgressCircular indeterminate color="primary" />
-        </div>
-        </div>
+        
         <VDivider />
 
         <VCardText

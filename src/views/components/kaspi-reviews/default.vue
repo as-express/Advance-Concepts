@@ -4,6 +4,7 @@ import ShopKaspiReviewCard from '@/layouts/components/ShopKaspiReviewCard.vue'
 import KaspiListReview from '@/views/components/kaspi-reviews/list.vue'
 import { MessageStatus } from '@/shared/kaspi-reviews/interfaces'
 import KaspiLogo from '@/assets/images/logos/kaspi_logo.png'
+import sliderBar1 from '@/assets/images/illustrations/sitting-girl-with-laptop.png'
 
 const { sendGet } = senderRequest()
 
@@ -55,7 +56,7 @@ getShops()
       <VProgressCircular indeterminate color="primary" />
     </div>
     <VRow v-else>
-      <VCol>
+      <VCol v-if="selectedShop">
         <div class="layout-main">
           <div class="layout-main__left">
             <VCard class="d-flex align-center">
@@ -81,6 +82,31 @@ getShops()
               :shopId="selectedShop.id"
               :messageStatus="MessageStatus.SENT"
             />
+          </div>
+        </div>
+      </VCol>
+      <VCol v-else class="d-flex justify-center">
+        <div
+        >
+          <div class="text-center mt-8">
+            <img
+              :src="sliderBar1"
+              height="200"
+            >
+            <h2 class="mt-2">
+              Магазины KASPI отсутствуют
+            </h2>
+            <h3>
+              Но это легко исправить 😉
+            </h3>
+            <VBtn
+              prepend-icon="tabler-plus"
+              class="mt-6"
+              variant="tonal"
+              :to="{ name: 'trade-shop-form-kaspi-id', params: { id: 'new' } }"
+            >
+              Добавить магазин
+            </VBtn>
           </div>
         </div>
       </VCol>

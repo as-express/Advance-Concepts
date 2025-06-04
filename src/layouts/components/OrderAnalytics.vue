@@ -1,23 +1,23 @@
 <script setup lang="ts">
 import { ref, watch } from 'vue'
 import { RequestResult } from '@/shared/request'
-import apexchart, { VueApexChartsComponent } from 'vue3-apexcharts'
+import apexchart from 'vue3-apexcharts'
 import senderRequest from '@/shared/request'
 import {
   format,
-  isSameDay,
   startOfDay,
-  eachHourOfInterval,
   eachDayOfInterval,
   endOfDay,
   subDays,
 } from 'date-fns'
 import { ru } from 'date-fns/locale'
 import formatUtils from '@/shared/format.utils'
+import AnalyticsCollectionModal from '@/views/components/shop/AnalyticsCollection.vue'
 
 const { formatNumber } = formatUtils()
 
 import { themeConfig } from '@themeConfig'
+import { IShopOfferPlan } from '@/shared/shop/shop'
 
 const theme = computed({
   get() {
@@ -37,6 +37,9 @@ const topCity = ref()
 const cancelledOrders = ref()
 const totalMargin = ref()
 const isPreloaderStats = ref(true)
+const isOpenAnalyticsCollectionModal = ref<InstanceType<
+  typeof AnalyticsCollectionModal
+> | null>(null)
 
 const series = ref([
   {
@@ -56,7 +59,7 @@ const chartOptions = ref({
     },
   },
   fill: {
-  type: 'solid',
+    type: 'solid',
   },
   stroke: {
     curve: 'smooth',
@@ -92,16 +95,16 @@ const chartOptions = ref({
     },
   },
   series: series.value,
-});
-
+})
 
 const props = defineProps<{
   shopId: number | null
+  offerPlan: IShopOfferPlan | null
 }>()
 
 const { sendGet } = senderRequest()
 
-const chartRef = ref(null)
+const chartRef: any = ref(null)
 
 watch(theme, (newTheme) => {
   chartOptions.value.tooltip.theme = newTheme
@@ -110,10 +113,13 @@ watch(theme, (newTheme) => {
   chartOptions.value.yaxis.labels.style.colors =
     newTheme === 'dark' ? '#FFF' : '#000'
 
-  chartOptions.value.tooltip.theme = newTheme;
+  chartOptions.value.tooltip.theme = newTheme
 
   if (chartRef.value) {
-    chartRef.value.updateOptions({...chartOptions.value, series: series.value})
+    chartRef.value.updateOptions({
+      ...chartOptions.value,
+      series: series.value,
+    })
   }
 })
 
@@ -123,81 +129,93 @@ const statusMapping = {
   CANCELLING: { label: 'В процессе отмены', color: '#FFBF00' }, // Medium-Light Yellow
   COMPLETED: { label: 'Завершенные', color: '#4caf50' }, // Medium Green
   CANCELLED: { label: 'Отмененные', color: '#ff6666' }, // Medium-Light Red
-};
+}
 
-
-const groupSalesData = (salesData) => {
-  const now = new Date();
-  let groupedData = new Map();
-  let categories = [];
+const groupSalesData = (salesData: any) => {
+  const now = new Date()
+  let groupedData = new Map()
+  let categories: any[] = []
 
   if (selected.value === 'today' || selected.value === 'yesterday') {
-    categories = Array.from({ length: 24 }, (_, i) => `${String(i).padStart(2, '0')}:00`);
+    categories = Array.from(
+      { length: 24 },
+      (_, i) => `${String(i).padStart(2, '0')}:00`,
+    )
   } else if (selected.value === 'week') {
     const weekStart = startOfDay(subDays(now, 6))
     const weekEnd = endOfDay(now)
     const days = eachDayOfInterval({ start: weekStart, end: weekEnd })
     categories = days.map((day) => {
-      const formattedDay = format(day, 'EEEE', { locale: ru });
-      return formattedDay.charAt(0).toUpperCase() + formattedDay.slice(1);
-    });    
+      const formattedDay = format(day, 'EEEE', { locale: ru })
+      return formattedDay.charAt(0).toUpperCase() + formattedDay.slice(1)
+    })
   } else if (selected.value === 'month') {
-    const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1);
-    const endOfMonth = new Date(now.getFullYear(), now.getMonth() + 1, 0);
+    const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1)
+    const endOfMonth = new Date(now.getFullYear(), now.getMonth() + 1, 0)
     categories = Array.from({ length: endOfMonth.getDate() }, (_, i) =>
-      format(new Date(startOfMonth.setDate(i + 1)), 'd MMMM', { locale: ru })
-    );
+      format(new Date(startOfMonth.setDate(i + 1)), 'd MMMM', { locale: ru }),
+    )
   }
 
-  categories.forEach((category) => groupedData.set(category, {}));
+  categories.forEach((category) => groupedData.set(category, {}))
 
-  salesData.forEach((order) => {
-    const orderDate = new Date(order.creation_date);
-    let category = '';
+  salesData.forEach((order: any) => {
+    const orderDate = new Date(order.creation_date)
+    let category = ''
 
     if (selected.value === 'today' || selected.value === 'yesterday') {
-      category = format(orderDate, 'HH:00');
+      category = format(orderDate, 'HH:00')
     } else if (selected.value === 'week') {
-      category = format(orderDate, 'EEEE', { locale: ru });
-      category = category.charAt(0).toUpperCase() + category.slice(1);
+      category = format(orderDate, 'EEEE', { locale: ru })
+      category = category.charAt(0).toUpperCase() + category.slice(1)
     } else if (selected.value === 'month') {
-      category = format(orderDate, 'd MMMM', { locale: ru });
+      category = format(orderDate, 'd MMMM', { locale: ru })
     }
 
     if (groupedData.has(category)) {
-      const categoryData = groupedData.get(category);
-      if (!categoryData) return;
+      const categoryData = groupedData.get(category)
+      if (!categoryData) return
 
-      let mappedStatus = statusMapping[order.status]?.label || order.status;
+      let mappedStatus = statusMapping[order.status]?.label || order.status
 
       if (!categoryData[mappedStatus]) {
-        categoryData[mappedStatus] = 0;
+        categoryData[mappedStatus] = 0
       }
-      categoryData[mappedStatus] += 1;
+      categoryData[mappedStatus] += 1
     }
-  });
+  })
 
-  const seriesData = [];
-  const uniqueLabels = new Set(Object.values(statusMapping).map((s) => s.label));
+  const seriesData: any[] = []
+  const uniqueLabels = new Set(Object.values(statusMapping).map((s) => s.label))
 
   uniqueLabels.forEach((label) => {
     seriesData.push({
       name: label,
-      data: categories.map((category) => groupedData.get(category)?.[label] || 0),
-      color: Object.values(statusMapping).find((s) => s.label === label)?.color || '#ccc',
-    });
-  });
+      data: categories.map(
+        (category) => groupedData.get(category)?.[label] || 0,
+      ),
+      color:
+        Object.values(statusMapping).find((s) => s.label === label)?.color ||
+        '#ccc',
+    })
+  })
 
-  series.value = seriesData;
-  chartOptions.value.xaxis.categories = categories;
+  series.value = seriesData
+  chartOptions.value.xaxis.categories = categories
 
   if (chartRef.value) {
     chartRef.value.updateOptions({
       xaxis: { categories },
       series: series.value,
-    });
+    })
   }
-};
+}
+
+const openAnalyticsCollectionModal = async () => {
+  if (isOpenAnalyticsCollectionModal.value) {
+    isOpenAnalyticsCollectionModal.value.openDialog()
+  }
+}
 
 watch(selected, () => {
   getStats()
@@ -235,11 +253,20 @@ const getStats = async () => {
     isPreloaderStats.value = false
   }
 }
+
+const getOfferPlanText = (): string => {
+  const text =
+    props.offerPlan?.isSeen === false
+      ? 'Подборка товаров (новая)'
+      : 'Подборка товаров'
+
+  return text
+}
 </script>
 
 <template>
   <div class="d-flex pa-6 flex-column">
-    <div class="pb-3">
+    <div class="pb-3 d-flex justify-space-between">
       <VBtnToggle
         variant="outlined"
         density="compact"
@@ -254,6 +281,17 @@ const getStats = async () => {
         <VBtn value="week">Неделя</VBtn>
         <VBtn value="month">Месяц</VBtn>
       </VBtnToggle>
+      <VBtn
+        v-if="props.offerPlan"
+        size="small"
+        :color="props.offerPlan?.isSeen === false ? 'success' : 'secondary'"
+        variant="flat"
+        class="ml-4"
+        :class="props.offerPlan?.isSeen === false ? 'pulse-btn-success' : ''"
+        @click="openAnalyticsCollectionModal"
+      >
+        {{ getOfferPlanText() }}
+      </VBtn>
     </div>
     <VRow v-if="isPreloaderStats == false">
       <VCol cols="12" sm="6" md="2">
@@ -261,13 +299,13 @@ const getStats = async () => {
           class="pa-2 d-flex flex-column align-center text-center rounded-lg elevation-5 border-sm"
         >
           <VCardTitle class="d-flex align-center justify-center gap-2 text-h6">
-              <VIcon size="28" class="animate-icon">mdi-currency-usd</VIcon>
-              <span>Оборот</span>
+            <VIcon size="28" class="animate-icon">mdi-currency-usd</VIcon>
+            <span>Оборот</span>
             <VSpacer />
           </VCardTitle>
           <VCardText class="mt-3">
             <div class="text-h5 font-weight-bold animate-text">
-              {{ formatNumber(turnover) }} ₸ 
+              {{ formatNumber(turnover) }} ₸
             </div>
           </VCardText>
         </VCard>
@@ -278,13 +316,13 @@ const getStats = async () => {
           class="pa-2 d-flex flex-column align-center text-center rounded-lg elevation-5 border-sm"
         >
           <VCardTitle class="d-flex align-center justify-center gap-2 text-h6">
-              <VIcon size="28" class="animate-icon">mdi-cart-outline</VIcon>
-              <span>Продажи</span>
+            <VIcon size="28" class="animate-icon">mdi-cart-outline</VIcon>
+            <span>Продажи</span>
             <VSpacer />
           </VCardTitle>
           <VCardText class="mt-3">
             <div class="text-h5 font-weight-bold animate-text">
-              {{ ordersNumber }}
+              {{ ordersNumber || 0 }}
             </div>
           </VCardText>
         </VCard>
@@ -295,13 +333,13 @@ const getStats = async () => {
           class="pa-2 d-flex flex-column align-center text-center rounded-lg elevation-5 border-sm"
         >
           <VCardTitle class="d-flex align-center justify-center gap-2 text-h6">
-              <VIcon size="28" class="animate-icon">mdi-basket-outline</VIcon>
-              <span>Доставка</span>
+            <VIcon size="28" class="animate-icon">mdi-basket-outline</VIcon>
+            <span>Доставка</span>
             <VSpacer />
           </VCardTitle>
           <VCardText class="mt-3">
             <div class="text-h5 font-weight-bold animate-text">
-              {{ deliveringOrders }}
+              {{ deliveringOrders || 0 }}
             </div>
           </VCardText>
         </VCard>
@@ -318,7 +356,7 @@ const getStats = async () => {
 
           <VCardText class="mt-3">
             <div class="text-h5 font-weight-bold animate-text">
-              {{ topCity }}
+              {{ topCity || '-' }}
             </div>
           </VCardText>
         </VCard>
@@ -329,7 +367,10 @@ const getStats = async () => {
           class="pa-2 d-flex flex-column align-center text-center rounded-lg elevation-5 border-sm"
         >
           <VCardTitle class="d-flex align-center justify-center gap-2 text-h6">
-            <VIcon size="30" class="transition-transform hover:scale-110 text-red-lighten-2 animate-icon">
+            <VIcon
+              size="30"
+              class="transition-transform hover:scale-110 text-red-lighten-2 animate-icon"
+            >
               mdi-cart-remove
             </VIcon>
             <span class="font-weight-medium text-high-emphasis">Отменено</span>
@@ -342,7 +383,6 @@ const getStats = async () => {
           </VCardText>
         </VCard>
       </VCol>
-
 
       <VCol cols="12" sm="6" md="2">
         <VCard
@@ -363,7 +403,7 @@ const getStats = async () => {
 
           <VCardText class="mt-3">
             <div class="text-h5 font-weight-bold animate-text">
-              {{ formatNumber(totalMargin) }} ₸ 
+              {{ formatNumber(totalMargin) }} ₸
             </div>
           </VCardText>
         </VCard>
@@ -378,6 +418,10 @@ const getStats = async () => {
         :series="series"
       />
     </div>
+    <AnalyticsCollectionModal
+      ref="isOpenAnalyticsCollectionModal"
+      :offer-plan="props.offerPlan"
+    />
   </div>
 </template>
 
@@ -394,8 +438,13 @@ const getStats = async () => {
 }
 
 @keyframes fadeIn {
-  from { opacity: 0; transform: translateY(5px); }
-  to { opacity: 1; transform: translateY(0); }
+  from {
+    opacity: 0;
+    transform: translateY(5px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
-
 </style>

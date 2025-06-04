@@ -2,15 +2,15 @@
 import type { RequestResult } from '@/shared/request'
 import senderRequest from '@/shared/request'
 import PreloaderCircular from '@/views/components/ui/PreloaderCircular.vue'
+import { ref, computed } from 'vue'
 
-const { sendGet, sendPost } = senderRequest()
+const { sendGet } = senderRequest()
 
 const isPreloader = ref(true)
 const heartColor = ref('success')
 
 const groupList = ref([])
 
-// Определение цвета сердца в зависимости от ошибок
 const findError = (services: any) => {
   const findErrorIndex = services.findIndex((item: any) => item.errorCount > 0)
   if (findErrorIndex !== -1) {
@@ -20,89 +20,68 @@ const findError = (services: any) => {
   return false
 }
 
-// Получение данных
 const fetch = async () => {
   isPreloader.value = true
 
   const { requestStatus, data } = <RequestResult>(
     await sendGet('control/stats/get-farm-stats', {})
   )
-  if (requestStatus) groupList.value = data.list
+  if (requestStatus) {
+    groupList.value = data.list.map((group) => ({
+      ...group,
+      array: group.array.sort(
+        (a: any, b: any) =>
+          new Date(b.createdDate).getTime() - new Date(a.createdDate).getTime(),
+      ),
+    }))
+    if (groupList.value.length > 0) {
+      groupList.value.forEach((group) => findError(group.array))
+    }
+  }
 
   isPreloader.value = false
 }
 
 fetch()
 
-const resolveColor = (errorCount: number) => {
-  return errorCount > 0 ? 'text-error' : 'text-success'
-}
-
-// Очистка ошибок для отдельного сервиса
-const clearServiceErrors = async (id: string) => {
-  const { requestStatus } = <RequestResult>(
-    await sendPost('health/clear-service-errors', { id })
-  )
-  if (requestStatus) {
-    heartColor.value = 'success'
-    fetch()
-  }
-}
-
-// Очистка ошибок для всех сервисов
-const clearServicesErrors = async () => {
-  const { requestStatus } = <RequestResult>(
-    await sendPost('health/clear-services-errors', {})
-  )
-  if (requestStatus) {
-    heartColor.value = 'success'
-    fetch()
-  }
-}
-
-// Колонки - имена объектов
 const columns = computed(() => groupList.value.map((item) => item.name))
 
-// Функция для преобразования времени в интервал
 const formatTimeInterval = (date: string) => {
   const createdDate = new Date(date)
   const startHour = createdDate.getHours() - 1
   const endHour = createdDate.getHours()
-  return {
-    interval: `${startHour}:00-${endHour}:00`,
-    timestamp: createdDate.getTime(), // Для сортировки используем timestamp
-  }
+  return `${startHour < 0 ? '0' : startHour}:00-${endHour}:00`
 }
 
-// Получение всех уникальных интервалов времени с сортировкой
+const timeToNumber = (time: string): number => {
+  const [start] = time.split('-')
+  const [hours, minutes] = start.split(':').map(Number)
+  return hours * 60 + minutes
+}
+
 const times = computed(() => {
   const allTimes = groupList.value.flatMap((item) =>
     item.array.map((el) => formatTimeInterval(el.createdDate)),
   )
 
-  // Убираем дубликаты по интервалу времени и сортируем по timestamp
-  const uniqueTimes = [
-    ...new Map(allTimes.map((item) => [item.interval, item])).values(),
-  ]
+  const uniqueTimesSet = new Set(allTimes)
+  const uniqueTimesArray = Array.from(uniqueTimesSet)
 
-  return uniqueTimes
-    .sort((a, b) => b.timestamp - a.timestamp)
-    .map((item) => item.interval)
+  return uniqueTimesArray
+    .sort((a, b) => timeToNumber(a) - timeToNumber(b))
+    .reverse()
 })
-
-// Функция для получения successCount по имени и времени
 const getSuccessCount = (name: any, time: any) => {
   const item = groupList.value.find((item) => item.name === name)
   if (item) {
     const arrayItem = item.array.find(
-      (el) => formatTimeInterval(el.createdDate).interval === time,
+      (el) => formatTimeInterval(el.createdDate) === time,
     )
     return arrayItem ? arrayItem.successCount : null
   }
   return null
 }
 
-// Функция для подсчета суммы successCount для времени
 const getTotalSuccessCount = (time: any) => {
   return columns.value.reduce((sum, name) => {
     const count = getSuccessCount(name, time)
@@ -133,11 +112,13 @@ const getTotalSuccessCount = (time: any) => {
             </tr>
           </thead>
           <tbody>
-            <tr v-for="(time, index) in times" :key="index">
+            <tr v-for="time in times" :key="time">
               <td>{{ time }}</td>
               <td v-for="name in columns" :key="name">
                 {{
-                  (getSuccessCount(name, time) / 3600).toFixed(0) + '/c' || '-'
+                  getSuccessCount(name, time) !== null
+                    ? (getSuccessCount(name, time) / 3600).toFixed(0) + '/c'
+                    : '-'
                 }}
               </td>
               <td>
@@ -185,15 +166,8 @@ const getTotalSuccessCount = (time: any) => {
 }
 
 .custom-table td:first-child {
-  /* font-weight: bold;
-  color: rgb(var(--v-theme-primary)) !important;
-  text-align: left; */
   cursor: pointer;
 }
-
-/* .custom-table tbody tr:hover {
-  background-color: rgb(var(--v-theme-white)) !important;
-} */
 
 @media screen and (max-width: 600px) {
   .custom-table {
