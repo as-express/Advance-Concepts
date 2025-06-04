@@ -38,7 +38,7 @@ const isDialogVisible = ref(true)
 const selectedFiles = ref<File[]>([])
 
 type OperationMode = 'upload' | 'generate'
-const operationMode = ref<OperationMode>('upload') 
+const operationMode = ref<OperationMode>('upload')
 
 const close = () => emit('close')
 
@@ -69,7 +69,7 @@ const uploadFiles = async () => {
   isPreloader.value = false
 
   if (requestStatus) {
-    selectedFiles.value = [] 
+    selectedFiles.value = []
     await fetchList()
   }
 }
@@ -80,10 +80,10 @@ const calculateCanExport = (lastExport?: ExportData) => {
     return
   }
   const timeDiff = new Date().getTime() - new Date(lastExport.created).getTime()
-  if (timeDiff < 0 * 60 * 1000) { 
+  if (timeDiff < 0 * 60 * 1000) {
     canExport.value = false
   } else {
-    canExport.value = true 
+    canExport.value = true
   }
 }
 
@@ -96,7 +96,7 @@ const fetchList = async () => {
 
   isPreloader.value = false
   if (requestStatus && data && data.data) {
-    const sortedData = [...data.data].sort( 
+    const sortedData = [...data.data].sort(
       (a, b) => new Date(b.created).getTime() - new Date(a.created).getTime(),
     )
     rows.value = sortedData
@@ -107,12 +107,12 @@ const fetchList = async () => {
     }
   } else {
     rows.value = []
-    calculateCanExport() 
+    calculateCanExport()
   }
 }
 
 const initExport = async () => {
-  canExport.value = false 
+  canExport.value = false
   isPreloader.value = true
   const body = {
     shopId: props.shopId,
@@ -125,17 +125,15 @@ const initExport = async () => {
   if (requestStatus) {
     canExport.value = true
     isPreloader.value = false
-  } 
+  }
 }
-
-
 
 fetchList()
 
 socket.on(`SHOP_WAYBILLS_${props.shopId}`, () => {
-  console.log('Socket event received: SHOP_WAYBILLS');
-  fetchList();
-});
+  console.log('Socket event received: SHOP_WAYBILLS')
+  fetchList()
+})
 </script>
 
 <template>
@@ -178,9 +176,12 @@ socket.on(`SHOP_WAYBILLS_${props.shopId}`, () => {
               border="start"
               density="compact"
             >
-              Вам не нужно беспокоиться о накладных! Система сама соберет накладные по тем заказам, что готовы к передаче в вашем Kaspi-кабинете, и склеит их в выбранном формате.            </VAlert>
+              Вам не нужно беспокоиться о накладных! Система сама соберет
+              накладные по тем заказам, что готовы к передаче в вашем
+              Kaspi-кабинете, и склеит их в выбранном формате.
+            </VAlert>
           </div>
-          
+
           <VSelect
             v-model="selectedSize"
             label="Выберите формат для склейки"
@@ -193,13 +194,22 @@ socket.on(`SHOP_WAYBILLS_${props.shopId}`, () => {
             prepend-inner-icon="mdi-dots-grid"
           />
 
-          <div v-if="isPreloader && (operationMode === 'generate' || (operationMode === 'upload' && selectedFiles.length > 0))" class="d-flex justify-center my-4">
+          <div
+            v-if="
+              isPreloader &&
+              (operationMode === 'generate' ||
+                (operationMode === 'upload' && selectedFiles.length > 0))
+            "
+            class="d-flex justify-center my-4"
+          >
             <PreloaderCircular />
           </div>
 
-
           <VDivider v-if="rows.length" class="my-4" />
-          <h6 v-if="rows.length" class="text-subtitle-1 font-weight-medium mb-3">
+          <h6
+            v-if="rows.length"
+            class="text-subtitle-1 font-weight-medium mb-3"
+          >
             Ранее сформированные файлы:
           </h6>
           <VTable
@@ -212,30 +222,47 @@ socket.on(`SHOP_WAYBILLS_${props.shopId}`, () => {
             <thead>
               <tr>
                 <th class="font-weight-bold text-subtitle-2">Файл</th>
-                <th class="font-weight-bold text-subtitle-2 text-no-wrap">Дата создания</th>
+                <th class="font-weight-bold text-subtitle-2 text-no-wrap">
+                  Дата создания
+                </th>
               </tr>
             </thead>
             <tbody class="compact-row">
               <tr v-for="expData in rows" :key="expData.filePath">
                 <td>
                   <a
+                    v-if="expData.filePath"
                     :href="`${CDN_URL}${expData.filePath}`"
                     target="_blank"
                     class="text-decoration-none"
                   >
-                    <VIcon size="small" color="primary" class="mr-1">mdi-download-circle-outline</VIcon>
-                    {{ expData.filePath.split('/').pop() || expData.filePath }} </a>
+                    <VIcon size="small" color="primary" class="mr-1"
+                      >mdi-download-circle-outline</VIcon
+                    >
+                    {{
+                      expData.filePath?.split('/').pop() ||
+                      expData.filePath ||
+                      'файл еще формируется'
+                    }}
+                  </a>
                 </td>
                 <td class="text-no-wrap">
-                  <DateFormat :date="expData.created" format="DD.MM.YYYY HH:mm" />
+                  <DateFormat
+                    :date="expData.created"
+                    format="DD.MM.YYYY HH:mm"
+                  />
                 </td>
               </tr>
             </tbody>
           </VTable>
-          <VAlert v-if="!rows.length && !isPreloader" type="info" variant="text" density="compact">
+          <VAlert
+            v-if="!rows.length && !isPreloader"
+            type="info"
+            variant="text"
+            density="compact"
+          >
             Ранее сформированных файлов нет.
           </VAlert>
-
         </VCardText>
 
         <VCardActions class="d-flex justify-end align-center pa-4 gap-3">
@@ -254,7 +281,6 @@ socket.on(`SHOP_WAYBILLS_${props.shopId}`, () => {
             {{ $t('pages.words.order-waybill-combine') }}
           </VBtn>
 
-
           <VBtn
             v-if="operationMode === 'generate'"
             :disabled="!canExport || !selectedSize || isPreloader"
@@ -272,7 +298,8 @@ socket.on(`SHOP_WAYBILLS_${props.shopId}`, () => {
 </template>
 
 <style scoped>
-.table-compact th, .table-compact td {
+.table-compact th,
+.table-compact td {
   padding: 0.5rem 0.75rem; /* Adjust padding as needed */
 }
 .compact-row td {
