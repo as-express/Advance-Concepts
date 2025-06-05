@@ -121,10 +121,24 @@ const initExport = async () => {
     isPreloader.value = false
   }
 }
+const vSelectRef = ref<any>(null)
+const isInitializingSelect = ref(true)
 
-const openDialog = () => {
+const openDialog = async () => {
   isDialogVisible.value = true
-  fetchList()
+
+  await fetchList()
+  await nextTick()
+
+  if (vSelectRef.value) {
+    vSelectRef.value.focus()
+    vSelectRef.value.menu = true
+    await new Promise((resolve) => setTimeout(resolve, 1))
+
+    vSelectRef.value.menu = false
+    vSelectRef.value.blur() // genius fix of vuetify issue with styles of VSelect
+  }
+  isInitializingSelect.value = false
 }
 
 defineExpose({ openDialog })
@@ -194,7 +208,10 @@ socket.on(`SHOP_WAYBILLS_${props.shopId}`, () => {
             density="comfortable"
             class="mb-6"
             prepend-inner-icon="mdi-dots-grid"
+            :class="{ 'v-select-init-hidden': isInitializingSelect }"
+            ref="vSelectRef"
           >
+            >
           </VSelect>
 
           <div
@@ -304,4 +321,10 @@ socket.on(`SHOP_WAYBILLS_${props.shopId}`, () => {
   </div>
 </template>
 
-<style scoped></style>
+<style scoped>
+.v-select-init-hidden {
+  opacity: 0 !important;
+  pointer-events: none !important;
+  visibility: hidden !important;
+}
+</style>
