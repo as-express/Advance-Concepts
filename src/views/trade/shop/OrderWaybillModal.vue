@@ -1,7 +1,6 @@
 <script lang="ts" setup>
 import type { RequestResult } from '@/shared/request'
 import PreloaderCircular from '@/views/components/ui/PreloaderCircular.vue'
-
 import senderRequest from '@/shared/request'
 import { CDN_URL } from '@/shared/consts'
 import DialogCloseBtn from '@core/components/DialogCloseBtn.vue'
@@ -11,16 +10,13 @@ import { useSocketIO } from '@/shared/socket.io'
 interface Props {
   shopId: number
 }
-interface Emit {
-  (e: 'close'): void
-}
+
 interface ExportData {
   created: string
   filePath: string
 }
 
 const props = defineProps<Props>()
-const emit = defineEmits<Emit>()
 
 const { socket } = useSocketIO()
 const { sendGet, sendPost, sendPostFormData } = senderRequest()
@@ -34,13 +30,11 @@ const sizeList = ref([
   { value: 16, title: '16x1' },
 ])
 const selectedSize = ref(sizeList.value[0].value)
-const isDialogVisible = ref(true)
+const isDialogVisible = ref(false)
 const selectedFiles = ref<File[]>([])
 
 type OperationMode = 'upload' | 'generate'
 const operationMode = ref<OperationMode>('upload')
-
-const close = () => emit('close')
 
 const handleFileChange = (event: Event) => {
   const input = event.target as HTMLInputElement
@@ -130,22 +124,31 @@ const initExport = async () => {
 
 fetchList()
 
+const openDialog = () => {
+  isDialogVisible.value = true
+}
+
+defineExpose({ openDialog })
+
 socket.on(`SHOP_WAYBILLS_${props.shopId}`, () => {
-  console.log('Socket event received: SHOP_WAYBILLS')
   fetchList()
 })
 </script>
 
 <template>
   <div>
-    <VDialog v-model="isDialogVisible" scrollable max-width="700px">
+    <VDialog v-model="isDialogVisible" scrollable max-width="700px" persistent>
       <VCard class="pa-2">
         <VCardTitle class="d-flex justify-space-between align-center">
           <span class="text-h5">Работа с накладными</span>
         </VCardTitle>
-        <DialogCloseBtn icon-size="24" @click="close" />
+        <DialogCloseBtn
+          class="mt-2 mr-2"
+          icon-size="24"
+          @click="isDialogVisible = false"
+        />
 
-        <VCardText class="pt-4">
+        <VCardText class="pt-4" v-if="isDialogVisible">
           <VRadioGroup v-model="operationMode" inline class="mb-4">
             <VRadio label="Склеить мои PDF" value="upload" />
             <VRadio label="Сформировать из Kaspi" value="generate" />
@@ -192,7 +195,8 @@ socket.on(`SHOP_WAYBILLS_${props.shopId}`, () => {
             density="comfortable"
             class="mb-6"
             prepend-inner-icon="mdi-dots-grid"
-          />
+          >
+          </VSelect>
 
           <div
             v-if="
@@ -266,7 +270,11 @@ socket.on(`SHOP_WAYBILLS_${props.shopId}`, () => {
         </VCardText>
 
         <VCardActions class="d-flex justify-end align-center pa-4 gap-3">
-          <VBtn color="secondary" variant="outlined" @click="close">
+          <VBtn
+            color="secondary"
+            variant="outlined"
+            @click="isDialogVisible = false"
+          >
             {{ $t('pages.words.close') }}
           </VBtn>
 
@@ -297,24 +305,4 @@ socket.on(`SHOP_WAYBILLS_${props.shopId}`, () => {
   </div>
 </template>
 
-<style scoped>
-.table-compact th,
-.table-compact td {
-  padding: 0.5rem 0.75rem; /* Adjust padding as needed */
-}
-.compact-row td {
-  font-size: 0.875rem; /* Smaller font for table rows */
-}
-.gap-3 {
-  gap: 0.75rem; /* For spacing between buttons if flex-wrap is not desired */
-}
-.text-no-wrap {
-  white-space: nowrap;
-}
-/* If you want the VTable to have its own scrollbar within a fixed height */
-.v-table--fixed-header > .v-table__wrapper > table > thead > tr > th {
-  top: 0;
-  z-index: 1;
-  background: rgb(var(--v-theme-surface)); /* Ensure header has background */
-}
-</style>
+<style scoped></style>

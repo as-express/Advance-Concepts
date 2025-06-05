@@ -8,7 +8,6 @@ import {
   saveTableParams,
 } from '@/shared/table/service'
 import formatUtils from '@/shared/format.utils'
-
 import BaseFormatDate from '@/views/components/ui/BaseFormatDate.vue'
 import { TABLE_MODULE } from '@/shared/table/consts'
 import AppDateTimePicker from '@/@core/components/AppDateTimePicker.vue'
@@ -19,7 +18,7 @@ import KaspiLogo from '@/assets/images/logos/kaspi_logo.png'
 import { useTradeProductStore } from '@/shared/TradeProduct/TradeProductStore'
 import OrderWaybillModal from '@/views/trade/shop/OrderWaybillModal.vue'
 
-const { formatNumber, formatDate, formatPhone } = formatUtils()
+const { formatNumber, formatPhone } = formatUtils()
 
 const moduleName = TABLE_MODULE.KASPI_ORDERS
 
@@ -59,12 +58,15 @@ const selectedShopId = ref<number | null>(null)
 const dateRange = ref()
 const isApikeyDialogVisible = ref(false)
 const apiToken = computed(() => selectedShop.value?.apiToken || null)
-const isOrderWaybillDialogVisible = ref(false)
 const dateFrom = ref()
 const dateTo = ref()
 const store = useTradeProductStore()
+const offerPlan = computed(() => store.offerPlan)
+const isOrderWaybillDialogOpen = ref<InstanceType<
+  typeof OrderWaybillModal
+> | null>(null)
 
-const { sendGet, sendPost } = senderRequest()
+const { sendGet } = senderRequest()
 
 const filters = {}
 
@@ -185,9 +187,9 @@ const clearSearch = () => {
   fetchRows()
 }
 
-const sorted = (sortBy: string, isSortDesc: boolean) => {
-  tableParams.sort.sortBy = sortBy
-  tableParams.sort.isSortDesc = isSortDesc
+const openWaybillDialog = () => {
+  if (isOrderWaybillDialogOpen.value)
+    isOrderWaybillDialogOpen.value.openDialog()
 }
 
 const filterItems = [
@@ -355,7 +357,7 @@ const resolveDeliveryType = (type: string, isIntercityDelivery: boolean) => {
               </VBtn>
             </VCardText>
             <VCardText class="d-flex gap-5 align-center flex-wrap"
-              ><VBtn @click="isOrderWaybillDialogVisible = true"
+              ><VBtn @click="() => openWaybillDialog()"
                 >Накладные</VBtn
               ></VCardText
             >
@@ -820,10 +822,8 @@ const resolveDeliveryType = (type: string, isIntercityDelivery: boolean) => {
       </VCol>
     </VRow>
     <OrderWaybillModal
-      v-if="isOrderWaybillDialogVisible"
-      :shop-id="selectedShopId"
-      :orders="selectedOrdersForInvoice"
-      @close="isOrderWaybillDialogVisible = false"
+      :shop-id="selectedShopId!"
+      ref="isOrderWaybillDialogOpen"
     />
     <ApiKeyModal
       v-if="isApikeyDialogVisible"
