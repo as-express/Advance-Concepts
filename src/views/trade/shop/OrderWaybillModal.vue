@@ -122,10 +122,9 @@ const initExport = async () => {
   }
 }
 
-fetchList()
-
 const openDialog = () => {
   isDialogVisible.value = true
+  fetchList()
 }
 
 defineExpose({ openDialog })
