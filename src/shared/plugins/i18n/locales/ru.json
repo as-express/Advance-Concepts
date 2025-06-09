@@ -308,7 +308,9 @@
       "createdDate": "Дата создание",
       "processedDate": "Обработана",
       "export-margin": "Экспорт маржи",
-      "product-type": "Тип товара"
+      "product-type": "Тип товара",
+      "order-waybill-combine": "Склеить",
+      "create-order-waybill": "Сформировать"
     },
     "ui": {
       "tooltip-title": "Наведите на иконку, чтобы увидеть подсказку "

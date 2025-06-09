@@ -309,7 +309,9 @@
       "createdDate": "Жасалған күні",
       "processedDate": "Өңделді",
       "export-margin": "Маржа экспорты",
-      "product-type": "өнім түрі"
+      "product-type": "өнім түрі",
+      "order-waybill-combine": "Жапсыру",
+      "create-order-waybill": "Құрастыру"
     },
     "ui": {
       "tooltip-title": "Көмек анықтамасын көру үшін белгішенің үстіне апарыңыз"
