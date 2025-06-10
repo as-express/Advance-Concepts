@@ -56,67 +56,55 @@ fetchList()
 
 <template>
   <div>
-    <VDialog v-model="isDialogVisible" scrollable persistent max-width="800">
-      <DialogCloseBtn @click="close" />
 
-      <VCard>
-        <VCardItem class="pb-5">
-          <VCardTitle>Интеграция со складами</VCardTitle>
-        </VCardItem>
-        <div class="px-6">
-          <VTable class="table-compact table-border border-0">
-            <thead>
-              <tr>
-                <th class="font-weight-bold text-subtitle-2">Файл</th>
-                <th class="font-weight-bold text-subtitle-2">
-                  Общее количество
-                </th>
-                <th class="font-weight-bold text-subtitle-2">На продаже</th>
-                <th class="font-weight-bold text-subtitle-2">
-                  Снято с продажи
-                </th>
-                <th class="font-weight-bold text-subtitle-2">Дата</th>
-              </tr>
-            </thead>
-            <tbody class="compact-row">
-              <tr v-for="expData in rows" :key="expData.filePath">
-                <th>
-                  <a :href="`${CDN_URL}${expData.filePath}`" target="_blank">
-                    {{ expData.filePath }}
-                  </a>
-                </th>
-                <th>
-                  {{ expData.totalCount }}
-                </th>
-                <th>
-                  {{ expData.onSaleCount }}
-                </th>
-                <th>
-                  {{ expData.archiveCount }}
-                </th>
-                <th>
-                  <DateFormat :date="expData.created" />
-                </th>
-              </tr>
-            </tbody>
-          </VTable>
-        </div>
+      <div class="px-0">
+        <VTable class="table-compact table-border border-0">
+          <thead>
+            <tr>
+              <th class="font-weight-bold text-subtitle-2">Файл</th>
+              <th class="font-weight-bold text-subtitle-2">
+                Общее количество
+              </th>
+              <th class="font-weight-bold text-subtitle-2">На продаже</th>
+              <th class="font-weight-bold text-subtitle-2">
+                Снято с продажи
+              </th>
+              <th class="font-weight-bold text-subtitle-2">Дата</th>
+            </tr>
+          </thead>
+          <tbody class="compact-row">
+            <tr v-for="expData in rows" :key="expData.filePath">
+              <th>
+                <a :href="`${CDN_URL}${expData.filePath}`" target="_blank">
+                  {{ expData.filePath }}
+                </a>
+              </th>
+              <th>
+                {{ expData.totalCount }}
+              </th>
+              <th>
+                {{ expData.onSaleCount }}
+              </th>
+              <th>
+                {{ expData.archiveCount }}
+              </th>
+              <th>
+                <DateFormat :date="expData.created" />
+              </th>
+            </tr>
+          </tbody>
+        </VTable>
+      </div>
 
-        <div class="w-100" style="height: 48px">
-          <PreloaderCircular v-if="isPreloader" class="pa-4" />
-        </div>
-        <VPagination
-          v-model="currentPage"
-          size="small"
-          :total-visible="5"
-          :length="totalPages"
-        />
-        <VCardText class="d-flex justify-end align-center flex-wrap gap-3 pt-5">
-          <VBtn color="secondary" variant="tonal" @click="close">
-            {{ $t('pages.words.close') }}
-          </VBtn>
-        </VCardText>
-      </VCard>
-    </VDialog>
+      <div class="w-100" style="height: 48px">
+        <PreloaderCircular v-if="isPreloader" class="pa-4" />
+      </div>
+      <VPagination
+        v-model="currentPage"
+        size="small"
+        :total-visible="5"
+        :length="totalPages"
+      />
+    
   </div>
 </template>

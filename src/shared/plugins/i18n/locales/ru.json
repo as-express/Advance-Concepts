@@ -25,7 +25,8 @@
     "venues": "Площадки",
     "reviewsKaspi": "Отзывы KASPI",
     "analytics-orders": "Аналитика заказов ",
-    "dispatch": "Рассылка"
+    "dispatch": "Рассылка",
+    "integrationXml": "Интеграция со складами"
   },
   "pages": {
     "dashboard": {
