@@ -1,3 +1,95 @@
+<script setup lang="ts">
+import type { RequestResult } from '@/shared/request'
+import senderRequest from '@/shared/request'
+import ShopExternalXmlIntegration from '@/views/trade/product/components/ShopExternalXmlIntegration.vue'
+import SwitchEditable from '@/views/components/editable/SwitchEditable.vue'
+import SubmitBtn from '@/views/components/ui/buttons/SubmitBtn.vue'
+import { Ref, ref } from 'vue'
+import DropZone from '@/views/components/file/DropZone.vue'
+
+const lastImport = ref(null)
+const { sendGet, sendPost, sendPostFormData } = senderRequest()
+const rows: Ref<any[]> = ref([])
+const selectedFile = ref<null | File>(null)
+const isExternalXmlSyncOn = ref(false)
+const selectedShopId = ref<number | null>(null)
+const selectedShop = ref()
+const priceListLink = ref('')
+const isSavePreloader = ref(false)
+
+const selectShop = (shopId: number) => {
+  selectedShopId.value = shopId
+  selectedShop.value = rows.value.find((item) => item.id == shopId)
+  if (selectedShop.value) {
+    priceListLink.value = selectedShop.value.externalXmlLink || ''
+    isExternalXmlSyncOn.value = selectedShop.value.isExternalXmlSyncOn
+  } else {
+    priceListLink.value = ''
+    isExternalXmlSyncOn.value = false
+  }
+}
+
+const fetchRows = async () => {
+  const { requestStatus, data } = <RequestResult>(
+    await sendGet('shop/get-list', { shopType: 'kaspi' })
+  )
+
+  if (requestStatus) {
+    const { list } = data
+    if (list) {
+      rows.value = list
+      if (list.length > 0) selectShop(list[0].id)
+    }
+  }
+}
+
+fetchRows()
+
+const tab = ref('manual')
+
+const uploadManualFile = async () => {
+  if (selectedFile.value) {
+    const { requestStatus } = <RequestResult>(
+      await sendPostFormData('/shop/import-external-xml', {
+        file: selectedFile.value,
+        id: selectedShopId.value,
+      })
+    )
+
+    if (requestStatus) {
+      selectedFile.value = null
+      await fetchLast()
+    }
+  } else {
+    console.log('Файл не выбран.')
+  }
+}
+
+const fileDropped = (dropFile: File) => {
+  selectedFile.value = dropFile
+}
+
+const fetchLast = async () => {
+  const { requestStatus, data } = <RequestResult>(
+    await sendGet('shop/product/get-last', {})
+  )
+
+  if (requestStatus) lastImport.value = data.data
+}
+fetchLast()
+
+const saveLink = async () => {
+  isSavePreloader.value = true
+  const { requestStatus, data } = <RequestResult>(
+    await sendPost('shop/update-option', {
+      id: selectedShopId.value,
+      externalXmlLink: priceListLink.value,
+    })
+  )
+  isSavePreloader.value = false
+}
+</script>
+
 <template>
   <VContainer fluid>
     <VRow justify="center">
@@ -6,6 +98,7 @@
           <VCardTitle class="text-h5 pa-8">Загрузка прайс-листа</VCardTitle>
           <div class="pl-8">
             <VBtnToggle
+              v-model="selectedShopId"
               mandatory
               divided
               class="h-max overflow-x-scroll md:overflow-x-hidden"
@@ -42,16 +135,11 @@
                   <p class="mb-4">
                     <strong>Допустимый формат файла: [EXCEL, XML]</strong>
                   </p>
-                  <VFileInput
-                    v-model="selectedFile"
-                    accept=".xlsx, .xls, .xml"
-                    label="Перенесите файлы или нажмите, чтобы загрузить"
-                    prepend-icon="mdi-upload"
-                    outlined
-                    :show-size="1024"
-                    density="comfortable"
-                    @click:clear="selectedFile = null"
-                  ></VFileInput>
+                  <DropZone
+                    :is-preloader="false"
+                    accept=".xml, application/vnd.openxmlformats-officedocument.spreadsheetml.sheet, application/vnd.ms-excel"
+                    @file-dropped="fileDropped"
+                  />
                   <VBtn
                     color="primary"
                     block
@@ -71,9 +159,9 @@
                       Автоматическая загрузка прайс-листа
                     </span>
                     <SwitchEditable
-                      v-model:value="externalXmlLinkEnabled"
+                      v-model:value="isExternalXmlSyncOn"
                       api="shop/update-option"
-                      field="isUseMarginDelivery"
+                      field="isExternalXmlSyncOn"
                       :payload="{ id: selectedShop.id }"
                       type="switch"
                     />
@@ -91,14 +179,14 @@
                     density="comfortable"
                   ></VTextField>
 
-                  <VBtn
+                  <SubmitBtn
                     color="primary"
                     block
                     class="mt-4"
-                    @click="saveAutoUploadSettings"
-                  >
-                    Сохранить
-                  </VBtn>
+                    @click="saveLink"
+                    :preloader="isSavePreloader"
+                    btn-text="Сохранить"
+                  />
                 </div>
               </VWindowItem>
 
@@ -116,97 +204,8 @@
   </VContainer>
 </template>
 
-<script setup lang="ts">
-import type { RequestResult } from '@/shared/request'
-import senderRequest from '@/shared/request'
-import ShopExternalXmlIntegration from '@/views/trade/product/components/ShopExternalXmlIntegration.vue'
-import SwitchEditable from '@/views/components/editable/SwitchEditable.vue'
-
-import { Ref, ref } from 'vue'
-const lastImport = ref(null)
-const { sendGet, sendPost, sendPostFormData } = senderRequest()
-const rows: Ref<any[]> = ref([])
-const selectedFile = ref(null)
-const externalXmlLinkEnabled = computed({
-  get: () => selectedShop.value?.externalXmlLink !== '',
-  set: (val: boolean) => {
-    if (selectedShop.value) {
-      selectedShop.value.externalXmlLink = val ? val : ''
-    }
-  },
-})
-const selectedShopId = ref<number | null>(null)
-const selectedShop = ref()
-
-const selectShop = (shopId: number) => {
-  selectedShopId.value = shopId
-  selectedShop.value = rows.value.find((item) => item.id == shopId)
-  console.log('Выбран магазин:', selectedShop.value)
-}
-
-const fetchRows = async () => {
-  const { requestStatus, data } = <RequestResult>(
-    await sendGet('shop/get-list', { shopType: 'kaspi' })
-  )
-
-  if (requestStatus) {
-    const { list } = data
-    if (list) rows.value = list
-  }
-}
-
-fetchRows()
-
-const tab = ref('manual')
-const autoUploadEnabled = ref(
-  selectedShop?.value?.externalXmlLink != '' || false,
-) // Состояние для переключателя "Автоматическая загрузка"
-const priceListLink = ref('') // Состояние для поля ввода ссылки
-
-const uploadManualFile = async () => {
-  if (selectedFile.value) {
-    console.log(
-      'Кнопка "Загрузить" для ручной загрузки нажата. Файл:',
-      selectedFile.value,
-    )
-    const { requestStatus } = <RequestResult>(
-      await sendPostFormData('/shop/import-external-xml', {
-        file: selectedFile.value,
-        id: selectedShopId.value,
-      })
-    )
-
-    if (requestStatus) {
-      selectedFile.value = null
-      await fetchLast()
-    }
-  } else {
-    console.log('Файл не выбран.')
-  }
-}
-
-const fetchLast = async () => {
-
-  const { requestStatus, data } = <RequestResult>(
-    await sendGet('shop/product/get-last', {})
-  )
-
-  if (requestStatus) lastImport.value = data.data
-
-}
-fetchLast();
-
-const saveAutoUploadSettings = () => {
-  // Логика для сохранения настроек автоматической загрузки
-  console.log('Кнопка "Сохранить" для автоматической загрузки нажата')
-  console.log('Автоматическая загрузка включена:', autoUploadEnabled.value)
-  console.log('Ссылка на прайс-лист:', priceListLink.value)
-}
-</script>
-
 <style scoped>
 .v-card-text {
-  /* Базовый padding для содержимого карточки */
   padding: 16px;
 }
 </style>

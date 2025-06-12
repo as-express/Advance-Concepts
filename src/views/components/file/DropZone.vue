@@ -89,7 +89,7 @@ const resolverDropZone = () => {
           <div class="text-subtitle-2">
             Перетащите файл или кликните здесь
           </div>
-          <span class="text-caption">Разрешенные форматы: xlsx, xls, csv</span>
+          <span class="text-caption">Разрешенные форматы: xlsx, xls, xml</span>
         </div>
         <div
           v-else
