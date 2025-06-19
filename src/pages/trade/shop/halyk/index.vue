@@ -17,11 +17,13 @@ import ShopFreezing from '@/views/trade/shop/ShopFreezing.vue'
 import ShopBlocked from '@/views/trade/shop/ShopBlocked.vue'
 import ShopIgnoreModal from '@/views/trade/shop/halyk/ShopIgnoreModal.vue'
 import ShopPaymentModal from '@/views/trade/shop/halyk/ShopPaymentModal.vue'
+import ShopPriceListHistoryModal from '@/views/trade/shop/halyk/ShopPriceListHistoryModal.vue'
 import { HalykPaymentType } from '@/shared/halyk'
 
 const isConfirmDeleteDialogOpen = ref(false)
 const isShopIgnoreDialogOpen = ref(false)
 const isShopPaymentDialogOpen = ref(false)
+const isShopPriceListHistoryDialogOpen = ref(false)
 const paymentType = ref()
 const installmentOrLoanPeriod = ref()
 
@@ -56,6 +58,8 @@ const selectEntity = (id: number, event: string) => {
   selectedId.value = id
   if (event === 'shopIgnore') isShopIgnoreDialogOpen.value = true
   else if (event === 'shopPaymentType') isShopPaymentDialogOpen.value = true
+  else if (event === 'shopPriceListHistory')
+    isShopPriceListHistoryDialogOpen.value = true
 }
 
 const deleteEntity = (id: number) => {
@@ -196,20 +200,6 @@ const updatePaymentType = (
                       {{ row.name }}
                     </a>
                   </div>
-
-                  <div class="d-flex gap-2 mt-1 text-sm">
-                    <div>ID: {{ row.id }}</div>
-                    <span v-if="row.isUseXml">/</span>
-                    <a
-                      v-if="row.isUseXml"
-                      :href="`${API_URL}/shop/xml/get-xml/${row.id}/${row.uniqueId}`"
-                      target="_blank"
-                      class="text-primary"
-                    >
-                      {{ $t('pages.common.link') }}
-                      XML</a
-                    >
-                  </div>
                 </div>
               </div>
               <div>
@@ -265,229 +255,6 @@ const updatePaymentType = (
                     truncate-line="both"
                     density="compact"
                   >
-                    <VTimelineItem v-if="row.isUseXml" size="x-small" fill-dot>
-                      <template #icon>
-                        <div class="v-timeline-avatar-wrapper rounded-circle">
-                          <VAvatar size="x-small">
-                            <VIcon
-                              size="16"
-                              icon="tabler-hourglass-high"
-                              color="secondary"
-                            />
-                          </VAvatar>
-                        </div>
-                      </template>
-                      <div class="d-flex justify-space-between text-subtitle-2">
-                        <span class="font-weight-regular">
-                          {{ $t('pages.words.pre-order') }}
-                        </span>
-                        <StatusBoolean
-                          :status="row.isAllowedPreOrder"
-                          :enabled-text="$t('pages.shop.allowed-kaspi')"
-                          variant="text"
-                        />
-                      </div>
-                    </VTimelineItem>
-                    <!-- <VTimelineItem size="x-small" fill-dot>
-                      <template #icon>
-                        <div class="v-timeline-avatar-wrapper rounded-circle">
-                          <VAvatar size="x-small">
-                            <VIcon
-                              size="16"
-                              icon="tabler-package-export"
-                              color="secondary"
-                            />
-                          </VAvatar>
-                          <VTooltip
-                            location="top"
-                            transition="scale-transition"
-                            activator="parent"
-                          >
-                            {{ $t('pages.shop.key-partner-fixed') }}
-                            <br />
-                            {{ $t('pages.shop.if-key-partner-give-price') }}
-                          </VTooltip>
-                        </div>
-                      </template>
-
-                      <div class="d-flex justify-space-between text-subtitle-2">
-                        <span class="font-weight-regular">
-                          {{ $t('pages.shop.delivery-price') }}
-                        </span>
-                        <InputEditable
-                          v-model:value="row.intercityDeliveryPrice"
-                          append=" ₸"
-                          format="number"
-                          field="intercityDeliveryPrice"
-                          api="shop/update-option"
-                          :payload="{ id: row.id }"
-                          not-visible-append-null
-                        />
-                      </div>
-                    </VTimelineItem> -->
-                    <!-- <VTimelineItem size="x-small" fill-dot>
-                      <template #icon>
-                        <div class="v-timeline-avatar-wrapper rounded-circle">
-                          <VAvatar size="x-small">
-                            <VIcon
-                              size="16"
-                              icon="tabler-percentage"
-                              color="secondary"
-                            />
-                          </VAvatar>
-                          <VTooltip
-                            location="top"
-                            transition="scale-transition"
-                            activator="parent"
-                          >
-                            {{ $t('pages.shop.margin-percent-tooltip') }}<br />
-                            {{ $t('pages.shop.margin-percent-tooltip-2') }}
-                          </VTooltip>
-                        </div>
-                      </template>
-
-                      <div class="d-flex justify-space-between text-subtitle-2">
-                        <span class="font-weight-regular">
-                          {{ $t('pages.shop.margin-minus-percent') }}
-                        </span>
-                        <InputEditable
-                          v-model:value="row.minusPercentMargin"
-                          append=" %"
-                          format="number"
-                          field="minusPercentMargin"
-                          api="shop/update-option"
-                          :payload="{ id: row.id }"
-                          not-visible-append-null
-                        />
-                      </div>
-                    </VTimelineItem>
-                    <VTimelineItem size="x-small" fill-dot>
-                      <template #icon>
-                        <div class="v-timeline-avatar-wrapper rounded-circle">
-                          <VAvatar size="x-small">
-                            <VIcon
-                              size="16"
-                              icon="tabler-plus-minus"
-                              color="secondary"
-                            />
-                          </VAvatar>
-                          <VTooltip
-                            location="top"
-                            transition="scale-transition"
-                            activator="parent"
-                          >
-                            {{ $t('pages.shop.kaspi-delivery-tooltip') }} <br />
-                            {{ $t('pages.shop.kaspi-delivery-tooltip-2') }}
-                          </VTooltip>
-                        </div>
-                      </template>
-
-                      <div class="d-flex justify-space-between text-subtitle-2">
-                        <span class="font-weight-regular">
-                          {{ $t('pages.shop.margin-for-delivery') }}<br />
-                        </span>
-                        <SwitchEditable
-                          v-model:value="row.isUseMarginDelivery"
-                          api="shop/update-option"
-                          field="isUseMarginDelivery"
-                          :payload="{ id: row.id }"
-                          type="switch"
-                        />
-                      </div>
-                    </VTimelineItem> -->
-                    <!-- <VTimelineItem size="x-small" fill-dot>
-                      <template #icon>
-                        <div class="v-timeline-avatar-wrapper rounded-circle">
-                          <VAvatar size="x-small">
-                            <VIcon
-                              size="16"
-                              icon="tabler-discount-2"
-                              color="secondary"
-                            />
-                          </VAvatar>
-                          <VTooltip
-                            location="top"
-                            transition="scale-transition"
-                            activator="parent"
-                          >
-                            {{
-                              $t(
-                                'pages.shop.key-partner-commission-discount-tooltip',
-                              )
-                            }}
-                            <br />
-                            {{
-                              $t(
-                                'pages.shop.key-partner-commission-discount-tooltip-2',
-                              )
-                            }}
-                          </VTooltip>
-                        </div>
-                      </template>
-
-                      <div class="d-flex justify-space-between text-subtitle-2">
-                        <span class="font-weight-regular">
-                          {{ $t('pages.shop.discount-commission') }}
-                        </span>
-                        <InputEditable
-                          v-model:value="row.discountCommission"
-                          append=" %"
-                          format="number"
-                          field="discountCommission"
-                          api="shop/update-option"
-                          :payload="{ id: row.id }"
-                          not-visible-append-null
-                        />
-                      </div>
-                    </VTimelineItem> -->
-                    <!-- <VTimelineItem
-                      v-if="row.isExternalParseOn"
-                      size="x-small"
-                      fill-dot
-                    >
-                      <template #icon>
-                        <div class="v-timeline-avatar-wrapper rounded-circle">
-                          <VAvatar size="x-small">
-                            <VIcon
-                              size="16"
-                              icon="tabler-plus"
-                              color="secondary"
-                            />
-                          </VAvatar>
-                          <VTooltip
-                            location="top"
-                            transition="scale-transition"
-                            activator="parent"
-                          >
-                            {{
-                              $t(
-                                'pages.shop.key-partner-commission-discount-tooltip',
-                              )
-                            }}
-                            <br />
-                            {{
-                              $t(
-                                'pages.shop.key-partner-commission-discount-tooltip-2',
-                              )
-                            }}
-                          </VTooltip>
-                        </div>
-                      </template>
-                      <div class="d-flex justify-space-between text-subtitle-2">
-                        <span class="font-weight-regular">
-                          Надбавка над закуп. ценой
-                        </span>
-                        <InputEditable
-                          v-model:value="row.margin"
-                          append=" %"
-                          format="number"
-                          field="margin"
-                          api="shop/update-field"
-                          :payload="{ id: row.id }"
-                          not-visible-append-null
-                        />
-                      </div>
-                    </VTimelineItem> -->
                     <VTimelineItem size="x-small" fill-dot>
                       <template #icon>
                         <div class="v-timeline-avatar-wrapper rounded-circle">
@@ -578,83 +345,6 @@ const updatePaymentType = (
                         <DateFormat disabled-time-ago :date="row.createdDate" />
                       </div>
                     </VTimelineItem>
-                    <!-- <VTimelineItem size="x-small" fill-dot>
-                      <template #icon>
-                        <div class="v-timeline-avatar-wrapper rounded-circle">
-                          <VAvatar size="x-small">
-                            <VIcon
-                              size="16"
-                              icon="tabler-arrows-transfer-up"
-                              color="secondary"
-                            />
-                          </VAvatar>
-                          <VTooltip
-                            location="top"
-                            transition="scale-transition"
-                            activator="parent"
-                          >
-                            {{ $t('pages.shop.preorder-tooltip') }}<br />
-                            {{ $t('pages.shop.preorder-tooltip-1') }}<br />
-                            {{ $t('pages.shop.preorder-tooltip-2') }}<br />
-                            {{ $t('pages.shop.preorder-tooltip-3') }}
-                          </VTooltip>
-                        </div>
-                      </template>
-
-                      <div class="d-flex justify-space-between text-subtitle-2">
-                        <span class="font-weight-regular">
-                          {{ $t('pages.shop.xml-exchange') }}
-                        </span>
-                        <SwitchEditable
-                          v-model:value="row.isUseXml"
-                          api="shop/update-option"
-                          field="isUseXml"
-                          additional-message="Если вы не знаете как работает эта функция, свяжитесь с менеджером"
-                          additional-message-cancel="Если вы не знаете как работает эта функция, свяжитесь с менеджером"
-                          confirmation-message="Вы уверены что хотите включить XML?"
-                          confirmation-message-cancel="Вы уверены что хотите отключить XML?"
-                          :payload="{ id: row.id }"
-                          type="switch-confirm"
-                          @update:state="updateState"
-                        />
-                      </div>
-                    </VTimelineItem>
-                    <VTimelineItem v-if="row.isUseXml" size="x-small" fill-dot>
-                      <template #icon>
-                        <div class="v-timeline-avatar-wrapper rounded-circle">
-                          <VAvatar size="x-small">
-                            <VIcon
-                              size="16"
-                              icon="tabler-arrows-transfer-up"
-                              color="secondary"
-                            />
-                          </VAvatar>
-                          <VTooltip
-                            location="top"
-                            transition="scale-transition"
-                            activator="parent"
-                          >
-                            {{ $t('pages.shop.preorder-tooltip') }}<br />
-                            {{ $t('pages.shop.preorder-tooltip-1') }}<br />
-                            {{ $t('pages.shop.preorder-tooltip-2') }}<br />
-                            {{ $t('pages.shop.preorder-tooltip-3') }}
-                          </VTooltip>
-                        </div>
-                      </template>
-
-                      <div class="d-flex justify-space-between text-subtitle-2">
-                        <span class="font-weight-regular">
-                          {{ $t('pages.shop.xml-exchange-15') }}
-                        </span>
-                        <SwitchEditable
-                          v-model:value="row.isUseXml15"
-                          api="shop/update-option"
-                          field="isUseXml15"
-                          :payload="{ id: row.id }"
-                          type="switch"
-                        />
-                      </div>
-                    </VTimelineItem> -->
                     <VTimelineItem size="x-small" fill-dot>
                       <template #icon>
                         <div class="v-timeline-avatar-wrapper rounded-circle">
@@ -731,6 +421,49 @@ const updatePaymentType = (
                           :payload="{ id: row.id }"
                           type="switch"
                         />
+                      </div>
+                    </VTimelineItem>
+                    <VTimelineItem
+                      v-if="row.isUseXml && row.clientId && row.clientSecret"
+                      size="x-small"
+                      fill-dot
+                    >
+                      <template #icon>
+                        <div class="v-timeline-avatar-wrapper rounded-circle">
+                          <VAvatar size="x-small">
+                            <VIcon
+                              size="16"
+                              icon="tabler-arrows-transfer-up"
+                              color="secondary"
+                            />
+                          </VAvatar>
+                          <VTooltip
+                            location="top"
+                            transition="scale-transition"
+                            activator="parent"
+                            class="d-flex justify-space-between text-subtitle-2"
+                          >
+                            <!--TODO Нужно чтобы это предложение переходил на вторую строку,а не длинным как в одной строке-->
+                            <span class="font-weight-regular">
+                              Включать при большом количестве товаров с ботом
+                            </span>
+                          </VTooltip>
+                        </div>
+                      </template>
+
+                      <div class="d-flex justify-space-between text-subtitle-2">
+                        <span class="font-weight-regular">
+                          {{
+                            row.isUseXml
+                              ? $t('pages.shop.xml-exchange-halyk')
+                              : $t('pages.shop.xml-exchange-halyk')
+                          }}
+                        </span>
+                        <a
+                          class="text-link"
+                          @click="selectEntity(row.id, 'shopPriceListHistory')"
+                          >История</a
+                        >
                       </div>
                     </VTimelineItem>
                   </VTimeline>
@@ -927,46 +660,6 @@ const updatePaymentType = (
                         />
                       </div>
                     </VTimelineItem>
-                    <!-- <VTimelineItem size="x-small" fill-dot>
-                      <template #icon>
-                        <div class="v-timeline-avatar-wrapper rounded-circle">
-                          <VAvatar size="x-small">
-                            <VIcon
-                              size="16"
-                              icon="tabler-truck"
-                              color="warning"
-                            />
-                          </VAvatar>
-                          <VTooltip
-                            location="top"
-                            transition="scale-transition"
-                            activator="parent"
-                          >
-                            {{ $t('pages.shop.intercity-delivery-tooltip')
-                            }}<br />
-                            {{ $t('pages.shop.intercity-delivery-tooltip-1') }}
-                          </VTooltip>
-                        </div>
-                      </template>
-
-                      <div class="d-flex justify-space-between text-subtitle-2">
-                        <span class="font-weight-regular">
-                          {{ $t('pages.shop.intercity-delivery') }}
-                        </span>
-                        <SwitchEditable
-                          v-model:value="row.isIgnoreIntercityDelivery"
-                          api="shop/update-option"
-                          field="isIgnoreIntercityDelivery"
-                          :payload="{ id: row.id }"
-                          additional-message="Если вы не знаете как работает эта функция, свяжитесь с менеджером"
-                          additional-message-cancel="Если вы не знаете как работает эта функция, свяжитесь с менеджером"
-                          confirmation-message="Вы уверены что хотите включить функцию 'Не демпинговать межгород'?"
-                          confirmation-message-cancel="Вы уверены что хотите отключить функцию 'Не демпинговать межгород'?"
-                          type="switch-confirm"
-                          :disabled="!$can('HalykShopBot', 'HalykShop')"
-                        />
-                      </div>
-                    </VTimelineItem> -->
                     <VTimelineItem size="x-small" fill-dot>
                       <template #icon>
                         <div class="v-timeline-avatar-wrapper rounded-circle">
@@ -1037,8 +730,8 @@ const updatePaymentType = (
                             }}</a
                           >
                         </div>
-                      </div> </VTimelineItem
-                    >
+                      </div>
+                    </VTimelineItem>
                   </VTimeline>
                 </VCardText>
               </div>
@@ -1084,6 +777,11 @@ const updatePaymentType = (
       :installmentOrLoanPeriod="installmentOrLoanPeriod"
       @close="isShopPaymentDialogOpen = false"
       @update="(paymentTypeVar: HalykPaymentType, installmentOrLoanPeriodVar: number) => updatePaymentType(paymentTypeVar, installmentOrLoanPeriodVar)"
+    />
+    <ShopPriceListHistoryModal
+      v-if="isShopPriceListHistoryDialogOpen"
+      :shop-id="selectedId"
+      @close="isShopPriceListHistoryDialogOpen = false"
     />
   </section>
 

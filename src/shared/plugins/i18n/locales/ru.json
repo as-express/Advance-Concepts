@@ -88,6 +88,7 @@
       "preorder-tooltip-3": "Если непонятно, обратитесь к менеджеру. ",
       "xml-exchange": "Обмен через XML ",
       "xml-exchange-15": "Обмен через XML раз в 15 минут ",
+      "xml-exchange-halyk": "Отправка XML раз в 30 минут ",
       "bot-settings": "Настройки бота ",
       "dont-have-access-bot-settings": "У Вас нет доступа изменять настройки бота ",
       "inactive-city-tooltip": "Неактивные города будут обновляться по основному городу ",
