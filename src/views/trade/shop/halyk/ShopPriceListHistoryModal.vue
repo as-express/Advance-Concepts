@@ -94,13 +94,25 @@ const resolveStatus = (status: string) => {
                   {{ resolveStatus(expData.status) }}
                 </th>
                 <th>
-                  {{ expData.totalCount || 'В обработке' }}
+                  {{
+                    expData.totalCount !== null
+                      ? expData.totalCount
+                      : 'В обработке'
+                  }}
                 </th>
                 <th>
-                  {{ expData.successCount || 'В обработке' }}
+                  {{
+                    expData.successCount !== null
+                      ? expData.successCount
+                      : 'В обработке'
+                  }}
                 </th>
                 <th>
-                  {{ expData.failCount || 'В обработке' }}
+                  {{
+                    expData.failCount !== null
+                      ? expData.failCount
+                      : 'В обработке'
+                  }}
                 </th>
                 <th>
                   <DateFormat :date="expData.createdDate" />
