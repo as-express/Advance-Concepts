@@ -43,7 +43,7 @@ const fetchList = async () => {
   if (requestStatus) {
     isPreloader.value = false
     rows.value = data.list
-    totalPages.value = data.total
+    totalPages.value = data.pages
   }
 }
 
