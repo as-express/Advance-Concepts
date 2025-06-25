@@ -65,6 +65,7 @@ const fetchShopData = async (id: number) => {
     await sendGet('shop-kaspi-product/get-product-master-from-kaspi', {
       shopId: selectedShopId.value,
       productId: props.productId,
+      hasVariants: false,
     })
   )
 
