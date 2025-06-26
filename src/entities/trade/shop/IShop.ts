@@ -14,4 +14,5 @@ export default interface IShop {
   isKaspiReviewsOn: boolean
   isSendPreorder: boolean
   externalXmlLink?: string
+  controlQuantityMode?: 'CITY' | 'POINT' 
 }

@@ -8,6 +8,7 @@ import MarginSpan from '@/views/components/editable/MarginSpan.vue'
 import { modifyCommission, resolvePosition } from '@/views/trade/product/consts'
 import formatUtils from '@/shared/format.utils'
 import { useTradeProductStore } from '@/shared//TradeProduct/TradeProductStore'
+import ShopProductCityPointsModal from '@/views/trade/shop/ShopProductCityPointsModal.vue'
 
 const props = defineProps<{
   productCity: IProductCity
@@ -23,6 +24,7 @@ const emit = defineEmits<{
 const store = useTradeProductStore()
 const points = ref<IPoint[]>([...props.productCity.points])
 const { formatNumber } = formatUtils()
+const isShopProductCityPointModalOpen = ref(false)
 
 const handleChange = (
   key: string,
@@ -72,7 +74,10 @@ const handleOpenDetourInfo = () => {
     </div>
   </div>
   <div
-    v-if="store.shopById(product.shopId)?.isUseXml || store.shopById(product.shopId)?.isSendPreorder"
+    v-if="
+      store.shopById(product.shopId)?.isUseXml ||
+      store.shopById(product.shopId)?.isSendPreorder
+    "
     class="shopProduct__city__item"
   >
     <div class="shopProduct__mobLabel text-disabled">
@@ -96,11 +101,7 @@ const handleOpenDetourInfo = () => {
       "
     />
   </div>
-  <div
-    v-else-if="isRestProduct"
-    class="shopProduct__city__item"
-  >
-  </div>
+  <div v-else-if="isRestProduct" class="shopProduct__city__item"></div>
   <div class="shopProduct__city__item">
     <div class="shopProduct__mobLabel text-disabled">
       {{ $t('pages.product.first-place') }}
@@ -320,11 +321,15 @@ const handleOpenDetourInfo = () => {
     </div>
     <div v-else class="text-secondary">Отсутствуют</div>
   </div>
-  <div v-if="store.shopById(product.shopId).isOrdersFunctionOn" class="shopProduct__city__item">
+  <div
+    v-if="store.shopById(product.shopId).isOrdersFunctionOn"
+    class="shopProduct__city__item"
+  >
     <div class="shopProduct__mobLabel text-disabled">
       {{ $t('pages.product.quantity') }}
     </div>
     <InputEditable
+      v-if="store.shopById(product.shopId)?.controlQuantityMode === 'CITY'"
       :value="props.productCity.quantity"
       not-visible-append-null
       format="number"
@@ -336,8 +341,39 @@ const handleOpenDetourInfo = () => {
         shopId: product.shopId,
         productId: product.productId,
       }"
-      @update:value="(value, data) => handleChange('quantity', value || '', data)"
+      @update:value="
+        (value, data) => handleChange('quantity', value || '', data)
+      "
     />
+    <div v-else>
+      <div v-if="props.productCity.points.length === 0" class="text-info">
+        Нет складов
+      </div>
+      <div v-else-if="props.productCity.points.length === 1">
+        <InputEditable
+          :value="props.productCity.points[0].stockCount"
+          not-visible-append-null
+          format="number"
+          field="stockCount"
+          api="shop/product/city/point/set-stock-count"
+          :payload="{
+            pointIds: [props.productCity.points[0].id],
+            shopId: product.shopId,
+            productId: product.productId,
+          }"
+          @update:value="
+            (value, data) => (props.productCity.points[0].stockCount = value)
+          "
+        />
+      </div>
+      <div
+        v-else
+        @click="isShopProductCityPointModalOpen = true"
+        class="text-info cursor-pointer"
+      >
+        открыть
+      </div>
+    </div>
   </div>
   <div
     v-if="product.isBotEnabled"
@@ -403,4 +439,13 @@ const handleOpenDetourInfo = () => {
   >
     Бот отключен
   </div>
+  <ShopProductCityPointsModal
+    v-if="isShopProductCityPointModalOpen"
+    :product-id="product.productId"
+    :shop-id="product.shopId"
+    :city-name="props.productCity.cityName"
+    :parent-city-id="props.productCity.id"
+    :points="props.productCity.points"
+    @close="isShopProductCityPointModalOpen = false"
+  />
 </template>
