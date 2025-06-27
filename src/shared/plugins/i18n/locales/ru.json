@@ -88,6 +88,7 @@
       "preorder-tooltip-3": "Если непонятно, обратитесь к менеджеру. ",
       "xml-exchange": "Обмен через XML ",
       "xml-exchange-15": "Обмен через XML раз в 15 минут ",
+      "xml-exchange-halyk": "Отправка XML раз в 30 минут ",
       "bot-settings": "Настройки бота ",
       "dont-have-access-bot-settings": "У Вас нет доступа изменять настройки бота ",
       "inactive-city-tooltip": "Неактивные города будут обновляться по основному городу ",
@@ -204,6 +205,7 @@
       "note": "Заметка",
       "all-cities": "Все города",
       "all-cities-tooltip": "Здесь вы можете изменять цену, мин цену, макс цену, предзаказ, шаг и настройки сразу во всех городах в карте продукта",
+      "monitoring-incorrect-tooltip": "Нынешняя настройка мониторинга недоступна в Halyk market",
       "bot": {
         "slow": "Бот обходит реже. Не указана или достигнута мин. цена ",
         "high-damping": "Жесткий демпинг ",
@@ -310,7 +312,9 @@
       "createdDate": "Дата создание",
       "processedDate": "Обработана",
       "export-margin": "Экспорт маржи",
-      "product-type": "Тип товара"
+      "product-type": "Тип товара",
+      "order-waybill-combine": "Склеить",
+      "create-order-waybill": "Сформировать"
     },
     "ui": {
       "tooltip-title": "Наведите на иконку, чтобы увидеть подсказку "

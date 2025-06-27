@@ -19,7 +19,8 @@ const timeDelays = {
   '2 часа': 120,
   '4 часа': 240,
   '8 часов': 480,
-  '12 часов': 720,
+  // '12 часов': 720,
+  '16 часов': 960,
   '24 часа': 1440,
 }
 
@@ -53,7 +54,7 @@ const dialogConfirmationDeleteWaitingMessagesWithPreloader = ref(
 const dialogConfirmationDeleteWaitingMessagesWithStatusPreloader = ref(
   <InstanceType<typeof ConfirmationDialogWithLoader> | null>null,
 )
-const orderStatuses = ref([]);
+const orderStatuses = ref([])
 
 const statuses = ref([
   { label: 'Новые', value: 'NEW' },
@@ -62,7 +63,6 @@ const statuses = ref([
   { label: 'Postomat', value: 'POSTOMAT' },
   { label: 'Express', value: 'EXPRESS' },
 ])
-
 
 interface Emit {
   (e: 'update'): void
@@ -156,7 +156,7 @@ const deleteMessagesWithStatus = async (confirm: boolean) => {
   )
 
   if (dialogConfirmationDeleteWaitingMessagesWithStatusPreloader.value)
-  dialogConfirmationDeleteWaitingMessagesWithStatusPreloader.value.triggerFinishConfirm()
+    dialogConfirmationDeleteWaitingMessagesWithStatusPreloader.value.triggerFinishConfirm()
 
   fetchShopStats()
 }
@@ -169,7 +169,7 @@ const handleMessageStatusPermission = async (value, isChecked) => {
       await sendPost('control/shop/update-messages-statuses', {
         shopId: props.shop.id,
         allowedStatus: value,
-        mode: 'add'
+        mode: 'add',
       })
       orderStatuses.value.push(value)
     }
@@ -179,9 +179,9 @@ const handleMessageStatusPermission = async (value, isChecked) => {
     await sendPost('control/shop/update-messages-statuses', {
       shopId: props.shop.id,
       allowedStatus: value,
-      mode: 'remove'
+      mode: 'remove',
     })
-    orderStatuses.value = orderStatuses.value.filter(v => v !== value)
+    orderStatuses.value = orderStatuses.value.filter((v) => v !== value)
   }
 
   isPreloader.value = false
@@ -272,7 +272,12 @@ onMounted(() => {
             >
           </div>
         </div>
-        <div class="border-b pb-2 mb-2 px-4 mt-2">
+        <div
+          v-if="
+            props.shop.isTestPeriodKaspiReview || props.shop.isKaspiReviewsOn
+          "
+          class="border-b pb-2 mb-2 px-4 mt-2"
+        >
           <span>
             <VSelect
               label="Интервал отправки сообщений"
@@ -291,7 +296,12 @@ onMounted(() => {
             />
           </span>
         </div>
-        <div class="border-b pb-2 mb-2 px-4 mt-2">
+        <div
+          v-if="
+            props.shop.isTestPeriodKaspiReview || props.shop.isKaspiReviewsOn
+          "
+          class="border-b pb-2 mb-2 px-4 mt-2"
+        >
           <span>
             <VSelect
               label="Задержка для выданных заказов"
@@ -310,8 +320,15 @@ onMounted(() => {
             />
           </span>
         </div>
-        <div class="d-flex flex-column align-end px-5 py-2 border-b">
-          <p class="d-flex justify-center w-100">Отправка сообщений по статусам</p>
+        <div
+          v-if="
+            props.shop.isTestPeriodKaspiReview || props.shop.isKaspiReviewsOn
+          "
+          class="d-flex flex-column align-end px-5 py-2 border-b"
+        >
+          <p class="d-flex justify-center w-100">
+            Отправка сообщений по статусам
+          </p>
           <div
             v-for="status in statuses"
             :key="status.value"
@@ -320,7 +337,10 @@ onMounted(() => {
             <span>{{ status.label }}</span>
             <VSwitch
               :model-value="orderStatuses.includes(status.value)"
-              @update:modelValue="(checked) => handleMessageStatusPermission(status.value, checked)"
+              @update:modelValue="
+                (checked) =>
+                  handleMessageStatusPermission(status.value, checked)
+              "
               color="primary"
               hide-details
             />
@@ -330,7 +350,10 @@ onMounted(() => {
           <div
             class="w-100 py-2 d-flex align-center justify-center gap-1 flex-column"
           >
-            <div v-if="[2068, 1789, 1619, 1528].includes(user.partnerId)" class="mb-2">
+            <div
+              v-if="[2068, 1789, 1619, 1528, 22].includes(user.partnerId)"
+              class="mb-2"
+            >
               <VBtn
                 size="small"
                 color="light-success"
@@ -340,7 +363,13 @@ onMounted(() => {
               </VBtn>
             </div>
             <div>
-              <div class="d-flex flex-start gap-2">
+              <div
+                v-if="
+                  props.shop.isTestPeriodKaspiReview ||
+                  props.shop.isKaspiReviewsOn
+                "
+                class="d-flex flex-start gap-2"
+              >
                 <VBtn
                   @click="isDeleteWaitingMessagesDialogOpen = true"
                   size="small"
@@ -351,7 +380,13 @@ onMounted(() => {
                 </VBtn>
               </div>
             </div>
-            <div class="d-flex gap-2 p-4">
+            <div
+              v-if="
+                props.shop.isTestPeriodKaspiReview ||
+                props.shop.isKaspiReviewsOn
+              "
+              class="d-flex gap-2 p-4"
+            >
               <VBtn
                 size="small"
                 color="light-info"

@@ -15,4 +15,5 @@ export default interface IShop {
   isSendPreorder: boolean
   botStartTime: string | null
   botEndTime: string | null
+  externalXmlLink?: string
 }

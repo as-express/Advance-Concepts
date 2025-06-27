@@ -87,7 +87,7 @@ const openShopProductPayment = () => {
 </script>
 
 <template>
-  <VCard :class="props.indexProduct !== 0 ? 'mt-5' : ''" class="shopProduct">
+  <VCard :class="[props.indexProduct !== 0 ? 'mt-5' : '', 'shopProduct']">
     <div class="pl-3 pr-4 pb-4 pt-2">
       <div class="shopProduct__info" style="font-size: 13px">
         <div class="d-flex align-start">
@@ -137,7 +137,7 @@ const openShopProductPayment = () => {
               "
             />
             <div
-              class="text-info d-flex gap-1 flex-wrap cursor-pointer"
+              class="text-info d-flex gap-1 flex-wrap cursor-pointer align-center"
               style="font-size: 12px"
               @click="openShopProductPayment"
             >
@@ -150,6 +150,21 @@ const openShopProductPayment = () => {
               <span v-else
                 >Рассрочка-{{ props.product.installmentOrLoanPeriod }}</span
               >
+              <VTooltip
+                location="top"
+                transition="scale-transition"
+                activator="parent"
+              >
+                {{ $t('pages.product.monitoring-incorrect-tooltip') }}
+              </VTooltip>
+              <VIcon
+                v-if="product.isIncorrectMonitoring"
+                color="warning"
+                icon="mdi-alert-circle-outline"
+                size="small"
+                class="ml-1"
+                title="Некорректная настройка мониторинга"
+              />
             </div>
             <div v-if="product.isSendQueue" class="text-warning text-sm mt-1">
               Применение цены...
@@ -198,16 +213,6 @@ const openShopProductPayment = () => {
           >
             <ProductDampingLevel :damping-level="product.dampingLevel" />
           </div>
-          <!-- <div class="d-flex justify-end align-center mt-2">
-            <VBtn
-              class="ml-"
-              size="x-small"
-              color="error"
-              @click="delShopProductWindow"
-            >
-              <v-icon>mdi-delete</v-icon>
-            </VBtn>
-          </div> -->
         </div>
       </div>
 

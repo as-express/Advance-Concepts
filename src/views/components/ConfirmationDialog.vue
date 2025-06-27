@@ -1,10 +1,10 @@
 <script setup lang="ts">
 interface Props {
-  confirmationMsg: string
+  confirmationMsg: string | undefined
   additionalMsg?: string
   additionalColor?: string
   isDialogVisible: boolean
-  persistentProp: boolean
+  persistentProp?: boolean
 }
 
 interface Emit {

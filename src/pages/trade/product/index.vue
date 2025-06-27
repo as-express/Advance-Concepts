@@ -17,6 +17,7 @@ import { initProductVisibleElements } from '@/views/trade/product/types'
 import { TABLE_MODULE } from '@/shared/table/consts'
 import ProductImportModal from '@/views/trade/product/components/import-export/ProductImportModal.vue'
 import ProductExportModal from '@/views/trade/product/components/import-export/ProductExportModal.vue'
+import ShopExternalXmlModal from '@/views/trade/product/components/ShopExternalXmlIntegration.vue'
 import ProductMarginExportModal from '@/views/trade/product/components/import-export/ProductMarginExportModal.vue'
 import ProductDetourModal from '@/views/trade/product/components/modal/ProductDetourModal.vue'
 import MassiveChangeModal from '@/views/trade/product/components/modal/MassiveChangeModal.vue'
@@ -31,6 +32,7 @@ import KaspiLogo from '@/assets/images/logos/kaspi_logo.png'
 import ShopProductBotTimingSettingModal from '@/views/trade/shop/ShopProductBotTimingSettingModal.vue'
 import ITradeShopProduct from '@/entities/trade/shop/product/city/ITradeShopProduct'
 import type IUpdateProduct from '@/entities/trade/shop/product/city/ITradeShopProduct'
+import { useAbortController } from '@/composables/useAbortController'
 
 const moduleName = TABLE_MODULE.SHOP_PRODUCT
 const store = useTradeProductStore()
@@ -45,6 +47,7 @@ const isFirstLoadCompleted = ref(false)
 
 const isImportDialogOpen = ref(false)
 const isExportDialogOpen = ref(false)
+// const isXmlIntegrationDialogOpen = ref(false)
 const isExportMarginDialogOpen = ref(false)
 const isMassiveChangeDialogOpen = ref(false)
 const isPriceListDialogOpen = ref(false)
@@ -55,6 +58,7 @@ const isPreloaderSendBatchEnableBot = ref(false)
 const isBotTimeDialogOpen = ref(false)
 
 const selectedProduct = ref()
+const { handleNewRequest } = useAbortController('productSearch')
 
 const { sendPost, sendGet } = senderRequest()
 
@@ -128,8 +132,15 @@ const fetchRows = async () => {
   oldCurrentPage.value = tableParams.pagination.currentPage
   saveTableParams(moduleName, tableParams)
 
+  const signal = handleNewRequest()
+
   const { requestStatus, data } = <RequestResult>(
-    await sendGet('shop/product/get-list', { ...tableParams })
+    await sendGet(
+      'shop/product/get-list',
+      { ...tableParams },
+      'default',
+      signal,
+    )
   )
 
   if (requestStatus) {
@@ -346,6 +357,15 @@ const updateRow = (payload: IUpdateProduct) => {
                   <VIcon icon="tabler-database-export" class="mr-md-1" />
                   <span>Экспорт</span>
                 </VBtn>
+                <!-- <VBtn
+                  v-if="store.selectedShop && store.selectedShop.externalXmlLink"
+                  color="secondary"
+                  size="small"
+                  @click="isXmlIntegrationDialogOpen = true"
+                >
+                  <VIcon icon="tabler-database-export" class="mr-md-1" />
+                  <span>Интеграция XML</span> 
+                </VBtn> -->
                 <VBtn
                   color="secondary"
                   size="small"
@@ -547,6 +567,12 @@ const updateRow = (payload: IUpdateProduct) => {
       :shop-id="store.selectedShop?.id"
       @close="isExportDialogOpen = false"
     />
+    
+    <!-- <ShopExternalXmlModal
+      v-if="isXmlIntegrationDialogOpen && store.selectedShop?.id"
+      :shop-id="store.selectedShop?.id"
+      @close="isXmlIntegrationDialogOpen = false"
+    /> -->
     <ProductMarginExportModal
       v-if="isExportMarginDialogOpen && store.selectedShop?.id"
       :shop-id="store.selectedShop?.id"

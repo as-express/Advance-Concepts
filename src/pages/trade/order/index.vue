@@ -8,7 +8,6 @@ import {
   saveTableParams,
 } from '@/shared/table/service'
 import formatUtils from '@/shared/format.utils'
-
 import BaseFormatDate from '@/views/components/ui/BaseFormatDate.vue'
 import { TABLE_MODULE } from '@/shared/table/consts'
 import AppDateTimePicker from '@/@core/components/AppDateTimePicker.vue'
@@ -16,8 +15,10 @@ import OrderAnalytics from '@/layouts/components/OrderAnalytics.vue'
 import sliderBar1 from '@/assets/images/illustrations/sitting-girl-with-laptop.png'
 import ApiKeyModal from '@/views/trade/shop/ApiKeyModal.vue'
 import KaspiLogo from '@/assets/images/logos/kaspi_logo.png'
+import { useTradeProductStore } from '@/shared/TradeProduct/TradeProductStore'
+import OrderWaybillModal from '@/views/trade/shop/OrderWaybillModal.vue'
 
-const { formatNumber, formatDate, formatPhone } = formatUtils()
+const { formatNumber, formatPhone } = formatUtils()
 
 const moduleName = TABLE_MODULE.KASPI_ORDERS
 
@@ -57,11 +58,15 @@ const selectedShopId = ref<number | null>(null)
 const dateRange = ref()
 const isApikeyDialogVisible = ref(false)
 const apiToken = computed(() => selectedShop.value?.apiToken || null)
-
 const dateFrom = ref()
 const dateTo = ref()
+const store = useTradeProductStore()
+const offerPlan = computed(() => store.offerPlan)
+const isOrderWaybillDialogOpen = ref<InstanceType<
+  typeof OrderWaybillModal
+> | null>(null)
 
-const { sendGet, sendPost } = senderRequest()
+const { sendGet } = senderRequest()
 
 const filters = {}
 
@@ -96,7 +101,7 @@ const fetchRows = async () => {
   }
 
   isPreloader.value = true
-
+  store.getShopOfferPlan(tableParams.shopId)
   const { requestStatus, data } = <RequestResult>(
     await sendGet('order/get-list', tableParams)
   )
@@ -182,9 +187,9 @@ const clearSearch = () => {
   fetchRows()
 }
 
-const sorted = (sortBy: string, isSortDesc: boolean) => {
-  tableParams.sort.sortBy = sortBy
-  tableParams.sort.isSortDesc = isSortDesc
+const openWaybillDialog = () => {
+  if (isOrderWaybillDialogOpen.value)
+    isOrderWaybillDialogOpen.value.openDialog()
 }
 
 const filterItems = [
@@ -300,7 +305,7 @@ const resolveDeliveryType = (type: string, isIntercityDelivery: boolean) => {
           </div>
           <VDivider />
           <div v-show="apiToken">
-            <OrderAnalytics :shop-id="selectedShopId" />
+            <OrderAnalytics :shop-id="selectedShopId" :offer-plan="offerPlan" />
           </div>
           <VDivider />
           <div v-if="apiToken">
@@ -351,6 +356,11 @@ const resolveDeliveryType = (type: string, isIntercityDelivery: boolean) => {
                 {{ item.name }}
               </VBtn>
             </VCardText>
+            <VCardText class="d-flex gap-5 align-center flex-wrap"
+              ><VBtn @click="() => openWaybillDialog()"
+                >Накладные</VBtn
+              ></VCardText
+            >
           </div>
         </VCard>
       </VCol>
@@ -695,12 +705,21 @@ const resolveDeliveryType = (type: string, isIntercityDelivery: boolean) => {
                           ><span class="font-weight-bold mr-1">Адрес:</span>
                           {{ order.deliveryAddress }}</span
                         >
-                        <span v-if="order.deliveryPrice != null && order.status == 'COMPLETED'" class="mt-3"><span class="font-weight-bold mr-1">
-                          Стоимость доставки:
-                        </span>{{ order.deliveryPrice }} тенге</span>
-                        <span v-else class="mt-3"><span class="font-weight-bold mr-1">
-                          Стоимость доставки:
-                        </span>Заказ еще не доставлен</span>
+                        <span
+                          v-if="
+                            order.deliveryPrice != null &&
+                            order.status == 'COMPLETED'
+                          "
+                          class="mt-3"
+                          ><span class="font-weight-bold mr-1">
+                            Стоимость доставки: </span
+                          >{{ order.deliveryPrice }} тенге</span
+                        >
+                        <span v-else class="mt-3"
+                          ><span class="font-weight-bold mr-1">
+                            Стоимость доставки: </span
+                          >Заказ еще не доставлен</span
+                        >
                         <span class="mt-3 font-weight-bold"> Остатки: </span>
                         <VSimpleTable
                           v-if="shouldShowTable(order)"
@@ -802,6 +821,10 @@ const resolveDeliveryType = (type: string, isIntercityDelivery: boolean) => {
         </div>
       </VCol>
     </VRow>
+    <OrderWaybillModal
+      :shop-id="selectedShopId!"
+      ref="isOrderWaybillDialogOpen"
+    />
     <ApiKeyModal
       v-if="isApikeyDialogVisible"
       :shop-name="selectedShop?.name"

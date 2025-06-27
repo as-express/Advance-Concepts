@@ -43,12 +43,6 @@ export default defineConfig({
     }),
     DefineOptions(),
 
-    // 🔥 Добавляем Pre-Rendering
-    prerender({
-      staticDir: fileURLToPath(new URL('./dist', import.meta.url)),
-      routes: ['/'],
-      renderAfterDocumentEvent: 'render-event',
-    }),
   ],
   define: { 'process.env': {} },
   resolve: {
