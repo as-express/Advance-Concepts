@@ -4,4 +4,5 @@ export default interface IPoint {
   uniqueId: string
   name: string
   isAvailable: boolean
+  stockCount?: number
 }

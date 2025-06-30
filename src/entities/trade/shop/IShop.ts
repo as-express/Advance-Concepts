@@ -16,4 +16,5 @@ export default interface IShop {
   botStartTime: string | null
   botEndTime: string | null
   externalXmlLink?: string
+  controlQuantityMode?: 'CITY' | 'POINT' 
 }

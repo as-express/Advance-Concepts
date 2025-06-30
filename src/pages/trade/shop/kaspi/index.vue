@@ -18,11 +18,12 @@ import ShopBlocked from '@/views/trade/shop/ShopBlocked.vue'
 import ShopIgnoreModal from '@/views/trade/shop/ShopIgnoreModal.vue'
 import ShopUpdateCategoryMarginAllStyleModal from '@/views/trade/shop/ShopUpdateCategoryMarginModal.vue'
 import KaspiLogo from '@/assets/images/logos/kaspi_logo.png'
+import ShopQuantityControlModeModal from '@/views/trade/shop/ShopQuantityControlModeModal.vue'
 import BotTimingSettingModal from '@/views/trade/shop/BotTimingSettingModal.vue'
-
 const isConfirmDeleteDialogOpen = ref(false)
 const isConfirmEnableXmlDialogOpen = ref(false)
 const isShopIgnoreDialogOpen = ref(false)
+const isShopQuantityControlModeDialogOpen = ref(false)
 const isShopBotTimingDialogOpen = ref(false)
 const botStartTime = ref<string | null>(null)
 const botEndTime = ref<string | null>(null)
@@ -57,6 +58,8 @@ const selectedId = ref(0)
 const selectEntity = (id: number, event: string) => {
   selectedId.value = id
   if (event === 'shopIgnore') isShopIgnoreDialogOpen.value = true
+  else if (event === 'isShopQuantityControlModeDialogOpen')
+    isShopQuantityControlModeDialogOpen.value = true
 }
 
 const openBotTimingDialog = (
@@ -103,19 +106,11 @@ const isUseXmlConfirm = async (confirm: boolean) => {
   if (requestStatus) await fetchRows()
 }
 
-const isPreloaderSynch = ref(false)
-
-const synch = async (id: number) => {
-  isPreloaderSynch.value = true
-
-  const { requestStatus } = <RequestResult>(
-    await sendPost('shop-kaspi/synch', { id })
-  )
-
-  if (requestStatus) await fetchRows()
-
-  isPreloaderSynch.value = false
+const getShopQuantityControlMode = (shopId: number) => {
+  const shop = rows.value.find((row) => row.id === shopId)
+  return shop ? shop.controlQuantityMode : 'НЕ ВЫБРАН'
 }
+
 const shopForEditCategoryMargin = ref(null)
 const isCategoryMarginDialogOpen = ref(false)
 const openCategoryMarginDialog = (shopId: number) => {
@@ -144,6 +139,13 @@ const updateState = async () => {
   await fetchRows()
 }
 
+
+const updateShopControlQuantityMode = (controlQuantityMode: string) => {
+  const shop = rows.value.find((row) => row.id === selectedId.value)
+  if (shop) {
+    shop.controlQuantityMode = controlQuantityMode
+  }
+}
 const formatTime = (time: string | null | undefined) => {
   if (!time || time === '00:00:00' || time === '00:00') {
     return '00:00'
@@ -745,6 +747,50 @@ const formatTime = (time: string | null | undefined) => {
                       </div>
                     </VTimelineItem>
 
+                    <VTimelineItem size="x-small" fill-dot>
+                      <template #icon>
+                        <div class="v-timeline-avatar-wrapper rounded-circle">
+                          <VAvatar size="x-small">
+                            <VIcon
+                              size="16"
+                              icon="tabler-box"
+                              color="secondary"
+                            />
+                          </VAvatar>
+                          <!-- <VTooltip
+                            location="top"
+                            transition="scale-transition"
+                            activator="parent"
+                            class="d-flex justify-space-between text-subtitle-2"
+                          >
+                            <span class="font-weight-regular">
+                              Режим работы функции контроля остатков
+                            </span>
+                          </VTooltip> -->
+                        </div>
+                      </template>
+
+                      <div class="d-flex justify-space-between text-subtitle-2">
+                        <span class="font-weight-regular">
+                          {{ $t('pages.shop.quantity-control') }}
+                        </span>
+                        <a
+                          class="text-link"
+                          @click="
+                            selectEntity(
+                              row.id,
+                              'isShopQuantityControlModeDialogOpen',
+                            )
+                          "
+                          >{{
+                            row.controlQuantityMode === 'POINT'
+                              ? $t('pages.shop.quantity-control-point')
+                              : $t('pages.shop.quantity-control-city')
+                          }}
+                        </a>
+                      </div>
+                    </VTimelineItem>
+
                     <VTimelineItem
                       v-if="row.id == 245 || row.id == 246"
                       size="x-small"
@@ -1252,6 +1298,12 @@ const formatTime = (time: string | null | undefined) => {
       :id="selectedId"
       @close="isShopIgnoreDialogOpen = false"
     />
+    <ShopQuantityControlModeModal
+      v-if="isShopQuantityControlModeDialogOpen"
+      :shop-id="selectedId"
+      :quantity-control-mode="getShopQuantityControlMode(selectedId)"
+      @update="(controlQuantityMode: string) => updateShopControlQuantityMode(controlQuantityMode)"
+      @close="isShopQuantityControlModeDialogOpen = false"/>
     <BotTimingSettingModal
       v-if="isShopBotTimingDialogOpen"
       :id="selectedId"
