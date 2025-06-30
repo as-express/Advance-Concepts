@@ -25,7 +25,8 @@
     "kaspi": "KASPI",
     "reviewsKaspi": "Пікірлер KASPI",
     "analytics-orders": "Тапсырыс аналитикасы ",
-    "dispatch": "Тарату"
+    "dispatch": "Тарату",
+    "integrationXml": "Қоймалармен интеграция"
   },
   "dashboard": "Бақылау тақтасы ",
   "pages": {
@@ -151,6 +152,9 @@
       "quantity-control": "Қалдықтарды бақылау",
       "quantity-control-city": "қалалар",
       "quantity-control-point": "қоймалар"
+      "bot-timing-settings": "Жұмыс аралығы",
+      "bot-timimng-setting-tooltip": "Әдетте бот қосылған тауарда тәулік бойы жұмыс істейді. Егер бот тек белгілі бір уақытта жұмыс істесін десеңіз — жұмыс кестесін баптаңыз",
+      "bot-timing-all-day": "Тәулік бойы"
     },
     "product": {
       "massive-changes": "Жаппай өзгерістер ",

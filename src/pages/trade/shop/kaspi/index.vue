@@ -19,11 +19,14 @@ import ShopIgnoreModal from '@/views/trade/shop/ShopIgnoreModal.vue'
 import ShopUpdateCategoryMarginAllStyleModal from '@/views/trade/shop/ShopUpdateCategoryMarginModal.vue'
 import KaspiLogo from '@/assets/images/logos/kaspi_logo.png'
 import ShopQuantityControlModeModal from '@/views/trade/shop/ShopQuantityControlModeModal.vue'
-
+import BotTimingSettingModal from '@/views/trade/shop/BotTimingSettingModal.vue'
 const isConfirmDeleteDialogOpen = ref(false)
 const isConfirmEnableXmlDialogOpen = ref(false)
 const isShopIgnoreDialogOpen = ref(false)
 const isShopQuantityControlModeDialogOpen = ref(false)
+const isShopBotTimingDialogOpen = ref(false)
+const botStartTime = ref<string | null>(null)
+const botEndTime = ref<string | null>(null)
 
 const preloader = ref(true)
 const rows: Ref<any[]> = ref([])
@@ -57,6 +60,17 @@ const selectEntity = (id: number, event: string) => {
   if (event === 'shopIgnore') isShopIgnoreDialogOpen.value = true
   else if (event === 'isShopQuantityControlModeDialogOpen')
     isShopQuantityControlModeDialogOpen.value = true
+}
+
+const openBotTimingDialog = (
+  shopId: number,
+  botStartTimeVar: string | null,
+  botEndTimeVar: string | null,
+) => {
+  selectedId.value = shopId
+  botStartTime.value = botStartTimeVar
+  botEndTime.value = botEndTimeVar
+  isShopBotTimingDialogOpen.value = true
 }
 
 const deleteEntity = (id: number) => {
@@ -125,11 +139,24 @@ const updateState = async () => {
   await fetchRows()
 }
 
+
 const updateShopControlQuantityMode = (controlQuantityMode: string) => {
   const shop = rows.value.find((row) => row.id === selectedId.value)
   if (shop) {
     shop.controlQuantityMode = controlQuantityMode
   }
+}
+const formatTime = (time: string | null | undefined) => {
+  if (!time || time === '00:00:00' || time === '00:00') {
+    return '00:00'
+  }
+  const parts = time.split(':')
+  if (parts.length >= 2) {
+    const hours = parts[0]
+    const minutes = parts[1]
+    return `${hours}:${minutes}`
+  }
+  return time // Если формат неожиданный, возвращаем как есть
 }
 </script>
 
@@ -1169,6 +1196,61 @@ const updateShopControlQuantityMode = (controlQuantityMode: string) => {
                         </div>
                       </div>
                     </VTimelineItem>
+                    <VTimelineItem size="x-small" fill-dot>
+                      <template #icon>
+                        <div class="v-timeline-avatar-wrapper rounded-circle">
+                          <VAvatar size="x-small">
+                            <VIcon
+                              size="16"
+                              icon="tabler-clock"
+                              color="secondary"
+                            />
+                          </VAvatar>
+                          <VTooltip
+                            location="top"
+                            transition="scale-transition"
+                            activator="parent"
+                          >
+                            {{ $t('pages.shop.bot-timing-setting-tooltip') }}
+                          </VTooltip>
+                        </div>
+                      </template>
+
+                      <div class="d-flex justify-space-between text-subtitle-2">
+                        <span class="font-weight-regular">
+                          {{ $t('pages.shop.bot-timing-settings') }}
+                        </span>
+                        <div>
+                          <a
+                            class="text-link"
+                            @click="
+                              openBotTimingDialog(
+                                row.id,
+                                row.botStartTime,
+                                row.botEndTime,
+                              )
+                            "
+                          >
+                            <template
+                              v-if="
+                                !row.botStartTime ||
+                                !row.botEndTime ||
+                                row.botStartTime === '00:00:00' ||
+                                row.botEndTime === '00:00:00' ||
+                                row.botStartTime === '0' ||
+                                row.botEndTime === '0'
+                              "
+                            >
+                              {{ $t('pages.shop.bot-timing-all-day') }}
+                            </template>
+                            <template v-else>
+                              {{ formatTime(row.botStartTime) }} -
+                              {{ formatTime(row.botEndTime) }}
+                            </template>
+                          </a>
+                        </div>
+                      </div>
+                    </VTimelineItem>
                   </VTimeline>
                 </VCardText>
               </div>
@@ -1221,7 +1303,17 @@ const updateShopControlQuantityMode = (controlQuantityMode: string) => {
       :shop-id="selectedId"
       :quantity-control-mode="getShopQuantityControlMode(selectedId)"
       @update="(controlQuantityMode: string) => updateShopControlQuantityMode(controlQuantityMode)"
-      @close="isShopQuantityControlModeDialogOpen = false"
+      @close="isShopQuantityControlModeDialogOpen = false"/>
+    <BotTimingSettingModal
+      v-if="isShopBotTimingDialogOpen"
+      :id="selectedId"
+      :bot-start-time="botStartTime"
+      :bot-end-time="botEndTime"
+      @update="async () => {
+        isShopBotTimingDialogOpen = false
+        await fetchRows()
+      }"
+      @close="isShopBotTimingDialogOpen = false"
     />
   </section>
 

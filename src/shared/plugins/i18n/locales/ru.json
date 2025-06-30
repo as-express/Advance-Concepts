@@ -25,7 +25,8 @@
     "venues": "Площадки",
     "reviewsKaspi": "Отзывы KASPI",
     "analytics-orders": "Аналитика заказов ",
-    "dispatch": "Рассылка"
+    "dispatch": "Рассылка",
+    "integrationXml": "Интеграция со складами"
   },
   "pages": {
     "dashboard": {
@@ -148,6 +149,9 @@
       "quantity-control": "Управление остатками",
       "quantity-control-city": "По городам",
       "quantity-control-point": "По складам"
+      "bot-timing-settings": "Промежуток работы",
+      "bot-timing-setting-tooltip": "Обычно бот работает круглосуточно на товаре с включённым ботом. Если хотите, чтобы бот работал только в определённое время — настройте промежуток",
+      "bot-timing-all-day": "Круглосуточно"
     },
     "product": {
       "massive-changes": "Массовые изменения ",
