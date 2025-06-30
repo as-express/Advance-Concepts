@@ -42,6 +42,14 @@ export default [
         subject: 'Reviews',
         action: 'KaspiReviews',
       },
+      {
+        title: 'nav.integrationXml',
+        label: 'Интеграция со складами',
+        icon: { icon: 'tabler-cloud-cog' },
+        to: 'trade-integration-xml',
+        subject: 'KaspiShop',
+        action: 'ImportXml',
+      },
     ],
   },
   {

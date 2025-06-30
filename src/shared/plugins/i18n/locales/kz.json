@@ -25,7 +25,8 @@
     "kaspi": "KASPI",
     "reviewsKaspi": "Пікірлер KASPI",
     "analytics-orders": "Тапсырыс аналитикасы ",
-    "dispatch": "Тарату"
+    "dispatch": "Тарату",
+    "integrationXml": "Қоймалармен интеграция"
   },
   "dashboard": "Бақылау тақтасы ",
   "pages": {
