@@ -53,6 +53,7 @@ const isProductFilterDrawerOpen = ref(false)
 const isPreloaderSendBatchUnsale = ref(false)
 const isPreloaderSendBatchEnableBot = ref(false)
 const { handleNewRequest } = useAbortController('productSearch')
+const selectedShop = computed(() => store.selectedShop)
 
 const { sendPost, sendGet } = senderRequest()
 
@@ -294,6 +295,7 @@ const gridClass = () => {
               </VCardTitle>
               <div class="px-4 pt-4">
                 <VBtnToggle
+                  v-model="selectedShop.id"
                   mandatory
                   divided
                   class="h-max overflow-x-scroll md:overflow-x-hidden"
@@ -551,7 +553,7 @@ const gridClass = () => {
       :shop-id="store.selectedShop?.id"
       @close="isExportDialogOpen = false"
     />
-    
+
     <!-- <ShopExternalXmlModal
       v-if="isXmlIntegrationDialogOpen && store.selectedShop?.id"
       :shop-id="store.selectedShop?.id"

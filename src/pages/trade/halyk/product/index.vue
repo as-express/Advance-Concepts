@@ -65,6 +65,7 @@ const selectedShopProduct = ref<ISelectedShopProduct>({
   paymentType: null,
   productName: null,
 })
+const selectedShop = computed(() => store.selectedShop)
 
 const { sendPost, sendGet } = senderRequest()
 
@@ -304,6 +305,7 @@ const updateShopProduct = (
             <VCard>
               <div class="pa-4">
                 <VBtnToggle
+                  v-model="selectedShop.id"
                   mandatory
                   divided
                   class="h-max overflow-x-scroll md:overflow-x-hidden"
