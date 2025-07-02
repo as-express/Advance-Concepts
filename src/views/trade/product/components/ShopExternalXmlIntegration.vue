@@ -3,7 +3,6 @@ import type { RequestResult } from '@/shared/request'
 import PreloaderCircular from '@/views/components/ui/PreloaderCircular.vue'
 import senderRequest from '@/shared/request'
 import { CDN_URL } from '@/shared/consts'
-import DialogCloseBtn from '@core/components/DialogCloseBtn.vue'
 import DateFormat from '@/views/components/resolvers/DateFormat.vue'
 
 interface Props {
@@ -19,15 +18,12 @@ interface ExportData {
 
 const props = defineProps<Props>()
 const emit = defineEmits<Emit>()
-
+const selectedShopId = computed(() => props.shopId)
 const { sendGet } = senderRequest()
 
 const rows = ref<Array<ExportData>>([])
 const isPreloader = ref(false)
 
-const isDialogVisible = ref(true)
-
-const close = () => emit('close')
 const currentPage = ref(1)
 const totalPages = ref(1)
 
@@ -35,7 +31,7 @@ const fetchList = async () => {
   isPreloader.value = true
   const { requestStatus, data } = <RequestResult>(
     await sendGet('/shop/get-external-xml-uploads', {
-      shopId: props.shopId,
+      shopId: selectedShopId.value,
       pagination: { currentPage: currentPage.value, perPage: 10 },
     })
   )
@@ -48,63 +44,58 @@ const fetchList = async () => {
 }
 
 watch(currentPage, () => {
-  console.log(currentPage.value)
   fetchList()
 })
+watch(selectedShopId, () => fetchList())
+
 fetchList()
 </script>
 
 <template>
   <div>
+    <div class="px-0">
+      <VTable class="table-compact table-border border-0">
+        <thead>
+          <tr>
+            <th class="font-weight-bold text-subtitle-2">Файл</th>
+            <th class="font-weight-bold text-subtitle-2">Общее количество</th>
+            <th class="font-weight-bold text-subtitle-2">На продаже</th>
+            <th class="font-weight-bold text-subtitle-2">Снято с продажи</th>
+            <th class="font-weight-bold text-subtitle-2">Дата</th>
+          </tr>
+        </thead>
+        <tbody class="compact-row">
+          <tr v-for="expData in rows" :key="expData.filePath">
+            <th>
+              <a :href="`${CDN_URL}${expData.filePath}`" target="_blank">
+                {{ expData.filePath }}
+              </a>
+            </th>
+            <th>
+              {{ expData.totalCount }}
+            </th>
+            <th>
+              {{ expData.onSaleCount }}
+            </th>
+            <th>
+              {{ expData.archiveCount }}
+            </th>
+            <th>
+              <DateFormat :date="expData.created" />
+            </th>
+          </tr>
+        </tbody>
+      </VTable>
+    </div>
 
-      <div class="px-0">
-        <VTable class="table-compact table-border border-0">
-          <thead>
-            <tr>
-              <th class="font-weight-bold text-subtitle-2">Файл</th>
-              <th class="font-weight-bold text-subtitle-2">
-                Общее количество
-              </th>
-              <th class="font-weight-bold text-subtitle-2">На продаже</th>
-              <th class="font-weight-bold text-subtitle-2">
-                Снято с продажи
-              </th>
-              <th class="font-weight-bold text-subtitle-2">Дата</th>
-            </tr>
-          </thead>
-          <tbody class="compact-row">
-            <tr v-for="expData in rows" :key="expData.filePath">
-              <th>
-                <a :href="`${CDN_URL}${expData.filePath}`" target="_blank">
-                  {{ expData.filePath }}
-                </a>
-              </th>
-              <th>
-                {{ expData.totalCount }}
-              </th>
-              <th>
-                {{ expData.onSaleCount }}
-              </th>
-              <th>
-                {{ expData.archiveCount }}
-              </th>
-              <th>
-                <DateFormat :date="expData.created" />
-              </th>
-            </tr>
-          </tbody>
-        </VTable>
-      </div>
-
-      <div class="w-100" style="height: 48px">
-        <PreloaderCircular v-if="isPreloader" class="pa-4" />
-      </div>
-      <VPagination
-        v-model="currentPage"
-        size="small"
-        :total-visible="5"
-        :length="totalPages"
-      />
-    
+    <div class="w-100" style="height: 48px">
+      <PreloaderCircular v-if="isPreloader" class="pa-4" />
+    </div>
+    <VPagination
+      v-model="currentPage"
+      size="small"
+      :total-visible="5"
+      :length="totalPages"
+    />
   </div>
 </template>
