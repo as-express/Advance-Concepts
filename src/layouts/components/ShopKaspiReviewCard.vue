@@ -351,7 +351,7 @@ onMounted(() => {
             class="w-100 py-2 d-flex align-center justify-center gap-1 flex-column"
           >
             <div
-              v-if="[2068, 1789, 1619, 1528, 22].includes(user.partnerId)"
+              v-if="[2068, 1789, 1619, 1528, 22, 36230].includes(user.partnerId)"
               class="mb-2"
             >
               <VBtn
