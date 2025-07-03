@@ -99,13 +99,11 @@ const updateFunctions = async () => {
               Интеграционный ключ сохранен
             </div>
             <VSwitch
-              id="pricing-plan-toggle"
               v-model="isOrdersFunctionOn"
               label="Контроль остатков"
               @change="updateFunctions"
             />
             <VSwitch
-              id="pricing-plan-toggle"
               v-model="isKaspiReviewsOn"
               label="Отзывы KASPI"
               @change="updateFunctions"
