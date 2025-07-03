@@ -51,6 +51,8 @@
       },
       "help": {
         "your-personal-manager": "Ваш персональный менеджер ",
+        "your-payment-manager": "Ваш менеджер по оплате ",
+        "your-support-manager": "Ваш менеджер по техподдержке ",
         "your-tech-helper": "Тех. поддержка ",
         "will-help-you": "С радостью помогу по всем вопросам ",
         "my-cell-phone": "Мой номер: ",

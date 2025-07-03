@@ -24,10 +24,7 @@ const isDialogVisible = ref(true)
 const isPreloader = ref(true)
 const isPreloaderForm = ref(false)
 
-const {
-  sendGet,
-  sendPost,
-} = senderRequest()
+const { sendGet, sendPost } = senderRequest()
 
 const selectedManagerId = ref(null)
 const managerList = ref([])
@@ -35,12 +32,13 @@ const managerList = ref([])
 const fetchList = async () => {
   isPreloader.value = true
 
-  const { requestStatus, data } = <RequestResult> await sendGet('/control/user/manager/get-list', {})
+  const { requestStatus, data } = <RequestResult>(
+    await sendGet('/control/user/manager/get-list', {})
+  )
   if (requestStatus) {
     const { list } = data
 
-    if (list)
-      managerList.value = list
+    if (list) managerList.value = list
   }
   isPreloader.value = false
 }
@@ -56,10 +54,12 @@ const refVForm = ref<VForm>()
 const sendForm = async () => {
   isPreloaderForm.value = true
 
-  const { requestStatus } = <RequestResult> await sendPost('control/partner/manager/change', {
-    managerId: selectedManagerId.value,
-    id: props.id,
-  })
+  const { requestStatus } = <RequestResult>(
+    await sendPost('control/partner/manager/change', {
+      managerId: selectedManagerId.value,
+      id: props.id,
+    })
+  )
 
   if (requestStatus) {
     emit('updateRows')
@@ -70,26 +70,16 @@ const sendForm = async () => {
 }
 
 const onSubmit = () => {
-  refVForm.value?.validate()
-    .then(({ valid: isValid }) => {
-      if (isValid)
-        return sendForm()
-    })
+  refVForm.value?.validate().then(({ valid: isValid }) => {
+    if (isValid) return sendForm()
+  })
 }
 </script>
 
 <template>
-  <VDialog
-    v-model="isDialogVisible"
-    scrollable
-    persistent
-    max-width="400"
-  >
+  <VDialog v-model="isDialogVisible" scrollable persistent max-width="400">
     <DialogCloseBtn @click="close" />
-    <VForm
-      ref="refVForm"
-      @submit.prevent="onSubmit"
-    >
+    <VForm ref="refVForm" @submit.prevent="onSubmit">
       <VCard>
         <VCardItem class="pb-5">
           <VCardTitle>Индивидуальный менеджер</VCardTitle>
@@ -99,7 +89,7 @@ const onSubmit = () => {
         <VCardText>
           <VRow v-if="!isPreloader">
             <VCol cols="12">
-              <p>Выберите менеджера для партнера</p>
+              <p>Выберите менеджера по оплате для партнера</p>
               <VRadioGroup
                 v-model="selectedManagerId"
                 class="custom-radio-options"
@@ -112,14 +102,9 @@ const onSubmit = () => {
                   :class="selectedManagerId === manager.id ? 'active' : ''"
                   @click="selectedManagerId = manager.id"
                 >
-                  <VRadio
-                    inline
-                    :value="manager.id"
-                  />
+                  <VRadio inline :value="manager.id" />
                   <div class="w-100">
-                    <div
-                      class="d-flex align-center text-sm"
-                    >
+                    <div class="d-flex align-center text-sm">
                       <TableAvatar :img="manager.avatar" />
                       <div>
                         <div>{{ manager.name }}</div>
@@ -133,10 +118,7 @@ const onSubmit = () => {
               </VRadioGroup>
             </VCol>
           </VRow>
-          <PreloaderCircular
-            v-else
-            class="pa-4"
-          />
+          <PreloaderCircular v-else class="pa-4" />
         </VCardText>
 
         <VDivider />
@@ -145,15 +127,8 @@ const onSubmit = () => {
           v-if="!isPreloader"
           class="d-flex justify-end flex-wrap gap-3 pt-5"
         >
-          <SubmitBtn
-            btn-text="Отправить"
-            :preloader="isPreloaderForm"
-          />
-          <VBtn
-            color="secondary"
-            variant="tonal"
-            @click="close"
-          >
+          <SubmitBtn btn-text="Отправить" :preloader="isPreloaderForm" />
+          <VBtn color="secondary" variant="tonal" @click="close">
             Закрыть
           </VBtn>
         </VCardText>
