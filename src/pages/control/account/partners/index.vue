@@ -25,6 +25,7 @@ import formatUtils from '@/shared/format.utils'
 import { TABLE_MODULE } from '@/shared/table/consts'
 import type { RequestResult } from '@/shared/request'
 import { addMultipleAccount, saveLoginData } from '@/shared/auth/service'
+import { getUserData } from '@/app/router/utils'
 import {
   getPaginationData,
   getTableParams,
@@ -84,6 +85,7 @@ const isPartnerCommentDialogOpen = ref(false)
 const isSyncOfferDialogOpen = ref(false)
 const isBatchChangeBotEnabledDialogOpen = ref(false)
 const isConfirmAcceptDialogOpen = ref(false)
+const isAcceptSupportManagerConfirmationDialog = ref(false)
 const isFormCommentDrawerOpen = ref(false)
 const isConfirmSignInDialogOpen = ref(false)
 const isPartnerBalanceDialogOpen = ref(false)
@@ -222,15 +224,7 @@ const openRefuse = (partnerId: number) => {
   isShowRefuseDialog.value = true
 }
 
-const selectEntityWithPartner = (
-  id: number,
-  type: string,
-  partnerId: number,
-) => {
-  selectedId.value = id
-  selectedPartnerId.value = partnerId
-  if (type === 'fullExport') isFullExportDialogVisible.value = true
-}
+const user = ref(getUserData())
 
 const selectEntity = (
   id: number,
@@ -262,6 +256,8 @@ const selectEntity = (
   else if (type === 'cleanCacheHalyk') isCleanCacheDialogOpenHalyk.value = true
   else if (type === 'deleteWaitingMessages')
     isDeleteWaitingMessagesDialogOpen.value = true
+  else if (type === 'acceptSupportManager')
+    isAcceptSupportManagerConfirmationDialog.value = true
   else isConfirmAcceptDialogOpen.value = true
 }
 
@@ -412,6 +408,19 @@ const acceptPartner = async (confirm: boolean) => {
 
   const { requestStatus } = <RequestResult>(
     await sendPost('control/partner/manager/accept', {
+      id: selectedId.value,
+    })
+  )
+
+  if (requestStatus) await fetchRows()
+}
+
+const acceptSupportPartner = async (confirm: boolean) => {
+  if (!confirm) return notConfirmed()
+
+  const { requestStatus, data } = <RequestResult>(
+    await sendPost('control/partner/manager/support-change', {
+      supportManagerId: user.value.id,
       id: selectedId.value,
     })
   )
@@ -907,7 +916,9 @@ const deleteOldSku = async () => {
                               <div
                                 v-else-if="$can('PartnerAccept', 'Partner')"
                                 class="text-link"
-                                @click="selectEntity(row.id, 'accept')"
+                                @click="
+                                  selectEntity(row.id, 'acceptSupportManager')
+                                "
                               >
                                 Принять
                               </div>
@@ -982,9 +993,8 @@ const deleteOldSku = async () => {
                                   color="secondary"
                                 />
                               </VAvatar>
-                            </div>
-                          </template>
-
+                            </div> </template
+                          >+
                           <div
                             class="d-flex justify-space-between text-subtitle-2"
                           >
@@ -1953,9 +1963,15 @@ const deleteOldSku = async () => {
     </VRow>
     <ConfirmationDialog
       v-model:isDialogVisible="isConfirmAcceptDialogOpen"
-      confirmation-msg="Принять партнера?"
+      confirmation-msg="Принять партнера(оплата)?"
       @confirm="acceptPartner"
     />
+    <ConfirmationDialog
+      v-model:isDialogVisible="isAcceptSupportManagerConfirmationDialog"
+      confirmation-msg="Принять партнера(техподдержка)?"
+      @confirm="acceptSupportPartner"
+    />
+
     <ConfirmationDialog
       v-model:isDialogVisible="isFullSyncVisible"
       confirmation-msg="Вы уверены?"
