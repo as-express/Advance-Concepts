@@ -7,20 +7,19 @@ const userData = getUserData()
 </script>
 
 <template>
-  <VCard>
-    <VRow no-gutters>
-      <VCol cols="12" md="8">
+  <VCard class="d-flex flex-column fill-height">
+    <VRow no-gutters class="flex-grow-1">
+      <VCol cols="12" md="8" class="d-flex flex-column">
         <VOverlay
           contained
           hide-overlay="false"
-          class="d-flex align-center justify-center"
+          class="d-flex align-center justify-center flex-grow-1"
         >
           <VProgressCircular indeterminate color="primary" size="46" />
         </VOverlay>
-        <VCardText>
+        <VCardText class="flex-grow-1">
           <h6 class="text-lg text-no-wrap font-weight-semibold">
-            {{ $t('pages.dashboard.info.welcome') }},
-            {{ userData.name }}! 🎉
+            {{ $t('pages.dashboard.info.welcome') }}, {{ userData.name }}! 🎉
           </h6>
           <CompanyInfo />
         </VCardText>

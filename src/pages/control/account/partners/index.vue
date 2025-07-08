@@ -13,6 +13,7 @@ import PartnerBalanceModal from '@/views/account/partner/PartnerBalanceModal.vue
 import PartnerCommentsModal from '@/views/account/partner/PartnerCommentsModal.vue'
 import FormPartnerCommentDrawer from '@/views/account/partner/FormPartnerCommentDrawer.vue'
 import PartnerChangeManagerModal from '@/views/account/partner/PartnerChangeManagerModal.vue'
+import PartnerChangeSupportManagerModal from '@/views/account/partner/PartnerChangeSupportManagerModal.vue'
 import ChangePartnerPaymentModal from '@/views/account/partner/ChangePaymentModal.vue'
 import ShopQuantityModal from '@/views/trade/shop/ShopQuantityModal.vue'
 import ShopSpeedModal from '@/views/trade/shop/ShopSpeedModal.vue'
@@ -87,6 +88,7 @@ const isFormCommentDrawerOpen = ref(false)
 const isConfirmSignInDialogOpen = ref(false)
 const isPartnerBalanceDialogOpen = ref(false)
 const isPartnerChangeManagerDialogOpen = ref(false)
+const isPartnerChangeSupportManagerDialogOpen = ref(false)
 const isShopDiscountDialogOpen = ref(false)
 const isShopSpeedDialogOpen = ref(false)
 const isShopPlanDialogOpen = ref(false)
@@ -109,7 +111,6 @@ const isCleanCacheDialogOpenHalyk = ref(false)
 const isDeleteWaitingMessagesDialogOpen = ref(false)
 const isXmlIntegrationDialogOpen = ref(false)
 const { handleNewRequest } = useAbortController('partnerSearch')
-
 
 const selectedPartnerId = ref()
 
@@ -247,6 +248,8 @@ const selectEntity = (
   else if (type === 'balance') isPartnerBalanceDialogOpen.value = true
   else if (type === 'changeManager')
     isPartnerChangeManagerDialogOpen.value = true
+  else if (type === 'changeSupportManager')
+    isPartnerChangeSupportManagerDialogOpen.value = true
   else if (type === 'shopDiscount') isShopDiscountDialogOpen.value = true
   else if (type === 'syncOffer') isSyncOfferDialogOpen.value = true
   else if (type === 'changePayment') isChangePaymentDialogOpen.value = true
@@ -838,7 +841,9 @@ const deleteOldSku = async () => {
                           <div
                             class="d-flex justify-space-between text-subtitle-2"
                           >
-                            <span class="font-weight-regular"> Менеджер </span>
+                            <span class="font-weight-regular">
+                              Менеджер по оплате
+                            </span>
                             <div class="d-flex align-center gap-2">
                               <div v-if="row.manager">
                                 {{ row.manager.name }}
@@ -870,6 +875,66 @@ const deleteOldSku = async () => {
                                 @click="selectEntity(row.id, 'changeManager')"
                               >
                                 {{ row.manager ? 'Изменить' : 'Назначить' }}
+                              </div>
+                            </div>
+                          </div>
+                        </VTimelineItem>
+                        <VTimelineItem size="x-small" fill-dot>
+                          <template #icon>
+                            <div
+                              class="v-timeline-avatar-wrapper rounded-circle"
+                            >
+                              <VAvatar size="x-small">
+                                <VIcon
+                                  size="16"
+                                  icon="tabler-user"
+                                  color="secondary"
+                                />
+                              </VAvatar>
+                            </div>
+                          </template>
+
+                          <div
+                            class="d-flex justify-space-between text-subtitle-2"
+                          >
+                            <span class="font-weight-regular">
+                              Менеджер техподдержки
+                            </span>
+                            <div class="d-flex align-center gap-2">
+                              <div v-if="row.supportManager">
+                                {{ row.supportManager.name }}
+                              </div>
+                              <div
+                                v-else-if="$can('PartnerAccept', 'Partner')"
+                                class="text-link"
+                                @click="selectEntity(row.id, 'accept')"
+                              >
+                                Принять
+                              </div>
+                              <div
+                                v-else
+                                :class="
+                                  $can('PartnerAccept', 'Partner')
+                                    ? 'text-success'
+                                    : 'text-error'
+                                "
+                              >
+                                {{
+                                  $can('PartnerAccept', 'Partner')
+                                    ? 'Свободен'
+                                    : 'Отсутствует'
+                                }}
+                              </div>
+                              <div
+                                v-if="$can('PartnerChangeManager', 'Partner')"
+                                class="text-link"
+                                @click="
+                                  selectEntity(row.id, 'changeSupportManager')
+                                "
+                              >
+                                {{
+                                  row.supportManager ? 'Изменить' : 'Назначить'
+                                }}
                               </div>
                             </div>
                           </div>
@@ -1933,6 +1998,12 @@ const deleteOldSku = async () => {
       v-if="isPartnerChangeManagerDialogOpen"
       v-model:id="selectedId"
       @close="isPartnerChangeManagerDialogOpen = false"
+      @update-rows="fetchRows"
+    />
+    <PartnerChangeSupportManagerModal
+      v-if="isPartnerChangeSupportManagerDialogOpen"
+      v-model:id="selectedId"
+      @close="isPartnerChangeSupportManagerDialogOpen = false"
       @update-rows="fetchRows"
     />
     <ShopDiscountModal
