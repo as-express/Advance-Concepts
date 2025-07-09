@@ -105,8 +105,6 @@ const selectedShop = ref()
 const isChangePaymentDialogOpen = ref()
 const isDeleteOldSkuOpen = ref(false)
 const isDiagnosticPartnerDialogOpen = ref(false)
-const isFullSyncOn = ref()
-const isFullSyncVisible = ref(false)
 const isFullExportDialogVisible = ref(false)
 const isCleanCacheDialogOpen = ref(false)
 const isCleanCacheDialogOpenHalyk = ref(false)
@@ -139,6 +137,7 @@ const dialogConfirmationFullExportWithPreloader = ref<InstanceType<
 const dialogConfirmationCacheCleanWithPreloader = ref(
   <InstanceType<typeof ConfirmationDialogWithLoader> | null>null,
 )
+
 const dialogConfirmationCacheCleanWithPreloaderHalyk = ref(
   <InstanceType<typeof ConfirmationDialogWithLoader> | null>null,
 )
@@ -283,7 +282,7 @@ const notConfirmed = () => {
 const confirmStartFullExport = async (confirm: boolean) => {
   if (!confirm) return
 
-  const { requestStatus, data } = <RequestResult>(
+  const { requestStatus } = <RequestResult>(
     await sendPost('control/shop/product/full-export', {
       shopId: selectedId.value,
       selectedPartnerId: selectedPartnerId.value,
@@ -299,7 +298,7 @@ const confirmStartFullExport = async (confirm: boolean) => {
 const confirmRestartBot = async (confirm: boolean) => {
   if (!confirm) return
 
-  const { requestStatus, data } = <RequestResult>(
+  const { requestStatus } = <RequestResult>(
     await sendPost('shop/product/change-bot-status-all-products', {
       shopId: selectedShopId.value,
       isBotEnabled: true,
@@ -317,7 +316,7 @@ const confirmRestartBot = async (confirm: boolean) => {
 const confirmRestartBotHalyk = async (confirm: boolean) => {
   if (!confirm) return
 
-  const { requestStatus, data } = <RequestResult>(
+  const { requestStatus } = <RequestResult>(
     await sendPost('halyk/shop/product/change-bot-status-all-products', {
       shopId: selectedShopId.value,
       isBotEnabled: true,
@@ -335,7 +334,7 @@ const confirmRestartBotHalyk = async (confirm: boolean) => {
 const cleanCache = async (confirm: boolean) => {
   if (!confirm) return
 
-  const { requestStatus, data } = <RequestResult>(
+  const { requestStatus } = <RequestResult>(
     await sendPost('control/shop/clean-cache', {
       shopId: +selectedId.value,
     })
@@ -350,7 +349,7 @@ const cleanCache = async (confirm: boolean) => {
 const cleanCacheHalyk = async (confirm: boolean) => {
   if (!confirm) return
 
-  const { requestStatus, data } = <RequestResult>(
+  const { requestStatus } = <RequestResult>(
     await sendPost('halyk/control/shop/clean-cache', {
       shopId: +selectedId.value,
     })
@@ -365,7 +364,7 @@ const cleanCacheHalyk = async (confirm: boolean) => {
 const deleteMessages = async (confirm: boolean) => {
   if (!confirm) return
 
-  const { requestStatus, data } = <RequestResult>(
+  const { requestStatus } = <RequestResult>(
     await sendPost('control/shop/delete-waiting-messages', {
       shopId: +selectedId.value,
     })
@@ -380,11 +379,9 @@ const deleteMessages = async (confirm: boolean) => {
 const confirmRestartSync = async (confirm: boolean) => {
   if (!confirm) return
 
-  const { requestStatus, data } = <RequestResult>(
-    await sendPost('control/shop/restart-sync', {
-      shopId: selectedShopId.value,
-    })
-  )
+  await sendPost('control/shop/restart-sync', {
+    shopId: selectedShopId.value,
+  })
 
   if (dialogConfirmationWithPreloader.value)
     dialogConfirmationWithPreloader.value.triggerFinishConfirm()
@@ -393,11 +390,9 @@ const confirmRestartSync = async (confirm: boolean) => {
 const confirmRestartSyncHalyk = async (confirm: boolean) => {
   if (!confirm) return
 
-  const { requestStatus, data } = <RequestResult>(
-    await sendPost('halyk/control/shop/restart-sync', {
-      shopId: selectedShopId.value,
-    })
-  )
+  await sendPost('halyk/control/shop/restart-sync', {
+    shopId: selectedShopId.value,
+  })
 
   if (dialogConfirmationWithPreloaderHalykSync.value)
     dialogConfirmationWithPreloaderHalykSync.value.triggerFinishConfirm()
@@ -418,7 +413,7 @@ const acceptPartner = async (confirm: boolean) => {
 const acceptSupportPartner = async (confirm: boolean) => {
   if (!confirm) return notConfirmed()
 
-  const { requestStatus, data } = <RequestResult>(
+  const { requestStatus } = <RequestResult>(
     await sendPost('control/partner/manager/support-change', {
       supportManagerId: user.value.id,
       id: selectedId.value,
@@ -441,11 +436,11 @@ const signInPartner = async (confirm: boolean) => {
   )
 
   if (requestStatus) {
-    const { user } = data
-    const { permissions } = user
+    const { userData } = data
+    const { permissions } = userData
 
     addMultipleAccount()
-    saveLoginData(user, permissions)
+    saveLoginData(userData, permissions)
     setTimeout(() => {
       window.location.href = '/dashboard'
     }, 1000)
@@ -564,7 +559,6 @@ const triggerExternalXml = (shopId: number) => {
 
 const triggerHealthPartner = (shopId: number, shop: any) => {
   isDiagnosticPartnerDialogOpen.value = true
-  console.log(shop)
   selectedShopId.value = shopId
   selectedShop.value = shop
 }
@@ -595,58 +589,104 @@ const resolveTransaction = (isBonus: boolean) => {
   return { text: 'Оплата', color: 'success' }
 }
 
-const changeShopFreezeStatus = async (shopId: number, isFreezing: boolean) => {
+const changeShopFreezeStatus = async (row, shop) => {
   const { requestStatus } = <RequestResult>(
-    await sendPost('shop/freeze', { id: shopId, isFreezing: !isFreezing })
+    await sendPost('shop/freeze', { id: shop.id, isFreezing: !shop.isFreezing })
   )
-  if (requestStatus) fetchRows()
+
+  if (requestStatus) {
+    const rowIndex = rows.value.indexOf(row)
+    const shopIndex = row.shops.indexOf(shop)
+
+    if (rowIndex !== -1) {
+      rows.value[rowIndex].shops.splice(shopIndex, 1, {
+        ...shop,
+        isFreezing: !shop.isFreezing,
+      })
+    }
+  }
 }
 
-const halykChangeShopFreezeStatus = async (
-  shopId: number,
-  isFreezing: boolean,
-) => {
-  const { requestStatus } = <RequestResult>(
-    await sendPost('halyk/control/shop/update-option', {
-      id: shopId,
-      isFreezing: !isFreezing,
-    })
-  )
-  if (requestStatus) fetchRows()
-}
-
-const changeShopSyncStatus = async (shopId: number, isSyncOn: boolean) => {
-  const { requestStatus } = <RequestResult>(
-    await sendPost('shop/disable-sync', { id: shopId, isSyncOn: !isSyncOn })
-  )
-  if (requestStatus) fetchRows()
-}
-
-const halykChangeShopSyncStatus = async (shopId: number, isSyncOn: boolean) => {
+const halykChangeShopFreezeStatus = async (row, shop) => {
   const { requestStatus } = <RequestResult>(
     await sendPost('halyk/control/shop/update-option', {
-      id: shopId,
-      isSyncOn: !isSyncOn,
+      id: shop.id,
+      isFreezing: !shop.isFreezing,
     })
   )
-  if (requestStatus) fetchRows()
+
+  if (requestStatus) {
+    const rowIndex = rows.value.indexOf(row)
+    const shopIndex = row.shops.indexOf(shop)
+
+    if (rowIndex !== -1) {
+      rows.value[rowIndex].shops.splice(shopIndex, 1, {
+        ...shop,
+        isFreezing: !shop.isFreezing,
+      })
+    }
+  }
 }
 
-const changeFullSync = async () => {
+const changeShopSyncStatus = async (row, shop) => {
+  const { requestStatus } = <RequestResult>await sendPost('shop/disable-sync', {
+    id: shop.id,
+    isSyncOn: !shop.isSyncOn,
+  })
+
+  if (requestStatus) {
+    const rowIndex = rows.value.indexOf(row)
+    const shopIndex = row.shops.indexOf(shop)
+
+    if (rowIndex !== -1) {
+      rows.value[rowIndex].shops.splice(shopIndex, 1, {
+        ...shop,
+        isSyncOn: !shop.isSyncOn,
+      })
+    }
+  }
+}
+
+const halykChangeShopSyncStatus = async (row, shop) => {
+  const { requestStatus } = <RequestResult>(
+    await sendPost('halyk/control/shop/update-option', {
+      id: shop.id,
+      isSyncOn: !shop.isSyncOn,
+    })
+  )
+
+  if (requestStatus) {
+    const rowIndex = rows.value.indexOf(row)
+    const shopIndex = row.shops.indexOf(shop)
+
+    if (rowIndex !== -1) {
+      rows.value[rowIndex].shops.splice(shopIndex, 1, {
+        ...shop,
+        isSyncOn: !shop.isSyncOn,
+      })
+    }
+  }
+}
+
+const changeFullSync = async (row, shop) => {
   const { requestStatus } = <RequestResult>(
     await sendPost('control/shop/update-option', {
-      shopId: selectedId.value,
-      isFullSyncOn: isFullSyncOn.value,
+      shopId: shop.id,
+      isFullSyncOn: !shop.isFullSyncOn,
     })
   )
-  if (requestStatus) await fetchRows()
-}
 
-const openFullSync = async (shopId: number, value: boolean) => {
-  selectedId.value = shopId
-  isFullSyncOn.value = value
+  if (requestStatus) {
+    const rowIndex = rows.value.indexOf(row)
+    const shopIndex = row.shops.indexOf(shop)
 
-  isFullSyncVisible.value = true
+    if (rowIndex !== -1) {
+      rows.value[rowIndex].shops.splice(shopIndex, 1, {
+        ...shop,
+        isFullSyncOn: !shop.isFullSyncOn,
+      })
+    }
+  }
 }
 
 const openDialogTestPeriodTurboPlus = (shopId: number) => {
@@ -675,7 +715,7 @@ const changeShopBigXml = async (shopId: number, isBigXml: boolean) => {
 }
 
 const cancelRefuse = async (partnerId: number, rowIndex: number) => {
-  const { requestStatus, data } = <RequestResult>(
+  const { requestStatus } = <RequestResult>(
     await sendPost('control/partner/change-isrefused', {
       id: partnerId,
       value: false,
@@ -689,11 +729,9 @@ const cancelRefuse = async (partnerId: number, rowIndex: number) => {
 const deleteOldSku = async () => {
   const shopId = selectedShopId.value
 
-  const { requestStatus } = <RequestResult>(
-    await sendPost('control/shop/delete-old-sku', {
-      shopId,
-    })
-  )
+  await sendPost('control/shop/delete-old-sku', {
+    shopId,
+  })
 }
 </script>
 
@@ -993,8 +1031,8 @@ const deleteOldSku = async () => {
                                   color="secondary"
                                 />
                               </VAvatar>
-                            </div> </template
-                          >
+                            </div>
+                          </template>
                           <div
                             class="d-flex justify-space-between text-subtitle-2"
                           >
@@ -1332,12 +1370,7 @@ const deleteOldSku = async () => {
                                   /
                                   <button
                                     class="text-info ml-2"
-                                    @click="
-                                      changeShopFreezeStatus(
-                                        shop.id,
-                                        shop.isFreezing,
-                                      )
-                                    "
+                                    @click="changeShopFreezeStatus(row, shop)"
                                   >
                                     {{
                                       shop.isFreezing
@@ -1374,9 +1407,7 @@ const deleteOldSku = async () => {
                               <div class="mt-1 d-flex gap-2 flex-wrap">
                                 Синхронизация:<button
                                   class="text-info ml-2"
-                                  @click="
-                                    changeShopSyncStatus(shop.id, shop.isSyncOn)
-                                  "
+                                  @click="changeShopSyncStatus(row, shop)"
                                 >
                                   {{ shop.isSyncOn ? 'Включена' : 'Выключена' }}
                                 </button>
@@ -1384,9 +1415,7 @@ const deleteOldSku = async () => {
                               <div class="mt-1 d-flex gap-2 flex-wrap">
                                 Полная синхронизация:<button
                                   class="text-info ml-2"
-                                  @click="
-                                    openFullSync(shop.id, !shop.isFullSyncOn)
-                                  "
+                                  @click="changeFullSync(row, shop)"
                                 >
                                   {{
                                     shop.isFullSyncOn ? 'Включена' : 'Выключена'
@@ -1972,11 +2001,6 @@ const deleteOldSku = async () => {
       @confirm="acceptSupportPartner"
     />
 
-    <ConfirmationDialog
-      v-model:isDialogVisible="isFullSyncVisible"
-      confirmation-msg="Вы уверены?"
-      @confirm="changeFullSync"
-    />
     <SyncOfferModal
       v-if="isSyncOfferDialogOpen"
       v-model:id="selectedId"
