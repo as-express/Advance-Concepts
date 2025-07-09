@@ -1,19 +1,19 @@
 <script lang="ts" setup>
 import senderRequest, { type RequestResult } from '@/shared/request'
 
-const collums = ref<Record<string, Record<string, number>>>({})
+const column = ref<Record<string, Record<string, number>>>({})
 
 const { sendGet } = senderRequest()
 
-const fetchCollums = async () => {
+const fetchcolumn = async () => {
   const { requestStatus, data } = <RequestResult>(
     await sendGet('control/mediator/get-stats', {})
   )
 
-  if (requestStatus) collums.value = data
+  if (requestStatus) column.value = data
 }
 
-watchEffect(fetchCollums)
+watchEffect(fetchcolumn)
 
 const mediatorList = computed(() => [
   {
@@ -62,7 +62,7 @@ const mediatorList = computed(() => [
                 <div class="d-flex justify-space-between text-subtitle-2">
                   <span class="font-weight-regular"> Всего </span>
                   <span class="font-weight-semibold">{{
-                    collums[item.key]?.all ?? 0
+                    column[item.key]?.all ?? 0
                   }}</span>
                 </div>
               </VTimelineItem>
@@ -82,7 +82,7 @@ const mediatorList = computed(() => [
                 <div class="d-flex justify-space-between text-subtitle-2">
                   <span class="font-weight-regular"> Активные </span>
                   <span class="font-weight-semibold">{{
-                    collums[item.key]?.active ?? 0
+                    column[item.key]?.active ?? 0
                   }}</span>
                 </div>
               </VTimelineItem>
@@ -99,7 +99,7 @@ const mediatorList = computed(() => [
                 <div class="d-flex justify-space-between text-subtitle-2">
                   <span class="font-weight-regular"> Заблокированные </span>
                   <span class="font-weight-semibold">{{
-                    collums[item.key]?.blocked ?? 0
+                    column[item.key]?.blocked ?? 0
                   }}</span>
                 </div>
               </VTimelineItem>
