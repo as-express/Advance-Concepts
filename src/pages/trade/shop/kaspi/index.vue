@@ -131,6 +131,15 @@ const changeExternalAuth = (id: number) => {
   })
 }
 
+const updateShopIgnoreCount = (count: number) => {
+  const findIndex = rows.value.findIndex((row) => row.id === selectedId.value)
+
+  rows.value[findIndex].ignoreShopCount = Number(
+    rows.value[findIndex].ignoreShopCount + count,
+  )
+  console.log(rows.value[findIndex].ignoreShopCount)
+}
+
 const updateShopStatus = () => {
   localStorage.removeItem(`${TABLE_MODULE.SHOP_PRODUCT}_TABLE_PARAMS`)
 }
@@ -138,7 +147,6 @@ const updateShopStatus = () => {
 const updateState = async () => {
   await fetchRows()
 }
-
 
 const updateShopControlQuantityMode = (controlQuantityMode: string) => {
   const shop = rows.value.find((row) => row.id === selectedId.value)
@@ -1297,22 +1305,26 @@ const formatTime = (time: string | null | undefined) => {
       v-if="isShopIgnoreDialogOpen"
       :id="selectedId"
       @close="isShopIgnoreDialogOpen = false"
+      @update="(count: number) => updateShopIgnoreCount(count)"
     />
     <ShopQuantityControlModeModal
       v-if="isShopQuantityControlModeDialogOpen"
       :shop-id="selectedId"
       :quantity-control-mode="getShopQuantityControlMode(selectedId)"
       @update="(controlQuantityMode: string) => updateShopControlQuantityMode(controlQuantityMode)"
-      @close="isShopQuantityControlModeDialogOpen = false"/>
+      @close="isShopQuantityControlModeDialogOpen = false"
+    />
     <BotTimingSettingModal
       v-if="isShopBotTimingDialogOpen"
       :id="selectedId"
       :bot-start-time="botStartTime"
       :bot-end-time="botEndTime"
-      @update="async () => {
-        isShopBotTimingDialogOpen = false
-        await fetchRows()
-      }"
+      @update="
+        ;async () => {
+          isShopBotTimingDialogOpen = false
+          await fetchRows()
+        }
+      "
       @close="isShopBotTimingDialogOpen = false"
     />
   </section>
