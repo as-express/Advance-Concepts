@@ -50,7 +50,6 @@ const fetch = async () => {
     stats.value = data
     store.setSnapShotStatsData(data.snapShotStats)
   }
-  console.log(store.snapShotStatsData.currentMonth) // REMOVE
 
   isPreloader.value = false
 }
