@@ -1,12 +1,12 @@
 <script lang="ts" setup>
+import DashboardProductsStatusStatistics from '../DashboardProductsStatusStatistics.vue'
 import DashboardCompany from '@/views/dashboard/DashboardCompany.vue'
 import DashboardHelp from '@/views/dashboard/DashboardHelp.vue'
 import DashboardSuggestions from '@/views/dashboard/DashboardSuggestions.vue'
 import DashboardOrdersCountStatistics from '@/views/dashboard/DashboardOrdersCountStatistics.vue'
 import DashboardOrdersSumStatistics from '@/views/dashboard/DashboardOrdersSumStatistics.vue'
-import DashboardProductsStatusStatistics from '../DashboardProductsStatusStatistics.vue'
-import senderRequest, { RequestResult } from '@/shared/request'
 import { useTradeProductStore } from '@/shared/TradeProduct/TradeProductStore'
+import senderRequest, { type RequestResult } from '@/shared/request'
 
 const { sendGet } = senderRequest()
 const store = useTradeProductStore()
@@ -16,7 +16,7 @@ const fetchList = async () => {
     await sendGet('shop/get-list', {})
   )
 
-  if (data) {
+  if (requestStatus) {
     store.setShops(data.list)
     store.setSelectedShop(data.selectedShop)
   }
@@ -72,6 +72,6 @@ onMounted(async () => {
     <VCol cols="12" md="6">
       <DashboardSuggestions />
     </VCol>
-    <VCol cols="12" md="6"> </VCol>
+    <VCol cols="12" md="6" />
   </VRow>
 </template>
