@@ -137,7 +137,6 @@ const updateShopIgnoreCount = (count: number) => {
   rows.value[findIndex].ignoreShopCount = Number(
     rows.value[findIndex].ignoreShopCount + count,
   )
-  console.log(rows.value[findIndex].ignoreShopCount)
 }
 
 const updateShopStatus = () => {
@@ -154,6 +153,12 @@ const updateShopControlQuantityMode = (controlQuantityMode: string) => {
     shop.controlQuantityMode = controlQuantityMode
   }
 }
+
+const updateBotTimmingSettings = async () => {
+  isShopBotTimingDialogOpen.value = false
+  await fetchRows()
+}
+
 const formatTime = (time: string | null | undefined) => {
   if (!time || time === '00:00:00' || time === '00:00') {
     return '00:00'
@@ -1319,12 +1324,7 @@ const formatTime = (time: string | null | undefined) => {
       :id="selectedId"
       :bot-start-time="botStartTime"
       :bot-end-time="botEndTime"
-      @update="
-        ;async () => {
-          isShopBotTimingDialogOpen = false
-          await fetchRows()
-        }
-      "
+      @update="updateBotTimmingSettings"
       @close="isShopBotTimingDialogOpen = false"
     />
   </section>
