@@ -7,7 +7,7 @@ import { themeConfig } from '@themeConfig'
 import ApiKeyModal from '@/views/trade/shop/ApiKeyModal.vue'
 
 
-const isPreloader = ref(false)
+const isPreloader = ref(true)
 const props = defineProps<{
   status: string,
   shops: [],
@@ -241,9 +241,9 @@ watch(theme, (newTheme) => {
         </VBtn>
       </div>
     </div>
-    <div class="loading-height" v-else-if="!stats.length && !isPreloader">Нет заказов</div>
-    <div class="loading-height" v-else>
-        <VProgressCircular indeterminate color="primary" />
+    <div v-else-if="!stats.length && !isPreloader.value" class="loading-height" >Нет заказов</div>
+    <div v-else class="loading-height">
+      <VProgressCircular indeterminate color="primary" />
     </div>
     <ApiKeyModal
       v-if="isApikeyDialogVisible"
