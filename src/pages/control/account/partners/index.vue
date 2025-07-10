@@ -418,9 +418,8 @@ const acceptPartner = async (confirm: boolean) => {
 const acceptSupportPartner = async (confirm: boolean) => {
   if (!confirm) return notConfirmed()
 
-  const { requestStatus, data } = <RequestResult>(
-    await sendPost('control/partner/manager/support-change', {
-      supportManagerId: user.value.id,
+  const { requestStatus } = <RequestResult>(
+    await sendPost('control/partner/manager/support-accept', {
       id: selectedId.value,
     })
   )
@@ -993,8 +992,8 @@ const deleteOldSku = async () => {
                                   color="secondary"
                                 />
                               </VAvatar>
-                            </div> </template
-                          >
+                            </div>
+                          </template>
                           <div
                             class="d-flex justify-space-between text-subtitle-2"
                           >
