@@ -626,7 +626,7 @@ const formatTime = (time: string | null | undefined) => {
                       </div>
                     </VTimelineItem>
                     <VTimelineItem
-                      v-if="[1106, 126, 3188, 2320, 3232].includes(row.id)"
+                      v-if="[1106, 126, 3188, 2320, 3232, 3785].includes(row.id)"
                       size="x-small"
                       fill-dot
                     >
