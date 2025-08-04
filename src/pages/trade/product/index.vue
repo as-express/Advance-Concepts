@@ -150,6 +150,7 @@ const fetchRows = async () => {
     activeFilter.value = data.useFilter
     tableParams.shopId = data.selectedShop?.id
 
+    if (data?.selectedShop?.id) store.fetchShopCities(data?.selectedShop?.id)
     if (showAllShopsProducts.value) fetchAllShopsProducts()
   }
 
