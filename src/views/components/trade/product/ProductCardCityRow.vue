@@ -62,7 +62,7 @@ const handleOpenDetourInfo = () => {
     </div>
     <div class="d-flex align-center text-no-wrap">
       <span class="pr-1 text-link" @click="handleOpenDetourInfo">
-        {{ props.productCity.cityName }}
+        {{ props.productCity.cityName === 'Усть-Каменогорск' ? 'Өскемен' : props.productCity.cityName }} <!-- Сделано для партнера, где один город с Усть Каменогорском и там не видно мест, можно решить проблему более красиво, но пока так решили с Настей-->
       </span>
       <VChip
         v-if="product.isBotEnabled"

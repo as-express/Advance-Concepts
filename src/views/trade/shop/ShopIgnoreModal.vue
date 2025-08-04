@@ -1,12 +1,12 @@
 <script lang="ts" setup>
 import { VForm } from 'vuetify/components'
+import AddShopIgnoreBrandsModal from './AddShopIgnoreBrandsModal.vue'
+import RemoveShopIgnoreBrands from './RemoveShopIgnoreBrands.vue'
 import DialogCloseBtn from '@core/components/DialogCloseBtn.vue'
 import PreloaderCircular from '@/views/components/ui/PreloaderCircular.vue'
 import type { RequestResult } from '@/shared/request'
 import senderRequest from '@/shared/request'
 import { requiredValidator } from '@validators'
-import AddShopIgnoreBrandsModal from './AddShopIgnoreBrandsModal.vue'
-import RemoveShopIgnoreBrands from './RemoveShopIgnoreBrands.vue'
 
 const props = defineProps<Props>()
 const emit = defineEmits<Emit>()
@@ -28,6 +28,7 @@ const { sendGet, sendPost } = senderRequest()
 
 interface Emit {
   (e: 'close'): void
+  (e: 'update', count: number): void
 }
 
 const close = () => {
@@ -65,6 +66,8 @@ const sendForm = async () => {
   if (requestStatus) {
     merchantId.value = ''
     await fetchList()
+
+    emit('update', 1)
   }
 
   isPreloaderForm.value = false
@@ -77,14 +80,17 @@ const onSubmit = () => {
 }
 
 const fetchDelete = async (id: number) => {
-  const { requestStatus, data } = <RequestResult>(
+  const { requestStatus } = <RequestResult>(
     await sendPost('shop/delete-ignore-shop', {
       id,
       shopId: props.id,
     })
   )
 
-  if (requestStatus) await fetchList()
+  if (requestStatus) {
+    await fetchList()
+    emit('update', -1)
+  }
 }
 
 const openAddDialog = async (brands, merchantId) => {
@@ -95,7 +101,6 @@ const openAddDialog = async (brands, merchantId) => {
 
 const openRemoveDialog = async (brands) => {
   isOpenRemoveBrandModal.value = true
-  console.log(brands)
   brandList.value = brands || []
 }
 </script>

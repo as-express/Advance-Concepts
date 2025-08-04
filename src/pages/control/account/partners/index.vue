@@ -34,6 +34,7 @@ import {
 import RefuseReason from '@/views/components/editable/RefuseReason.vue'
 import ShopExternalXmlModal from '@/views/trade/product/components/ShopExternalXmlIntegration.vue'
 import { useAbortController } from '@/composables/useAbortController'
+import PaginationWithInput from '@/@core/components/PaginationWithInput.vue'
 
 const emit = defineEmits<Emit>()
 
@@ -414,8 +415,7 @@ const acceptSupportPartner = async (confirm: boolean) => {
   if (!confirm) return notConfirmed()
 
   const { requestStatus } = <RequestResult>(
-    await sendPost('control/partner/manager/support-change', {
-      supportManagerId: user.value.id,
+    await sendPost('control/partner/manager/support-accept', {
       id: selectedId.value,
     })
   )
@@ -1974,11 +1974,11 @@ const deleteOldSku = async () => {
                 {{ paginationData }}
               </span>
 
-              <VPagination
-                v-model="tableParams.pagination.currentPage"
+              <PaginationWithInput
+                v-model:currentPage="tableParams.pagination.currentPage"
                 size="small"
                 :total-visible="5"
-                :length="totalPages"
+                :total-pages="totalPages"
               />
             </div>
           </VCol>

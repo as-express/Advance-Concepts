@@ -1,3 +1,4 @@
+<!-- eslint-disable @typescript-eslint/no-explicit-any -->
 <script setup lang="ts">
 import shopNotFoundImage from '@/assets/images/illustrations/sitting-man-with-laptop.png'
 
@@ -17,7 +18,6 @@ import { initProductVisibleElements } from '@/views/trade/product/types'
 import { TABLE_MODULE } from '@/shared/table/consts'
 import ProductImportModal from '@/views/trade/product/components/import-export/ProductImportModal.vue'
 import ProductExportModal from '@/views/trade/product/components/import-export/ProductExportModal.vue'
-import ShopExternalXmlModal from '@/views/trade/product/components/ShopExternalXmlIntegration.vue'
 import ProductMarginExportModal from '@/views/trade/product/components/import-export/ProductMarginExportModal.vue'
 import ProductDetourModal from '@/views/trade/product/components/modal/ProductDetourModal.vue'
 import MassiveChangeModal from '@/views/trade/product/components/modal/MassiveChangeModal.vue'
@@ -30,7 +30,7 @@ import PriceListModal from '@/views/trade/product/components/modal/PriceListModa
 import SyncOfferModal from '@/views/control/trade/shop/SyncOfferModal.vue'
 import KaspiLogo from '@/assets/images/logos/kaspi_logo.png'
 import ShopProductBotTimingSettingModal from '@/views/trade/shop/ShopProductBotTimingSettingModal.vue'
-import ITradeShopProduct from '@/entities/trade/shop/product/city/ITradeShopProduct'
+import type ITradeShopProduct from '@/entities/trade/shop/product/city/ITradeShopProduct'
 import type IUpdateProduct from '@/entities/trade/shop/product/city/ITradeShopProduct'
 import { useAbortController } from '@/composables/useAbortController'
 
@@ -43,11 +43,8 @@ const totalPages = ref(1)
 const filterList = ref([])
 const activeFilter = ref(false)
 
-const isFirstLoadCompleted = ref(false)
-
 const isImportDialogOpen = ref(false)
 const isExportDialogOpen = ref(false)
-// const isXmlIntegrationDialogOpen = ref(false)
 const isExportMarginDialogOpen = ref(false)
 const isMassiveChangeDialogOpen = ref(false)
 const isPriceListDialogOpen = ref(false)
@@ -56,6 +53,8 @@ const isProductFilterDrawerOpen = ref(false)
 const isPreloaderSendBatchUnsale = ref(false)
 const isPreloaderSendBatchEnableBot = ref(false)
 const isBotTimeDialogOpen = ref(false)
+
+// const isXmlIntegrationDialogOpen = ref(false)
 
 const selectedProduct = ref()
 const { handleNewRequest } = useAbortController('productSearch')
@@ -109,8 +108,6 @@ const paginationData = computed(() => {
   )
 })
 
-const oldCurrentPage = ref()
-
 const fetchAllShopsProducts = async () => {
   const productIds = store.products.map((product) => product.productId)
   if (productIds.length === 0) return
@@ -130,7 +127,6 @@ const fetchRows = async () => {
   store.setSelectedProducts([])
   isPreloader.value = true
 
-  oldCurrentPage.value = tableParams.pagination.currentPage
   saveTableParams(moduleName, tableParams)
 
   const signal = handleNewRequest()
@@ -152,12 +148,12 @@ const fetchRows = async () => {
     totalRows.value = data.total
     filterList.value = data.filters
     activeFilter.value = data.useFilter
-    if (data?.selectedShop?.id) store.fetchShopCities(data?.selectedShop?.id)
+    tableParams.shopId = data.selectedShop?.id
+
     if (showAllShopsProducts.value) fetchAllShopsProducts()
   }
 
   isPreloader.value = false
-  isFirstLoadCompleted.value = true
 }
 
 watchEffect(fetchRows)
@@ -203,11 +199,11 @@ const massiveChange = () => {
 }
 
 const selectAll = () => {
-  if (!isSelectedAll.value)
+  if (!isSelectedAll.value) {
     store.setSelectedProducts(
       store.products.map((product) => product?.productId),
     )
-  else store.setSelectedProducts([])
+  } else store.setSelectedProducts([])
 }
 
 const batchUnsale = async () => {
@@ -275,9 +271,9 @@ const handleChangeShowAllShopProducts = (event: any) => {
 
 const gridClass = () => {
   if (store.selectedShop?.isUseXml || store.selectedShop?.isSendPreorder) {
-    if (store.selectedShop?.isOrdersFunctionOn) {
+    if (store.selectedShop?.isOrdersFunctionOn)
       return 'shopProduct__grid__useXml__orders'
-    }
+
     return 'shopProduct__grid__useXml'
   }
 
@@ -359,15 +355,6 @@ const updateRow = (payload: IUpdateProduct) => {
                   <VIcon icon="tabler-database-export" class="mr-md-1" />
                   <span>Экспорт</span>
                 </VBtn>
-                <!-- <VBtn
-                  v-if="store.selectedShop && store.selectedShop.externalXmlLink"
-                  color="secondary"
-                  size="small"
-                  @click="isXmlIntegrationDialogOpen = true"
-                >
-                  <VIcon icon="tabler-database-export" class="mr-md-1" />
-                  <span>Интеграция XML</span> 
-                </VBtn> -->
                 <VBtn
                   color="secondary"
                   size="small"
@@ -526,8 +513,8 @@ const updateRow = (payload: IUpdateProduct) => {
                   :index-product="indexProduct"
                   :show-only-buyed-cities="showOnlyBuyedCities"
                   :show-all-shops-products="showAllShopsProducts"
-                  @onDeleteShopProduct="fetchRows"
-                  @openBotTimeModal="(product:  ITradeShopProduct) => openBotTimeSettingModal(product)"
+                  @on-delete-shop-product="fetchRows"
+                  @open-bot-time-modal="(product: ITradeShopProduct) => openBotTimeSettingModal(product)"
                 />
               </VLazy>
 
@@ -569,12 +556,6 @@ const updateRow = (payload: IUpdateProduct) => {
       :shop-id="store.selectedShop?.id"
       @close="isExportDialogOpen = false"
     />
-
-    <!-- <ShopExternalXmlModal
-      v-if="isXmlIntegrationDialogOpen && store.selectedShop?.id"
-      :shop-id="store.selectedShop?.id"
-      @close="isXmlIntegrationDialogOpen = false"
-    /> -->
     <ProductMarginExportModal
       v-if="isExportMarginDialogOpen && store.selectedShop?.id"
       :shop-id="store.selectedShop?.id"
@@ -608,13 +589,15 @@ const updateRow = (payload: IUpdateProduct) => {
       :bot-start-time="selectedProduct.botStartTime"
       :bot-end-time="selectedProduct.botEndTime"
       @close="isBotTimeDialogOpen = false"
-      @update="(payload:IUpdateProduct ) => updateRow(payload)"
+      @update="(payload:IUpdateProduct) => updateRow(payload)"
     />
   </div>
   <div v-else-if="!isPreloader" class="justify-center h-100 align-center">
     <div class="text-center mt-8 flex flex-col items-center justify-center">
       <img class="w-72" :src="shopNotFoundImage" height="200" />
-      <h2 class="mt-2">{{ $t('pages.product.no-shop-kaspi') }}</h2>
+      <h2 class="mt-2">
+        {{ $t('pages.product.no-shop-kaspi') }}
+      </h2>
       <h3>{{ $t('pages.product.to-see-products-add-shop') }}</h3>
       <VBtn
         prepend-icon="tabler-plus"

@@ -1,19 +1,44 @@
 <script lang="ts" setup>
+import senderRequest, { type RequestResult } from '@/shared/request'
 
+const column = ref<Record<string, Record<string, number>>>({})
+
+const { sendGet } = senderRequest()
+
+const fetchcolumn = async () => {
+  const { requestStatus, data } = <RequestResult>(
+    await sendGet('control/mediator/get-stats', {})
+  )
+
+  if (requestStatus) column.value = data
+}
+
+watchEffect(fetchcolumn)
+
+const mediatorList = computed(() => [
+  {
+    label: 'KASPI БОТ',
+    key: 'bot',
+  },
+  {
+    label: 'KASPI КАБИНЕТ',
+    key: 'cabinet',
+  },
+  {
+    label: 'KASPI XML',
+    key: 'xml',
+  },
+])
 </script>
 
 <template>
   <VCard title="Показатели">
     <VDivider />
     <div class="position-relative">
-      <div
-        class="d-flex flex-wrap"
-      >
-        <div class="shopConfig">
+      <div class="d-flex flex-wrap">
+        <div v-for="item in mediatorList" :key="item.key" class="shopConfig">
           <VCardText>
-            <div class="font-weight-semibold">
-              KASPI БОТ
-            </div>
+            <div class="font-weight-semibold">{{ item.label }}</div>
             <VTimeline
               class="mt-4"
               align="start"
@@ -21,11 +46,7 @@
               truncate-line="both"
               density="compact"
             >
-              <!-- SECTION Timeline Item: Flight -->
-              <VTimelineItem
-                size="x-small"
-                fill-dot
-              >
+              <VTimelineItem size="x-small" fill-dot>
                 <template #icon>
                   <div class="v-timeline-avatar-wrapper rounded-circle">
                     <VAvatar size="x-small">
@@ -39,16 +60,13 @@
                 </template>
 
                 <div class="d-flex justify-space-between text-subtitle-2">
-                  <span class="font-weight-regular">
-                    Всего
-                  </span>
-                  <span class="font-weight-semibold">267</span>
+                  <span class="font-weight-regular"> Всего </span>
+                  <span class="font-weight-semibold">{{
+                    column[item.key]?.all ?? 0
+                  }}</span>
                 </div>
               </VTimelineItem>
-              <VTimelineItem
-                size="x-small"
-                fill-dot
-              >
+              <VTimelineItem size="x-small" fill-dot>
                 <template #icon>
                   <div class="v-timeline-avatar-wrapper rounded-circle">
                     <VAvatar size="x-small">
@@ -62,343 +80,27 @@
                 </template>
 
                 <div class="d-flex justify-space-between text-subtitle-2">
-                  <span class="font-weight-regular">
-                    Свободные
-                  </span>
-                  <span class="font-weight-semibold">170</span>
+                  <span class="font-weight-regular"> Активные </span>
+                  <span class="font-weight-semibold">{{
+                    column[item.key]?.active ?? 0
+                  }}</span>
                 </div>
               </VTimelineItem>
-              <VTimelineItem
-                size="x-small"
-                fill-dot
-              >
+
+              <VTimelineItem size="x-small" fill-dot>
                 <template #icon>
                   <div class="v-timeline-avatar-wrapper rounded-circle">
                     <VAvatar size="x-small">
-                      <VIcon
-                        size="16"
-                        icon="tabler-access-point"
-                        color="warning"
-                      />
+                      <VIcon size="16" icon="tabler-browser-x" color="error" />
                     </VAvatar>
                   </div>
                 </template>
 
                 <div class="d-flex justify-space-between text-subtitle-2">
-                  <span class="font-weight-regular">
-                    Занятые
-                  </span>
-                  <span class="font-weight-semibold">106</span>
-                </div>
-              </VTimelineItem>
-              <VTimelineItem
-                size="x-small"
-                fill-dot
-              >
-                <template #icon>
-                  <div class="v-timeline-avatar-wrapper rounded-circle">
-                    <VAvatar size="x-small">
-                      <VIcon
-                        size="16"
-                        icon="tabler-browser-x"
-                        color="error"
-                      />
-                    </VAvatar>
-                  </div>
-                </template>
-
-                <div class="d-flex justify-space-between text-subtitle-2">
-                  <span class="font-weight-regular">
-                    Заблокированные
-                  </span>
-                  <span class="font-weight-semibold">0</span>
-                </div>
-              </VTimelineItem>
-              <VTimelineItem
-                size="x-small"
-                fill-dot
-              >
-                <template #icon>
-                  <div class="v-timeline-avatar-wrapper rounded-circle">
-                    <VAvatar size="x-small">
-                      <VIcon
-                        size="16"
-                        icon="tabler-browser-x"
-                        color="secondary"
-                      />
-                    </VAvatar>
-                  </div>
-                </template>
-
-                <div class="d-flex justify-space-between text-subtitle-2">
-                  <span class="font-weight-regular">
-                    Нерабочие
-                  </span>
-                  <span class="font-weight-semibold">0</span>
-                </div>
-              </VTimelineItem>
-            </VTimeline>
-          </VCardText>
-        </div>
-        <VDivider vertical />
-        <div class="shopConfig">
-          <VCardText>
-            <div class="font-weight-semibold">
-              KASPI кабинет
-            </div>
-            <VTimeline
-              class="mt-4"
-              align="start"
-              justify="center"
-              truncate-line="both"
-              density="compact"
-            >
-              <!-- SECTION Timeline Item: Flight -->
-              <VTimelineItem
-                size="x-small"
-                fill-dot
-              >
-                <template #icon>
-                  <div class="v-timeline-avatar-wrapper rounded-circle">
-                    <VAvatar size="x-small">
-                      <VIcon
-                        size="16"
-                        icon="tabler-clipboard-data"
-                        color="secondary"
-                      />
-                    </VAvatar>
-                  </div>
-                </template>
-
-                <div class="d-flex justify-space-between text-subtitle-2">
-                  <span class="font-weight-regular">
-                    Всего
-                  </span>
-                  <span class="font-weight-semibold">190</span>
-                </div>
-              </VTimelineItem>
-              <VTimelineItem
-                size="x-small"
-                fill-dot
-              >
-                <template #icon>
-                  <div class="v-timeline-avatar-wrapper rounded-circle">
-                    <VAvatar size="x-small">
-                      <VIcon
-                        size="16"
-                        icon="tabler-hourglass-empty"
-                        color="success"
-                      />
-                    </VAvatar>
-                  </div>
-                </template>
-
-                <div class="d-flex justify-space-between text-subtitle-2">
-                  <span class="font-weight-regular">
-                    Свободные
-                  </span>
-                  <span class="font-weight-semibold">34</span>
-                </div>
-              </VTimelineItem>
-              <VTimelineItem
-                size="x-small"
-                fill-dot
-              >
-                <template #icon>
-                  <div class="v-timeline-avatar-wrapper rounded-circle">
-                    <VAvatar size="x-small">
-                      <VIcon
-                        size="16"
-                        icon="tabler-access-point"
-                        color="warning"
-                      />
-                    </VAvatar>
-                  </div>
-                </template>
-
-                <div class="d-flex justify-space-between text-subtitle-2">
-                  <span class="font-weight-regular">
-                    Занятые
-                  </span>
-                  <span class="font-weight-semibold">156</span>
-                </div>
-              </VTimelineItem>
-              <VTimelineItem
-                size="x-small"
-                fill-dot
-              >
-                <template #icon>
-                  <div class="v-timeline-avatar-wrapper rounded-circle">
-                    <VAvatar size="x-small">
-                      <VIcon
-                        size="16"
-                        icon="tabler-browser-x"
-                        color="error"
-                      />
-                    </VAvatar>
-                  </div>
-                </template>
-
-                <div class="d-flex justify-space-between text-subtitle-2">
-                  <span class="font-weight-regular">
-                    Заблокированные
-                  </span>
-                  <span class="font-weight-semibold">0</span>
-                </div>
-              </VTimelineItem>
-              <VTimelineItem
-                size="x-small"
-                fill-dot
-              >
-                <template #icon>
-                  <div class="v-timeline-avatar-wrapper rounded-circle">
-                    <VAvatar size="x-small">
-                      <VIcon
-                        size="16"
-                        icon="tabler-browser-x"
-                        color="secondary"
-                      />
-                    </VAvatar>
-                  </div>
-                </template>
-
-                <div class="d-flex justify-space-between text-subtitle-2">
-                  <span class="font-weight-regular">
-                    Нерабочие
-                  </span>
-                  <span class="font-weight-semibold">0</span>
-                </div>
-              </VTimelineItem>
-            </VTimeline>
-          </VCardText>
-        </div>
-        <VDivider vertical />
-        <div class="shopConfig">
-          <VCardText>
-            <div class="font-weight-semibold">
-              KASPI аналитика
-            </div>
-            <VTimeline
-              class="mt-4"
-              align="start"
-              justify="center"
-              truncate-line="both"
-              density="compact"
-            >
-              <!-- SECTION Timeline Item: Flight -->
-              <VTimelineItem
-                size="x-small"
-                fill-dot
-              >
-                <template #icon>
-                  <div class="v-timeline-avatar-wrapper rounded-circle">
-                    <VAvatar size="x-small">
-                      <VIcon
-                        size="16"
-                        icon="tabler-clipboard-data"
-                        color="secondary"
-                      />
-                    </VAvatar>
-                  </div>
-                </template>
-
-                <div class="d-flex justify-space-between text-subtitle-2">
-                  <span class="font-weight-regular">
-                    Всего
-                  </span>
-                  <span class="font-weight-semibold">90</span>
-                </div>
-              </VTimelineItem>
-              <VTimelineItem
-                size="x-small"
-                fill-dot
-              >
-                <template #icon>
-                  <div class="v-timeline-avatar-wrapper rounded-circle">
-                    <VAvatar size="x-small">
-                      <VIcon
-                        size="16"
-                        icon="tabler-hourglass-empty"
-                        color="success"
-                      />
-                    </VAvatar>
-                  </div>
-                </template>
-
-                <div class="d-flex justify-space-between text-subtitle-2">
-                  <span class="font-weight-regular">
-                    Свободные
-                  </span>
-                  <span class="font-weight-semibold">30</span>
-                </div>
-              </VTimelineItem>
-              <VTimelineItem
-                size="x-small"
-                fill-dot
-              >
-                <template #icon>
-                  <div class="v-timeline-avatar-wrapper rounded-circle">
-                    <VAvatar size="x-small">
-                      <VIcon
-                        size="16"
-                        icon="tabler-access-point"
-                        color="warning"
-                      />
-                    </VAvatar>
-                  </div>
-                </template>
-
-                <div class="d-flex justify-space-between text-subtitle-2">
-                  <span class="font-weight-regular">
-                    Занятые
-                  </span>
-                  <span class="font-weight-semibold">60</span>
-                </div>
-              </VTimelineItem>
-              <VTimelineItem
-                size="x-small"
-                fill-dot
-              >
-                <template #icon>
-                  <div class="v-timeline-avatar-wrapper rounded-circle">
-                    <VAvatar size="x-small">
-                      <VIcon
-                        size="16"
-                        icon="tabler-browser-x"
-                        color="error"
-                      />
-                    </VAvatar>
-                  </div>
-                </template>
-
-                <div class="d-flex justify-space-between text-subtitle-2">
-                  <span class="font-weight-regular">
-                    Заблокированные
-                  </span>
-                  <span class="font-weight-semibold">0</span>
-                </div>
-              </VTimelineItem>
-              <VTimelineItem
-                size="x-small"
-                fill-dot
-              >
-                <template #icon>
-                  <div class="v-timeline-avatar-wrapper rounded-circle">
-                    <VAvatar size="x-small">
-                      <VIcon
-                        size="16"
-                        icon="tabler-browser-x"
-                        color="secondary"
-                      />
-                    </VAvatar>
-                  </div>
-                </template>
-
-                <div class="d-flex justify-space-between text-subtitle-2">
-                  <span class="font-weight-regular">
-                    Нерабочие
-                  </span>
-                  <span class="font-weight-semibold">0</span>
+                  <span class="font-weight-regular"> Заблокированные </span>
+                  <span class="font-weight-semibold">{{
+                    column[item.key]?.blocked ?? 0
+                  }}</span>
                 </div>
               </VTimelineItem>
             </VTimeline>
