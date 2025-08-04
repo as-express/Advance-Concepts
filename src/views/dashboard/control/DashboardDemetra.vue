@@ -1,12 +1,10 @@
 <script lang="ts" setup>
 import type { RequestResult } from '@/shared/request'
-import { useAdminStore } from '@/shared/admin.store'
 import senderRequest from '@/shared/request'
 import formatUtils from '@/shared/format.utils'
 import PreloaderCircular from '@/views/components/ui/PreloaderCircular.vue'
 import { getUserData } from '@/app/router/utils'
 
-const store = useAdminStore()
 const { sendGet } = senderRequest()
 
 const { formatNumber } = formatUtils()
@@ -45,11 +43,7 @@ const fetch = async () => {
   const { requestStatus, data } = <RequestResult>(
     await sendGet('control/partner/get-stats', {})
   )
-
-  if (requestStatus) {
-    stats.value = data
-    store.setSnapShotStatsData(data.snapShotStats)
-  }
+  if (requestStatus) stats.value = data
 
   isPreloader.value = false
 }
