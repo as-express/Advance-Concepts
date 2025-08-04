@@ -428,7 +428,7 @@ const signInPartner = async (confirm: boolean) => {
 
   localStorage.removeItem('SHOP_PRODUCT_TABLE_PARAMS')
   localStorage.removeItem('PRODUCT_ANALYTICS_TABLE_PARAMS')
-  alert(0)
+
   const { requestStatus, data } = <RequestResult>(
     await sendPost('control/user/multiple-login', {
       userId: selectedId.value,
@@ -438,11 +438,9 @@ const signInPartner = async (confirm: boolean) => {
   if (requestStatus) {
     const { user } = data
     const { permissions } = user
-    alert(1)
+
     addMultipleAccount()
-    alert(2)
     saveLoginData(user, permissions)
-    alert(3)
     setTimeout(() => {
       window.location.href = '/dashboard'
     }, 1000)
