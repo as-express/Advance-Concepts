@@ -3,8 +3,6 @@ import senderRequest, { RequestResult } from '@/shared/request'
 import BaseFormatDate from '@/views/components/ui/BaseFormatDate.vue'
 import PreloaderCircular from '@/views/components/ui/PreloaderCircular.vue'
 import KaspiReviewTemplates from '@/views/components/kaspi-reviews/templates-list.vue'
-import KaspiReviewCreateModal from '@/views/components/kaspi-reviews/form.vue'
-import ShopNumberModal from '@/views/components/kaspi-reviews/shop-numbers.vue'
 import DispatchNumberModal from './dispatch-number.vue'
 import ConfirmationDialog from '@/views/components/ConfirmationDialog.vue'
 import MassDispatchModal from '@/views/components/dispatch/excel-dispatch.vue'
@@ -15,7 +13,6 @@ const { sendGet, sendPost } = senderRequest()
 const isStatsPreloader = ref(true)
 const showTemplateAttachModal = ref(false)
 const stats = ref<IShopStats>()
-const isCreateKaspiReviewVisible = ref(false)
 const isConfirmationDialogVisible = ref(false)
 const isShowShopNumbers = ref(false)
 const isOpenMassDispatchModal = ref(false)
@@ -225,11 +222,6 @@ onMounted(() => {
     v-if="showDispatchModal"     
     :shop="props.shop"
     @close="showDispatchModal = false"
-  />
-  <KaspiReviewCreateModal
-    v-if="isCreateKaspiReviewVisible"
-    :shop="props.shop"
-    @close="isCreateKaspiReviewVisible = false"
   />
   <ConfirmationDialog
     confirmation-msg="Вы уверены что хотите активировать тестовый период на KASPI отзывы?"
