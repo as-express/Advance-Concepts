@@ -608,12 +608,10 @@ const changeShopFreezeStatus = async (row, shop) => {
 }
 
 const halykChangeShopFreezeStatus = async (row, shop) => {
-  const { requestStatus } = <RequestResult>(
-    await sendPost('halyk/control/shop/update-option', {
-      id: shop.id,
-      isFreezing: !shop.isFreezing,
-    })
-  )
+  const { requestStatus } = await sendPost('halyk/control/shop/update-option', {
+    id: shop.id,
+    isFreezing: !shop.isFreezing,
+  })
 
   if (requestStatus) {
     const rowIndex = rows.value.indexOf(row)
@@ -1706,10 +1704,7 @@ const deleteOldSku = async () => {
                                   <button
                                     class="text-info ml-2"
                                     @click="
-                                      halykChangeShopFreezeStatus(
-                                        shop.id,
-                                        shop.isFreezing,
-                                      )
+                                      halykChangeShopFreezeStatus(row, shop)
                                     "
                                   >
                                     {{
